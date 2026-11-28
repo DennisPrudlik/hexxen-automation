@@ -60,6 +60,28 @@ Links in a creature's sheet text act for that creature, whichever token is selec
   Differenzerfolge"), deal damage per resource point and take resources per life point lost. What a power says
   beyond that is shown on the card as a reminder.
 
+**Hunter powers: the action panel**
+
+Hunter sheets get a lightning-bolt button in the window header (also "Power actions" in the sheet's menu). It lists
+what the hunter's powers allow as an action or free action, with the cost: Hürden überwinden, Gerechter Zorn, Ikone,
+Kraftreserven, Markierung, Fecht-Etikette, the five Heilige Auren, Astrologie, Guerillakampf, Aufbegehren, Gift
+versprühen, Tödliche Substanzen and more. A click takes the cost and applies the effect; powers that need a target
+use the tokens the player has targeted. Actions with a roll (Strafe Gottes, Feuerregen, Tod der Ungerechten, Worte
+des Herrn, Gelände sondieren, …) open the normal roll dialog and act on the result. Auras, marks and similar effects
+last until the fight ends and are removed then. At the bottom the panel adds up the passive bonuses of the hunter's
+upgrade effects (LP, Ini, Coups, Ideas, skills) so they can be checked against the sheet.
+
+**Hunter powers: buttons on the result card**
+
+- For the attacker after the attack: Panzerschmetterer, Gotteskraft, Geisterschlag, Verkrüppeln, Schneller Tod,
+  Stangenwirbel, Passgenauer Treffer.
+- For the hunter who was hit: Stange verankern, Arret-Stoß, Gegenschlag, Nachteil überwinden, Zauberwerk
+  durchkreuzen, besides the reactions of the first batch.
+- For hunters standing by: Lücke in der Panzerung, Märtyrer, Passgenauer Treffer, Nachteil überwinden, Zauberwerk
+  durchkreuzen. The button carries the name of the hunter who may use it.
+Where a power changes the attack itself (ignore armour, ignore riders, armour +1), the result is taken back and
+worked out again. Taking back works by difference, so damage dealt in between stays.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -105,7 +127,10 @@ Hooks.once('hexxen-automation.ready', (api) => {
 
 Triggers: `preAttack`, `preDamage`, `postDamage`, `beforeDefeat`, `defeated`, `ini0`, `roundStart`, `combatStart`,
 `combatEnd`, `manual`. Code handlers can also offer buttons: `reactions` (the side that was hit),
-`attackerReactions` (the side that attacked) and `uses` (an action power without a roll), each answered by `react`.
+`attackerReactions` (the side that attacked), `allyReactions` (hunters standing by) and `uses` (an action power
+without a roll), each answered by `react`; `actions` + `act` put a power into the hunters' action panel.
+Lasting effects: `api.effects.addEffect(actor, '§Name', {value})` makes `§Name` a power of that actor until the
+fight ends.
 Helpers on `api`: `damage(actor, n, {type})`, `heal`, `addInfluence(actor, 'outerDamage', 2)`, `addBuffer`,
 `changeResource(actor, 'coups', -1)`, `spendHex`, `gainHex`, `defeatMob(actor)`, `reresolve(message, {successesDelta})`,
 `combatants()`, `bloodDice`, `elixirDice`, `janusBonus`, `note(html)`. Scripts written in the editor are
@@ -121,9 +146,12 @@ A GM must be connected: all changes to actors are made by the GM's client.
 
 ## What it does not do yet
 
-- About 50 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`). The rest of
-  the core rules and the other books follow pack by pack. Powers that depend on bonds or positioning are left to the table.
-- Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are still entered on the sheet by hand.
+- About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
+  `core2.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
+- Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
+  panel shows what they add up to.
+- Skills rated 0 produce no roll in the system, so nothing happens after the roll dialog.
 - Bonds (free-standing/bound), movement and the three-attacks limit are not enforced. The GM is told when a hunter
   makes a fourth attack. Traits that depend on bonds are buttons or reminders for the GM.
 - Summoned creatures are announced, not placed. Transformations, invisibility and other states of an enemy are

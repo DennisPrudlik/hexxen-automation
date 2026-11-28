@@ -176,7 +176,9 @@
         "hunter": "target another hunter first.",
         "npc": "target an enemy first.",
         "mob": "target the mobs first."
-      }
+      },
+      "passive": "Passive bonuses of your upgrade effects (enter them on the sheet):",
+      "sheet": "sheet"
     }
   }
 }

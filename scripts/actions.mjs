@@ -9,7 +9,8 @@
  */
 import {MODULE_ID, t, esc, warn} from './const.mjs';
 import {isHunter, actorLabel} from './actor-io.mjs';
-import {collect, powerHandlers} from './scripting.mjs';
+import {collect, powerHandlers, actorPowers} from './scripting.mjs';
+import {passiveBonuses} from './powers/passive.mjs';
 import {displayName} from './translate.mjs';
 
 const num = (v) => Math.trunc(Number(v) || 0);
@@ -175,6 +176,16 @@ function panelClass() {
         html += `<div class="hxa-action"><button type="button" data-hxa-act="${i}">${entry.roll ? '<i class="fas fa-dice-d6"></i> ' : ''}${esc(label)}${cost ? ` <span class="hxa-dim">(${esc(cost)})</span>` : ''}</button>${input}
           ${entry.hint ? `<div class="hxa-dim">${esc(entry.hint)}</div>` : ''}</div>`;
       });
+      // what the passive upgrade effects add up to, next to what the sheet has entered
+      const p = passiveBonuses(actorPowers(this.actor));
+      const parts = [];
+      if (p.lep) parts.push(`${t('card.lep')} +${p.lep}`);
+      if (p.ini) parts.push(`Ini +${p.ini}`);
+      if (p.coups) parts.push(`${t('resource.coups')} +${p.coups} <span class="hxa-dim">(${t('actions.sheet')}: +${num(res.coupsMaxMod)})</span>`);
+      if (p.ideen) parts.push(`${t('resource.ideen')} +${p.ideen} <span class="hxa-dim">(${t('actions.sheet')}: +${num(res.ideenMaxMod)})</span>`);
+      if (p.either) parts.push(`${t('resource.coups')} / ${t('resource.ideen')} +${p.either}`);
+      for (const skill of p.skills) parts.push(`${esc(displayName(skill))} +2`);
+      if (parts.length) html += `<hr><p class="hxa-dim"><strong>${t('actions.passive')}</strong><br>${parts.join(' · ')}</p>`;
       root.innerHTML = html;
       return root;
     }

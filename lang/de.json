@@ -176,7 +176,9 @@
         "hunter": "erst einen anderen Jäger als Ziel markieren.",
         "npc": "erst einen Gegner als Ziel markieren.",
         "mob": "erst die Bandengegner als Ziel markieren."
-      }
+      },
+      "passive": "Passive Boni deiner Ausbaueffekte (bitte im Bogen eintragen):",
+      "sheet": "Bogen"
     }
   }
 }

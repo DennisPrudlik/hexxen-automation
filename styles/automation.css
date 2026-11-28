@@ -31,6 +31,7 @@
 /* action panel */
 .hxa-actions .hxa-actions-body { padding: 0.5rem 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
 .hxa-actions .hxa-action { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.5rem; align-items: center; }
-.hxa-actions .hxa-action button { text-align: left; height: auto; min-height: 2rem; padding: 0.3rem 0.6rem; white-space: normal; line-height: 1.25; }
+.hxa-actions .window-content { max-height: 80vh; overflow-y: auto; }
+.hxa-actions .hxa-action button { justify-content: flex-start; text-align: left; height: auto; min-height: 2rem; padding: 0.3rem 0.6rem; white-space: normal; line-height: 1.25; }
 .hxa-actions .hxa-action input[type="number"] { width: 3.5rem; text-align: center; }
 .hxa-actions .hxa-action > .hxa-dim { grid-column: 1 / -1; font-size: 0.85em; }

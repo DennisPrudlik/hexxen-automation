@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0
+Second batch of hunter powers from the core rules, about 55 more.
+
+- Action panel on hunter sheets (lightning bolt in the header): actions and free actions of the hunter's powers with
+  their cost, including actions with a roll. Players use it themselves; the GM's client applies the effect.
+- Lasting effects until the end of the fight: Heilige Auren, Markierung, Fecht-Etikette, Gotteskraft,
+  Panzerschmetterer, Guerillakampf. They are cleared when the fight is deleted and numbers they changed are put back.
+- Result cards offer buttons to the attacking hunter and to hunters standing by (Lücke in der Panzerung, Märtyrer,
+  Passgenauer Treffer, …).
+- Mob-clearing powers (Aufbegehren, Feuerregen, Gift versprühen, Tod der Ungerechten, Schneller Tod, Überlegene
+  Fechtkunst, Tödliche Substanzen) work on the targeted mobs and respect Bandenwiderstand and Schildwache.
+- Undo and re-resolution work by difference: what happened to the target in between is kept.
+- The panel adds up the passive bonuses of upgrade effects for checking against the sheet.
+- Fixed: powers that add influence levels to enemies failed since 0.2.0 (Flammenschlag and others).
+
 ## 0.3.0
 Enemy traits and action powers of the core rules (Buch der Regeln 2).
 

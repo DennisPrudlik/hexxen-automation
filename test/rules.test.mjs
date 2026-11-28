@@ -274,3 +274,10 @@ test('traits: ethereal body, dice regeneration, old-style notes', () => {
   assert.deepEqual(notes.traits.map((tr) => tr.name), ['Teufelsterror', 'Explosiv']);
   assert.deepEqual(notes.powers.map((p) => p.name), ['Blutmagie']);
 });
+
+test('passive bonuses of upgrade effects are added up', async () => {
+  const {passiveBonuses} = await import('../scripts/powers/passive.mjs');
+  const p = passiveBonuses(new Set(['Resistenz des Jägers', 'Resistenz des Soldaten II', 'Schnelligkeit des Jägers', 'Fechtkunde I', 'Fechtkunde II', 'Bibelkunde I', 'Seelsorger', 'Duellant']));
+  assert.deepEqual([p.lep, p.ini, p.coups, p.ideen, p.either], [4, 1, 2, 1, 0]);
+  assert.deepEqual(p.skills, ['Redekunst']);
+});
