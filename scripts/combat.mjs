@@ -4,7 +4,7 @@ import {ini0Damage, damageHunter, damageNpc, healNpc, reduceNpcInfluences, evalH
 import {isHunter, isNpc, isMob, influenceLevels, npcProfile, npcMaxLep, setInfluence, markDefeated, actorLabel} from './actor-io.mjs';
 import {bloodDice, elixirDice} from './dice.mjs';
 import {afterDefeat} from './defeat.mjs';
-import {clearEffects} from './effects.mjs';
+import {clearEffects, hasEffect} from './effects.mjs';
 import {callTrigger} from './scripting.mjs';
 import {noteCard} from './chat.mjs';
 
@@ -134,6 +134,8 @@ export async function processIni0(combat, round = combat.round) {
           await actor.update({'system.hex': num(actor.system.hex) + gain});
           lines.push(`<div class="hxa-line hxa-gm"><i class="fas fa-hat-wizard"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.hex', {value: gain, total: num(actor.system.hex)})}</div>`);
         }
+      } else if (trait.type === 'regeneration' && hasEffect(actor, '§Silberkugel')) {
+        lines.push(`<div class="hxa-line hxa-gm hxa-note"><i class="fas fa-heart-crack"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.noRegeneration')}</div>`);
       } else if (trait.type === 'regeneration' && trait.ini0 && trait.conditional) {
         lines.push(`<div class="hxa-line hxa-gm hxa-note"><i class="fas fa-heart-pulse"></i> <strong>${esc(actorLabel(actor))}</strong>: ${esc(trait.text)}</div>`);
       } else if (trait.type === 'regeneration' && trait.ini0) {

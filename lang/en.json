@@ -75,7 +75,8 @@
       "hex": "+{value} Hex (now {total})",
       "regeneration": "regenerates {value} LP",
       "nothing": "Nothing happens.",
-      "reduceHint": "Free reduction roll: each hunter may reduce one influence."
+      "reduceHint": "Free reduction roll: each hunter may reduce one influence.",
+      "noRegeneration": "Regeneration is suspended (silver bullet)."
     },
     "combat": {
       "hexTitle": "Hex at the start of the fight",

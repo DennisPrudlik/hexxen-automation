@@ -11,10 +11,10 @@ const INI = ['Schnelligkeit des Jägers', 'Schnelligkeit des Duellanten I', 'Sch
   'Schnelligkeit des Schattenkämpfers II', 'Schnelligkeit der Wildnis', 'Schnelligkeit des Grenadiers'];
 const IDEAS = ['Armbrustkunde I', 'Armbrustkunde II', 'Elixierkunde I', 'Elixierkunde II', 'Kriegskunde I', 'Schmähungen I', 'Schmähungen II',
   'Musketenkunde I', 'Musketenkunde II', 'Pistolenkunde I', 'Pistolenkunde II', 'Bibelkunde I', 'Bibelkunde II', 'Rüstkunde I', 'Rüstkunde II',
-  'Geschosskunde I', 'Geschosskunde II'];
+  'Geschosskunde I', 'Geschosskunde II', 'Taktikkunde I', 'Taktikkunde II', 'Munitionskunde I', 'Munitionskunde II'];
 const COUPS = ['Fechtkunde I', 'Fechtkunde II', 'Giftkunde I', 'Giftkunde II', 'Hammerkunde I', 'Hammerkunde II', 'Wappnungskunde', 'Schwertkunde I',
   'Schwertkunde II', 'Schildkunde I', 'Schildkunde II', 'Stangenkunde I', 'Stangenkunde II', 'Schattenkunde I', 'Schattenkunde II', 'Wildniskunde I',
-  'Wildniskunde II'];
+  'Wildniskunde II', 'Kombinationskunde I', 'Kombinationskunde II', 'Rosskunde I', 'Rosskunde II', 'Reiterkunde I', 'Reiterkunde II'];
 const EITHER = ['Unikatkunde I', 'Unikatkunde II'];
 const SKILLS = {
   'Grundwissen der Alchemie': 'Mystisches Wissen', Fingerspitzengefühl: 'Fingerfertigkeit', Hammerschmied: 'Muskelspiel', Seelsorger: 'Redekunst',

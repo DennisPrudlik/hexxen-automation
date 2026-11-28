@@ -18,6 +18,7 @@ import {registerCorePowers} from './powers/core.mjs';
 import {registerNpcCorePowers} from './powers/npc-core.mjs';
 import {registerCorePowers2} from './powers/core2.mjs';
 import {registerCoreGear} from './powers/gear-core.mjs';
+import {registerFibel} from './powers/fibel.mjs';
 import {openActionPanel, listActions, registerActionHooks} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -202,6 +203,7 @@ async function gainResource(actor, key, amount, {overMax = false} = {}) {
   let max = 5;
   if (key === 'coups') max = num(actor.maxCoupsTotal) || 5;
   else if (key === 'ideen') max = num(actor.maxIdeasTotal) || 5;
+  else if (key === 'quintessenz' && hasPower(actor, 'Robe des Zauberers')) max = 7;
   const to = overMax ? current + num(amount) : Math.max(current, Math.min(max, current + num(amount)));
   if (to !== current) await actor.update({[`system.resources.${key}`]: to});
   return to - current;
@@ -273,6 +275,7 @@ export async function onReady() {
   registerNpcCorePowers(game.modules.get(MODULE_ID).api);
   registerCorePowers2(game.modules.get(MODULE_ID).api);
   registerCoreGear(game.modules.get(MODULE_ID).api);
+  registerFibel(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

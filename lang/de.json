@@ -75,7 +75,8 @@
       "hex": "+{value} Hex (jetzt {total})",
       "regeneration": "regeneriert {value} Lep",
       "nothing": "Nichts passiert.",
-      "reduceHint": "Freie Reduzierungsprobe: Jeder Jäger darf einen Einfluss abbauen."
+      "reduceHint": "Freie Reduzierungsprobe: Jeder Jäger darf einen Einfluss abbauen.",
+      "noRegeneration": "Regeneration ist aufgehoben (Silberkugel)."
     },
     "combat": {
       "hexTitle": "Hex zu Kampfbeginn",

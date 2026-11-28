@@ -25,7 +25,11 @@ export async function removeEffect(actor, name) {
   else await actor.unsetFlag(MODULE_ID, 'effects');
 }
 
-async function restore(actor, {path, delta}) {
+async function restore(actor, {path, delta, value}) {
+  if (value !== undefined) {
+    await actor.update({[path]: value});
+    return;
+  }
   const current = Number(foundry.utils.getProperty(actor, path)) || 0;
   await actor.update({[path]: current + (Number(delta) || 0)});
 }
@@ -43,6 +47,13 @@ export function combatEffects() {
   const combat = game.combat;
   if (!combat) return [];
   return (combat.getFlag(MODULE_ID, 'effects') ?? []).filter((e) => e.round === undefined || e.round === null || e.round === combat.round);
+}
+
+/** Rewrite the whole list of group effects: `change(list)` returns the new one. */
+export async function updateCombatEffects(change) {
+  const combat = game.combat;
+  if (!combat) return;
+  await combat.setFlag(MODULE_ID, 'effects', change([...(combat.getFlag(MODULE_ID, 'effects') ?? [])]));
 }
 
 export async function addCombatEffect(data) {

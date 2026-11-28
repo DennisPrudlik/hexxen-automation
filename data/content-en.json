@@ -1620,6 +1620,459 @@
   },
   "Talent Elixier": {
    "name": "Talent Elixir"
+  },
+  "Garde-Offizier": {
+   "name": "Guard Officer"
+  },
+  "Kürassier": {
+   "name": "Cuirassier"
+  },
+  "Husar": {
+   "name": "Hussar"
+  },
+  "Mystiker": {
+   "name": "Mystic"
+  },
+  "Elitegrenadier": {
+   "name": "Elite Grenadier"
+  },
+  "Hand Gottes": {
+   "name": "Hand of God"
+  },
+  "Komtur": {
+   "name": "Commander"
+  },
+  "Monsterjäger": {
+   "name": "Monster Hunter"
+  },
+  "Waffenerfinder": {
+   "name": "Weapon Inventor"
+  },
+  "Reiter": {
+   "name": "Rider"
+  },
+  "Gefechtsplanung": {
+   "name": "Battle Planning"
+  },
+  "Kampfschauplatz studieren": {
+   "name": "Study the Battlefield"
+  },
+  "Offensivgefecht": {
+   "name": "Offensive Engagement"
+  },
+  "Feuergefecht": {
+   "name": "Firefight"
+  },
+  "Defensivgefecht": {
+   "name": "Defensive Engagement"
+  },
+  "Flankengefecht": {
+   "name": "Flanking Engagement"
+  },
+  "Deckungsgefecht": {
+   "name": "Covering Engagement"
+  },
+  "Taktikkunde I": {
+   "name": "Tactics Lore I"
+  },
+  "Ablösungsgefecht": {
+   "name": "Relief Engagement"
+  },
+  "Taktikkunde II": {
+   "name": "Tactics Lore II"
+  },
+  "Komplexe Planung": {
+   "name": "Complex Planning"
+  },
+  "Kombinationskampf": {
+   "name": "Combined Fighting"
+  },
+  "Terrain ausnutzen": {
+   "name": "Use the Terrain"
+  },
+  "Pferdepfleger": {
+   "name": "Horse Groom"
+  },
+  "Das letzte Opfer": {
+   "name": "The Last Sacrifice"
+  },
+  "Pferdetöter": {
+   "name": "Horse Slayer"
+  },
+  "Umkreisen": {
+   "name": "Circling"
+  },
+  "Berittener Späher": {
+   "name": "Mounted Scout"
+  },
+  "Schutz der Bewegung": {
+   "name": "Protection of Movement"
+  },
+  "Das fünfte Element": {
+   "name": "The Fifth Element"
+  },
+  "Spirituelle Mystik": {
+   "name": "Spiritual Mysticism"
+  },
+  "Zauberentladung": {
+   "name": "Spell Discharge"
+  },
+  "Mystische Tradition": {
+   "name": "Mystic Tradition"
+  },
+  "Grundlegendes Zauberwissen": {
+   "name": "Basic Spell Lore"
+  },
+  "Initiation": {
+   "name": "Initiation"
+  },
+  "Mystische Untersuchung": {
+   "name": "Mystic Examination"
+  },
+  "Fortgeschrittenes Zauberwissen": {
+   "name": "Advanced Spell Lore"
+  },
+  "Adept der Mystik": {
+   "name": "Adept of Mysticism"
+  },
+  "Mystischer Experte": {
+   "name": "Mystic Expert"
+  },
+  "Mystisches Studium": {
+   "name": "Mystic Study"
+  },
+  "Kraft aus Zauberei": {
+   "name": "Strength from Sorcery"
+  },
+  "Magister der Mystik": {
+   "name": "Magister of Mysticism"
+  },
+  "Variabler Zauberkundiger": {
+   "name": "Versatile Spellcaster"
+  },
+  "Beherrscher der Quintessenz": {
+   "name": "Master of the Quintessence"
+  },
+  "Zaubergesten": {
+   "name": "Spell Gestures"
+  },
+  "Selbstheilung": {
+   "name": "Self-Healing"
+  },
+  "Zauberformeln": {
+   "name": "Spell Formulas"
+  },
+  "Magischer Funken": {
+   "name": "Magic Spark"
+  },
+  "Meditation": {
+   "name": "Meditation"
+  },
+  "Essenzbeutel": {
+   "name": "Essence Pouch"
+  },
+  "Kraft des Blutes": {
+   "name": "Power of the Blood"
+  },
+  "Druckwelle": {
+   "name": "Shock Wave"
+  },
+  "Kraftübertragung": {
+   "name": "Power Transfer"
+  },
+  "Zauberschild": {
+   "name": "Spell Shield"
+  },
+  "Schussvorbereitung": {
+   "name": "Shot Preparation"
+  },
+  "Erfahrener Grenadier": {
+   "name": "Seasoned Grenadier"
+  },
+  "Alchemistischer Täuschkörper": {
+   "name": "Alchemical Decoy"
+  },
+  "Ermordung der Frevler": {
+   "name": "Slaying of the Wicked"
+  },
+  "Göttliche Schwächung": {
+   "name": "Divine Weakening"
+  },
+  "Läuterung der Seele": {
+   "name": "Purification of the Soul"
+  },
+  "Fels in der Brandung": {
+   "name": "Rock in the Surf"
+  },
+  "Speerspitze": {
+   "name": "Spearhead"
+  },
+  "Segen der Verzweiflung": {
+   "name": "Blessing of Despair"
+  },
+  "Bestienmunition": {
+   "name": "Beast Ammunition"
+  },
+  "Munitionsexperte": {
+   "name": "Ammunition Expert"
+  },
+  "Okkulte Munition": {
+   "name": "Occult Ammunition"
+  },
+  "Heilige Munition": {
+   "name": "Holy Ammunition"
+  },
+  "Zielsicheres Auge": {
+   "name": "Unerring Eye"
+  },
+  "Arkane Munition": {
+   "name": "Arcane Ammunition"
+  },
+  "Munitionskunde I": {
+   "name": "Ammunition Lore I"
+  },
+  "Fortschrittliche Munition": {
+   "name": "Advanced Ammunition"
+  },
+  "Munitionskunde II": {
+   "name": "Ammunition Lore II"
+  },
+  "Improvisiertes Geschoss": {
+   "name": "Improvised Projectile"
+  },
+  "Splittergeschoss": {
+   "name": "Fragmenting Round"
+  },
+  "Kopfgeld": {
+   "name": "Bounty"
+  },
+  "Gezieltes Nachfragen": {
+   "name": "Pointed Questions"
+  },
+  "Erfinderischer Geist": {
+   "name": "Inventive Mind"
+  },
+  "Kombinationswaffen produzieren": {
+   "name": "Build Combination Weapons"
+  },
+  "Inventor": {
+   "name": "Inventor"
+  },
+  "Schaftbearbeitung": {
+   "name": "Shaft Work"
+  },
+  "Klingenbearbeitung": {
+   "name": "Blade Work"
+  },
+  "Schlossbearbeitung": {
+   "name": "Lock Work"
+  },
+  "Kombinationskunde I": {
+   "name": "Combination Lore I"
+  },
+  "Experimentelle Bearbeitung": {
+   "name": "Experimental Work"
+  },
+  "Waffenwissen": {
+   "name": "Weapon Knowledge"
+  },
+  "Kunsthandwerker": {
+   "name": "Artisan"
+  },
+  "Kombinationskunde II": {
+   "name": "Combination Lore II"
+  },
+  "Anleitung des Erfinders": {
+   "name": "Inventor's Guidance"
+  },
+  "Improvisierte Verbindung": {
+   "name": "Improvised Joining"
+  },
+  "Fest im Sattel": {
+   "name": "Firm in the Saddle"
+  },
+  "Niederreiten": {
+   "name": "Ride Down"
+  },
+  "Kutschenlenker": {
+   "name": "Coach Driver"
+  },
+  "Schwere Kavallerie": {
+   "name": "Heavy Cavalry"
+  },
+  "Pferdeharnisch": {
+   "name": "Horse Armour"
+  },
+  "Donnerndes Niedertrampeln": {
+   "name": "Thundering Trample"
+  },
+  "Ansturm": {
+   "name": "Charge"
+  },
+  "Flankieren": {
+   "name": "Flank"
+  },
+  "Rosskunde I": {
+   "name": "Steed Lore I"
+  },
+  "Schlachterprobt": {
+   "name": "Battle-Hardened"
+  },
+  "Lanzenschlag": {
+   "name": "Lance Strike"
+  },
+  "Rosskunde II": {
+   "name": "Steed Lore II"
+  },
+  "Pferd lenken": {
+   "name": "Direct the Horse"
+  },
+  "Aufbäumen": {
+   "name": "Rear Up"
+  },
+  "Leichte Kavallerie": {
+   "name": "Light Cavalry"
+  },
+  "Sattelsprung": {
+   "name": "Saddle Leap"
+  },
+  "Ruhiger Gang": {
+   "name": "Steady Gait"
+  },
+  "Ausschlagen": {
+   "name": "Kick Out"
+  },
+  "Sicherer Absprung": {
+   "name": "Safe Dismount"
+  },
+  "Reiterkunde I": {
+   "name": "Rider Lore I"
+  },
+  "Überspringen": {
+   "name": "Leap Over"
+  },
+  "Beiseitedrängen": {
+   "name": "Shoulder Aside"
+  },
+  "Reiterkunde II": {
+   "name": "Rider Lore II"
+  },
+  "Ablenken": {
+   "name": "Distract"
+  },
+  "Sattelmeister": {
+   "name": "Saddle Master"
+  },
+  "Beritten": {
+   "name": "Mounted"
+  },
+  "Vorbereitet": {
+   "name": "Prepared"
+  },
+  "Silberkugel": {
+   "name": "Silver Bullet"
+  },
+  "Geweihte Kugel": {
+   "name": "Consecrated Bullet"
+  },
+  "Teufelsbolzen": {
+   "name": "Devil's Bolt"
+  },
+  "Feenbolzen": {
+   "name": "Fairy Bolt"
+  },
+  "Erlöserbolzen": {
+   "name": "Redeemer's Bolt"
+  },
+  "Schmerzbolzen": {
+   "name": "Pain Bolt"
+  },
+  "Fluchkugel": {
+   "name": "Curse Bullet"
+  },
+  "Explosionskugel": {
+   "name": "Exploding Bullet"
+  },
+  "Vierläufiger Streitkolben": {
+   "name": "Four-Barrelled Mace"
+  },
+  "Pistolenschild": {
+   "name": "Pistol Shield"
+  },
+  "Pistole mit Klappbajonett": {
+   "name": "Pistol with Folding Bayonet"
+  },
+  "Armbrust mit Pistole": {
+   "name": "Crossbow with Pistol"
+  },
+  "Schwertschild": {
+   "name": "Sword Shield"
+  },
+  "Degenbrecher": {
+   "name": "Sword Breaker"
+  },
+  "Rapier mit Miniaturpistole": {
+   "name": "Rapier with Miniature Pistol"
+  },
+  "Linkhanddolch mit Springklingen": {
+   "name": "Main-Gauche with Spring Blades"
+  },
+  "Keulenschild": {
+   "name": "Club Shield"
+  },
+  "Waidmesser mit Pistole": {
+   "name": "Hunting Knife with Pistol"
+  },
+  "Mehrzweck-Streithammer": {
+   "name": "Multi-Purpose War Hammer"
+  },
+  "Gewehr mit Klappbajonett": {
+   "name": "Gun with Folding Bayonet"
+  },
+  "Schwert mit Miniaturpistolen": {
+   "name": "Sword with Miniature Pistols"
+  },
+  "Axtpistole": {
+   "name": "Axe Pistol"
+  },
+  "Doppelläufige Pistole mit Stoßklinge": {
+   "name": "Double-Barrelled Pistol with Thrusting Blade"
+  },
+  "Partisane mit Schussvorrichtung": {
+   "name": "Partisan with Firing Mechanism"
+  },
+  "Stockpistole": {
+   "name": "Cane Pistol"
+  },
+  "Streitkolben mit Pfeffergefäß": {
+   "name": "Mace with Pepper Capsule"
+  },
+  "Zwillingsrapier": {
+   "name": "Twin Rapier"
+  },
+  "Reiterhammer mit versenkbarer Klinge": {
+   "name": "Horseman's Hammer with Retractable Blade"
+  },
+  "Menschenfänger": {
+   "name": "Man Catcher"
+  },
+  "Säbel mit Pistole": {
+   "name": "Sabre with Pistol"
+  },
+  "Klingenschild": {
+   "name": "Blade Shield"
+  },
+  "Rapier mit Pariervorrichtung": {
+   "name": "Rapier with Parrying Guard"
+  },
+  "Robe des Zauberers": {
+   "name": "Sorcerer's Robe"
+  },
+  "Reiterkleidung": {
+   "name": "Riding Clothes"
+  },
+  "Abrichten": {
+   "name": "Animal Training"
   }
  }
 }

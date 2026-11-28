@@ -275,8 +275,9 @@ export function registerCoreGear(api) {
       ? {cost: combat?.started ? {ap: 2} : {}, needs: 'mob', hint: `${L('no roll: twice a blood die of mob levels among the targets leave the fight', 'keine Probe: doppelter Blutwürfel Bandenstufen unter den Zielen scheiden aus')} (${left(actor, item)}×)`} : null),
     async act({actor, targets, notes}) {
       if (!(await api.consume(actor, 'Explosivgranate'))) return;
-      let budget = (await api.bloodDice(1)) * 2;
-      notes.push(`${L('Blood die doubled', 'Blutwürfel verdoppelt')}: ${budget}`);
+      const elixir = api.hasPower(actor, 'Erfahrener Grenadier');
+      let budget = (elixir ? await api.elixirDice(1) : await api.bloodDice(1)) * 2;
+      notes.push(`${elixir ? L('Elixir die doubled', 'Elixierwürfel verdoppelt') : L('Blood die doubled', 'Blutwürfel verdoppelt')}: ${budget}`);
       const done = [];
       for (const mob of targets.filter((m) => isMob(m) && !m.statuses?.has('dead'))) {
         if (mobLevel(mob) > budget) continue;

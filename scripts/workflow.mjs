@@ -260,9 +260,11 @@ function enrichHunterRoll(ctx, actor, roll, skill) {
     ctx, roll, skill, skillName: skill?.name ?? '', esprit: ctx.esprit, dialog: ctx.dialog, chosen: ctx.dialog.options,
     /** every esprit star counts as a success (esprit powers) */
     useEsprit: (label) => {
-      if (ctx.espritUsed || ctx.esprit < 1 || full <= ctx.successes) return false;
-      ctx.notes.push(`${displayName(label)}: ${ctx.esprit} esprit, +${full - ctx.successes}`);
-      ctx.successes = full;
+      // stars a power added on top of the rolled ones (doubling) count one success each
+      const total = full + Math.max(0, Math.trunc(Number(ctx.extra?.espritBonus) || 0));
+      if (ctx.espritUsed || ctx.esprit < 1 || total <= ctx.successes) return false;
+      ctx.notes.push(`${displayName(label)}: ${ctx.esprit} esprit, +${total - ctx.successes}`);
+      ctx.successes = total;
       ctx.espritUsed = true;
       return true;
     }
@@ -598,7 +600,7 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
     total: result.total ?? 0, lepLost: result.target?.lepLost ?? 0, bufferLost: result.target?.bufferLost ?? 0,
     influences: Object.fromEntries(Object.entries(result.influences ?? {}).map(([k, v]) => [k, v.gained])),
     hit: result.hit, net: result.net, attack: result.attackSuccesses, defense: result.defenseSuccesses,
-    ranged: ctx.ranged ?? null, opposed: ctx.kind === 'opposed', defended: !!defenseName,
+    ranged: ctx.ranged ?? null, opposed: ctx.kind === 'opposed', defended: !!defenseName, defenseName: defenseName ?? null,
     damageType: ctx.kind === 'opposed' ? (result.damageType ?? 'pain') : (ctx.damageType ?? 'normal'),
     defeated: defeated && !fizzled,
     attackerUuid: attacker?.uuid ?? null, targetUuid: targetActor.uuid, attackerIsMob: isMob(attacker)

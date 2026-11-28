@@ -3,6 +3,7 @@
  *
  *   beforeDefeat   a power may prevent the defeat (shield guard, mob resistance): call args.prevent(reason)
  *   defeated       the enemy is down: explosions, hordes moving up, creatures that rise from the body …
+ *   enemyDefeated  the same moment, for the powers of whoever brought the enemy down
  *
  * Both run on the active GM's client. `byDamage` tells whether life points ran out (true) or a hunter power took
  * the enemy out of the fight without dealing damage (false).
@@ -29,6 +30,8 @@ export async function afterDefeat(actor, info = {}) {
   const own = !info.notes;
   const notes = info.notes ?? [];
   await callTrigger('defeated', [{actor, side: 'self'}], {byDamage: true, ...info, targetActor: actor, notes});
+  // powers of the one who brought the enemy down
+  if (info.attackerActor) await callTrigger('enemyDefeated', [{actor: info.attackerActor, side: 'attacker'}], {byDamage: true, ...info, targetActor: actor, notes});
   if (own && notes.length) {
     await noteCard(`<header><i class="fas fa-skull"></i> ${esc(actorLabel(actor))}</header>${notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}`, {gmOnly: true});
   }
