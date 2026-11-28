@@ -274,6 +274,30 @@ The book has no hunter powers; this is the demons' side.
   do), Beritten, Stationär and Langsam (bonds and movement), addiction points, soul-light expeditions and their
   income, the 10-CP limit under a Seelenlichtfänger.
 
+**Jäger der Britischen Inseln**
+
+- Feenzauberer: Albenblut (2 pain damage for 1 Quintessence), Quintessenz-Entladung as a ranged attack from the
+  action panel, Albenzauberei (Illusionsgeräusche, Bedrohliche Illusion and Waffenbann as buttons on the result
+  card, Elementarmeister lends an enemy a vulnerability for the next attack against it), Albentiere.
+- Keim des Lebens: the nature markers lie out for the whole group. They come in by themselves (start of the fight,
+  the first mob to fall in a round, a leader losing 10 LP to one attack, a hunter dropping below 0, the first
+  Quintessence you spend in a round). Every hunter's panel offers Ernte des Schutzes and Frucht der Sporen while
+  enough markers lie out.
+- Albentiere are counted on the caster. "Send all, the risky way" takes out the targeted mobs up to the animals'
+  levels and blocks further summoning. The Druide's effects (Rasender Stier and its two siblings, Schutz der Tiere)
+  appear in the panel right after the animals were sent; Zorn des Bären is its own way of sending them.
+- Druide (Eins mit der Natur, Heilige Druidenwut), Hexenkommissar (Schmerzhaftes Austreiben after a
+  Teufelsaustreibung, Eifer der Republik), Artusritter (Ritterliche Tugend, Verteidiger des Reiches caps three
+  influences at 4, Ritterlicher Schildschlag), Albanitschürfer (Albanitwaffen and the four Albanit-Unikate),
+  Highwayman, Geisterspürer (Geistervertreibung, Geisterbann, the four ghost devices), Feenkrieger (Blutkrieger,
+  Magischer Schutz, Magische Waffe).
+- The Unikate are items on the sheet under the book's names ("Albanit-Kürass", "Geisterbrille", "Elektrumnetz" …).
+- By hand: how many mobs the safe use of mob friends removes and whether the animals survive (core rule), EH and
+  MH boxes, bonds (Zuschlagen und verschwinden, An deine Seite rufen), Feenglanz, the mob friends of Rächer der
+  Armen, Autorität des Kommissars and the Albanit-Zügel after they are won.
+- The Heroen power Albenblut from Mare Monstrum has the same name: a hunter with Feenzauberer powers gets this
+  book's version.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -339,7 +363,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger der Britischen Inseln (`britische-inseln.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

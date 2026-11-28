@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0
+Jäger der Britischen Inseln.
+
+- The role Feenzauberer (nature markers, Albenzauberei, Albentiere) and the professions Druide, Hexenkommissar,
+  Artusritter, Albanitschürfer, Highwayman, Geisterspürer and Feenkrieger: about 70 powers, effects and Unikate.
+- Powers from other books that collect CP (here Alchemie des Feenbluts and Albanitwaffen) get the "make CP" action.
+- For script authors: the effect `§Anfällig` with a `text` makes a creature vulnerable for one attack, and every
+  attack context carries `ctx.extra.id`, which stays the same when a result is worked out again.
+- English names for the book (names only).
+
 ## 0.13.0
 Geheimnisse der Sorbonnik.
 
