@@ -333,10 +333,10 @@ export function registerGeheimnisseSorbonnik(api) {
   /* ------------------------------------------------------------------ */
 
   // the GM switches them on from a card; the card comes up at the start of a fight when a creature names one.
-  // Other packs add theirs with api.gear.environment(name, {value, note}).
+  // Other packs add theirs with api.gear.environment(name, {value, note, start}).
   const ENV = {};
-  const environment = (envName, {value = 0, note}) => {
-    ENV[envName] = {value, note};
+  const environment = (envName, {value = 0, note, start = null}) => {
+    ENV[envName] = {value, note, start};
   };
   G.environment = environment;
   environment('Seelenlichtfänger', {note: () => L('Seelenlichtfänger: every use of CP costs 1 more (taken automatically) and a hunter can use at most 10 CP. The hunters can destroy it from their action panel.', 'Seelenlichtfänger: jede Kp-Anwendung kostet 1 mehr (wird automatisch abgezogen), und ein Jäger kann höchstens 10 Kp nutzen. Die Jäger können ihn über ihr Aktionsfenster zerstören.')});
@@ -351,6 +351,8 @@ export function registerGeheimnisseSorbonnik(api) {
         const value = typeof ENV[id].value === 'function' ? await ENV[id].value() : ENV[id].value;
         await E.addCombatEffect({name: `§${id}`, value, progress: 0});
         notes.push(ENV[id].note(value));
+        // what the effect does the moment it begins
+        if (ENV[id].start) await ENV[id].start(value, notes);
       },
       async combatStart({actor, item, combat}) {
         const text = textOf(item);

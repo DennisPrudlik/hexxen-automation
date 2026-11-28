@@ -339,17 +339,21 @@ export function registerGeheimnisseBritischeInseln(api) {
   /*  Environment effects                                                 */
   /* ------------------------------------------------------------------ */
 
-  if (G.environment) {
-    G.environment('Inferno', {value: 5, note: (value) => L(`Inferno, level ${value}: at the start of every round each hunter takes that many levels of outer damage; the level drops by 1 at each Ini 0. It cannot be put out. (Roll an elixir die and change the marker by hand if the fire is smaller.)`, `Inferno, Stufe ${value}: zu Beginn jeder Runde erleidet jeder Jäger so viele äußere Schadensstufen; die Stufe sinkt in jeder Ini 0 um 1. Es lässt sich nicht löschen. (Bei einem kleineren Brand einen Elixierwürfel werfen und die Stufe von Hand anpassen.)`)});
-    G.environment('Tunnelkampf', {note: () => L('Tunnelkampf: at most two creatures can be bound to one another; no insidious attacks unless a hunter power triggers one.', 'Tunnelkampf: höchstens zwei Wesen können aneinander gebunden sein; keine heimtückischen Attacken, außer eine Jägerkraft löst sie aus.')});
-    G.environment('Zusammenschluss', {note: () => L('Zusammenschluss: at each Ini 0, as often as there are hunters, three ravens become one Mighty Raven; from round 2 three Mighty Ravens a Raven Knight; from round 3 three Raven Knights a Raven Knight Prince.', 'Zusammenschluss: in jeder Ini 0, so oft wie Jäger anwesend sind, werden drei Raben zu einem Mächtigen Raben; ab Runde 2 drei Mächtige Raben zu einem Rabenritter; ab Runde 3 drei Rabenritter zu einem Rabenritter-Fürsten.')});
-  }
-
   const burn = async ({actor, notes}) => {
     const level = num(groupEffect('§Inferno')?.value);
     if (level < 1 || !A.isHunter(actor)) return;
     notes.push(`${name('Inferno')} (${level}): ${label(actor)} ${influence('outerDamage')} ${await api.addInfluence(actor, 'outerDamage', level)}`);
   };
+  if (G.environment) {
+    G.environment('Inferno', {value: 5,
+      note: (value) => L(`Inferno, level ${value}: now and at the start of every round each hunter takes that many levels of outer damage; the level drops by 1 at each Ini 0. It cannot be put out. (For a smaller fire roll an elixir die and tell the players the level.)`, `Inferno, Stufe ${value}: jetzt und zu Beginn jeder Runde erleidet jeder Jäger so viele äußere Schadensstufen; die Stufe sinkt in jeder Ini 0 um 1. Es lässt sich nicht löschen. (Bei einem kleineren Brand einen Elixierwürfel werfen und den Spielern die Stufe nennen.)`),
+      start: async (value, notes) => {
+        for (const hunter of api.combatants().hunters) await burn({actor: hunter, notes});
+      }});
+    G.environment('Tunnelkampf', {note: () => L('Tunnelkampf: at most two creatures can be bound to one another; no insidious attacks unless a hunter power triggers one.', 'Tunnelkampf: höchstens zwei Wesen können aneinander gebunden sein; keine heimtückischen Attacken, außer eine Jägerkraft löst sie aus.')});
+    G.environment('Zusammenschluss', {note: () => L('Zusammenschluss: at each Ini 0, as often as there are hunters, three ravens become one Mighty Raven; from round 2 three Mighty Ravens a Raven Knight; from round 3 three Raven Knights a Raven Knight Prince.', 'Zusammenschluss: in jeder Ini 0, so oft wie Jäger anwesend sind, werden drei Raben zu einem Mächtigen Raben; ab Runde 2 drei Mächtige Raben zu einem Rabenritter; ab Runde 3 drei Rabenritter zu einem Rabenritter-Fürsten.')});
+  }
+
   P('§Inferno', {
     roundStart: burn,
     async ini0({actor, notes}) {
