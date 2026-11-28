@@ -13,7 +13,7 @@ Second batch of hunter powers from the core rules, about 55 more.
   Fechtkunst, Tödliche Substanzen) work on the targeted mobs and respect Bandenwiderstand and Schildwache.
 - Undo and re-resolution work by difference: what happened to the target in between is kept.
 - The panel adds up the passive bonuses of upgrade effects for checking against the sheet.
-- Fixed: powers that add influence levels to enemies failed since 0.2.0 (Flammenschlag and others).
+- Fixed: `api.addInfluence` failed on enemies.
 
 ## 0.3.0
 Enemy traits and action powers of the core rules (Buch der Regeln 2).
