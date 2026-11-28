@@ -122,7 +122,8 @@ export function registerGeheimnisseSorbonnik(api) {
       }
       await setCharge(actor, charges(actor), 0);
       const up = traitOf(actor, 'Aufladung');
-      const gain = (up ? firstNumber(up.text, 1) : 0) + (groupEffect('§Sorbonnik-Werkstatt') ? 1 : 0);
+      // "Ini 0: +1 Ladung, bis max. 5": the number after the plus sign
+      const gain = (up ? Number(String(up.text).match(/\+\s*(\d+)/)?.[1] ?? 1) : 0) + (groupEffect('§Sorbonnik-Werkstatt') ? 1 : 0);
       if (gain > 0) await addCharge(actor, gain);
       const over = unlimited(actor) ? charges(actor) - 5 : 0;
       if (over > 0) {
@@ -300,7 +301,8 @@ export function registerGeheimnisseSorbonnik(api) {
       if (isNpc(actor) && !groupEffect('§Sabotage')) await E.addCombatEffect({name: '§Sabotage'});
     }
   });
-  const meleeSkills = (actor) => [...(actor.items ?? [])].filter((i) => i.type === 'skill' && MELEE.includes(i.name) && num(i.system?.value) > 0);
+  // the roll is Handwerken, so the weapon skill's own rating does not matter: every melee weapon is offered
+  const meleeSkills = (actor) => [...(actor.items ?? [])].filter((i) => i.type === 'skill' && MELEE.includes(i.name));
   P('§Sabotage', {
     actions: ({actor, combat}) => (fight(combat) && api.combatants().npcs.some((n) => hasTrait(n, 'Sabotierbar')) ? meleeSkills(actor).map((skill) => ({
       id: skill.name, label: `${L('sabotage with', 'Sabotage mit')} ${name(skill.name)}`, cost: {ap: num(skill.system?.ap)}, roll: 'Handwerken', needs: 'npc',
@@ -440,7 +442,8 @@ export function registerGeheimnisseSorbonnik(api) {
       await effect(who, notes);
       const doses = E.effectValue(who, `§Dosen ${item}`);
       await E.addEffect(who, `§Dosen ${item}`, {value: doses + 1, keep: true});
-      notes.push(`${label(who)}: ${L(`roll Geistesstärke at −${doses} (doses taken before). On a failure: addicted (Sucht).`, `Probe auf Geistesstärke mit −${doses} (bisher eingenommene Dosen). Bei Misserfolg: Sucht.`)}`);
+      const malus = doses > 0 ? L(` at −${doses} (doses taken before)`, ` mit −${doses} (bisher eingenommene Dosen)`) : '';
+      notes.push(`${label(who)}: ${L(`roll Geistesstärke${malus}. On a failure: addicted (Sucht).`, `Probe auf Geistesstärke${malus}. Bei Misserfolg: Sucht.`)}`);
     }
   });
   drug('Faust-Laudanum', L('all levels of inner and outer damage go, 1 buffer LP for each; risk of addiction', 'alle inneren und äußeren Schadensstufen verschwinden, je 1 Puffer-Lep dafür; Suchtgefahr'), async (who, notes) => {
