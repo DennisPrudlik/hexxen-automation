@@ -1,10 +1,14 @@
-# Builds the installable files whenever you publish a GitHub release.
-# Create a release with a tag such as v0.1.0; the manifest link for Foundry is then
+# Builds the installable files for a version. Two ways to start it:
+#   - publish a GitHub release with a tag such as v0.1.0, or
+#   - push such a tag (git tag v0.1.0 && git push origin v0.1.0); the release is then created for you.
+# The manifest link for Foundry is
 #   https://github.com/<you>/<repository>/releases/latest/download/module.json
 name: Release
 on:
   release:
     types: [published]
+  push:
+    tags: ['v*']
 permissions:
   contents: write
 jobs:
@@ -28,4 +32,6 @@ jobs:
       - name: Attach to release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${GITHUB_REF_NAME}" module.json hexxen-automation.zip --clobber
+        run: |
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes "See CHANGELOG.md for what is in this version."
+          gh release upload "${GITHUB_REF_NAME}" module.json hexxen-automation.zip --clobber
