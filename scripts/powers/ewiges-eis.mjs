@@ -278,9 +278,8 @@ export function registerEwigesEis(api) {
     lastLife.set(actor.uuid, now);
     if (!game.combat?.started) return;
     if (now < before) {
-      const tally = lostThisRound.get(actor.uuid);
-      const round = num(game.combat.round);
-      lostThisRound.set(actor.uuid, {round, value: (tally?.round === round ? tally.value : 0) + (before - now)});
+      // counted until the hunter's Ini 0, which reads the sum and starts over
+      if (api.hasPower(actor, 'Kraft aus Leid')) lostThisRound.set(actor.uuid, num(lostThisRound.get(actor.uuid)) + (before - now));
     } else if (now > before && change?.system?.health?.value !== undefined && E.hasEffect(actor, '§Dem Tode nahe')) {
       await api.note(`<div class="hxa-line hxa-note"><i class="fas fa-circle-info"></i> ${label(actor)} – ${name('Dem Tode nahe')}: ${L('no life points can be regained for the rest of this fight. Take them back.', 'für den Rest dieses Kampfes können keine Lep mehr dazugewonnen werden. Bitte zurücknehmen.')}</div>`);
     }
@@ -291,10 +290,10 @@ export function registerEwigesEis(api) {
       lostThisRound.delete(actor.uuid);
     },
     async ini0({actor, notes}) {
-      const tally = lostThisRound.get(actor.uuid);
+      const lost = num(lostThisRound.get(actor.uuid));
       lostThisRound.delete(actor.uuid);
-      if (num(tally?.value) < 5) return;
-      notes.push(`${label(actor)} – ${name('Kraft aus Leid')}: ${num(tally.value)} ${L('lost this round', 'in dieser Runde verloren')}, +${await api.gainResource(actor, 'quintessenz', 1)} ${resource('quintessenz')}`);
+      if (lost < 5) return;
+      notes.push(`${label(actor)} – ${name('Kraft aus Leid')}: ${lost} ${L('lost this round', 'in dieser Runde verloren')}, +${await api.gainResource(actor, 'quintessenz', 1)} ${resource('quintessenz')}`);
     }
   });
 

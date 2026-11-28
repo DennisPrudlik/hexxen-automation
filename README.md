@@ -385,6 +385,29 @@ A first-edition GM book. Its comparative powers are read from the notes as usual
   Unerschütterlicher Wille, the values a transformation changes, Banngold, Amulett des Kaziken, the "mighty"
   grades of conditions. Geisterhafte Führung is pressed after the defence, not before it.
 
+**Jäger des Ewigen Eises**
+
+- Albenblütiger: Halbblut (life or buffer LP for Quintessence, once per round; with Arkanes Blut for any resource),
+  Hart wie der Norden, Feuer und Eis (Elementarkraft, Kraft des Feuers and Eisblock as buttons after a hit, Schutz
+  des Eises, Vorteil des Sturms, Kraft aus den Elementen, Glutlohe, Kraft aus Leid), Macht des Nordens, Rituelle
+  Narben.
+- Runenmeister: runes are items named like the rune; whoever carries one has it. Arkane Rune, Berserker-Rune and
+  Skalden-Rune give their resource at the start of a fight; Blitzrune is an action; Dolch-Rune, Hammer-Rune, Odins,
+  Thors and Ymirs Rune and the Waffe aus Aseneis are boxes on melee attacks; Fenris-Rune and Rabenrune work by
+  themselves; Explodierende Runen is a button after a defence.
+- Berserker (Wildes Gemetzel, Kampfrausch, Rücksichtsloser Angriff), Skalde (Mythen und Geschichten with up to
+  three noted deeds, Met brauen and Met, Heldenhafte Kriegstaktik), Einherjar (Dem Tode nahe, Geleitet durch die
+  Ahnen, Riesenbändiger), Schildmaid (Freyas Segen, Schildwall with the shield bash, Speerwurf), Völva
+  (Geisterbann, Heiliges Blut, Weissagung), Eisforscher (Gespür für die Umgebung, Wetterresistenz, Wegfinder) and
+  the Frederiksgardist (Leidensgeschichte).
+- Gear: Eispickel (a box on Schlagwaffen attacks and parries), Fellharnisch, Schärpe der Frederiksgarde.
+- Geisterbann exists twice: hunters with Halbblut, Heiliges Blut or Weissagung get the Völva's, everyone else the
+  Geisterspürer's from the British Isles.
+- By hand: EH and MH boxes, the lowered maximum LP of Rituelle Narben (the current LP are capped once), initiative
+  from Freyas Segen, the Sleipnir-Rune, Herzrunen, how many runes a group may carry, who rolls under Weissagung,
+  taking back life points gained under Dem Tode nahe (the module only says so), whether a creature is "at home in
+  the icy north" for the Eispickel.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -450,7 +473,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger des Ewigen Eises (`ewiges-eis.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

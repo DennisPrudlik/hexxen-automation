@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.18.0
+Jäger des Ewigen Eises.
+
+- The role Albenblütiger and the professions Runenmeister, Berserker, Skalde, Einherjar, Schildmaid, Völva and
+  Eisforscher, plus the Frederiksgardist.
+- Eleven kinds of runes as items, Met, Eispickel, Fellharnisch and the Schärpe der Frederiksgarde.
+- Geisterbann of the Völva next to the power of the same name from the British Isles.
+- Wegfinder ignores the penalty of Stürmische See.
+- English names for the book (names only).
+
 ## 0.17.0
 Geheimnisse der Karibik (a first-edition GM book, converted to the second edition).
 
