@@ -23,7 +23,7 @@ import {MODULE_ID, setting, warn, log} from './const.mjs';
 import {isHunter, npcProfile} from './actor-io.mjs';
 import {effectsOf, combatEffects} from './effects.mjs';
 
-export const TRIGGERS = ['preAttack', 'preDamage', 'postDamage', 'beforeDefeat', 'defeated', 'enemyDefeated', 'hexSpent', 'ini0', 'roundStart', 'combatStart', 'combatEnd',
+export const TRIGGERS = ['preAttack', 'preDamage', 'postDamage', 'beforeDefeat', 'defeated', 'enemyDefeated', 'enemyFallen', 'hexSpent', 'ini0', 'roundStart', 'combatStart', 'combatEnd',
   'manual'];
 /**
  * Code-only, synchronous: rollBonus, options, postRoll, reactions (the side that was hit), attackerReactions (the

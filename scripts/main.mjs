@@ -25,6 +25,7 @@ import {registerTeufelspakt} from './powers/teufelspakt.mjs';
 import {registerTeufelsbann} from './powers/teufelsbann.mjs';
 import {registerMareMonstrum} from './powers/mare-monstrum.mjs';
 import {registerMareMonstrumObscura} from './powers/mare-monstrum-obscura.mjs';
+import {registerSorbonnik} from './powers/sorbonnik.mjs';
 import {openActionPanel, listActions, registerActionHooks} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -70,7 +71,7 @@ async function damage(actor, amount, {type = 'pain', ignoreArmor = false, source
   let points = Math.max(0, num(amount));
   if (kind === 'normal' && !ignoreArmor) points = Math.max(0, points - target.armor);
   if (target.isHunter) {
-    const r = rules.damageHunter({lep: target.lep, buffer: target.buffer, amount: points, damageType: kind});
+    const r = rules.damageHunter({lep: target.lep, buffer: target.buffer, amount: points, damageType: kind, lepMin: target.lepMin});
     await actor.update({'system.health.value': r.lep, 'system.power.value': r.buffer});
     return r;
   }
@@ -212,7 +213,10 @@ async function gainResource(actor, key, amount, {overMax = false} = {}) {
   let max = 5;
   if (key === 'coups') max = num(actor.maxCoupsTotal) || 5;
   else if (key === 'ideen') max = num(actor.maxIdeasTotal) || 5;
-  else {
+  else if (key === 'kp') {
+    // construction points: 15, 20 with Effizientes Arbeiten, one less for every sorbonnic prosthesis
+    max = Math.max(0, 15 + (hasPower(actor, 'Effizientes Arbeiten') ? 5 : 0) + num(actor.system.resources?.kpMaxMod) - actorIO.prostheses(actor));
+  } else {
     // the sheet's own adjustment of a maximum (lowered by Sündige Gedanken, for example)
     max = Math.max(0, 5 + num(actor.system.resources?.[`${key}MaxMod`]));
     if (key === 'quintessenz' && hasPower(actor, 'Robe des Zauberers')) max += 2;
@@ -267,7 +271,7 @@ export function onInit() {
     resolve, reresolve, engage, processIni0, request, note: noteCard,
     damage, heal, addInfluence, addBuffer, changeResource, importAttacks, spendHex, gainHex, combatants,
     beforeDefeat, afterDefeat, defeatMob, isUsed, effects, openActionPanel, listActions, countItem, consume,
-    bloodDice: dice.bloodDice, elixirDice: dice.elixirDice, janusBonus: dice.janusBonus
+    bloodDice: dice.bloodDice, elixirDice: dice.elixirDice, janusBonus: dice.janusBonus, hexxenDie: dice.hexxenDie, hexxenPool: dice.hexxenPool
   };
   game.modules.get(MODULE_ID).api = api;
   globalThis.hexxenAutomation = api;
@@ -295,6 +299,7 @@ export async function onReady() {
   registerTeufelsbann(game.modules.get(MODULE_ID).api);
   registerMareMonstrum(game.modules.get(MODULE_ID).api);
   registerMareMonstrumObscura(game.modules.get(MODULE_ID).api);
+  registerSorbonnik(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

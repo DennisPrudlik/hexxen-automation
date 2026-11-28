@@ -542,6 +542,11 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   if (mods.ignoreReduction) target.reduction = 0;
   if (mods.stripEffects) attack.effects = [];
   if (mods.bonusDamage) opts.bonusDamage += Number(mods.bonusDamage);
+  // pain damage turned into ordinary damage: the target's armour counts after all
+  if (mods.painToNormal) {
+    if (attack.damageType === 'pain') attack.damageType = 'normal';
+    target.painArmor = Number(target.armor) || 0;
+  }
   const allies = standingBy(attacker, targetActor);
 
   let result;

@@ -93,7 +93,7 @@ export function computeDamage({net, baseDamage = 0, damageType = 'normal', armor
  * Apply damage points to a hunter. Buffer life points soak normal and pain damage first; mind damage ignores them.
  * Life points cannot drop below -11 (critically wounded). Dropping below 0 wipes the buffer.
  */
-export function damageHunter({lep, buffer = 0, amount, damageType = 'normal', useBuffer = true}) {
+export function damageHunter({lep, buffer = 0, amount, damageType = 'normal', useBuffer = true, lepMin = HUNTER_LEP_MIN}) {
   lep = int(lep);
   buffer = Math.max(0, int(buffer));
   amount = Math.max(0, int(amount));
@@ -103,7 +103,8 @@ export function damageHunter({lep, buffer = 0, amount, damageType = 'normal', us
     bufferLost = Math.min(buffer, amount);
   }
   const lepLost = amount - bufferLost;
-  let newLep = Math.max(HUNTER_LEP_MIN, lep - lepLost);
+  lepMin = Math.min(HUNTER_LEP_MIN, int(lepMin) || HUNTER_LEP_MIN);
+  let newLep = Math.max(lepMin, lep - lepLost);
   let newBuffer = buffer - bufferLost;
   if (newLep < 0) newBuffer = 0;
   return {
@@ -112,13 +113,13 @@ export function damageHunter({lep, buffer = 0, amount, damageType = 'normal', us
     lepLost: lep - newLep,
     bufferLost,
     absorbed: bufferLost,
-    status: hunterStatus(newLep)
+    status: hunterStatus(newLep, lepMin)
   };
 }
 
-export function hunterStatus(lep) {
+export function hunterStatus(lep, lepMin = HUNTER_LEP_MIN) {
   lep = int(lep);
-  if (lep <= HUNTER_LEP_MIN) return 'critical';
+  if (lep <= Math.min(HUNTER_LEP_MIN, int(lepMin) || HUNTER_LEP_MIN)) return 'critical';
   if (lep < 0) return 'wounded';
   return 'ok';
 }
@@ -294,7 +295,7 @@ export function resolveAttack(attack, target, opts = {}) {
 
   // --- life points
   if (target.isHunter) {
-    result.target = damageHunter({lep: target.lep, buffer: target.buffer, amount: total, damageType: attack.damageType});
+    result.target = damageHunter({lep: target.lep, buffer: target.buffer, amount: total, damageType: attack.damageType, lepMin: target.lepMin});
   } else {
     result.target = damageNpc({wound: target.wound, max: target.maxLep, amount: total});
   }
@@ -363,6 +364,7 @@ export function resolveOpposed(power, target, defense = 0) {
   let buffer = target.buffer;
   let wound = target.wound;
   let bufferLost = 0;
+  let armoured = false;
   const late = [];
   for (const effect of effects) {
     if (effect.perLepLost) {
@@ -371,13 +373,18 @@ export function resolveOpposed(power, target, defense = 0) {
     }
     let amount = effectAmount({value: effect.value, per: effect.per, successBased: effect.successBased !== false}, net, true);
     if (effect.perResource) amount = Math.max(0, int(effect.value, 1)) * Math.max(0, int(target.resources?.[effect.perResource]));
+    if (effect.type === 'pain' && int(target.painArmor) > 0 && !armoured) {
+      // a reaction turned this pain damage into ordinary damage: armour counts once
+      armoured = true;
+      amount = Math.max(0, amount - int(target.painArmor));
+    }
     if (effect.type === 'pain' || effect.type === 'mind') {
       // direct damage: armour does not apply, no base damage and no extra "+ successes"
       if (amount < 1) continue;
       out.total += amount;
       out.damageType = effect.type;
       if (target.isHunter) {
-        const r = damageHunter({lep, buffer, amount, damageType: effect.type});
+        const r = damageHunter({lep, buffer, amount, damageType: effect.type, lepMin: target.lepMin});
         bufferLost += r.bufferLost;
         lep = r.lep;
         buffer = r.buffer;
@@ -427,7 +434,7 @@ export function resolveOpposed(power, target, defense = 0) {
   out.damage.final = out.total;
   out.lepLoss = out.total > 0;
   if (target.isHunter) {
-    out.target = {lep, buffer, lepLost: int(target.lep) - lep, bufferLost, absorbed: bufferLost, status: hunterStatus(lep)};
+    out.target = {lep, buffer, lepLost: int(target.lep) - lep, bufferLost, absorbed: bufferLost, status: hunterStatus(lep, target.lepMin)};
   } else {
     const max = Math.max(0, int(target.maxLep));
     out.target = {wound, value: max - wound, lepLost: wound - Math.max(0, int(target.wound)), defeated: max > 0 && wound >= max};

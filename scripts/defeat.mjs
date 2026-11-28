@@ -4,6 +4,7 @@
  *   beforeDefeat   a power may prevent the defeat (shield guard, mob resistance): call args.prevent(reason)
  *   defeated       the enemy is down: explosions, hordes moving up, creatures that rise from the body …
  *   enemyDefeated  the same moment, for the powers of whoever brought the enemy down
+ *   enemyFallen    the same moment, for the powers of every hunter in the fight
  *
  * Both run on the active GM's client. `byDamage` tells whether life points ran out (true) or a hunter power took
  * the enemy out of the fight without dealing damage (false).
@@ -11,7 +12,7 @@
 import {esc} from './const.mjs';
 import {callTrigger} from './scripting.mjs';
 import {noteCard} from './chat.mjs';
-import {actorLabel, markDefeated} from './actor-io.mjs';
+import {actorLabel, markDefeated, isHunter} from './actor-io.mjs';
 
 /** Returns the reason the defeat does not happen, or null. */
 export async function beforeDefeat(actor, info = {}) {
@@ -32,6 +33,11 @@ export async function afterDefeat(actor, info = {}) {
   await callTrigger('defeated', [{actor, side: 'self'}], {byDamage: true, ...info, targetActor: actor, notes});
   // powers of the one who brought the enemy down
   if (info.attackerActor) await callTrigger('enemyDefeated', [{actor: info.attackerActor, side: 'attacker'}], {byDamage: true, ...info, targetActor: actor, notes});
+  // powers that feed on any enemy's fall, whoever struck the blow
+  if (!isHunter(actor)) {
+    const hunters = [...(game.combat?.combatants ?? [])].map((c) => c.actor).filter((a) => isHunter(a));
+    if (hunters.length) await callTrigger('enemyFallen', hunters.map((h) => ({actor: h, side: 'ally'})), {byDamage: true, ...info, targetActor: actor, notes});
+  }
   if (own && notes.length) {
     await noteCard(`<header><i class="fas fa-skull"></i> ${esc(actorLabel(actor))}</header>${notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}`, {gmOnly: true});
   }

@@ -82,6 +82,7 @@
       "hexTitle": "Hex at the start of the fight",
       "hexStart": "{value} Hex",
       "startTitle": "Start of the fight",
+      "endTitle": "End of the fight",
       "roundTitle": "Start of round {round}"
     },
     "note": {

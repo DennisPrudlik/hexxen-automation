@@ -3,7 +3,7 @@
  * Everything that touches the system's data paths lives here.
  */
 import {MODULE_ID, DE, CONDITION_PACKS, setting, warn} from './const.mjs';
-import {INFLUENCES, healNpc} from './rules.mjs';
+import {INFLUENCES, HUNTER_LEP_MIN, healNpc} from './rules.mjs';
 import {parseNpcNotes} from './syntax.mjs';
 import {displayName} from './translate.mjs';
 import {hasEffect, effectsOf} from './effects.mjs';
@@ -16,6 +16,19 @@ const num = (v, fallback = 0) => {
 export const isHunter = (actor) => !!actor && (actor.isHunter ?? ['character', 'character2e'].includes(actor.type));
 export const isNpc = (actor) => !!actor && ['npcLeader', 'npcMob'].includes(actor.type);
 export const isMob = (actor) => actor?.type === 'npcMob';
+
+/** Sorbonnic prostheses (Handbuch der Sorbonnik): items on the sheet, counted by their quantity. */
+export const PROSTHESES = ['Armprothese', 'Beinprothese'];
+export function prostheses(actor, name = null) {
+  let total = 0;
+  for (const item of actor?.items ?? []) {
+    if (name ? item.name !== name : !PROSTHESES.includes(item.name)) continue;
+    total += Math.max(0, num(item.system?.quantity ?? 1, 1));
+  }
+  return Math.min(name ? 2 : 4, total);
+}
+/** Where a hunter drops out: two points lower for every prosthesis. */
+export const hunterLepMin = (actor) => HUNTER_LEP_MIN - 2 * prostheses(actor);
 
 /** The system's influence descriptor, needed for actor.updateInfluence(). */
 export function influenceConfig(type) {
@@ -77,6 +90,7 @@ export function readTarget(actor, {ranged = null, weapon = false} = {}) {
       isHunter: true,
       armor: num(actor.protectionTotal ?? (num(actor.system.temp?.pw) + num(actor.system.temp?.protectionMod))),
       lep: num(actor.system.health?.value),
+      lepMin: hunterLepMin(actor),
       buffer: num(actor.system.power?.value),
       availableAp: num(actor.availableAp ?? actor.system.encounter?.ap?.remaining),
       maxAp: num(actor.maxAp, 5),

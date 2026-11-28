@@ -27,6 +27,19 @@ export async function elixirDice(count = 1) {
   return (await d6(count)).reduce((sum, f) => sum + ELIXIR[f - 1], 0);
 }
 
+/** One HeXXen die read by its symbol: two raven faces, one esprit star, three blank. */
+export async function hexxenDie() {
+  const [face] = await d6(1);
+  return face <= 2 ? 'raven' : (face === 3 ? 'esprit' : 'blank');
+}
+
+/** A pool of HeXXen dice rolled without a sheet (a built-in gun): two esprit stars make one success. */
+export async function hexxenPool(count) {
+  const faces = await d6(count);
+  const esprit = faces.filter((f) => f === 3).length;
+  return {successes: faces.filter((f) => f <= 2).length + Math.floor(esprit / 2), esprit};
+}
+
 /** Janus dice rolled as a penalty: three of six faces cancel one success each. */
 export async function janusPenalty(count = 1) {
   return (await d6(count)).reduce((sum, f) => sum + (f >= 4 ? 1 : 0), 0);

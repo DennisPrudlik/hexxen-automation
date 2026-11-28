@@ -3351,6 +3351,366 @@
   },
   "Erfülltes Schicksal": {
    "name": "Destiny Fulfilled"
+  },
+  "Sorbonniker": {
+   "name": "Sorbonnic"
+  },
+  "Gliedmaßenkünstler": {
+   "name": "Limb Artist"
+  },
+  "Äthermystiker": {
+   "name": "Ether Mystic"
+  },
+  "Apparitor": {
+   "name": "Apparitor"
+  },
+  "Seelenritter": {
+   "name": "Soul Knight"
+  },
+  "Abgrundmechaniker": {
+   "name": "Abyss Mechanic"
+  },
+  "Äthermeister": {
+   "name": "Ether Master"
+  },
+  "Meister der Maschinen": {
+   "name": "Master of Machines"
+  },
+  "Plündern und lernen": {
+   "name": "Plunder and Learn"
+  },
+  "Grosser Baumeister": {
+   "name": "Great Builder"
+  },
+  "Großer Baumeister": {
+   "name": "Great Builder"
+  },
+  "Organisches Mechanikum": {
+   "name": "Organic Mechanicum"
+  },
+  "Sorbonnische Implantate": {
+   "name": "Sorbonnic Implants"
+  },
+  "Sorbonnische Prothesen": {
+   "name": "Sorbonnic Prostheses"
+  },
+  "Äthergeräte": {
+   "name": "Ether Devices"
+  },
+  "Ätherverbindung": {
+   "name": "Ether Link"
+  },
+  "Apparitoren-Unikate": {
+   "name": "Apparitor Unique Items"
+  },
+  "Seelenlichtparade": {
+   "name": "Soul-Light Parry"
+  },
+  "Seelenlichtwerfer": {
+   "name": "Soul-Light Thrower"
+  },
+  "Seelenritter-Unikate": {
+   "name": "Soul Knight Unique Items"
+  },
+  "Schutz und Wissen": {
+   "name": "Protection and Knowledge"
+  },
+  "Feindmagnet": {
+   "name": "Enemy Magnet"
+  },
+  "Abgrund-Unikate": {
+   "name": "Abyssal Unique Items"
+  },
+  "Abgrundwissen": {
+   "name": "Abyssal Knowledge"
+  },
+  "Explodierende Unikate": {
+   "name": "Exploding Unique Items"
+  },
+  "Wissensvorrat": {
+   "name": "Store of Knowledge"
+  },
+  "Technischer Umbau": {
+   "name": "Technical Conversion"
+  },
+  "Technische Erleuchtung": {
+   "name": "Technical Enlightenment"
+  },
+  "Adrenalindrüse": {
+   "name": "Adrenal Gland"
+  },
+  "Schnelligkeitsschub": {
+   "name": "Speed Boost"
+  },
+  "Waffenimplantat": {
+   "name": "Weapon Implant"
+  },
+  "Elixiereinspritzer": {
+   "name": "Elixir Injector"
+  },
+  "Giftneutralisator": {
+   "name": "Poison Neutraliser"
+  },
+  "Armprothese": {
+   "name": "Arm Prosthesis"
+  },
+  "Beinprothese": {
+   "name": "Leg Prosthesis"
+  },
+  "Äthertunnelgenerator": {
+   "name": "Ether Tunnel Generator"
+  },
+  "Ätherstoßgenerator": {
+   "name": "Ether Blast Generator"
+  },
+  "Ätherschadengenerator": {
+   "name": "Ether Damage Generator"
+  },
+  "Ätherstörer": {
+   "name": "Ether Jammer"
+  },
+  "Ätherfeldgenerator": {
+   "name": "Ether Field Generator"
+  },
+  "Seelenkraftentzieher": {
+   "name": "Soul Force Drainer"
+  },
+  "Seelenlicht-Schlagwaffe": {
+   "name": "Soul-Light Bludgeon"
+  },
+  "Unterdrücker-Schlagwaffe": {
+   "name": "Suppressor Bludgeon"
+  },
+  "Elementar-Schlagwaffe": {
+   "name": "Elemental Bludgeon"
+  },
+  "Kraftspeicher-Koller": {
+   "name": "Power-Store Buff Coat"
+  },
+  "Absorptionsnetz": {
+   "name": "Absorption Mesh"
+  },
+  "Aufgeladene Stangenwaffe": {
+   "name": "Charged Polearm"
+  },
+  "Seelenlicht-Stangenwaffe": {
+   "name": "Soul-Light Polearm"
+  },
+  "Seelenritter-Koller": {
+   "name": "Soul Knight Buff Coat"
+  },
+  "Abgrund-Schwert": {
+   "name": "Abyssal Sword"
+  },
+  "Abgrund-Kürass": {
+   "name": "Abyssal Cuirass"
+  },
+  "Abgrund-Schlagwaffe": {
+   "name": "Abyssal Bludgeon"
+  },
+  "Verkleidung": {
+   "name": "Casing"
+  },
+  "Fahrzeug-Chassis": {
+   "name": "Vehicle Chassis"
+  },
+  "Uhrwerkteile": {
+   "name": "Clockwork Parts"
+  },
+  "Seelenglas": {
+   "name": "Soul Glass"
+  },
+  "Elektrum-Teile": {
+   "name": "Electrum Parts"
+  },
+  "Zierelemente": {
+   "name": "Ornaments"
+  },
+  "Sorbonnik-Schusswaffe": {
+   "name": "Sorbonnic Firearm"
+  },
+  "Druck- und Webeinheit": {
+   "name": "Printing and Weaving Unit"
+  },
+  "Äthersensor": {
+   "name": "Ether Sensor"
+  },
+  "Geistertresor": {
+   "name": "Ghost Vault"
+  },
+  "Sorbonnischer Schmelzer": {
+   "name": "Sorbonnic Smelter"
+  },
+  "Laborelement": {
+   "name": "Laboratory Element"
+  },
+  "Seelenlichtbatterie": {
+   "name": "Soul-Light Battery"
+  },
+  "Hämophagenkammer": {
+   "name": "Haemophage Chamber"
+  },
+  "Seelengefäß": {
+   "name": "Soul Vessel"
+  },
+  "Aderlass-Regenerator": {
+   "name": "Bloodletting Regenerator"
+  },
+  "Sorbonnische Versorgungseinheit": {
+   "name": "Sorbonnic Supply Unit"
+  },
+  "Ätherportalgenerator": {
+   "name": "Ether Portal Generator"
+  },
+  "Sorbonnische Verarbeitungsanlage": {
+   "name": "Sorbonnic Processing Plant"
+  },
+  "Blitzfänger": {
+   "name": "Lightning Catcher"
+  },
+  "Geisterdestille": {
+   "name": "Spirit Still"
+  },
+  "Seelenschnaps": {
+   "name": "Soul Schnapps"
+  },
+  "Laterna Memoria": {
+   "name": "Laterna Memoria"
+  },
+  "Nebelmaschine": {
+   "name": "Fog Machine"
+  },
+  "Ross-Mechanikum": {
+   "name": "Steed Mechanicum"
+  },
+  "Seelenlichtfänger": {
+   "name": "Soul-Light Catcher"
+  },
+  "Seelenlichtlampe": {
+   "name": "Soul-Light Lamp"
+  },
+  "Seelentauscher": {
+   "name": "Soul Exchanger"
+  },
+  "Seelentrichter": {
+   "name": "Soul Trumpet"
+  },
+  "Sorbonnische Drehorgel": {
+   "name": "Sorbonnic Barrel Organ"
+  },
+  "Tauchkapsel": {
+   "name": "Diving Capsule"
+  },
+  "Unheimlicher Duplikator": {
+   "name": "Uncanny Duplicator"
+  },
+  "Wundersames Alchemielabor": {
+   "name": "Wondrous Alchemy Laboratory"
+  },
+  "Wundersame Kochstelle": {
+   "name": "Wondrous Cookstove"
+  },
+  "Wundersame Werkbank": {
+   "name": "Wondrous Workbench"
+  },
+  "Transportable Seelenlichtfalle": {
+   "name": "Portable Soul-Light Trap"
+  },
+  "Mittelgrosse Seelenlichtfalle": {
+   "name": "Medium Soul-Light Trap"
+  },
+  "Mittelgroße Seelenlichtfalle": {
+   "name": "Medium Soul-Light Trap"
+  },
+  "Seelenlichtfalle der Faust-Gesellschaft": {
+   "name": "Soul-Light Trap of the Faust Society"
+  },
+  "Sorbonnisches Vehikel": {
+   "name": "Sorbonnic Vehicle"
+  },
+  "Sorbonnisches Boot": {
+   "name": "Sorbonnic Boat"
+  },
+  "Abwehrvorrichtung": {
+   "name": "Defence Mechanism"
+  },
+  "Adaptive Barrikaden": {
+   "name": "Adaptive Barricades"
+  },
+  "Kettenwinde": {
+   "name": "Chain Winch"
+  },
+  "Seelenlicht-Geschütz „Inferno“": {
+   "name": "Soul-Light Gun \"Inferno\""
+  },
+  "Sorbonnischer Käfig": {
+   "name": "Sorbonnic Cage"
+  },
+  "Verteilersockel": {
+   "name": "Distributor Socket"
+  },
+  "Vehikel-Beine": {
+   "name": "Vehicle Legs"
+  },
+  "Vehikel-Tarnung": {
+   "name": "Vehicle Camouflage"
+  },
+  "Wagen-Erweiterung": {
+   "name": "Wagon Extension"
+  },
+  "Zusatzantrieb": {
+   "name": "Auxiliary Drive"
+  },
+  "Sorbonnisches Ross": {
+   "name": "Sorbonnic Steed"
+  },
+  "Taureau": {
+   "name": "Taureau"
+  },
+  "Sorbonnisches Andromechanikum": {
+   "name": "Sorbonnic Andromechanicum"
+  },
+  "Wundersame Truhe": {
+   "name": "Wondrous Chest"
+  },
+  "Ross-Feueratem": {
+   "name": "Steed Fire Breath"
+  },
+  "Ross-Klinge": {
+   "name": "Steed Blade"
+  },
+  "Eingelassener Sitz": {
+   "name": "Recessed Seat"
+  },
+  "Selbstschusspistole": {
+   "name": "Spring-Gun Pistol"
+  },
+  "Schutzfunktion": {
+   "name": "Shield Function"
+  },
+  "Seelenkraftspeicher": {
+   "name": "Soul Force Store"
+  },
+  "§Kp-Speicher": {
+   "name": "Kp store"
+  },
+  "§Wissensvorrat": {
+   "name": "Store of Knowledge (reserve)"
+  },
+  "§Elementarwaffe": {
+   "name": "Elemental weapon"
+  },
+  "§Seelenrausch": {
+   "name": "Soul-schnapps haze"
+  },
+  "§Ätherverbindung": {
+   "name": "Ether link"
+  },
+  "§Adrenalinschock": {
+   "name": "Adrenaline shock"
+  },
+  "§Selbstschusspistole leer": {
+   "name": "Spring-gun pistol empty"
   }
  }
 }
