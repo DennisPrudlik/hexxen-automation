@@ -167,6 +167,16 @@
     "dialog": {
       "legend": "Powers",
       "auto": "Automatic"
+    },
+    "actions": {
+      "title": "Power actions",
+      "hint": "Actions and free actions of your powers. Target tokens first where a power needs targets.",
+      "none": "None of your powers has an action here.",
+      "needs": {
+        "hunter": "target another hunter first.",
+        "npc": "target an enemy first.",
+        "mob": "target the mobs first."
+      }
     }
   }
 }

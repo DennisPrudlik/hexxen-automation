@@ -13,6 +13,8 @@ import {isHunter, isNpc, isMob, readTarget, applyResult, applyAttackerEffects, r
 import {bloodDice, elixirDice, janusPenalty, successesOf, espritOf} from './dice.mjs';
 import {callTrigger, collect, powerHandlers, baseName} from './scripting.mjs';
 import {beforeDefeat, afterDefeat} from './defeat.mjs';
+import {consumeRoll, handleAct} from './actions.mjs';
+import {hasEffect} from './effects.mjs';
 import {takePending} from './dialog.mjs';
 import {promptCard, resultCard, powerCard, noteCard} from './chat.mjs';
 
@@ -244,6 +246,7 @@ function enrichHunterRoll(ctx, actor, roll, skill) {
   ctx.apCost = Number(skill?.system?.ap) || 0;
   ctx.notes = [];
   ctx.extra = {};
+  if (ctx.kind === 'attack' && [...(game.user?.targets ?? [])].some((tk) => hasEffect(tk.actor, '§Markierung'))) ctx.extra.threshold = 3;
   const dialog = takePending(actor.uuid, skill?.id);
   if (dialog) {
     ctx.dialog = {mode: dialog.mode, focused: dialog.focused, insidious: dialog.insidious, options: dialog.options, costs: dialog.costs};
@@ -356,6 +359,9 @@ export async function handleCreated(message) {
   const ctx = f.ctx;
   if (!ctx) return;
   const attacker = await resolveActor(ctx.attackerUuid);
+
+  // a roll that belongs to an action started from the action panel
+  if (attacker && isHunter(attacker) && (ctx.kind === 'skill' || ctx.kind === 'attack') && await consumeRoll(attacker, ctx)) return;
 
   if (ctx.kind === 'defense' || ctx.kind === 'skill') {
     await answerPrompt(message, ctx, attacker);
@@ -513,6 +519,14 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   const parties = [{actor: attacker, side: 'attacker'}, {actor: targetActor, side: 'target'}];
   const shared = {ctx, attack, target, opts, notes, attackerActor: attacker, targetActor};
   await callTrigger('preDamage', parties, shared);
+  // changes asked for when a result is worked out again
+  const mods = ctx.extra?.mods ?? {};
+  if (mods.ignoreArmor) target.armor = 0;
+  if (mods.targetArmor) target.armor = Math.max(0, (Number(target.armor) || 0) + Number(mods.targetArmor));
+  if (mods.ignoreReduction) target.reduction = 0;
+  if (mods.stripEffects) attack.effects = [];
+  if (mods.bonusDamage) opts.bonusDamage += Number(mods.bonusDamage);
+  const allies = standingBy(attacker, targetActor);
 
   let result;
   if (ctx.kind === 'opposed') {
@@ -563,6 +577,7 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   }
   shared.result = result;
   await callTrigger('postDamage', parties, shared);
+  await callTrigger('allyPostDamage', allies.map((actor) => ({actor, side: 'ally'})), shared);
 
   // the enemy is down: a trait may still save it; otherwise the powers that answer a defeat run
   let fizzled = null;
@@ -595,20 +610,33 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
     for (const {power, value} of collect(trigger, actor, {side, ctx, result, summary, attackerActor: attacker, targetActor})) {
       for (const r of Array.isArray(value) ? value : [value]) {
         if (!r || spent.has(r.id ?? power)) continue;
-        reactions.push({power, id: r.id ?? power, label: r.label ?? power, cost: r.cost ?? {}, max: r.max ?? 1, used: 0, side, hint: r.hint ?? '', gm: !isHunter(actor)});
+        reactions.push({power, id: r.id ?? power, label: r.label ?? power, cost: r.cost ?? {}, max: r.max ?? 1, used: 0, side, hint: r.hint ?? '', gm: !isHunter(actor),
+          actorUuid: actor.uuid, who: side === 'ally' ? actorLabel(actor) : null});
       }
     }
   };
   gather(targetActor, 'target', 'reactions');
   gather(attacker, 'attacker', 'attackerReactions');
+  for (const ally of allies) gather(ally, 'ally', 'allyReactions');
   await ChatMessage.create({
     content: resultCard({ctx, attacker, targetActor, target, result, defenseName, noAp, notes, isOpposed: ctx.kind === 'opposed', reactions}),
     speaker: {alias: t('card.title')},
-    whisper: whisperFor([targetActor, attacker]),
+    whisper: whisperFor([targetActor, attacker, ...allies.filter((a) => reactions.some((r) => r.actorUuid === a.uuid))]),
     flags: {[MODULE_ID]: {result: {undo: fizzled ? [] : undo, undone: !!fizzled, sourceMessageId: message?.id ?? null, summary, reactions,
       ctx, defense: opts.defense, defenseName, defenseCtx, noAp}}}
   });
   return result;
+}
+
+/** Hunters in the fight (or on the scene) who neither attack nor are attacked. */
+function standingBy(attacker, targetActor) {
+  const out = [];
+  const add = (actor) => {
+    if (actor && isHunter(actor) && actor.uuid !== attacker?.uuid && actor.uuid !== targetActor?.uuid && !out.some((a) => a.uuid === actor.uuid)) out.push(actor);
+  };
+  if (game.combat) for (const c of game.combat.combatants) add(c.actor);
+  else for (const tk of canvas?.scene?.tokens ?? []) add(tk.actor);
+  return out;
 }
 
 /**
@@ -629,6 +657,7 @@ export async function reresolve(message, mods = {}) {
   if (mods.successesDelta) ctx.successes = (Number(ctx.successes) || 0) + Number(mods.successesDelta);
   if (mods.baseDamageDelta) ctx.baseDamage = (Number(ctx.baseDamage) || 0) + Number(mods.baseDamageDelta);
   if (mods.note) ctx.notes = [...(ctx.notes ?? []), mods.note];
+  if (mods.mods) ctx.extra.mods = {...(ctx.extra.mods ?? {}), ...mods.mods};
   const attacker = await resolveActor(stored.summary?.attackerUuid);
   const targetActor = await resolveActor(stored.summary?.targetUuid);
   if (!targetActor) return null;
@@ -688,7 +717,7 @@ export async function handleAction(action, data, userId) {
       const side = reaction.side ?? 'target';
       const targetActor = await resolveActor(result.summary?.targetUuid);
       const attackerActor = await resolveActor(result.summary?.attackerUuid);
-      const actor = side === 'attacker' ? attackerActor : targetActor;
+      const actor = reaction.actorUuid ? await resolveActor(reaction.actorUuid) : (side === 'attacker' ? attackerActor : targetActor);
       if (!actor || !allowed(actor)) return;
       if (reaction.used >= (reaction.max ?? 1)) return;
       const res = actor.system.resources ?? {};
@@ -733,6 +762,9 @@ export async function handleAction(action, data, userId) {
         {gmOnly: !isHunter(actor) && !notes.length});
       break;
     }
+    case 'act':
+      await handleAct(data, user);
+      break;
     default:
       warn('unknown action', action);
   }

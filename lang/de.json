@@ -167,6 +167,16 @@
     "dialog": {
       "legend": "Kräfte",
       "auto": "Automatisch"
+    },
+    "actions": {
+      "title": "Kraft-Aktionen",
+      "hint": "Aktionen und freie Aktionen deiner Kräfte. Wo eine Kraft Ziele braucht, erst die Token markieren.",
+      "none": "Keine deiner Kräfte hat hier eine Aktion.",
+      "needs": {
+        "hunter": "erst einen anderen Jäger als Ziel markieren.",
+        "npc": "erst einen Gegner als Ziel markieren.",
+        "mob": "erst die Bandengegner als Ziel markieren."
+      }
     }
   }
 }

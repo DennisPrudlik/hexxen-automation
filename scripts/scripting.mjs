@@ -21,12 +21,14 @@
  */
 import {MODULE_ID, setting, warn, log} from './const.mjs';
 import {isHunter, npcProfile} from './actor-io.mjs';
+import {effectsOf, combatEffects} from './effects.mjs';
 
 export const TRIGGERS = ['preAttack', 'preDamage', 'postDamage', 'beforeDefeat', 'defeated', 'ini0', 'roundStart', 'combatStart', 'combatEnd', 'manual'];
 /**
  * Code-only, synchronous: rollBonus, options, postRoll, reactions (the side that was hit), attackerReactions (the
- * side that attacked), uses (an NPC action power without a roll). Their buttons call the asynchronous `react`
- * handler on the GM's client.
+ * side that attacked), allyReactions (hunters who are neither), uses (an NPC action power without a roll). Their
+ * buttons call the asynchronous `react` handler on the GM's client. `actions` + `act` describe what a hunter can do
+ * from the action panel (see actions.mjs). `allyPostDamage` is postDamage for the hunters standing by.
  */
 
 const registry = new Map();
@@ -87,6 +89,8 @@ function powerItems(actor) {
       }
     } catch (e) { /* older data without embedded abilities */ }
   }
+  for (const effect of effectsOf(actor)) list.push({name: effect.name, effect, virtual: true});
+  if (isHunter(actor)) for (const effect of combatEffects()) list.push({name: effect.name, effect, virtual: true});
   if (!isHunter(actor)) {
     const profile = npcProfile(actor);
     const add = (name, extra) => {

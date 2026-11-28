@@ -1,0 +1,216 @@
+/**
+ * Actions of hunters that are not attacks: "sacrifice 1 Coup as a free action …", "as an action for 3 AP roll …".
+ *
+ * Powers describe them with two handlers:
+ *   actions({actor})  → {id, label, cost: {ap, coups, …}, costPer: {…}, input: {min, max}, roll: 'Skill name', hint}
+ *   act({id, actor, value, targets, notes, api, ctx, successes, esprit})   run on the GM's client
+ * The owner of the hunter opens the panel from the sheet header and clicks; costs are taken by the GM's client.
+ * An action with `roll` opens the normal roll dialog for that skill; cost and effect follow when the roll is in.
+ */
+import {MODULE_ID, t, esc, warn} from './const.mjs';
+import {isHunter, actorLabel} from './actor-io.mjs';
+import {collect, powerHandlers} from './scripting.mjs';
+import {displayName} from './translate.mjs';
+
+const num = (v) => Math.trunc(Number(v) || 0);
+const pendingRolls = new Map();
+const PENDING_MS = 180000;
+
+export function listActions(actor) {
+  const out = [];
+  if (!actor || !isHunter(actor)) return out;
+  for (const {power, value} of collect('actions', actor, {combat: game.combat ?? null})) {
+    for (const a of Array.isArray(value) ? value : [value]) {
+      if (!a) continue;
+      out.push({power, id: a.id ?? power, label: a.label ?? power, cost: a.cost ?? {}, costPer: a.costPer ?? null, input: a.input ?? null,
+        hint: a.hint ?? '', roll: a.roll ?? null, needs: a.needs ?? null});
+    }
+  }
+  return out;
+}
+
+function totalCost(entry, value) {
+  const cost = {...entry.cost};
+  for (const [key, n] of Object.entries(entry.costPer ?? {})) cost[key] = (cost[key] ?? 0) + n * value;
+  return cost;
+}
+
+export function costLabel(cost, per = null) {
+  const name = (k) => (k === 'ap' ? 'AP' : (k === 'hex' ? 'Hex' : t(`resource.${k}`)));
+  const parts = Object.entries(cost ?? {}).filter(([, n]) => n).map(([k, n]) => `${name(k)} ${n}`);
+  for (const [k, n] of Object.entries(per ?? {})) if (n) parts.push(`${name(k)} ${n}×`);
+  return parts.join(', ');
+}
+
+const have = (actor, key) => (key === 'ap' ? num(actor.system.encounter?.ap?.remaining) : num(actor.system.resources?.[key]));
+
+function canPay(actor, cost) {
+  return Object.entries(cost).every(([key, n]) => have(actor, key) >= n);
+}
+
+async function pay(actor, cost) {
+  const update = {};
+  for (const [key, n] of Object.entries(cost)) {
+    if (!n) continue;
+    if (key === 'ap') update['system.encounter.ap.remaining'] = Math.max(0, have(actor, 'ap') - n);
+    else update[`system.resources.${key}`] = Math.max(0, have(actor, key) - n);
+  }
+  if (Object.keys(update).length) await actor.update(update);
+}
+
+async function actorsOf(uuids) {
+  const out = [];
+  for (const uuid of uuids ?? []) {
+    try {
+      const doc = await fromUuid(uuid);
+      const actor = doc?.actor ?? doc;
+      if (actor) out.push(actor);
+    } catch (e) { /* gone */ }
+  }
+  return out;
+}
+
+async function run(entry, actor, {value, targets, cost, ctx = null}) {
+  const {noteCard} = await import('./chat.mjs');
+  if (!canPay(actor, cost)) {
+    await noteCard(t('note.cannotPay', {name: actorLabel(actor), power: displayName(entry.power)}));
+    return;
+  }
+  await pay(actor, cost);
+  const notes = [];
+  for (const h of powerHandlers(entry.power)) {
+    if (typeof h.act !== 'function') continue;
+    try {
+      await h.act({id: entry.id, actor, value, targets, notes, api: game.modules.get(MODULE_ID).api, ctx,
+        successes: num(ctx?.successes), esprit: num(ctx?.esprit), combat: game.combat ?? null});
+    } catch (e) {
+      warn(`action "${entry.power}" failed`, e);
+    }
+  }
+  const paid = costLabel(cost);
+  const label = entry.label === entry.power ? displayName(entry.power) : `${displayName(entry.power)} – ${displayName(entry.label)}`;
+  await noteCard(`<header><i class="fas fa-bolt"></i> ${esc(actorLabel(actor))}: ${esc(label)}${paid ? ` <span class="hxa-dim">(${esc(paid)})</span>` : ''}</header>${notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}`);
+}
+
+/** GM side of a click in the action panel. */
+export async function handleAct(data, user) {
+  let actor = null;
+  try {
+    const doc = await fromUuid(data.actorUuid);
+    actor = doc?.actor ?? doc;
+  } catch (e) { /* ignore */ }
+  if (!actor || !(user?.isGM || actor.testUserPermission(user, 'OWNER'))) return;
+  const entry = listActions(actor).find((a) => a.power === data.power && a.id === data.id);
+  if (!entry) return;
+  const value = entry.input ? Math.max(num(entry.input.min ?? 1), Math.min(num(entry.input.max ?? 1), num(data.value) || num(entry.input.min ?? 1))) : 1;
+  const cost = totalCost(entry, value);
+  const targets = await actorsOf(data.targets);
+  const fits = {
+    hunter: (a) => isHunter(a) && a.uuid !== actor.uuid,
+    npc: (a) => !isHunter(a),
+    mob: (a) => a.type === 'npcMob'
+  }[entry.needs];
+  if (fits && !targets.some(fits)) {
+    const {noteCard} = await import('./chat.mjs');
+    await noteCard(`<div class="hxa-line"><strong>${esc(actorLabel(actor))}</strong> – ${esc(displayName(entry.power))}: ${t(`actions.needs.${entry.needs}`)}</div>`);
+    return;
+  }
+  if (entry.roll) {
+    pendingRolls.set(actor.uuid, {entry, value, targets, cost, time: Date.now()});
+    return;
+  }
+  await run(entry, actor, {value, targets, cost});
+}
+
+/** A roll came in: does it belong to an action that was started from the panel? Runs the action if so. */
+export async function consumeRoll(actor, ctx) {
+  const pending = actor ? pendingRolls.get(actor.uuid) : null;
+  if (!pending) return false;
+  if (Date.now() - pending.time > PENDING_MS) {
+    pendingRolls.delete(actor.uuid);
+    return false;
+  }
+  if (![].concat(pending.entry.roll).includes(ctx.name)) return false;
+  pendingRolls.delete(actor.uuid);
+  await run(pending.entry, actor, {...pending, ctx});
+  return true;
+}
+
+/* -------------------------------------------- */
+/*  The panel                                   */
+/* -------------------------------------------- */
+
+let Panel = null;
+function panelClass() {
+  if (Panel) return Panel;
+  const {ApplicationV2} = foundry.applications.api;
+  Panel = class ActionPanel extends ApplicationV2 {
+    static DEFAULT_OPTIONS = {
+      classes: ['hxa-actions'], tag: 'section',
+      window: {icon: 'fa-solid fa-bolt', resizable: true},
+      position: {width: 460, height: 'auto'}
+    };
+
+    constructor(actor, options = {}) {
+      super({...options, id: `hxa-actions-${actor.id}${actor.token ? `-${actor.token.id}` : ''}`});
+      this.actor = actor;
+    }
+
+    get title() {
+      return `${t('actions.title')}: ${this.actor.name}`;
+    }
+
+    async _renderHTML() {
+      this.entries = listActions(this.actor);
+      const root = document.createElement('div');
+      root.className = 'hxa-actions-body hxa-notranslate';
+      const res = this.actor.system.resources ?? {};
+      const stock = `AP ${num(this.actor.system.encounter?.ap?.remaining)} · ${t('resource.coups')} ${num(res.coups)} · ${t('resource.ideen')} ${num(res.ideen)} · ${t('resource.segnungen')} ${num(res.segnungen)} · ${t('resource.ambition')} ${num(res.ambition)} · ${t('resource.rage')} ${num(res.rage)}`;
+      let html = `<p class="hxa-dim">${esc(stock)}</p><p class="hxa-dim">${t('actions.hint')}</p>`;
+      if (!this.entries.length) html += `<p>${t('actions.none')}</p>`;
+      this.entries.forEach((entry, i) => {
+        const cost = costLabel(entry.cost, entry.costPer);
+        const label = entry.label === entry.power ? displayName(entry.power) : `${displayName(entry.power)} – ${displayName(entry.label)}`;
+        const input = entry.input ? `<input type="number" min="${num(entry.input.min ?? 1)}" max="${num(entry.input.max ?? 1)}" value="${num(entry.input.min ?? 1)}" data-hxa-value="${i}">` : '';
+        html += `<div class="hxa-action"><button type="button" data-hxa-act="${i}">${entry.roll ? '<i class="fas fa-dice-d6"></i> ' : ''}${esc(label)}${cost ? ` <span class="hxa-dim">(${esc(cost)})</span>` : ''}</button>${input}
+          ${entry.hint ? `<div class="hxa-dim">${esc(entry.hint)}</div>` : ''}</div>`;
+      });
+      root.innerHTML = html;
+      return root;
+    }
+
+    _replaceHTML(result, content) {
+      content.replaceChildren(result);
+      result.querySelectorAll('button[data-hxa-act]').forEach((button) => {
+        button.addEventListener('click', (event) => {
+          event.preventDefault();
+          this.#use(Number(button.dataset.hxaAct), result);
+        });
+      });
+    }
+
+    async #use(index, root) {
+      const entry = this.entries?.[index];
+      if (!entry) return;
+      const {request} = await import('./chat.mjs');
+      const value = num(root.querySelector(`input[data-hxa-value="${index}"]`)?.value) || 1;
+      const targets = [...(game.user?.targets ?? [])].map((tk) => tk.document?.uuid).filter(Boolean);
+      request('act', {actorUuid: this.actor.uuid, power: entry.power, id: entry.id, value, targets});
+      if (entry.roll) {
+        const skill = [].concat(entry.roll).map((n) => this.actor.getSkillByName?.(n) ?? this.actor.items.find((i) => i.name === n)).find(Boolean);
+        if (skill) this.actor.rollSkill(skill.id, {});
+        else ui.notifications.warn(t('warn.noSkill', {skill: displayName([].concat(entry.roll)[0])}));
+      }
+      setTimeout(() => this.rendered && this.render(), 1200);
+    }
+  };
+  return Panel;
+}
+
+export function openActionPanel(actor) {
+  if (!actor || !isHunter(actor)) return null;
+  const Cls = panelClass();
+  const app = new Cls(actor);
+  app.render(true);
+  return app;
+}

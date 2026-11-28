@@ -4,6 +4,7 @@ import {ini0Damage, damageHunter, damageNpc, healNpc, reduceNpcInfluences, evalH
 import {isHunter, isNpc, isMob, influenceLevels, npcProfile, npcMaxLep, setInfluence, markDefeated, actorLabel} from './actor-io.mjs';
 import {bloodDice, elixirDice} from './dice.mjs';
 import {afterDefeat} from './defeat.mjs';
+import {clearEffects} from './effects.mjs';
 import {callTrigger} from './scripting.mjs';
 import {noteCard} from './chat.mjs';
 
@@ -202,6 +203,13 @@ async function onDeleteCombat(combat) {
   if (!isActiveGM() || !setting('enabled')) return;
   const {hunters, npcs} = fighters(combat);
   await callTrigger('combatEnd', [...hunters, ...npcs].map(({actor}) => ({actor, side: 'self'})), {combat, notes: []});
+  for (const c of combat.combatants) {
+    try {
+      if (c.actor) await clearEffects(c.actor);
+    } catch (e) {
+      warn('could not clear effects', e);
+    }
+  }
 }
 
 export function registerCombatHooks() {

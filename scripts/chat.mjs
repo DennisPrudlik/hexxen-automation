@@ -87,7 +87,7 @@ function noteLines(result, notes) {
 function reactionButtons(entries) {
   return entries.map(([r, i]) => {
     const cost = Object.entries(r.cost ?? {}).filter(([, n]) => n).map(([k, n]) => `${k === 'ap' ? 'AP' : (k === 'hex' ? 'Hex' : t(`resource.${k}`))} ${n}`).join(', ');
-    const label = r.power === '*' ? r.label : displayName(r.label);
+    const label = `${r.who ? `${r.who}: ` : ''}${r.power === '*' ? r.label : displayName(r.label)}`;
     return `<button type="button" data-hxa="react" data-index="${i}"${r.hint ? ` data-tooltip="${esc(r.hint)}"` : ''}><i class="fas fa-bolt"></i> ${esc(label)}${cost && r.power !== '*' ? ` (${esc(cost)})` : ''}</button>`;
   }).join('');
 }
@@ -283,7 +283,7 @@ export function onRenderChatMessage(message, html) {
     root.querySelectorAll('.hxa-result button[data-hxa="react"]').forEach((b) => {
       const reaction = f.result.reactions?.[Number(b.dataset.index)];
       if (!reaction) return b.remove();
-      const uuid = reaction.side === 'attacker' ? f.result.summary?.attackerUuid : f.result.summary?.targetUuid;
+      const uuid = reaction.actorUuid ?? (reaction.side === 'attacker' ? f.result.summary?.attackerUuid : f.result.summary?.targetUuid);
       if (!owns(uuid)) return b.remove();
       b.disabled = (f.result.undone && !reaction.keep) || (reaction.used ?? 0) >= (reaction.max ?? 1);
       if ((reaction.max ?? 1) > 1) b.append(` ${reaction.used ?? 0}/${reaction.max}`);

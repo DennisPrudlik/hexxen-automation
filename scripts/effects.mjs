@@ -1,0 +1,54 @@
+/**
+ * Lasting effects one hunter's power puts on someone for the rest of a fight: an aura, a mark on an enemy, a bonus
+ * for the whole group next round. They are kept in flags and show up as powers of their bearer, so they can carry
+ * handlers like any other power. By convention their names start with "§".
+ */
+import {MODULE_ID} from './const.mjs';
+
+export const effectsOf = (actor) => actor?.getFlag?.(MODULE_ID, 'effects') ?? [];
+export const hasEffect = (actor, name) => effectsOf(actor).some((e) => e.name === name);
+export const effectValue = (actor, name) => Number(effectsOf(actor).find((e) => e.name === name)?.value) || 0;
+
+export async function addEffect(actor, name, data = {}) {
+  if (!actor) return;
+  const list = effectsOf(actor).filter((e) => e.name !== name);
+  list.push({name, ...data});
+  await actor.setFlag(MODULE_ID, 'effects', list);
+}
+
+export async function removeEffect(actor, name) {
+  if (!actor || !hasEffect(actor, name)) return;
+  const entry = effectsOf(actor).find((e) => e.name === name);
+  if (entry?.restore) await restore(actor, entry.restore);
+  const list = effectsOf(actor).filter((e) => e.name !== name);
+  if (list.length) await actor.setFlag(MODULE_ID, 'effects', list);
+  else await actor.unsetFlag(MODULE_ID, 'effects');
+}
+
+async function restore(actor, {path, delta}) {
+  const current = Number(foundry.utils.getProperty(actor, path)) || 0;
+  await actor.update({[path]: current + (Number(delta) || 0)});
+}
+
+/** End of the fight: everything goes, numbers an effect changed are put back. */
+export async function clearEffects(actor) {
+  const list = effectsOf(actor);
+  if (!list.length) return;
+  for (const entry of list) if (entry.restore) await restore(actor, entry.restore);
+  await actor.unsetFlag(MODULE_ID, 'effects');
+}
+
+/** Effects on everyone on the hunters' side, kept on the fight itself. `round` limits them to one round. */
+export function combatEffects() {
+  const combat = game.combat;
+  if (!combat) return [];
+  return (combat.getFlag(MODULE_ID, 'effects') ?? []).filter((e) => e.round === undefined || e.round === null || e.round === combat.round);
+}
+
+export async function addCombatEffect(data) {
+  const combat = game.combat;
+  if (!combat) return;
+  const list = (combat.getFlag(MODULE_ID, 'effects') ?? []).filter((e) => !(e.name === data.name && e.round === data.round));
+  list.push(data);
+  await combat.setFlag(MODULE_ID, 'effects', list);
+}

@@ -16,6 +16,9 @@ import {beforeDefeat, afterDefeat, defeatMob} from './defeat.mjs';
 import {registerDialogHooks} from './dialog.mjs';
 import {registerCorePowers} from './powers/core.mjs';
 import {registerNpcCorePowers} from './powers/npc-core.mjs';
+import {registerCorePowers2} from './powers/core2.mjs';
+import {openActionPanel, listActions} from './actions.mjs';
+import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
 import {registerCombatHooks, processIni0} from './combat.mjs';
 import {registerPower, registerPowers, callTrigger, openScriptEditor, hasScripts, hasPower, actorPowers, TRIGGERS} from './scripting.mjs';
@@ -165,6 +168,15 @@ async function once(actor, key, scope = 'round') {
   return true;
 }
 
+/** Has this "once per round / fight" key been used already? (the question `once` asks, without marking it) */
+function isUsed(actor, key, scope = 'round') {
+  const combat = game.combat;
+  const combatant = combat?.combatants.find((c) => c.actor?.uuid === actor?.uuid);
+  if (!combatant) return false;
+  const used = combatant.getFlag(MODULE_ID, 'used') ?? {};
+  return used[key] === (scope === 'combat' ? 'combat' : combat.round);
+}
+
 /** Give a hunter a resource, respecting its maximum unless `overMax` is set. Returns what was actually gained. */
 async function gainResource(actor, key, amount, {overMax = false} = {}) {
   if (!actorIO.isHunter(actor)) return 0;
@@ -221,7 +233,7 @@ export function onInit() {
     registerDictionary, registerPatterns, registerItems, displayName, translateElement, itemEntry,
     resolve, reresolve, engage, processIni0, request, note: noteCard,
     damage, heal, addInfluence, addBuffer, changeResource, importAttacks, spendHex, gainHex, combatants,
-    beforeDefeat, afterDefeat, defeatMob,
+    beforeDefeat, afterDefeat, defeatMob, isUsed, effects, openActionPanel, listActions,
     bloodDice: dice.bloodDice, elixirDice: dice.elixirDice, janusBonus: dice.janusBonus
   };
   game.modules.get(MODULE_ID).api = api;
@@ -240,6 +252,7 @@ export async function onReady() {
   registerEnricherTracking();
   registerCorePowers(game.modules.get(MODULE_ID).api);
   registerNpcCorePowers(game.modules.get(MODULE_ID).api);
+  registerCorePowers2(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);
@@ -283,9 +296,13 @@ Hooks.on('renderChatMessageHTML', (message, html) => {
 
 /** GM tools in sheet headers: script editor on items, attack import on NPCs. */
 Hooks.on('getHeaderControlsApplicationV2', (app, controls) => {
-  if (game.system.id !== SYSTEM_ID || !game.user.isGM) return;
+  if (game.system.id !== SYSTEM_ID) return;
   const doc = app.document;
   if (!doc) return;
+  if (doc.documentName === 'Actor' && actorIO.isHunter(doc) && doc.isOwner) {
+    controls.push({action: 'hxaActions', icon: 'fa-solid fa-bolt', label: 'HXA.actions.title', onClick: () => openActionPanel(doc)});
+  }
+  if (!game.user.isGM) return;
   if (doc.documentName === 'Item') {
     controls.push({
       action: 'hxaScripts', icon: hasScripts(doc.name) ? 'fa-solid fa-scroll' : 'fa-regular fa-scroll',
