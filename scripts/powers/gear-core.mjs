@@ -31,7 +31,8 @@ export function registerCoreGear(api) {
   const isMob = (actor) => actor?.type === 'npcMob';
   const isNpc = (actor) => actor?.type === 'npcMob' || actor?.type === 'npcLeader';
   const mobLevel = (actor) => Math.max(1, num(actor?.system?.level?.value ?? actor?.system?.level ?? 1));
-  const left = (item) => num(item?.system?.quantity ?? 1);
+  /** how many of it the hunter has left, over all entries of that name on the sheet */
+  const left = (actor, item) => api.countItem(actor, item?.name ?? item);
   const influence = (type) => game.i18n.localize(`HXA.influence.${type}`);
   /** "Anfällig: Feuer, heiliger Schaden" */
   const vulnerable = (actor, re) => isNpc(actor) && A.npcProfile(actor).traits.some((tr) => /^(anfällig|vulnerable)/i.test(tr.name) && re.test(`${tr.name} ${tr.text}`));
@@ -113,10 +114,10 @@ export function registerCoreGear(api) {
   const elixir = (base, hint, effect) => [base, base.replace('-', ' ')].forEach((item) => P(item, elixirHandlers(item, hint, effect)));
   const elixirHandlers = (item, hint, effect) => ({
     actions: ({actor, item: owned, combat}) => {
-      if (left(owned) < 1) return null;
+      if (left(actor, owned) < 1) return null;
       const fight = !!combat?.started;
       return [
-        {id: 'self', label: L('drink', 'trinken'), cost: fight ? {ap: 1} : {}, hint: `${hint} (${left(owned)}×)`},
+        {id: 'self', label: L('drink', 'trinken'), cost: fight ? {ap: 1} : {}, hint: `${hint} (${left(actor, owned)}×)`},
         {id: 'give', label: L('give to the targeted hunter', 'dem markierten Jäger einflößen'), cost: fight ? {ap: api.hasPower(actor, 'Wundertäter') ? 1 : 2} : {}, needs: 'hunter'}
       ];
     },
@@ -165,8 +166,8 @@ export function registerCoreGear(api) {
     || (ctx.name === 'Schwerter' && api.hasPower(actor, 'Giftkanal-Schwert'))
     || (CROSSBOW.includes(ctx.name) && api.hasPower(actor, 'Vergiftete Bolzen')));
   const poison = (item, hint, effect) => P(item, {
-    attackerReactions: ({actor, item: owned, ctx, summary}) => (A.isHunter(actor) && left(owned) > 0 && takesPoison(actor, ctx) && summary.lepLost > 0
-      ? {id: item, label: item, cost: {}, hint: `${hint} (${left(owned)}×)`} : null),
+    attackerReactions: ({actor, item: owned, ctx, summary}) => (A.isHunter(actor) && left(actor, owned) > 0 && takesPoison(actor, ctx) && summary.lepLost > 0
+      ? {id: item, label: item, cost: {}, hint: `${hint} (${left(actor, owned)}×)`} : null),
     async react({actor, targetActor, summary, notes, reresolve}) {
       if (!targetActor || !(await api.consume(actor, item))) {
         notes.push(L('None left.', 'Keines mehr vorhanden.'));
@@ -226,8 +227,8 @@ export function registerCoreGear(api) {
   const slings = ['Schleuder-Pistole', 'Schleuder-Muskete', 'Schleuder-Armbrust'];
   const thrown = (ctx) => ctx.kind === 'attack' && (ctx.name === 'Wurfwaffen' || slings.some((s) => num(ctx.dialog?.options?.[s]) > 0));
   const projectile = (item, hint, effect) => P(item, {
-    attackerReactions: ({actor, item: owned, ctx, result}) => (A.isHunter(actor) && left(owned) > 0 && thrown(ctx) && result.hit
-      ? {id: item, label: item, cost: {}, hint: `${hint} (${left(owned)}×)`} : null),
+    attackerReactions: ({actor, item: owned, ctx, result}) => (A.isHunter(actor) && left(actor, owned) > 0 && thrown(ctx) && result.hit
+      ? {id: item, label: item, cost: {}, hint: `${hint} (${left(actor, owned)}×)`} : null),
     async react({actor, targetActor, notes}) {
       if (!targetActor || !(await api.consume(actor, item))) {
         notes.push(L('None left.', 'Keines mehr vorhanden.'));
@@ -270,8 +271,8 @@ export function registerCoreGear(api) {
   });
 
   P('Explosivgranate', {
-    actions: ({item, combat}) => (left(item) > 0
-      ? {cost: combat?.started ? {ap: 2} : {}, needs: 'mob', hint: `${L('no roll: twice a blood die of mob levels among the targets leave the fight', 'keine Probe: doppelter Blutwürfel Bandenstufen unter den Zielen scheiden aus')} (${left(item)}×)`} : null),
+    actions: ({actor, item, combat}) => (left(actor, item) > 0
+      ? {cost: combat?.started ? {ap: 2} : {}, needs: 'mob', hint: `${L('no roll: twice a blood die of mob levels among the targets leave the fight', 'keine Probe: doppelter Blutwürfel Bandenstufen unter den Zielen scheiden aus')} (${left(actor, item)}×)`} : null),
     async act({actor, targets, notes}) {
       if (!(await api.consume(actor, 'Explosivgranate'))) return;
       let budget = (await api.bloodDice(1)) * 2;
@@ -288,8 +289,8 @@ export function registerCoreGear(api) {
   });
 
   P('Nebelbombe', {
-    actions: ({item, combat}) => (left(item) > 0
-      ? {cost: combat?.started ? {ap: 1} : {}, hint: `${L('at your feet or at the targeted hunter\'s: breaks a blood die of bonds', 'vor die eigenen Füße oder die des markierten Jägers: löst Blutwürfel Bindungen')} (${left(item)}×)`} : null),
+    actions: ({actor, item, combat}) => (left(actor, item) > 0
+      ? {cost: combat?.started ? {ap: 1} : {}, hint: `${L('at your feet or at the targeted hunter\'s: breaks a blood die of bonds', 'vor die eigenen Füße oder die des markierten Jägers: löst Blutwürfel Bindungen')} (${left(actor, item)}×)`} : null),
     async act({actor, targets, notes}) {
       if (!(await api.consume(actor, 'Nebelbombe'))) return;
       const who = targets.find((a) => A.isHunter(a)) ?? actor;
@@ -299,8 +300,8 @@ export function registerCoreGear(api) {
   });
 
   const powder = (item) => P(item, {
-    options: ({item: owned, mode, skillName}) => (left(owned) > 0 && mode === 'attack' && [...MUSKET, ...PISTOL].includes(skillName)
-      ? {id: item, label: item, cost: {}, max: 1, hint: `${L('uses up one unit: a blood die more damage', 'verbraucht eine Einheit: Blutwürfel mehr Schaden')} (${left(owned)}×)`} : null),
+    options: ({actor, item: owned, mode, skillName}) => (left(actor, owned) > 0 && mode === 'attack' && [...MUSKET, ...PISTOL].includes(skillName)
+      ? {id: item, label: item, cost: {}, max: 1, hint: `${L('uses up one unit: a blood die more damage', 'verbraucht eine Einheit: Blutwürfel mehr Schaden')} (${left(actor, owned)}×)`} : null),
     async preAttack({ctx, actor}) {
       if (!num(ctx.dialog?.options?.[item]) || !(await api.consume(actor, item))) return;
       ctx.extra.powder = await api.bloodDice(1);
