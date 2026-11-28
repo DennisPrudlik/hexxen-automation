@@ -128,7 +128,7 @@ export function registerGeheimnisseKaribik(api) {
     defeated({actor, item, notes}) {
       const others = api.combatants().npcs.filter((n) => n.uuid !== actor.uuid && isMob(n) && alive(n) && hasTrait(n, 'Rückverwandlung'));
       if (others.length) return;
-      notes.push(`${name('Rückverwandlung')}: ${L('the last of them has fallen', 'der letzte von ihnen ist gefallen')} – ${textOf(item) || L('the leader they came from stands there again', 'der Anführer, aus dem sie entstanden, steht wieder da')}. ${L('It cannot act any more this round.', 'In dieser Runde kann er nicht mehr handeln.')}`);
+      notes.push(`${name('Rückverwandlung')}: ${L('the last of them has fallen', 'der letzte von ihnen ist gefallen')} – ${textOf(item).replace(/^\(|\)$/g, '') || L('the leader they came from stands there again', 'der Anführer, aus dem sie entstanden, steht wieder da')}. ${L('It cannot act any more this round.', 'In dieser Runde kann er nicht mehr handeln.')}`);
     }
   });
 
@@ -698,8 +698,9 @@ export function registerGeheimnisseKaribik(api) {
     else await E.addCombatEffect({name: '§Atemnot', victims});
   };
   opposed('Wasser in den Lungen', {
-    async after({targetActor, notes}) {
-      if (!game.combat?.started) return;
+    async after({targetActor, result, notes}) {
+      // nothing got into the lungs (immune, or the heart is already burning)
+      if (!game.combat?.started || num(result.influences?.innerDamage?.gained) < 1) return;
       await setDrowning([...new Set([...drowning(), targetActor.uuid])]);
       notes.push(`${name('Atemnot')}: ${label(targetActor)} ${L('needs an airway to the lungs – a stab or a precise cut (every hunter\'s action panel). The usual reduction does not help.', 'braucht einen Luftkanal in die Lungen – einen Stich oder einen präzisen Schnitt (Aktionsleiste jedes Jägers). Die übliche Reduzierung hilft nicht.')}`);
     }

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.17.0
+Geheimnisse der Karibik (a first-edition GM book, converted to the second edition).
+
+- The appendix of the book: ten traits, two riders, eleven GM cards, two touch attacks, nine comparative powers
+  with what goes beyond the parser, and the conditions Herzfeuer, Geistersturm, Verwünschung and Atemnot.
+- Six environment effects of the cursed places and of fights on board.
+- The artefacts Wahrer Jolly Roger, Kairouane-Machete and Ahnen-Hamáka.
+- Comparative powers accept first-edition skill names and "A oder B": the hunter rolls the second-edition skill,
+  the better one where there is a choice.
+- Fixed: a condition in brackets could decide the effect type of a comparative power ("1 Malusstufe
+  (Geistersturm)" was read as mind damage).
+- English names for the book (names only).
+
 ## 0.16.0
 Jäger der Karibik (a first-edition book, converted to the second edition).
 

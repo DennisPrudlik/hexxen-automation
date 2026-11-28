@@ -352,6 +352,39 @@ Erkennen → Recherche, Land und Leute → Praktisches Wissen, Schleuder → Wur
   the maximum LP lost to Reinigung der Seele, which medicines a brewing test yields. Enterspezialist is the power
   of the Mare Monstrum pack; the sea appendix repeats that book.
 
+**Geheimnisse der Karibik**
+
+A first-edition GM book. Its comparative powers are read from the notes as usual; skills named the old way
+("gegen Mystik", "gegen Geistesstärke oder Mystik") find the hunter's second-edition skill.
+
+- Traits: Geisterhafte Führung (GM buttons on the creature's attack: 1–3 Hex for +2 successes each), Holzkörper and
+  Schleimkörper (damage reduction against the hunters' weapons), Blick der Wahrheit, Hex-Raserei (reminder while
+  the creature holds exactly that much Hex), Horde (Janus die when one falls), Rückverwandlung (when the last one
+  falls), Panzerungs-Derwisch (GM button), Unter Wasser (note on firearm attacks), Wellen (reminder every round and
+  a button for hunters in the water).
+- Riders: "+ Feuersucher" (+1 damage per outer damage level of the victim) and "+ Sezieren (+x)" (x extra dice on
+  the creature's further attacks against that target this round).
+- GM cards: Demolieren (rolls Kkr + level; every enemy takes the damage, the hunters are asked for their dodge),
+  Fest der Loa (its mobs get +1 success and +1 damage; 1 Hex is taken at every round start), Gefühlsnetz abwerfen,
+  Richtspruch, Spirituelle Sammlung (a Hex pool for the Zemis), Tezcatlipocas Spiegel (out of play, then +3 dice
+  against a random hunter), the four Verwandlung powers (the card says what changes).
+- Touch attacks as GM cards: Herzfeuer entfachen and Opfer für die Geister roll their dice and ask the hunter for a
+  defence like any attack.
+- By name, on top of the parser: Körperfresser, Schmerzhafte Gefühle, Voodoo-Fluch, Kraftlose Gliedmaße (1 AP less
+  every round), Gedanken beherrschen (the GM gets a card with a "void it" button for every roll of the controlled
+  hunter), Geistersturm entfesseln, Strafende Verwünschung, Wasser in den Lungen, Einschnürende Seile.
+- Conditions: Herzfeuer (rises every round, 10 damage at 5), Geistersturm (protects against mind damage; reduced
+  with one Aufmerksamkeit roll from the action panel), Verwünschung, Atemnot (every hunter's panel offers the stab
+  and the cut).
+- Environment effects on the GM card that the trait "Typischer Umgebungseffekt" brings up: Monströser Urwald and
+  Dämonisches Walzwerk (automatic every round), Geister der Toten, Stürmische See (−5, or −3 below deck by a box
+  in the roll dialog), Friedhof der versunkenen Seelen and Schieflage (reminders with buttons).
+- Artefacts as items: Wahrer Jolly Roger (every hunter may accept its aura for the fight), Kairouane-Machete (a box
+  on sword attacks), Ahnen-Hamáka.
+- By hand: ship powers (Schiffsbrecher, Schiffsfresser, Schiffswürger) and ship battles, Klebrige Haut, Langsam,
+  Unerschütterlicher Wille, the values a transformation changes, Banngold, Amulett des Kaziken, the "mighty"
+  grades of conditions. Geisterhafte Führung is pressed after the defence, not before it.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -417,7 +450,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger der Karibik (`karibik.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
