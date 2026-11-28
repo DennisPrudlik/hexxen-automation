@@ -1,0 +1,189 @@
+/** Round structure: Ini 0 processing, hex at the start of a fight and in Ini 0, timing triggers for scripts. */
+import {MODULE_ID, DE, setting, t, esc, isActiveGM, warn} from './const.mjs';
+import {ini0Damage, damageHunter, damageNpc, healNpc, reduceNpcInfluences, evalHunterFormula, INFLUENCES} from './rules.mjs';
+import {isHunter, isNpc, isMob, influenceLevels, npcProfile, npcMaxLep, setInfluence, markDefeated, actorLabel} from './actor-io.mjs';
+import {bloodDice} from './dice.mjs';
+import {callTrigger} from './scripting.mjs';
+import {noteCard} from './chat.mjs';
+
+const num = (v) => Math.trunc(Number(v) || 0);
+
+function fighters(combat) {
+  const seen = new Set();
+  const hunters = [];
+  const npcs = [];
+  for (const c of combat.combatants) {
+    const actor = c.actor;
+    if (!actor || seen.has(actor.uuid)) continue;
+    seen.add(actor.uuid);
+    if (isHunter(actor)) hunters.push({actor, combatant: c});
+    else if (isNpc(actor) && !c.defeated) npcs.push({actor, combatant: c});
+  }
+  return {hunters, npcs};
+}
+
+const isIni0 = (combatant) => !!combatant && !combatant.actor && combatant.name === DE.ini0;
+
+/** The Ini 0 phase: persistent damage first, then reductions, then everything else. Hunters before enemies. */
+export async function processIni0(combat, round = combat.round) {
+  if (!isActiveGM() || !setting('enabled') || !setting('autoIni0')) return;
+  if (combat.getFlag(MODULE_ID, 'ini0Round') === round) return;
+  await combat.setFlag(MODULE_ID, 'ini0Round', round);
+  const {hunters, npcs} = fighters(combat);
+  const jz = Math.max(1, hunters.length);
+  const lines = [];
+  const reduceRows = [];
+
+  // 1) damage from outer and inner damage levels (pain damage)
+  for (const {actor} of hunters) {
+    const lv = influenceLevels(actor);
+    const amount = ini0Damage(lv.outerDamage, lv.innerDamage);
+    if (amount > 0) {
+      const lep = num(actor.system.health?.value);
+      const buffer = num(actor.system.power?.value);
+      const r = damageHunter({lep, buffer, amount, damageType: 'pain'});
+      await actor.update({'system.health.value': r.lep, 'system.power.value': r.buffer});
+      const parts = [];
+      if (r.bufferLost) parts.push(`${t('card.buffer')} −${r.bufferLost}`);
+      if (r.lepLost) parts.push(`${t('card.lep')} ${lep} → <strong>${r.lep}</strong>`);
+      lines.push(`<div class="hxa-line"><i class="fas fa-fire"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.damage', {value: amount})} · ${parts.join(' · ')}${r.status === 'critical' ? ` · ${t('card.critical')}` : ''}</div>`);
+    }
+  }
+  const alive = [];
+  for (const entry of npcs) {
+    const {actor} = entry;
+    const lv = influenceLevels(actor);
+    const amount = ini0Damage(lv.outerDamage, lv.innerDamage);
+    let defeated = false;
+    if (amount > 0) {
+      const max = npcMaxLep(actor);
+      const r = damageNpc({wound: num(actor.system.health?.wound), max, amount});
+      await actor.update({'system.health.wound': r.wound, 'system.health.value': r.value});
+      defeated = r.defeated;
+      lines.push(`<div class="hxa-line"><i class="fas fa-fire"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.damage', {value: amount})}${defeated ? ` · <i class="fas fa-skull"></i> ${t('card.defeated')}` : ''}</div>`);
+      if (defeated && setting('markDefeated')) await markDefeated(actor, true);
+    }
+    if (!defeated) alive.push(entry);
+  }
+
+  // 2) reductions – hunters get a free reduction roll (buttons below), enemies shed levels
+  for (const {actor} of hunters) {
+    const lv = influenceLevels(actor);
+    const buttons = Object.values(INFLUENCES).filter((inf) => lv[inf.key] > 0).map((inf) =>
+      `<button type="button" data-hxa="reduce" data-actor="${actor.uuid}" data-influence="${inf.legacyKey}">${t(`influence.${inf.key}`)} ${lv[inf.key]}</button>`);
+    if (buttons.length) reduceRows.push(`<div class="hxa-line"><strong>${esc(actorLabel(actor))}</strong></div><div class="hxa-buttons">${buttons.join('')}</div>`);
+  }
+  for (const {actor} of alive) {
+    let lv = influenceLevels(actor);
+    const profile = npcProfile(actor);
+    const cleared = [];
+    for (const trait of profile.traits) {
+      if (trait.type !== 'resistance') continue;
+      for (const key of trait.influences ?? []) {
+        if (lv[key] > 0) {
+          await setInfluence(actor, key, 0);
+          cleared.push(t(`influence.${key}`));
+        }
+      }
+    }
+    if (cleared.length) {
+      lines.push(`<div class="hxa-line"><i class="fas fa-shield"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.resistance', {list: cleared.join(', ')})}</div>`);
+      lv = influenceLevels(actor);
+    }
+    const total = lv.outerDamage + lv.innerDamage + lv.penaltyLevel;
+    if (total > 0 && setting('npcBloodDie')) {
+      const rolled = await bloodDice(1);
+      const {levels, removed} = reduceNpcInfluences(lv, rolled);
+      for (const key of Object.keys(removed)) await setInfluence(actor, key, levels[key]);
+      const list = Object.entries(removed).map(([k, v]) => `${t(`influence.${k}`)} −${v}`).join(', ');
+      lines.push(`<div class="hxa-line"><i class="fas fa-droplet"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.bloodDie', {value: rolled})}${list ? ` · ${list}` : ''}</div>`);
+    }
+    if (isMob(actor) && setting('mobDefeatAtThree')) {
+      const now = influenceLevels(actor);
+      if (now.outerDamage + now.innerDamage + now.penaltyLevel >= 3) {
+        await markDefeated(actor, true);
+        lines.push(`<div class="hxa-line"><i class="fas fa-skull"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.mobOverwhelmed')}</div>`);
+      }
+    }
+  }
+
+  // 3) other traits: hex growth, regeneration
+  for (const {actor} of alive) {
+    const profile = npcProfile(actor);
+    for (const trait of profile.traits) {
+      if (trait.type === 'hexGrowth' && trait.ini0 && actor.type === 'npcLeader' && setting('autoHex')) {
+        const gain = evalHunterFormula(trait.formula, jz);
+        if (gain > 0) {
+          await actor.update({'system.hex': num(actor.system.hex) + gain});
+          lines.push(`<div class="hxa-line hxa-gm"><i class="fas fa-hat-wizard"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.hex', {value: gain, total: num(actor.system.hex)})}</div>`);
+        }
+      } else if (trait.type === 'regeneration' && trait.ini0) {
+        const amount = evalHunterFormula(trait.formula, jz);
+        const wound = num(actor.system.health?.wound);
+        if (amount > 0 && wound > 0) {
+          const healed = healNpc({wound, amount});
+          await actor.update({'system.health.wound': healed.wound, 'system.health.value': npcMaxLep(actor) - healed.wound});
+          lines.push(`<div class="hxa-line hxa-gm"><i class="fas fa-heart-pulse"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.regeneration', {value: healed.healed})}</div>`);
+        }
+      }
+    }
+  }
+
+  const notes = [];
+  await callTrigger('ini0', [...hunters, ...alive].map(({actor}) => ({actor, side: 'self'})), {combat, notes});
+  for (const n of notes) lines.push(`<div class="hxa-line hxa-note"><i class="fas fa-circle-info"></i> ${esc(n)}</div>`);
+
+  let html = `<header><i class="fas fa-hourglass-end"></i> ${t('ini0.title', {round})}</header>`;
+  html += lines.length ? lines.join('') : `<div class="hxa-line hxa-dim">${t('ini0.nothing')}</div>`;
+  if (reduceRows.length) html += `<div class="hxa-line"><em>${t('ini0.reduceHint')}</em></div>${reduceRows.join('')}`;
+  await noteCard(html, {flags: {ini0: true}});
+}
+
+async function onCombatStart(combat) {
+  if (!isActiveGM() || !setting('enabled')) return;
+  const {hunters, npcs} = fighters(combat);
+  const jz = Math.max(1, hunters.length);
+  if (setting('autoHex')) {
+    const lines = [];
+    for (const {actor} of npcs) {
+      if (actor.type !== 'npcLeader' || num(actor.system.hex) > 0) continue;
+      const trait = npcProfile(actor).traits.find((tr) => tr.type === 'hexStart');
+      const start = trait ? evalHunterFormula(trait.formula, jz) : null;
+      if (start > 0) {
+        await actor.update({'system.hex': start});
+        lines.push(`<div class="hxa-line"><strong>${esc(actorLabel(actor))}</strong>: ${t('combat.hexStart', {value: start})}</div>`);
+      }
+    }
+    if (lines.length) await noteCard(`<header><i class="fas fa-hat-wizard"></i> ${t('combat.hexTitle')}</header>${lines.join('')}`, {gmOnly: true});
+  }
+  await callTrigger('combatStart', [...hunters, ...npcs].map(({actor}) => ({actor, side: 'self'})), {combat, notes: []});
+}
+
+async function onTurnChange(combat, prior, current) {
+  if (!isActiveGM() || !setting('enabled')) return;
+  try {
+    const roundChanged = Number(current?.round) > Number(prior?.round) && Number(prior?.round) >= 1;
+    if (roundChanged) {
+      // Ini 0 of the round that just ended, in case the tracker never stopped on it
+      await processIni0(combat, prior.round);
+      const {hunters, npcs} = fighters(combat);
+      await callTrigger('roundStart', [...hunters, ...npcs].map(({actor}) => ({actor, side: 'self'})), {combat, notes: []});
+      return;
+    }
+    if (isIni0(combat.combatant)) await processIni0(combat, combat.round);
+  } catch (e) {
+    warn('turn handling failed', e);
+  }
+}
+
+async function onDeleteCombat(combat) {
+  if (!isActiveGM() || !setting('enabled')) return;
+  const {hunters, npcs} = fighters(combat);
+  await callTrigger('combatEnd', [...hunters, ...npcs].map(({actor}) => ({actor, side: 'self'})), {combat, notes: []});
+}
+
+export function registerCombatHooks() {
+  Hooks.on('combatStart', onCombatStart);
+  Hooks.on('combatTurnChange', onTurnChange);
+  Hooks.on('deleteCombat', onDeleteCombat);
+}

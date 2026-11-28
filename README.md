@@ -1,0 +1,136 @@
+# HeXXen 1733 – Automation
+
+Add-on module for the official **hexxen-1733** system on Foundry VTT (written against system 3.0.3, Foundry 13/14).
+It leaves the system, your world and the rulebook modules as they are and adds the part the system does not do:
+resolving attacks.
+
+> **Status: 0.1.0, first version.** The rules logic and the notation parser are covered by unit tests. The module
+> has not been played in a live world yet. Try it in a test scene first and report what breaks.
+
+## What it does
+
+**Attacks**
+
+- A hunter rolls a weapon skill with tokens targeted: damage is base damage + successes, the enemy's armour value is
+  taken off, the rest goes to its life points. Enemies do not react, so this happens at once.
+- An enemy attacks a hunter: the hunter gets a reaction card with **Dodge**, **Parry** (one button per melee weapon
+  skill, not offered against ranged attacks) and **No reaction**. The buttons open the system's normal roll dialog,
+  so AP, Coups and Ideas are spent as usual. The defence successes are taken off the attack, then armour, buffer LP
+  and life points are handled. A hunter with no AP left takes the hit without a card.
+- Pain damage ignores armour, mind damage ignores armour and buffer LP. Hunters stop at −11.
+- Every result is posted as a card with the calculation and an **Undo** button for the GM.
+- No targets when rolling? The roll card has an **Apply to targets** button.
+
+**Riders (Schadenszusätze)**
+
+Outer damage, inner damage, penalty and paralysis per success (also "1 for every 2" and "on LP loss"), Coup, Idea,
+Ambition, Blessing, Quintessence and Rage theft, blood healing, arcane surge, armour piercing, AP 0 advantage,
+Hex charge, mob support, exploit weakness and additional damage dice are applied. Shove, waiting time, multiple
+hits and mob traitor are shown as a reminder.
+
+**Enemies from the compendia**
+
+The official bestiaries keep attacks as text in the notes (`Angriff 9, Schaden 2 + äußerer Schaden (1 pro
+Angriffserfolg [Blutung])`). The module reads that notation directly from the roll, so the inline roll links on
+the enemy sheet work as they are. Mob attacks with fixed successes lose one success per two penalty levels;
+leaders roll Janus dice against their penalty levels. The GM header button **Structure attacks from notes** turns
+the text into the system's structured attacks if you prefer buttons on the sheet.
+
+Traits read from the notes: defence advantage (melee/ranged), immunity, resistance, Hex power, Hex growth,
+regeneration.
+
+**Comparative powers**
+
+`Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
+roll each targeted hunter gets a card to roll the named skill. Every success of difference applies the effect
+(influence levels, pain or mind damage, resource loss). Hex is paid per target.
+
+**Ini 0**
+
+When the tracker reaches the system's "Ini 0" entry (or the round is advanced past it):
+
+1. two pain damage per level of outer and inner damage, hunters first, then enemies;
+2. enemies with a resistance drop those levels, then roll a blood die and remove that many levels; hunters get
+   buttons for their free reduction roll;
+3. Hex growth and regeneration.
+
+At the start of a fight leaders receive their starting Hex.
+
+**English display**
+
+The system ships German only and looks things up by their German names, so nothing is renamed. Instead the module
+translates what is displayed: interface labels, dialogs, chat cards, and the names of skills, conditions, roles,
+professions, hunter powers and NPC powers from the core rules. Active when Foundry is set to English (setting
+"English display"). German players are not affected.
+
+**Scripted powers**
+
+Hunter powers, weapons, conditions and NPC traits can carry scripts, matched by item name. Open an item as GM and
+use the scroll icon in the header, or register handlers from a module or world script:
+
+```js
+Hooks.once('hexxen-automation.ready', (api) => {
+  // +2 damage against unnatural enemies
+  api.registerPower('Gesegnete Waffe', {
+    preDamage({side, targetActor, opts, notes}) {
+      if (side === 'attacker' && targetActor.system.isUnnatural) {
+        opts.bonusDamage += 2;
+        notes.push('Blessed Weapon: +2 damage');
+      }
+    }
+  });
+});
+```
+
+Triggers: `preAttack`, `preDamage`, `postDamage`, `ini0`, `roundStart`, `combatStart`, `combatEnd`, `manual`.
+Helpers on `api`: `damage(actor, n, {type})`, `heal`, `addInfluence(actor, 'outerDamage', 2)`, `addBuffer`,
+`changeResource(actor, 'coups', -1)`, `bloodDice`, `elixirDice`, `note(html)`. Scripts written in the editor are
+stored in a world setting only a GM can change and run on the GM's client.
+
+## Using it at the table
+
+1. Target the token(s), then roll as usual from the sheet.
+2. Players click their reaction on the card and roll.
+3. Advance the combat tracker; stop on "Ini 0" at the end of the round.
+
+A GM must be connected: all changes to actors are made by the GM's client.
+
+## What it does not do yet
+
+- Individual hunter powers are not automated out of the box. The hooks are there; power scripts follow book by book.
+- Bonds (free-standing/bound), movement and the three-attacks limit are not enforced. The GM is told when a hunter
+  makes a fourth attack.
+- Hex costs of powers that are not comparative tests, summoning, transformations.
+- Rule summaries in English: the file `data/content-en.json` holds names only. Add `"summary"` to an entry to show
+  an English summary on the item sheet.
+
+## Install
+
+In Foundry: *Add-on Modules → Install Module*, manifest URL
+
+```
+https://github.com/DennisPrudlik/hexxen-automation/releases/latest/download/module.json
+```
+
+Then enable **HeXXen 1733 – Automation** in the world.
+
+The install files are built by the included workflow whenever a GitHub release is published (tag such as `v0.1.0`).
+
+Settings are under *Configure Settings → HeXXen 1733 – Automation*.
+
+## Development
+
+```
+node --test test/rules.test.mjs
+```
+
+`scripts/rules.mjs` and `scripts/syntax.mjs` contain the rules and the parser without any Foundry dependency.
+
+## Licence and trademarks
+
+Code: GNU General Public License v3.0 or later (see `LICENSE`), like the system it extends.
+
+HeXXen 1733 is a trademark of Ulisses Medien & Spiel Distribution GmbH. This is an unofficial fan project and is
+not affiliated with or endorsed by Ulisses Spiele. The module contains no rule texts; it works with the content of
+the system and the modules you own. `data/content-en.json` contains English names for game terms only; delete it
+if you want a repository without game terms.

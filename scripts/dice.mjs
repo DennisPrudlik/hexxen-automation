@@ -1,0 +1,71 @@
+/**
+ * Dice helpers. The special dice are rolled as plain d6 and read through their printed faces, so this file does
+ * not depend on the internals of the system's roll classes.
+ */
+const BLOOD = [0, 1, 1, 2, 2, 3];
+const ELIXIR = [1, 2, 3, 4, 5, 3];
+
+async function d6(count) {
+  count = Math.max(0, Math.trunc(Number(count) || 0));
+  if (!count) return [];
+  try {
+    const roll = new Roll(`${count}d6`);
+    await roll.evaluate();
+    const faces = roll.dice[0]?.results.map((r) => r.result) ?? [];
+    if (faces.length === count) return faces;
+  } catch (e) { /* fall through */ }
+  return Array.from({length: count}, () => 1 + Math.floor(Math.random() * 6));
+}
+
+/** Blood dice: 0–3 drops per die. */
+export async function bloodDice(count = 1) {
+  return (await d6(count)).reduce((sum, f) => sum + BLOOD[f - 1], 0);
+}
+
+/** Elixir dice: 1–5, the 3 is printed twice. */
+export async function elixirDice(count = 1) {
+  return (await d6(count)).reduce((sum, f) => sum + ELIXIR[f - 1], 0);
+}
+
+/** Janus dice rolled as a penalty: three of six faces cancel one success each. */
+export async function janusPenalty(count = 1) {
+  return (await d6(count)).reduce((sum, f) => sum + (f >= 4 ? 1 : 0), 0);
+}
+
+/** Successes from the faces, for rolls the system has not prepared yet. Half the esprit stars count. */
+function successesFromFaces(roll) {
+  let success = 0;
+  let esprit = 0;
+  for (const die of roll.dice ?? []) {
+    const denomination = die.constructor?.DENOMINATION;
+    for (const r of die.results ?? []) {
+      const f = r.result;
+      if (denomination === 'hh') {
+        if (f >= 5) success++;
+        else if (f === 1) esprit++;
+      } else if (denomination === 'hg' || denomination === 'hj') {
+        if (f >= 4) success++;
+      } else if (denomination === 'hm') {
+        if (f >= 4) success--;
+      } else if (denomination === 'hs') {
+        if (f === 6) success += 2;
+        else if (f >= 4) success++;
+        else if (f <= 2) esprit++;
+      }
+    }
+  }
+  return success + Math.floor(esprit * 0.5);
+}
+
+/** Successes as shown on the system's roll card. */
+export function successesOf(roll) {
+  if (!roll) return 0;
+  let value = null;
+  try {
+    if (typeof roll.getSuccess === 'function') value = roll.getSuccess(0.5);
+  } catch (e) {
+    value = null;
+  }
+  if (!Number.isFinite(value)) value = successesFromFaces(roll);
+  return Math.max(0, Math.trunc(value) || 0);
+}

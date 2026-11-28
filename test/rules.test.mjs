@@ -1,0 +1,196 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as R from '../scripts/rules.mjs';
+import * as S from '../scripts/syntax.mjs';
+
+const hunter = (o = {}) => ({isHunter: true, armor: 1, lep: 20, buffer: 0, availableAp: 3, maxAp: 5,
+  influences: {outerDamage: 0, innerDamage: 0, penaltyLevel: 0, impediment: 0},
+  resources: {coups: 4, ideen: 3, ambition: 2, segnungen: 1, quintessenz: 0, rage: 0}, reduction: 0, immunities: [], ...o});
+const npc = (o = {}) => ({isHunter: false, armor: 2, wound: 0, maxLep: 60, influences: {outerDamage: 0, innerDamage: 0, penaltyLevel: 0},
+  resources: {}, reduction: 0, immunities: [], ...o});
+
+test('weapon damage is base damage plus successes', () => {
+  const r = R.resolveAttack({successes: 3, baseDamage: 4}, npc({armor: 0}));
+  assert.equal(r.damage.gross, 7);
+  assert.equal(r.target.lepLost, 7);
+});
+
+test('a parry removes successes one for one', () => {
+  const r = R.resolveAttack({successes: 5, baseDamage: 2}, hunter({armor: 0}), {defense: 1});
+  assert.equal(r.net, 4);
+  assert.equal(r.damage.final, 6);
+});
+
+test('a defence that cancels every success makes the attack miss, whatever its base damage', () => {
+  const r = R.resolveAttack({successes: 2, baseDamage: 9}, hunter(), {defense: 3});
+  assert.equal(r.hit, false);
+  assert.equal(r.target, null);
+});
+
+test('armour is taken off before life points', () => {
+  const r = R.resolveAttack({successes: 5, baseDamage: 2}, npc({armor: 2}));
+  assert.equal(r.damage.final, 5);
+  assert.equal(r.target.value, 55);
+});
+
+test('buffer life points soak damage first and the rest carries over', () => {
+  const r = R.damageHunter({lep: 20, buffer: 2, amount: 5});
+  assert.deepEqual([r.buffer, r.lep, r.bufferLost, r.lepLost], [0, 17, 2, 3]);
+  const j = R.resolveAttack({successes: 3, baseDamage: 4}, hunter({armor: 3, buffer: 10, lep: 25}));
+  assert.equal(j.damage.final, 4);
+  assert.equal(j.target.buffer, 6);
+  assert.equal(j.target.lep, 25);
+});
+
+test('pain damage ignores armour but not the buffer; mind damage ignores both', () => {
+  const pain = R.resolveAttack({successes: 2, baseDamage: 5, damageType: 'Sc'}, hunter({armor: 3, buffer: 4}));
+  assert.equal(pain.damage.final, 7);
+  assert.equal(pain.target.bufferLost, 4);
+  assert.equal(pain.target.lepLost, 3);
+  const mind = R.resolveAttack({successes: 2, baseDamage: 4, damageType: 'Ge'}, hunter({armor: 3, buffer: 4}));
+  assert.equal(mind.damage.final, 6);
+  assert.equal(mind.target.bufferLost, 0);
+  assert.equal(mind.target.lep, 14);
+});
+
+test('hunters stop at -11 and lose their buffer below zero', () => {
+  const r = R.damageHunter({lep: 2, buffer: 3, amount: 40, damageType: 'mind'});
+  assert.equal(r.lep, -11);
+  assert.equal(r.buffer, 0);
+  assert.equal(r.status, 'critical');
+  assert.equal(R.damageHunter({lep: 3, buffer: 0, amount: 5}).status, 'wounded');
+  // no buffer use while already below zero
+  assert.equal(R.damageHunter({lep: -2, buffer: 5, amount: 3}).lep, -5);
+});
+
+test('an enemy is defeated at 0 life points', () => {
+  const r = R.damageNpc({wound: 55, max: 60, amount: 9});
+  assert.equal(r.wound, 60);
+  assert.equal(r.defeated, true);
+});
+
+test('influence riders count net successes, not damage', () => {
+  const attack = S.parseAttack('Klauenhieb: Angriff 8, Schaden 2 + innerer Schaden (1 pro Angriffserfolg bei Lep-Verlust [Vergiftung])');
+  const r = R.resolveAttack({...attack, successes: 3}, hunter({armor: 3}));
+  assert.equal(r.damage.final, 2);
+  assert.equal(r.influences.innerDamage.to, 3);
+  assert.deepEqual(r.conditions, [{name: 'Vergiftung', influence: 'innerDamage'}]);
+  // fully stopped by armour: "on LP loss" riders do nothing
+  const none = R.resolveAttack({...attack, successes: 1}, hunter({armor: 3}));
+  assert.equal(none.damage.final, 0);
+  assert.deepEqual(none.influences, {});
+});
+
+test('"1 for every 2 successes" rounds down', () => {
+  const e = S.parseEffect('Malus (1 für je 2 Angriffserfolge [Furcht])');
+  assert.equal(R.effectAmount(e, 5, true), 2);
+  assert.equal(R.effectAmount(e, 1, true), 0);
+});
+
+test('mob attacks: fixed successes, armour piercing, penalty levels', () => {
+  const a = S.parseAttack('Schleimspucke: Erfolge 2, Schaden 3 + Panzerdurchdringer (ignoriert 1 Pw)');
+  assert.equal(a.auto, true);
+  const r = R.resolveAttack(a, hunter({armor: 1}));
+  assert.equal(r.damage.final, 5);
+  assert.equal(R.mobSuccesses(2, 2), 1);
+  assert.equal(R.mobSuccesses(2, 5), 0);
+  assert.equal(R.mobSuccesses(3, 1), 3);
+});
+
+test('paralysis is capped by the action points the armour allows; enemies never get it', () => {
+  assert.equal(R.influenceLevel({type: 'impediment', current: 2, delta: 4, maxAp: 3}), 3);
+  assert.equal(R.influenceLevel({type: 'outerDamage', current: 4, delta: 4}), 5);
+  assert.equal(R.influenceLevel({type: 'impediment', current: 0, delta: 2, isHunter: false}), 0);
+});
+
+test('resource theft and attacker effects', () => {
+  const a = S.parseAttack('Biss: Angriff 9, Schaden 3 + Lebenskraftentzug (–1 Coup und –1 Idee pro Angriffserfolg) + Blutheilung (+1 Lep pro Angriffserfolg bei Lep-Verlust) + Arkane Stärkung (+2 Hex bei Lep-Verlust)');
+  const r = R.resolveAttack({...a, successes: 4}, hunter({armor: 1}), {defense: 1});
+  assert.equal(r.resources.coups.to, 1);
+  assert.equal(r.resources.ideen.to, 0);
+  assert.equal(r.attacker.heal, 3);
+  assert.equal(r.attacker.hex, 2);
+});
+
+test('AP-0 advantage, exploit weakness, additional damage dice', () => {
+  const a = S.parseAttack('Hieb: Angriff 8, Schaden 4 + Ap-0-Vorteil (+3 Schaden, wenn Jäger 0 Ap hat) + Schwäche ausnutzen (+1 Schaden pro Malus-Stufe) + Zusatzschaden (2 Blutwürfel bei Lep-Verlust)');
+  assert.deepEqual(a.effects.map((e) => e.type), ['ap0Boost', 'exploitWeakness', 'additionalDamage']);
+  const target = hunter({armor: 2, availableAp: 0, influences: {outerDamage: 0, innerDamage: 0, penaltyLevel: 2, impediment: 0}});
+  const r = R.resolveAttack({...a, successes: 2}, target, {extraDice: {2: 4}});
+  assert.equal(r.damage.gross, 4 + 2 + 3 + 2);
+  assert.equal(r.damage.final, 9);
+  assert.equal(r.total, 13);
+});
+
+test('defence advantage reduces damage after armour; immunity blocks influences', () => {
+  const r = R.resolveAttack({successes: 3, baseDamage: 5, effects: [{type: 'outerDamage', value: 1, per: 1}]},
+    npc({armor: 1, reduction: 3, immunities: ['outerDamage']}));
+  assert.equal(r.damage.final, 4);
+  assert.deepEqual(r.influences, {});
+  assert.equal(r.notes[0].key, 'immune');
+});
+
+test('Ini 0: two pain damage per level, outer and inner added', () => {
+  assert.equal(R.ini0Damage(2, 3), 10);
+  const {levels, removed} = R.reduceNpcInfluences({outerDamage: 1, innerDamage: 2, penaltyLevel: 3}, 2);
+  assert.deepEqual(levels, {outerDamage: 0, innerDamage: 1, penaltyLevel: 3});
+  assert.deepEqual(removed, {outerDamage: 1, innerDamage: 1});
+});
+
+test('comparative powers apply their effect per success of difference', () => {
+  const p = S.parseOpposed('Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg [Furcht], 1 Hex pro Ziel (Gruppe)');
+  assert.equal(p.skill, 'Geistesstärke');
+  assert.equal(p.hexCost, 1);
+  assert.equal(p.perTarget, true);
+  assert.equal(p.scope, 'group');
+  const r = R.resolveOpposed({successes: 6, effect: p.effect}, hunter(), 2);
+  assert.equal(r.influences.penaltyLevel.to, 4);
+  const pain = S.parseOpposed('Todesleuchten: 12 gegen Geistesstärke, 1 Sc pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)');
+  const d = R.resolveOpposed({successes: 5, effect: pain.effect}, hunter({armor: 3, buffer: 1}), 1);
+  assert.equal(d.total, 4);
+  assert.equal(d.target.bufferLost, 1);
+  assert.equal(d.target.lepLost, 3);
+  assert.equal(R.resolveOpposed({successes: 2, effect: p.effect}, hunter(), 4).hit, false);
+});
+
+test('hunter-count formulas', () => {
+  assert.equal(R.evalHunterFormula('Jz + 2', 4), 6);
+  assert.equal(R.evalHunterFormula('Jz x 15', 4), 60);
+  assert.equal(R.evalHunterFormula('Jz', 3), 3);
+  assert.equal(R.evalHunterFormula('2', 3), 2);
+  assert.equal(R.evalHunterFormula('Jz – 1', 3), 2);
+  assert.equal(R.evalHunterFormula('Jz / 2', 5), 2);
+  assert.equal(R.evalHunterFormula('alert(1)', 3), null);
+  assert.equal(R.evalHunterFormula('', 3), null);
+});
+
+test('notes of a compendium NPC are parsed into attacks, powers and traits', () => {
+  const notes = `<h3>Attacken</h3><p>N: [[/hex 9g # &lt;b&gt;Fechtwaffe:&lt;/b&gt; Angriff 9, Schaden 2]]</p>
+<p>F: [[/hex 8g # &lt;b&gt;Pistole:&lt;/b&gt; Angriff 8, Schaden 3]]</p><h3>Kräfte</h3>
+<p><strong>@UUID[Compendium.x.y.Item.a]{ }  Abwehrvorteil: Fernkampf</strong>: Schaden aus Fernkampfangriffen wird um –3 reduziert</p>
+<p><strong>@UUID[Compendium.x.y.Item.b]{ }  Hex-Macht</strong>: Jz + 2 Hex bei Start</p>
+<p><strong>@UUID[Compendium.x.y.Item.c]{ }  Hex-Wachstum</strong>: Jz + 1 Hex in Ini 0</p>
+<p><strong>@UUID[Compendium.x.y.Item.d]{ }  Immunität</strong>: innerer und äußerer Schaden</p>
+<p>@UUID[Compendium.x.y.Item.e]{ }  N|F: [[/hex 10g # &lt;b&gt;Taubheit:&lt;/b&gt; 10 gegen Aufmerksamkeit, 1 Malusstufe pro Differenzerfolg [Taubheit], 1 Hex pro Ziel (Gruppe)]] [[/hp Aufmerksamkeit]]</p>
+<p>@UUID[Compendium.x.y.Item.f]{ }  N|F: [[/hc &lt;b&gt;Versetzung:&lt;/b&gt; Nsc verliert alle Bindungen, 3 Hex]]</p>
+<p>N|F: [[/hc &lt;b&gt;Biss:&lt;/b&gt; Erfolge 2, Schaden 2 +Panzerdurchdringer (ignoriert 1 Pw)]]</p>`;
+  const p = S.parseNpcNotes(notes);
+  assert.deepEqual(p.attacks.map((a) => [a.name, a.cost, a.dice, a.baseDamage, a.auto]),
+    [['Fechtwaffe', 'N', 9, 2, false], ['Pistole', 'F', 8, 3, false], ['Biss', 'N|F', null, 2, true]]);
+  assert.equal(p.opposed[0].skill, 'Aufmerksamkeit');
+  assert.equal(p.opposed[0].effect.type, 'penaltyLevel');
+  assert.equal(p.powers[0].name, 'Versetzung');
+  const byType = Object.fromEntries(p.traits.map((tr) => [tr.type, tr]));
+  assert.deepEqual([byType.defenseAdvantage.mode, byType.defenseAdvantage.value], ['ranged', 3]);
+  assert.equal(R.evalHunterFormula(byType.hexStart.formula, 4), 6);
+  assert.equal(R.evalHunterFormula(byType.hexGrowth.formula, 4), 5);
+  assert.deepEqual(byType.immunity.influences.sort(), ['innerDamage', 'outerDamage']);
+});
+
+test('damage type abbreviations and action costs', () => {
+  assert.equal(S.parseAttack('Schrei: Angriff 7, Schaden 4 Ge').damageType, 'mind');
+  assert.equal(S.parseAttack('Feuer: Angriff 7, Schaden 5 Sc').damageType, 'pain');
+  assert.deepEqual(S.parseCost('NN'), {melee: 2, ranged: 0, either: false});
+  assert.equal(S.parseCost('N|F').either, true);
+  assert.equal(S.parseAttack('Nur Text ohne Werte'), null);
+});

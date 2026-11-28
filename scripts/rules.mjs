@@ -1,0 +1,401 @@
+/**
+ * HeXXen 1733 – Automation
+ * Pure rules logic. No Foundry globals in this file, so it can be unit-tested with plain node.
+ */
+
+/** Persistent influences. `legacyKey` is the hunter resource key, `path` the NPC data path. */
+export const INFLUENCES = {
+  outerDamage: {key: 'outerDamage', legacyKey: 'odmg', damaging: true, npc: true},
+  innerDamage: {key: 'innerDamage', legacyKey: 'idmg', damaging: true, npc: true},
+  penaltyLevel: {key: 'penaltyLevel', legacyKey: 'mdmg', damaging: false, npc: true},
+  impediment: {key: 'impediment', legacyKey: 'ldmg', damaging: false, npc: false}
+};
+
+/** Damage categories. Hunter damage flavours (fire, cold, …) behave like `normal` unless a script says otherwise. */
+export const DAMAGE = {
+  normal: {armor: true, buffer: true},
+  pain: {armor: false, buffer: true},
+  mind: {armor: false, buffer: false}
+};
+
+/** Resource theft effects → hunter resource keys. */
+export const RESOURCE_THEFT = {
+  weakness: ['coups'],
+  soulTheft: ['ideen'],
+  lifeTheft: ['coups', 'ideen'],
+  ambitionTheft: ['ambition'],
+  blessingsTheft: ['segnungen'],
+  essenceTheft: ['quintessenz'],
+  rageTheft: ['rage']
+};
+
+export const HUNTER_LEP_MIN = -11;
+export const BUFFER_MAX = 10;
+export const MAX_ATTACKS_PER_ROUND = 3;
+
+const int = (v, fallback = 0) => {
+  const n = Number.parseInt(v, 10);
+  return Number.isFinite(n) ? n : fallback;
+};
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+/** Normalise the many ways a damage type is written (system keys, book abbreviations). */
+export function normalizeDamageType(type) {
+  const t = String(type ?? '').trim().toLowerCase();
+  if (['sc', 'pain', 'paindamage', 'schmerzschaden'].includes(t)) return 'pain';
+  if (['ge', 'mind', 'minddamage', 'geistschaden'].includes(t)) return 'mind';
+  return 'normal';
+}
+
+/**
+ * A mob attack has fixed successes; every two penalty levels remove one of them.
+ */
+export function mobSuccesses(base, penaltyLevels = 0) {
+  return Math.max(0, int(base) - Math.floor(int(penaltyLevels) / 2));
+}
+
+/** Net successes after a defensive reaction. */
+export function netSuccesses(attack, defense = 0) {
+  return Math.max(0, int(attack) - Math.max(0, int(defense)));
+}
+
+/**
+ * How many levels / points a success-based effect yields.
+ * @param {object} effect   normalised effect ({value, per, successBased, onLepLoss})
+ * @param {number} net      net attack successes
+ * @param {boolean} lepLoss did the attack get through the armour?
+ */
+export function effectAmount(effect, net, lepLoss) {
+  if (effect.onLepLoss && !lepLoss) return 0;
+  const value = Math.max(0, int(effect.value, 1));
+  if (effect.successBased === false) return net > 0 ? value : 0;
+  const per = Math.max(1, int(effect.per, 1));
+  return Math.floor(int(net) / per) * value;
+}
+
+/**
+ * Damage of one attack before it is applied to life points.
+ * @returns {{hit:boolean, gross:number, armorUsed:number, reduced:number, final:number}}
+ */
+export function computeDamage({net, baseDamage = 0, damageType = 'normal', armor = 0, armorPenetration = 0,
+                                bonusDamage = 0, reduction = 0}) {
+  net = int(net);
+  if (net < 1) return {hit: false, gross: 0, armorUsed: 0, reduced: 0, final: 0};
+  const type = DAMAGE[normalizeDamageType(damageType)];
+  const gross = Math.max(0, int(baseDamage) + net + int(bonusDamage));
+  const armorUsed = type.armor ? Math.max(0, int(armor) - Math.max(0, int(armorPenetration))) : 0;
+  const reduced = Math.max(0, int(reduction));
+  const final = Math.max(0, gross - armorUsed - reduced);
+  return {hit: true, gross, armorUsed, reduced, final};
+}
+
+/**
+ * Apply damage points to a hunter. Buffer life points soak normal and pain damage first; mind damage ignores them.
+ * Life points cannot drop below -11 (critically wounded). Dropping below 0 wipes the buffer.
+ */
+export function damageHunter({lep, buffer = 0, amount, damageType = 'normal', useBuffer = true}) {
+  lep = int(lep);
+  buffer = Math.max(0, int(buffer));
+  amount = Math.max(0, int(amount));
+  const type = DAMAGE[normalizeDamageType(damageType)];
+  let bufferLost = 0;
+  if (useBuffer && type.buffer && lep >= 0 && buffer > 0) {
+    bufferLost = Math.min(buffer, amount);
+  }
+  const lepLost = amount - bufferLost;
+  let newLep = Math.max(HUNTER_LEP_MIN, lep - lepLost);
+  let newBuffer = buffer - bufferLost;
+  if (newLep < 0) newBuffer = 0;
+  return {
+    lep: newLep,
+    buffer: newBuffer,
+    lepLost: lep - newLep,
+    bufferLost,
+    absorbed: bufferLost,
+    status: hunterStatus(newLep)
+  };
+}
+
+export function hunterStatus(lep) {
+  lep = int(lep);
+  if (lep <= HUNTER_LEP_MIN) return 'critical';
+  if (lep < 0) return 'wounded';
+  return 'ok';
+}
+
+/** Apply damage points to an NPC, tracked as wounds against a maximum. */
+export function damageNpc({wound = 0, max, amount}) {
+  wound = Math.max(0, int(wound));
+  max = Math.max(0, int(max));
+  const newWound = clamp(wound + Math.max(0, int(amount)), 0, max);
+  return {wound: newWound, value: max - newWound, lepLost: newWound - wound, defeated: max > 0 && newWound >= max};
+}
+
+/** Heal an NPC (blood healing and the like). */
+export function healNpc({wound = 0, amount}) {
+  const newWound = Math.max(0, int(wound) - Math.max(0, int(amount)));
+  return {wound: newWound, healed: int(wound) - newWound};
+}
+
+/**
+ * New level of a persistent influence. Paralysis on hunters is capped by the action points their armour allows.
+ */
+export function influenceLevel({type, current = 0, delta, maxAp = 5, isHunter = true}) {
+  if (!INFLUENCES[type]) return int(current);
+  if (type === 'impediment' && !isHunter) return 0;
+  const cap = type === 'impediment' ? clamp(int(maxAp, 5), 0, 5) : 5;
+  return clamp(int(current) + int(delta), 0, cap);
+}
+
+/** Pain damage at Ini 0: two points per level of outer and inner damage, added together. */
+export function ini0Damage(outer = 0, inner = 0) {
+  return 2 * (Math.max(0, int(outer)) + Math.max(0, int(inner)));
+}
+
+/**
+ * Remove up to `amount` influence levels from an NPC, outer and inner damage first (they hurt most).
+ * @returns {{levels:object, removed:object}}
+ */
+export function reduceNpcInfluences(levels, amount) {
+  const out = {...levels};
+  const removed = {};
+  let left = Math.max(0, int(amount));
+  for (const key of ['outerDamage', 'innerDamage', 'penaltyLevel']) {
+    const take = Math.min(left, Math.max(0, int(out[key])));
+    if (take > 0) {
+      out[key] = int(out[key]) - take;
+      removed[key] = take;
+      left -= take;
+    }
+  }
+  return {levels: out, removed};
+}
+
+/**
+ * Evaluate the little formulas used in NPC stat blocks: "Jz + 2", "Jz x 15", "Jz", "3", "Jz / 2", "2 x Jz - 1".
+ * Jz is the number of hunters in the fight. Returns null when the text is not such a formula.
+ */
+export function evalHunterFormula(text, hunters = 1) {
+  if (text === null || text === undefined) return null;
+  let s = String(text).replace(/[−–—]/g, '-').replace(/[×xX*]/g, '*').replace(/[÷:]/g, '/').replace(/,/g, '.');
+  s = s.replace(/\bJ(?:z|ägerzahl)\b/gi, String(Math.max(0, int(hunters, 1))));
+  s = s.replace(/\s+/g, '');
+  if (!/^[0-9+\-*/().]+$/.test(s) || !/[0-9]/.test(s)) return null;
+  const tokens = s.match(/\d+(?:\.\d+)?|[+\-*/()]/g);
+  if (!tokens || tokens.join('') !== s) return null;
+  let pos = 0;
+  const peek = () => tokens[pos];
+  const next = () => tokens[pos++];
+  const factor = () => {
+    const t = next();
+    if (t === '(') {
+      const v = expr();
+      if (next() !== ')') throw new Error('paren');
+      return v;
+    }
+    if (t === '-') return -factor();
+    if (t === '+') return factor();
+    const v = Number(t);
+    if (!Number.isFinite(v)) throw new Error('number');
+    return v;
+  };
+  const term = () => {
+    let v = factor();
+    while (peek() === '*' || peek() === '/') {
+      const op = next();
+      const r = factor();
+      v = op === '*' ? v * r : v / r;
+    }
+    return v;
+  };
+  const expr = () => {
+    let v = term();
+    while (peek() === '+' || peek() === '-') {
+      const op = next();
+      const r = term();
+      v = op === '+' ? v + r : v - r;
+    }
+    return v;
+  };
+  try {
+    const v = expr();
+    if (pos !== tokens.length || !Number.isFinite(v)) return null;
+    return Math.max(0, Math.floor(v));
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * Resolve one attack against one target. Everything that needs dice is passed in already rolled.
+ *
+ * @param {object} attack  {successes, baseDamage, damageType, ranged, effects[], attackerHex, mobCount}
+ * @param {object} target  {isHunter, armor, lep, buffer, wound, maxLep, availableAp, maxAp, influences{}, resources{},
+ *                          reduction (flat, already picked for melee/ranged), immunities[]}
+ * @param {object} opts    {defense, extraDice: {<effect index>: number}, bonusDamage, mobAllies}
+ * @returns {object} a plain description of what happens; nothing is applied here
+ */
+export function resolveAttack(attack, target, opts = {}) {
+  const net = netSuccesses(attack.successes, opts.defense ?? 0);
+  const effects = attack.effects ?? [];
+  const notes = [];
+  const result = {
+    net, attackSuccesses: int(attack.successes), defenseSuccesses: Math.max(0, int(opts.defense ?? 0)),
+    hit: net > 0, damage: null, target: null, influences: {}, resources: {}, attacker: {heal: 0, hex: 0},
+    conditions: [], notes, lepLoss: false, extraDamage: 0
+  };
+  if (!result.hit) return result;
+
+  // --- modifiers that change the damage before armour
+  let armorPenetration = 0;
+  let bonusDamage = int(opts.bonusDamage);
+  effects.forEach((e) => {
+    switch (e.type) {
+      case 'armorPenetration':
+        armorPenetration += Math.max(0, int(e.value, 1));
+        break;
+      case 'ap0Boost':
+        if (target.isHunter && int(target.availableAp) <= 0) bonusDamage += Math.max(0, int(e.value, 1));
+        break;
+      case 'hexCharge':
+        bonusDamage += clamp(int(attack.attackerHex), 0, int(e.max, 5));
+        break;
+      case 'mobAlly':
+        bonusDamage += clamp(Math.floor(int(opts.mobAllies ?? attack.mobCount) / Math.max(1, int(e.per ?? e.value, 1))), 0, int(e.max, 5));
+        break;
+      case 'exploitWeakness': {
+        const lvl = int(target.influences?.[e.influence]);
+        if (lvl > 0) bonusDamage += lvl * Math.max(1, int(e.value, 1));
+        break;
+      }
+      default:
+        break;
+    }
+  });
+
+  const dmg = computeDamage({
+    net, baseDamage: attack.baseDamage, damageType: attack.damageType, armor: target.armor,
+    armorPenetration, bonusDamage, reduction: target.reduction
+  });
+  result.damage = dmg;
+  // "Lep loss" means the attack got through the armour; hitting buffer life points counts.
+  result.lepLoss = dmg.final > 0;
+
+  // --- additional damage dice (rolled by the caller)
+  let extra = 0;
+  effects.forEach((e, i) => {
+    if (e.type !== 'additionalDamage') return;
+    if (e.onLepLoss && !result.lepLoss) return;
+    extra += Math.max(0, int(opts.extraDice?.[i]));
+  });
+  result.extraDamage = extra;
+  const total = dmg.final + extra;
+  if (extra > 0) result.lepLoss = true;
+
+  // --- life points
+  if (target.isHunter) {
+    result.target = damageHunter({lep: target.lep, buffer: target.buffer, amount: total, damageType: attack.damageType});
+  } else {
+    result.target = damageNpc({wound: target.wound, max: target.maxLep, amount: total});
+  }
+  result.total = total;
+
+  // --- success based riders
+  const immune = new Set(target.immunities ?? []);
+  effects.forEach((e) => {
+    if (INFLUENCES[e.type]) {
+      const amount = effectAmount(e, net, result.lepLoss);
+      if (amount < 1) return;
+      if (immune.has(e.type)) {
+        notes.push({key: 'immune', type: e.type});
+        return;
+      }
+      if (e.type === 'impediment' && !target.isHunter) return;
+      const before = int(result.influences[e.type]?.to ?? target.influences?.[e.type]);
+      const to = influenceLevel({type: e.type, current: before, delta: amount, maxAp: target.maxAp, isHunter: target.isHunter});
+      result.influences[e.type] = {from: int(target.influences?.[e.type]), to, gained: to - int(target.influences?.[e.type])};
+      if (e.condition) result.conditions.push({name: e.condition, influence: e.type});
+    } else if (RESOURCE_THEFT[e.type]) {
+      if (!target.isHunter) return;
+      const amount = effectAmount(e, net, result.lepLoss);
+      if (amount < 1) return;
+      for (const key of RESOURCE_THEFT[e.type]) {
+        const from = int(result.resources[key]?.to ?? target.resources?.[key]);
+        const to = Math.max(0, from - amount);
+        result.resources[key] = {from: int(target.resources?.[key]), to, lost: int(target.resources?.[key]) - to};
+      }
+    } else if (e.type === 'bloodHealing') {
+      result.attacker.heal += effectAmount(e, net, result.lepLoss);
+    } else if (e.type === 'arcaneRefresh') {
+      if (result.lepLoss || !e.onLepLoss) result.attacker.hex += Math.max(0, int(e.value, 1));
+    } else if (e.type === 'shove') {
+      notes.push({key: 'shove'});
+    } else if (e.type === 'cooldown') {
+      notes.push({key: 'cooldown', value: int(e.value, 1)});
+    } else if (e.type === 'multiHits') {
+      notes.push({key: 'multiHits', value: int(e.value, 1)});
+    } else if (e.type === 'mobEnemy') {
+      notes.push({key: 'mobEnemy', value: int(e.per ?? e.value, 1)});
+    } else if (e.type === 'custom' || e.type === 'adaptation') {
+      notes.push({key: 'text', text: e.text ?? e.name ?? ''});
+    }
+  });
+  return result;
+}
+
+/**
+ * Resolve a comparative power (NPC dice against a hunter skill): every success of difference triggers the effect.
+ * @param {object} power  {successes, effect:{type, value, per, condition}}
+ * @param {object} target same shape as in resolveAttack
+ * @param {number} defense successes of the hunter's skill roll
+ */
+export function resolveOpposed(power, target, defense = 0) {
+  const net = netSuccesses(power.successes, defense);
+  const effect = power.effect ?? {};
+  const attack = {successes: net, baseDamage: 0, damageType: 'pain', effects: []};
+  if (net < 1) return resolveAttack(attack, target, {defense: 0});
+  if (effect.type === 'pain' || effect.type === 'mind') {
+    const amount = effectAmount({value: effect.value, per: effect.per}, net, true);
+    // direct damage: one point per difference success, no base damage and no extra "+net"
+    const dmgType = effect.type;
+    const out = {
+      net, attackSuccesses: int(power.successes), defenseSuccesses: int(defense), hit: true,
+      damage: {hit: true, gross: amount, armorUsed: 0, reduced: 0, final: amount}, influences: {}, resources: {},
+      attacker: {heal: 0, hex: 0}, conditions: [], notes: [], lepLoss: amount > 0, extraDamage: 0, total: amount
+    };
+    out.target = target.isHunter
+      ? damageHunter({lep: target.lep, buffer: target.buffer, amount, damageType: dmgType})
+      : damageNpc({wound: target.wound, max: target.maxLep, amount});
+    return out;
+  }
+  // influence or theft riders, no weapon damage
+  const base = {
+    net, attackSuccesses: int(power.successes), defenseSuccesses: int(defense), hit: true,
+    damage: {hit: true, gross: 0, armorUsed: 0, reduced: 0, final: 0}, influences: {}, resources: {},
+    attacker: {heal: 0, hex: 0}, conditions: [], notes: [], lepLoss: true, extraDamage: 0, total: 0,
+    target: target.isHunter
+      ? damageHunter({lep: target.lep, buffer: target.buffer, amount: 0})
+      : damageNpc({wound: target.wound, max: target.maxLep, amount: 0})
+  };
+  const immune = new Set(target.immunities ?? []);
+  if (INFLUENCES[effect.type]) {
+    const amount = effectAmount({...effect, successBased: true}, net, true);
+    if (immune.has(effect.type)) base.notes.push({key: 'immune', type: effect.type});
+    else if (amount > 0 && !(effect.type === 'impediment' && !target.isHunter)) {
+      const from = int(target.influences?.[effect.type]);
+      const to = influenceLevel({type: effect.type, current: from, delta: amount, maxAp: target.maxAp, isHunter: target.isHunter});
+      base.influences[effect.type] = {from, to, gained: to - from};
+      if (effect.condition) base.conditions.push({name: effect.condition, influence: effect.type});
+    }
+  } else if (RESOURCE_THEFT[effect.type] && target.isHunter) {
+    const amount = effectAmount({...effect, successBased: true}, net, true);
+    for (const key of RESOURCE_THEFT[effect.type]) {
+      const from = int(target.resources?.[key]);
+      const to = Math.max(0, from - amount);
+      base.resources[key] = {from, to, lost: from - to};
+    }
+  } else {
+    base.notes.push({key: 'text', text: effect.text ?? ''});
+  }
+  return base;
+}

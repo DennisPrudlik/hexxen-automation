@@ -1,0 +1,121 @@
+{
+  "HXA": {
+    "card": {
+      "title": "HeXXen Automation",
+      "attack": "Attack",
+      "attackIntro": "{successes} successes, base damage {damage}",
+      "opposedIntro": "{successes} successes against {skill}",
+      "reactionHint": "A defensive reaction costs 1 AP. One reaction per attack.",
+      "melee": "melee",
+      "ranged": "ranged",
+      "successes": "Successes",
+      "defense": "Defence",
+      "noAp": "no AP left for a reaction",
+      "miss": "The attack misses.",
+      "resisted": "Resisted. No effect.",
+      "damage": "Damage",
+      "armor": "armour",
+      "reduction": "reduction",
+      "extraDice": "additional damage dice",
+      "buffer": "Buffer LP",
+      "lep": "LP",
+      "noLepLoss": "No life points lost.",
+      "npcLoses": "loses {value} LP",
+      "wounded": "Wounded: below 0 LP, buffer LP are gone.",
+      "critical": "Critically wounded: out of the fight.",
+      "defeated": "Defeated",
+      "now": "now {value}",
+      "penalty": "Penalty levels {levels}: −{lost} successes",
+      "engaged": "resolved against {count} target(s)",
+      "attackerHeals": "{name} heals {value} LP",
+      "attackerHex": "{name} gains {value} Hex",
+      "condition": "Condition: {name}",
+      "undone": "Undone"
+    },
+    "button": {
+      "dodge": "Dodge (1 AP)",
+      "parry": "Parry: {skill}",
+      "takeHit": "No reaction",
+      "rollSkill": "Roll {skill}",
+      "noRoll": "Do not roll (0 successes)",
+      "undo": "Undo",
+      "applyToTargets": "Apply to targets",
+      "useOnTargets": "Use on targets"
+    },
+    "damage": {
+      "normal": "normal",
+      "pain": "pain damage",
+      "mind": "mind damage"
+    },
+    "influence": {
+      "outerDamage": "Outer damage",
+      "innerDamage": "Inner damage",
+      "penaltyLevel": "Penalty",
+      "impediment": "Paralysis"
+    },
+    "resource": {
+      "coups": "Coups",
+      "ideen": "Ideas",
+      "ambition": "Ambition",
+      "segnungen": "Blessings",
+      "quintessenz": "Quintessence",
+      "rage": "Rage",
+      "other": "Resource"
+    },
+    "ini0": {
+      "title": "Ini 0 – end of round {round}",
+      "damage": "{value} pain damage from persistent influences",
+      "resistance": "resistance removes {list}",
+      "bloodDie": "blood die {value}",
+      "mobOverwhelmed": "overwhelmed by three influence levels",
+      "hex": "+{value} Hex (now {total})",
+      "regeneration": "regenerates {value} LP",
+      "nothing": "Nothing happens.",
+      "reduceHint": "Free reduction roll: each hunter may reduce one influence."
+    },
+    "combat": {
+      "hexTitle": "Hex at the start of the fight",
+      "hexStart": "{value} Hex"
+    },
+    "note": {
+      "tooManyAttacks": "{name} has made {count} attacks this round. The limit is {max}.",
+      "notEnoughHex": "{name} needs {cost} Hex but has only {hex}.",
+      "noParryRanged": "{name}: ranged attacks cannot be parried. Dodge or take the hit.",
+      "immune": "Immune to {influence}.",
+      "shove": "The target loses all its bonds.",
+      "cooldown": "Waiting time: {value} round(s) before this attack can be used again.",
+      "multiHits": "Hits up to {value} hunters with one roll.",
+      "mobEnemy": "+1 damage for every {value} mob allies of the hunter (max. 5): add by hand."
+    },
+    "warn": {
+      "noGM": "No game master is connected. The automation needs an active GM.",
+      "noTargets": "Target at least one token first.",
+      "notOwner": "This is not your character.",
+      "noSkill": "This character has no skill called {skill}."
+    },
+    "tools": {
+      "importAttacks": "Structure attacks from notes",
+      "imported": "Added attacks: {list}",
+      "nothingToImport": "No new attacks found in the notes."
+    },
+    "script": {
+      "title": "Automation scripts",
+      "hint": "JavaScript, run on the GM's client. Available: actor, item, ctx, attack, target, opts, result, notes, api, side. Leave a field empty to remove that trigger.",
+      "save": "Save"
+    },
+    "settings": {
+      "enabled": {"name": "Automation active", "hint": "Master switch for attacks, reactions, damage and round handling."},
+      "autoApplyHunterAttacks": {"name": "Resolve hunter attacks at once", "hint": "A hunter's attack is applied to the tokens targeted when the roll was made. Off: use the button on the roll card."},
+      "promptDefense": {"name": "Ask hunters for their reaction", "hint": "Attacked hunters get a card to dodge, parry or take the hit. Off: attacks against hunters are applied without a reaction."},
+      "autoIni0": {"name": "Run the Ini 0 phase", "hint": "Damage from outer and inner damage, enemy reductions, Hex growth and regeneration when the tracker reaches Ini 0."},
+      "npcBloodDie": {"name": "Blood die for enemy influences", "hint": "In Ini 0 every enemy with influence levels rolls a blood die and removes that many levels."},
+      "autoHex": {"name": "Manage Hex points", "hint": "Hex at the start of a fight, Hex growth in Ini 0 and the Hex cost of comparative powers."},
+      "applyConditions": {"name": "Add conditions (optional rule)", "hint": "When a rider names a condition in square brackets, add that condition item to the hunter."},
+      "markDefeated": {"name": "Mark defeated enemies", "hint": "Enemies at 0 life points get the defeated marker on their token and in the tracker."},
+      "mobDefeatAtThree": {"name": "Mobs fall at three influence levels (optional rule)", "hint": "A mob enemy with three or more influence levels of any kind counts as defeated."},
+      "trackAttacks": {"name": "Watch the attack limit", "hint": "Tell the GM when a hunter makes more than three attacks in a round."},
+      "resultVisibility": {"name": "Who sees reaction and result cards", "hint": "Enemy life totals are always shown to the GM only.", "public": "Everyone", "gm": "GM and the players involved"},
+      "translate": {"name": "English display", "hint": "Shows the German system and its content in English without changing any data.", "auto": "When Foundry is set to English", "on": "Always", "off": "Never"}
+    }
+  }
+}

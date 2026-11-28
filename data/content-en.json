@@ -1,0 +1,1379 @@
+{
+ "_comment": "English names for HeXXen 1733 terms from the core rules (names only, no rule text). HeXXen 1733 and its terms belong to Ulisses Spiele. Delete this file if you want a repository without any game terms. Add a \"summary\" to an entry to show an English rules summary on the item sheet; keep summaries you write from the books in a private copy.",
+ "items": {
+  "Akademisches Wissen": {
+   "name": "Academic Knowledge"
+  },
+  "Aufmerksamkeit": {
+   "name": "Alertness"
+  },
+  "Fingerfertigkeit": {
+   "name": "Sleight of Hand"
+  },
+  "Handwerken": {
+   "name": "Crafting"
+  },
+  "Heimlichkeit": {
+   "name": "Stealth"
+  },
+  "Muskelspiel": {
+   "name": "Feats of Strength"
+  },
+  "Mystisches Wissen": {
+   "name": "Mystic Knowledge"
+  },
+  "Praktisches Wissen": {
+   "name": "Practical Knowledge"
+  },
+  "Recherche": {
+   "name": "Research"
+  },
+  "Seefahrt": {
+   "name": "Seafaring"
+  },
+  "Erkennen": {
+   "name": "Recognition"
+  },
+  "Land und Leute": {
+   "name": "Land and People"
+  },
+  "Reflexe": {
+   "name": "Reflexes"
+  },
+  "Reiten": {
+   "name": "Riding"
+  },
+  "Wissensgebiete": {
+   "name": "Fields of Knowledge"
+  },
+  "Schildbenutzung": {
+   "name": "Shield Use"
+  },
+  "Armbrust": {
+   "name": "Crossbow"
+  },
+  "Muskete": {
+   "name": "Musket"
+  },
+  "Pistole": {
+   "name": "Pistol"
+  },
+  "Dolche & Messer": {
+   "name": "Daggers & Knives"
+  },
+  "Atemnot": {
+   "name": "Breathlessness"
+  },
+  "Blindheit": {
+   "name": "Blindness"
+  },
+  "Blutung": {
+   "name": "Bleeding"
+  },
+  "Erfrierung": {
+   "name": "Frostbite"
+  },
+  "Fixierung": {
+   "name": "Restraint"
+  },
+  "Fluch": {
+   "name": "Curse"
+  },
+  "Furcht": {
+   "name": "Fear"
+  },
+  "Krankheit": {
+   "name": "Disease"
+  },
+  "Stummheit": {
+   "name": "Muteness"
+  },
+  "Taubheit": {
+   "name": "Deafness"
+  },
+  "Taumeln": {
+   "name": "Staggering"
+  },
+  "Verbrennung": {
+   "name": "Burning"
+  },
+  "Vergiftung": {
+   "name": "Poisoning"
+  },
+  "Verzauberung": {
+   "name": "Enchantment"
+  },
+  "Attentäter": {
+   "name": "Assassin"
+  },
+  "Beschützer": {
+   "name": "Protector"
+  },
+  "Eiferer": {
+   "name": "Zealot"
+  },
+  "Fechter": {
+   "name": "Fencer"
+  },
+  "Fernkämpfer": {
+   "name": "Marksman"
+  },
+  "Konstrukteur": {
+   "name": "Engineer"
+  },
+  "Kundschafter": {
+   "name": "Scout"
+  },
+  "Nahkämpfer": {
+   "name": "Brawler"
+  },
+  "Priester": {
+   "name": "Priest"
+  },
+  "Stratege": {
+   "name": "Strategist"
+  },
+  "Aristokrat": {
+   "name": "Aristocrat"
+  },
+  "Gardist": {
+   "name": "Guardsman"
+  },
+  "Musketier": {
+   "name": "Musketeer"
+  },
+  "Ordenskrieger": {
+   "name": "Knight of the Order"
+  },
+  "Rächer": {
+   "name": "Avenger"
+  },
+  "Spion": {
+   "name": "Spy"
+  },
+  "Streuner": {
+   "name": "Vagabond"
+  },
+  "Söldner": {
+   "name": "Mercenary"
+  },
+  "Tüftler": {
+   "name": "Tinkerer"
+  },
+  "Universalgelehrter": {
+   "name": "Polymath"
+  },
+  "Wanderprediger": {
+   "name": "Itinerant Preacher"
+  },
+  "Ablenkend": {
+   "name": "Distracting"
+  },
+  "Abwehrvorteil: Fernkampf": {
+   "name": "Defence Advantage: Ranged"
+  },
+  "Abwehrvorteil: Nahkampf": {
+   "name": "Defence Advantage: Melee"
+  },
+  "Amorpher Körper": {
+   "name": "Amorphous Body"
+  },
+  "Anfällig": {
+   "name": "Vulnerable"
+  },
+  "Anrückende Horde": {
+   "name": "Advancing Horde"
+  },
+  "Aura der Verzückung": {
+   "name": "Aura of Rapture"
+  },
+  "Bandendeckung": {
+   "name": "Mob Cover"
+  },
+  "Bandenwiderstand": {
+   "name": "Mob Resistance"
+  },
+  "Bindung lösen": {
+   "name": "Break Bond"
+  },
+  "Chaotisches Verhalten": {
+   "name": "Chaotic Behaviour"
+  },
+  "Derwisch": {
+   "name": "Dervish"
+  },
+  "Einzelkämpfer": {
+   "name": "Lone Fighter"
+  },
+  "Explosiv": {
+   "name": "Explosive"
+  },
+  "Feigheit": {
+   "name": "Cowardice"
+  },
+  "Flieger": {
+   "name": "Flyer"
+  },
+  "Gegenschlag": {
+   "name": "Counterstrike"
+  },
+  "Hex-Macht": {
+   "name": "Hex Power"
+  },
+  "Hex-Reaktion": {
+   "name": "Hex Reaction"
+  },
+  "Hex-Wachstum": {
+   "name": "Hex Growth"
+  },
+  "Höhere Beschwörung": {
+   "name": "Greater Summoning"
+  },
+  "Immunität": {
+   "name": "Immunity"
+  },
+  "In die Enge getrieben": {
+   "name": "Cornered"
+  },
+  "In die Schatten": {
+   "name": "Into the Shadows"
+  },
+  "Langsam": {
+   "name": "Slow"
+  },
+  "Lebensverbindung": {
+   "name": "Life Link"
+  },
+  "Panzerrisse": {
+   "name": "Cracked Armour"
+  },
+  "Parasit": {
+   "name": "Parasite"
+  },
+  "Raserei": {
+   "name": "Frenzy"
+  },
+  "Reittier": {
+   "name": "Mount"
+  },
+  "Resistenz": {
+   "name": "Resistance"
+  },
+  "Riesig": {
+   "name": "Huge"
+  },
+  "Schicksalserfolg": {
+   "name": "Success of Fate"
+  },
+  "Schildwache": {
+   "name": "Shield Guard"
+  },
+  "Schleicher der Finsternis (Eigenschaft)": {
+   "name": "Stalker of Darkness (trait)"
+  },
+  "Schweber": {
+   "name": "Hoverer"
+  },
+  "Tarnung der Geister": {
+   "name": "Cloak of Spirits"
+  },
+  "Teufelsterror": {
+   "name": "Devil's Terror"
+  },
+  "Todesreife": {
+   "name": "Ripe for Death"
+  },
+  "Verbesserung": {
+   "name": "Improvement"
+  },
+  "Verlangsamung": {
+   "name": "Slowing"
+  },
+  "Wache": {
+   "name": "Sentry"
+  },
+  "Wahrer Name": {
+   "name": "True Name"
+  },
+  "Wildheit": {
+   "name": "Ferocity"
+  },
+  "Winzig": {
+   "name": "Tiny"
+  },
+  "Zauberverbrennung": {
+   "name": "Spell Burn"
+  },
+  "Zusammenrotten": {
+   "name": "Flocking Together"
+  },
+  "Ätherischer Körper (X)": {
+   "name": "Ethereal Body (X)"
+  },
+  "Ansporn": {
+   "name": "Incitement"
+  },
+  "Arkanes Inferno": {
+   "name": "Arcane Inferno"
+  },
+  "Arkanes Wissen (X)": {
+   "name": "Arcane Knowledge (X)"
+  },
+  "Bandenexplosion": {
+   "name": "Mob Explosion"
+  },
+  "Bandenstärke": {
+   "name": "Mob Strength"
+  },
+  "Beschwörung": {
+   "name": "Summoning"
+  },
+  "Beschwörung der Schicksalsmächte": {
+   "name": "Summoning the Powers of Fate"
+  },
+  "Blick des Verderbens": {
+   "name": "Gaze of Doom"
+  },
+  "Blindheit erzeugen": {
+   "name": "Cause Blindness"
+  },
+  "Blitz": {
+   "name": "Lightning"
+  },
+  "Blutbeschwörung": {
+   "name": "Blood Summoning"
+  },
+  "Blutmagie": {
+   "name": "Blood Magic"
+  },
+  "Böser Blick": {
+   "name": "Evil Eye"
+  },
+  "Chemische Explosion": {
+   "name": "Chemical Explosion"
+  },
+  "Demolieren": {
+   "name": "Demolish"
+  },
+  "Den Götzen beschwören": {
+   "name": "Summon the Idol"
+  },
+  "Dunkles Schicksal": {
+   "name": "Dark Fate"
+  },
+  "Faulendes Fleisch": {
+   "name": "Rotting Flesh"
+  },
+  "Fesseln": {
+   "name": "Bind"
+  },
+  "Fest der Loa": {
+   "name": "Feast of the Loa"
+  },
+  "Feuerreigen": {
+   "name": "Dance of Fire"
+  },
+  "Fluch des Unglücks": {
+   "name": "Curse of Misfortune"
+  },
+  "Geistschlag": {
+   "name": "Mind Strike"
+  },
+  "Giftwolke": {
+   "name": "Poison Cloud"
+  },
+  "Halluzinationen": {
+   "name": "Hallucinations"
+  },
+  "Heilendes Mondlicht": {
+   "name": "Healing Moonlight"
+  },
+  "Hex-Heilung": {
+   "name": "Hex Healing"
+  },
+  "Hexenschuss": {
+   "name": "Witch's Shot"
+  },
+  "Kochendes Blut": {
+   "name": "Boiling Blood"
+  },
+  "Kraftlose Gliedmaßen": {
+   "name": "Limp Limbs"
+  },
+  "Leid ausnutzen": {
+   "name": "Exploit Suffering"
+  },
+  "Mondlicht": {
+   "name": "Moonlight"
+  },
+  "Mundsperre": {
+   "name": "Lockjaw"
+  },
+  "Schmerzen": {
+   "name": "Pain"
+  },
+  "Schnelle Verwandlung": {
+   "name": "Quick Transformation"
+  },
+  "Schrei der Sirene": {
+   "name": "Siren's Scream"
+  },
+  "Schutzfeld": {
+   "name": "Protective Field"
+  },
+  "Seelenfressen": {
+   "name": "Soul Devouring"
+  },
+  "Sicherheitssprung": {
+   "name": "Leap to Safety"
+  },
+  "Terrorwelle": {
+   "name": "Wave of Terror"
+  },
+  "Tod im Schlaf": {
+   "name": "Death in Sleep"
+  },
+  "Todesleuchten": {
+   "name": "Death Glow"
+  },
+  "Tödlicher Sog": {
+   "name": "Deadly Pull"
+  },
+  "Unholdfeuer": {
+   "name": "Fiend Fire"
+  },
+  "Unsichtbarkeit": {
+   "name": "Invisibility"
+  },
+  "Versetzung": {
+   "name": "Relocation"
+  },
+  "Verwandlung": {
+   "name": "Transformation"
+  },
+  "Wasser in den Lungen": {
+   "name": "Water in the Lungs"
+  },
+  "Wasserfontäne": {
+   "name": "Water Jet"
+  },
+  "Wasserwelle": {
+   "name": "Water Wave"
+  },
+  "Wurzeldorn": {
+   "name": "Root Thorn"
+  },
+  "Zwingtanz": {
+   "name": "Compelled Dance"
+  },
+  "Anatomische Kenntnisse": {
+   "name": "Anatomical Knowledge"
+  },
+  "Armbrustschütze": {
+   "name": "Crossbowman"
+  },
+  "Astrologie": {
+   "name": "Astrology"
+  },
+  "Aufbegehren": {
+   "name": "Defiance"
+  },
+  "Aufwiegeln": {
+   "name": "Rabble-Rousing"
+  },
+  "Der Wissenschaft verschrieben": {
+   "name": "Devoted to Science"
+  },
+  "Duellant": {
+   "name": "Duellist"
+  },
+  "Effizientes Arbeiten": {
+   "name": "Efficient Work"
+  },
+  "Einer für Alle": {
+   "name": "One for All"
+  },
+  "Einfaches Gefolge": {
+   "name": "Simple Retinue"
+  },
+  "Einschmeicheln": {
+   "name": "Ingratiation"
+  },
+  "Elixiere herstellen": {
+   "name": "Brew Elixirs"
+  },
+  "Erwischt!": {
+   "name": "Caught!"
+  },
+  "Experimentelle Schusswaffe": {
+   "name": "Experimental Firearm"
+  },
+  "Fechtmeister": {
+   "name": "Fencing Master"
+  },
+  "Feld-Sanitäter": {
+   "name": "Field Medic"
+  },
+  "Feuer und Stahl": {
+   "name": "Fire and Steel"
+  },
+  "Feuerregen": {
+   "name": "Rain of Fire"
+  },
+  "Fortgeschrittene Kriegstaktik": {
+   "name": "Advanced War Tactics"
+  },
+  "Gardehandwerk": {
+   "name": "Guard's Craft"
+  },
+  "Gefahreninstinkt": {
+   "name": "Danger Sense"
+  },
+  "Gelände sondieren": {
+   "name": "Survey the Terrain"
+  },
+  "Gerechter Zorn": {
+   "name": "Righteous Wrath"
+  },
+  "Gesegnete Waffe": {
+   "name": "Blessed Weapon"
+  },
+  "Gift versprühen": {
+   "name": "Spray Poison"
+  },
+  "Gifte herstellen": {
+   "name": "Brew Poisons"
+  },
+  "Glanzvolles Vorbild": {
+   "name": "Shining Example"
+  },
+  "Glorreicher Sieg": {
+   "name": "Glorious Victory"
+  },
+  "Guerillakampf": {
+   "name": "Guerrilla Fighting"
+  },
+  "Hammer-Handwerk": {
+   "name": "Hammer Craft"
+  },
+  "Hart wie Stahl": {
+   "name": "Hard as Steel"
+  },
+  "Heilige Aura": {
+   "name": "Holy Aura"
+  },
+  "Heiliger Eifer": {
+   "name": "Holy Zeal"
+  },
+  "Heimtücke": {
+   "name": "Treachery"
+  },
+  "Herausforderung": {
+   "name": "Challenge"
+  },
+  "Höhere Bildung": {
+   "name": "Higher Education"
+  },
+  "Ikone": {
+   "name": "Icon"
+  },
+  "In die Klinge laufen lassen": {
+   "name": "Run onto the Blade"
+  },
+  "Kontemplation": {
+   "name": "Contemplation"
+  },
+  "Leibgarde": {
+   "name": "Bodyguard"
+  },
+  "Mechanikum": {
+   "name": "Mechanicum"
+  },
+  "Meister der Dolche": {
+   "name": "Master of Daggers"
+  },
+  "Meuchelmord": {
+   "name": "Assassination"
+  },
+  "Missioniertes Gefolge": {
+   "name": "Converted Retinue"
+  },
+  "Musketen-Meisterschaft": {
+   "name": "Musket Mastery"
+  },
+  "Mächtiger Hieb": {
+   "name": "Mighty Blow"
+  },
+  "Neu formieren": {
+   "name": "Regroup"
+  },
+  "Panzermeister": {
+   "name": "Armour Master"
+  },
+  "Perfektion": {
+   "name": "Perfection"
+  },
+  "Praktische Helfer": {
+   "name": "Practical Helpers"
+  },
+  "Predigt": {
+   "name": "Sermon"
+  },
+  "Pulverdampf": {
+   "name": "Powder Smoke"
+  },
+  "Räuberbande": {
+   "name": "Robber Band"
+  },
+  "Scharfschütze": {
+   "name": "Sharpshooter"
+  },
+  "Schießpulver herstellen": {
+   "name": "Make Gunpowder"
+  },
+  "Schlachtgetümmel": {
+   "name": "Thick of Battle"
+  },
+  "Schnelle Erholung": {
+   "name": "Quick Recovery"
+  },
+  "Schneller Tod": {
+   "name": "Quick Death"
+  },
+  "Schredderwaffen": {
+   "name": "Shredder Weapons"
+  },
+  "Schutz vor dem Teufel": {
+   "name": "Protection from the Devil"
+  },
+  "Schwachstelle erkennen": {
+   "name": "Spot Weakness"
+  },
+  "Schwertmeister": {
+   "name": "Sword Master"
+  },
+  "Segnung Gottes": {
+   "name": "God's Blessing"
+  },
+  "Spirituelle Reinigung": {
+   "name": "Spiritual Cleansing"
+  },
+  "Standhaftigkeit": {
+   "name": "Steadfastness"
+  },
+  "Stangen-Handwerk": {
+   "name": "Polearm Craft"
+  },
+  "Stein der Weisen": {
+   "name": "Philosopher's Stone"
+  },
+  "Stets alarmbereit": {
+   "name": "Always on Guard"
+  },
+  "Strafe Gottes": {
+   "name": "God's Punishment"
+  },
+  "Teufelsaustreibung": {
+   "name": "Exorcism"
+  },
+  "Tod der Ungerechten": {
+   "name": "Death to the Unjust"
+  },
+  "Totstellen": {
+   "name": "Play Dead"
+  },
+  "Tödliche Substanzen": {
+   "name": "Deadly Substances"
+  },
+  "Unikate produzieren": {
+   "name": "Build Unique Items"
+  },
+  "Unscheinbar": {
+   "name": "Inconspicuous"
+  },
+  "Verkrüppeln": {
+   "name": "Cripple"
+  },
+  "Verstecke auskundschaften": {
+   "name": "Scout Hideouts"
+  },
+  "Voll bewaffnet": {
+   "name": "Fully Armed"
+  },
+  "Wie ein Schatten": {
+   "name": "Like a Shadow"
+  },
+  "Wildnisleben": {
+   "name": "Wilderness Life"
+  },
+  "Worte des Herrn": {
+   "name": "Words of the Lord"
+  },
+  "Wunden versorgen": {
+   "name": "Treat Wounds"
+  },
+  "Wurfgeschosse herstellen": {
+   "name": "Make Thrown Missiles"
+  },
+  "Zauberwerk durchkreuzen": {
+   "name": "Thwart Sorcery"
+  },
+  "Zeitplanung": {
+   "name": "Scheduling"
+  },
+  "Überlandreisen": {
+   "name": "Overland Travel"
+  },
+  "Überlegene Fechtkunst": {
+   "name": "Superior Fencing"
+  },
+  "Abtauchen": {
+   "name": "Slip Away"
+  },
+  "Adern und Venen": {
+   "name": "Arteries and Veins"
+  },
+  "Anschleichen": {
+   "name": "Sneak Up"
+  },
+  "Arkane Taktik": {
+   "name": "Arcane Tactics"
+  },
+  "Armbrustkunde I": {
+   "name": "Crossbow Lore I"
+  },
+  "Armbrustkunde II": {
+   "name": "Crossbow Lore II"
+  },
+  "Arret-Stoß": {
+   "name": "Stop Thrust"
+  },
+  "Auf Distanz halten": {
+   "name": "Keep at a Distance"
+  },
+  "Aura der Himmlischen Hilfe": {
+   "name": "Aura of Heavenly Aid"
+  },
+  "Aura der Seraphim": {
+   "name": "Aura of the Seraphim"
+  },
+  "Aura des Gotteskriegers": {
+   "name": "Aura of the Holy Warrior"
+  },
+  "Aura des Heiligen Blutes": {
+   "name": "Aura of the Holy Blood"
+  },
+  "Aura des Vollstreckers": {
+   "name": "Aura of the Executor"
+  },
+  "Aurenkunde I": {
+   "name": "Aura Lore I"
+  },
+  "Aurenkunde II": {
+   "name": "Aura Lore II"
+  },
+  "Aus der Hüfte": {
+   "name": "From the Hip"
+  },
+  "Bajonett": {
+   "name": "Bayonet"
+  },
+  "Behinderung ignorieren": {
+   "name": "Ignore Hindrance"
+  },
+  "Bewaffnung des Meuchlers": {
+   "name": "Assassin's Armament"
+  },
+  "Bibelkunde I": {
+   "name": "Bible Lore I"
+  },
+  "Bibelkunde II": {
+   "name": "Bible Lore II"
+  },
+  "Blattschuss": {
+   "name": "Heart Shot"
+  },
+  "Chemiker": {
+   "name": "Chemist"
+  },
+  "Deckung": {
+   "name": "Cover"
+  },
+  "Defensive Haltung": {
+   "name": "Defensive Stance"
+  },
+  "Degenmeisterschaft": {
+   "name": "Rapier Mastery"
+  },
+  "Doppelschuss": {
+   "name": "Double Shot"
+  },
+  "Durchschlagende Unikate": {
+   "name": "Piercing Unique Items"
+  },
+  "Eingebung ausnutzen": {
+   "name": "Seize Inspiration"
+  },
+  "Elixiere der Heilung": {
+   "name": "Elixirs of Healing"
+  },
+  "Elixiere des Geistes": {
+   "name": "Elixirs of the Mind"
+  },
+  "Elixiere des Körpers": {
+   "name": "Elixirs of the Body"
+  },
+  "Elixiere des Schutzes": {
+   "name": "Elixirs of Protection"
+  },
+  "Elixierkunde I": {
+   "name": "Elixir Lore I"
+  },
+  "Elixierkunde II": {
+   "name": "Elixir Lore II"
+  },
+  "Elixiermeister": {
+   "name": "Elixir Master"
+  },
+  "Exakte Anleitung": {
+   "name": "Exact Instructions"
+  },
+  "Fallen stellen": {
+   "name": "Set Traps"
+  },
+  "Fecht-Etikette": {
+   "name": "Fencing Etiquette"
+  },
+  "Fechtkunde I": {
+   "name": "Fencing Lore I"
+  },
+  "Fechtkunde II": {
+   "name": "Fencing Lore II"
+  },
+  "Filigrane Unikate": {
+   "name": "Delicate Unique Items"
+  },
+  "Fingerspitzengefühl": {
+   "name": "Delicate Touch"
+  },
+  "Finte": {
+   "name": "Feint"
+  },
+  "Flagge stellen": {
+   "name": "Plant the Flag"
+  },
+  "Flammenschlag": {
+   "name": "Flame Strike"
+  },
+  "Frontschwein": {
+   "name": "Front-Line Grunt"
+  },
+  "Furcht ignorieren": {
+   "name": "Ignore Fear"
+  },
+  "Fußangel": {
+   "name": "Caltrop"
+  },
+  "Gegenangriff": {
+   "name": "Counterattack"
+  },
+  "Gegner einschätzen": {
+   "name": "Size Up the Enemy"
+  },
+  "Geisterschlag": {
+   "name": "Ghost Strike"
+  },
+  "Geschosse der Erde": {
+   "name": "Missiles of Earth"
+  },
+  "Geschosse der Luft": {
+   "name": "Missiles of Air"
+  },
+  "Geschosse des Feuers": {
+   "name": "Missiles of Fire"
+  },
+  "Geschosse des Wassers": {
+   "name": "Missiles of Water"
+  },
+  "Geschosskunde I": {
+   "name": "Missile Lore I"
+  },
+  "Geschosskunde II": {
+   "name": "Missile Lore II"
+  },
+  "Geschossmeister": {
+   "name": "Missile Master"
+  },
+  "Geschärfte Sinne": {
+   "name": "Sharpened Senses"
+  },
+  "Gesegneter Schlag": {
+   "name": "Blessed Strike"
+  },
+  "Gewandung des Eiferers": {
+   "name": "Zealot's Vestments"
+  },
+  "Gezielte Schleuder": {
+   "name": "Aimed Sling"
+  },
+  "Gezielter Schuss": {
+   "name": "Aimed Shot"
+  },
+  "Gib dein Bestes": {
+   "name": "Give Your Best"
+  },
+  "Gifte der Schwäche": {
+   "name": "Poisons of Weakness"
+  },
+  "Gifte des Leidens": {
+   "name": "Poisons of Suffering"
+  },
+  "Gifte des Schmerzes": {
+   "name": "Poisons of Pain"
+  },
+  "Giftherstellung": {
+   "name": "Poison Making"
+  },
+  "Giftkunde I": {
+   "name": "Poison Lore I"
+  },
+  "Giftkunde II": {
+   "name": "Poison Lore II"
+  },
+  "Glatter Durchschuss": {
+   "name": "Clean Through-Shot"
+  },
+  "Gottes Gnade": {
+   "name": "God's Grace"
+  },
+  "Gotteskraft": {
+   "name": "God's Strength"
+  },
+  "Gotteskrieger": {
+   "name": "Holy Warrior"
+  },
+  "Grundgerüst": {
+   "name": "Basic Frame"
+  },
+  "Grundwissen der Alchemie": {
+   "name": "Basics of Alchemy"
+  },
+  "Göttliche Intervention": {
+   "name": "Divine Intervention"
+  },
+  "Göttliche Resistenz": {
+   "name": "Divine Resistance"
+  },
+  "Göttliche Schnelligkeit": {
+   "name": "Divine Swiftness"
+  },
+  "Habit des Heiligen": {
+   "name": "Habit of the Saint"
+  },
+  "Hammerkunde I": {
+   "name": "Hammer Lore I"
+  },
+  "Hammerkunde II": {
+   "name": "Hammer Lore II"
+  },
+  "Hammerschmied": {
+   "name": "Hammersmith"
+  },
+  "Hürden überwinden": {
+   "name": "Overcome Obstacles"
+  },
+  "Ich stecke das weg": {
+   "name": "I Can Take It"
+  },
+  "In vorderster Reihe": {
+   "name": "In the Front Rank"
+  },
+  "Jagdbereit": {
+   "name": "Ready for the Hunt"
+  },
+  "Kampfkoloss": {
+   "name": "Battle Colossus"
+  },
+  "Kernschuss": {
+   "name": "Point-Blank Shot"
+  },
+  "Kraftreserven": {
+   "name": "Reserves of Strength"
+  },
+  "Krankheit ignorieren": {
+   "name": "Ignore Disease"
+  },
+  "Kreativer Schub": {
+   "name": "Creative Burst"
+  },
+  "Kriegskunde I": {
+   "name": "War Lore I"
+  },
+  "Kugel im Lauf": {
+   "name": "Bullet in the Barrel"
+  },
+  "Kühler Kopf": {
+   "name": "Cool Head"
+  },
+  "Labor des Elixiermischers": {
+   "name": "Elixir Mixer's Laboratory"
+  },
+  "Lautlos durch die Nacht": {
+   "name": "Silent Through the Night"
+  },
+  "Litanei des Schutzes": {
+   "name": "Litany of Protection"
+  },
+  "Lücke in der Panzerung": {
+   "name": "Gap in the Armour"
+  },
+  "Markierung": {
+   "name": "Mark"
+  },
+  "Mitten ins Gesicht": {
+   "name": "Right in the Face"
+  },
+  "Mobilität und Schutz": {
+   "name": "Mobility and Protection"
+  },
+  "Musketen-Salve": {
+   "name": "Musket Volley"
+  },
+  "Musketenkunde I": {
+   "name": "Musket Lore I"
+  },
+  "Musketenkunde II": {
+   "name": "Musket Lore II"
+  },
+  "Märtyrer": {
+   "name": "Martyr"
+  },
+  "Nachteil überwinden": {
+   "name": "Overcome Disadvantage"
+  },
+  "Niederreißen": {
+   "name": "Tear Down"
+  },
+  "Nutze den Glauben": {
+   "name": "Use Your Faith"
+  },
+  "Panzerschmetterer": {
+   "name": "Armour Smasher"
+  },
+  "Panzerwissen": {
+   "name": "Armour Knowledge"
+  },
+  "Passgenauer Treffer": {
+   "name": "Precise Hit"
+  },
+  "Pistolenheld": {
+   "name": "Pistol Hero"
+  },
+  "Pistolenkunde I": {
+   "name": "Pistol Lore I"
+  },
+  "Pistolenkunde II": {
+   "name": "Pistol Lore II"
+  },
+  "Praktischer Erfinder": {
+   "name": "Practical Inventor"
+  },
+  "Qualitäts-Apparatur": {
+   "name": "Quality Apparatus"
+  },
+  "Resistenz der Wildnis": {
+   "name": "Resistance of the Wild"
+  },
+  "Resistenz des Eiferers": {
+   "name": "Zealot's Resistance"
+  },
+  "Resistenz des Giftmischers": {
+   "name": "Poisoner's Resistance"
+  },
+  "Resistenz des Herausforderers": {
+   "name": "Challenger's Resistance"
+  },
+  "Resistenz des Jägers": {
+   "name": "Hunter's Resistance"
+  },
+  "Resistenz des Kämpfers I": {
+   "name": "Fighter's Resistance I"
+  },
+  "Resistenz des Kämpfers II": {
+   "name": "Fighter's Resistance II"
+  },
+  "Resistenz des Predigers": {
+   "name": "Preacher's Resistance"
+  },
+  "Resistenz des Schwertmeisters": {
+   "name": "Sword Master's Resistance"
+  },
+  "Resistenz des Soldaten I": {
+   "name": "Soldier's Resistance I"
+  },
+  "Resistenz des Soldaten II": {
+   "name": "Soldier's Resistance II"
+  },
+  "Resistenz des Standhaften": {
+   "name": "Resistance of the Steadfast"
+  },
+  "Ritterlichkeit": {
+   "name": "Chivalry"
+  },
+  "Rundumschlag": {
+   "name": "Sweeping Blow"
+  },
+  "Rüstkunde I": {
+   "name": "Armour Lore I"
+  },
+  "Rüstkunde II": {
+   "name": "Armour Lore II"
+  },
+  "Schattenkunde I": {
+   "name": "Shadow Lore I"
+  },
+  "Schattenkunde II": {
+   "name": "Shadow Lore II"
+  },
+  "Schildkunde I": {
+   "name": "Shield Lore I"
+  },
+  "Schildkunde II": {
+   "name": "Shield Lore II"
+  },
+  "Schildmeister": {
+   "name": "Shield Master"
+  },
+  "Schleudermeister": {
+   "name": "Sling Master"
+  },
+  "Schmerzen ignorieren": {
+   "name": "Ignore Pain"
+  },
+  "Schmähungen I": {
+   "name": "Taunts I"
+  },
+  "Schmähungen II": {
+   "name": "Taunts II"
+  },
+  "Schnelle Heilung": {
+   "name": "Quick Healing"
+  },
+  "Schnelle Parade": {
+   "name": "Quick Parry"
+  },
+  "Schneller Rückzug": {
+   "name": "Quick Retreat"
+  },
+  "Schnelligkeit der Auren": {
+   "name": "Swiftness of Auras"
+  },
+  "Schnelligkeit der Wildnis": {
+   "name": "Swiftness of the Wild"
+  },
+  "Schnelligkeit des Duellanten I": {
+   "name": "Duellist's Swiftness I"
+  },
+  "Schnelligkeit des Duellanten II": {
+   "name": "Duellist's Swiftness II"
+  },
+  "Schnelligkeit des Eiferers": {
+   "name": "Zealot's Swiftness"
+  },
+  "Schnelligkeit des Grenadiers": {
+   "name": "Grenadier's Swiftness"
+  },
+  "Schnelligkeit des Jägers": {
+   "name": "Hunter's Swiftness"
+  },
+  "Schnelligkeit des Musketiers I": {
+   "name": "Musketeer's Swiftness I"
+  },
+  "Schnelligkeit des Musketiers II": {
+   "name": "Musketeer's Swiftness II"
+  },
+  "Schnelligkeit des Pistoleros I": {
+   "name": "Pistolero's Swiftness I"
+  },
+  "Schnelligkeit des Pistoleros II": {
+   "name": "Pistolero's Swiftness II"
+  },
+  "Schnelligkeit des Schattenkämpfers I": {
+   "name": "Shadow Fighter's Swiftness I"
+  },
+  "Schnelligkeit des Schattenkämpfers II": {
+   "name": "Shadow Fighter's Swiftness II"
+  },
+  "Schnelligkeit des Strategen": {
+   "name": "Strategist's Swiftness"
+  },
+  "Schwertkunde I": {
+   "name": "Sword Lore I"
+  },
+  "Schwertkunde II": {
+   "name": "Sword Lore II"
+  },
+  "Schwertstreich": {
+   "name": "Sword Stroke"
+  },
+  "Seelenlichtmotor": {
+   "name": "Soul-Light Engine"
+  },
+  "Seelsorger": {
+   "name": "Pastor"
+  },
+  "Selbstversorger": {
+   "name": "Self-Sufficient"
+  },
+  "Sichere Klinge": {
+   "name": "Sure Blade"
+  },
+  "Sorgfalt": {
+   "name": "Diligence"
+  },
+  "Spezielle Unikate": {
+   "name": "Special Unique Items"
+  },
+  "Stange verankern": {
+   "name": "Brace the Polearm"
+  },
+  "Stangenkunde I": {
+   "name": "Polearm Lore I"
+  },
+  "Stangenkunde II": {
+   "name": "Polearm Lore II"
+  },
+  "Stangenwirbel": {
+   "name": "Polearm Whirl"
+  },
+  "Stets vorbereitet": {
+   "name": "Always Prepared"
+  },
+  "Strategiewechsel": {
+   "name": "Change of Strategy"
+  },
+  "Sturmangriff": {
+   "name": "Charge"
+  },
+  "Sturzangriff": {
+   "name": "Diving Attack"
+  },
+  "Stärke aus Schwäche": {
+   "name": "Strength from Weakness"
+  },
+  "Teufelsbann": {
+   "name": "Devil's Ban"
+  },
+  "Teufelskunde": {
+   "name": "Devil Lore"
+  },
+  "Teufelsrüstung durchdringen": {
+   "name": "Pierce Devil's Armour"
+  },
+  "Treuer Hund": {
+   "name": "Faithful Hound"
+  },
+  "Trickschuss": {
+   "name": "Trick Shot"
+  },
+  "Tödliche Gifte": {
+   "name": "Deadly Poisons"
+  },
+  "Unerschütterlich": {
+   "name": "Unshakeable"
+  },
+  "Unikat-Panzerung produzieren": {
+   "name": "Build Unique Armour"
+  },
+  "Unikat-Talent": {
+   "name": "Unique-Item Talent"
+  },
+  "Unikatkunde I": {
+   "name": "Unique-Item Lore I"
+  },
+  "Unikatkunde II": {
+   "name": "Unique-Item Lore II"
+  },
+  "Unterstand": {
+   "name": "Shelter"
+  },
+  "Verbessertes Grundgerüst I": {
+   "name": "Improved Basic Frame I"
+  },
+  "Verbessertes Grundgerüst II": {
+   "name": "Improved Basic Frame II"
+  },
+  "Verbissenheit": {
+   "name": "Doggedness"
+  },
+  "Vergiftete Bolzen": {
+   "name": "Poisoned Bolts"
+  },
+  "Verhöhnen": {
+   "name": "Mock"
+  },
+  "Verlaufen": {
+   "name": "Lead Astray"
+  },
+  "Verschwinde in den Schatten": {
+   "name": "Vanish into the Shadows"
+  },
+  "Verschwinden im hellen Licht": {
+   "name": "Vanish in Bright Light"
+  },
+  "Verwirren": {
+   "name": "Confuse"
+  },
+  "Verzweiflungsschuss": {
+   "name": "Desperate Shot"
+  },
+  "Volle Konzentration": {
+   "name": "Full Concentration"
+  },
+  "Vom Saulus zum Paulus": {
+   "name": "From Saul to Paul"
+  },
+  "Vorteil der Reichweite": {
+   "name": "Advantage of Reach"
+  },
+  "Waffenlinie": {
+   "name": "Weapon Line"
+  },
+  "Waffensegen": {
+   "name": "Weapon Blessing"
+  },
+  "Waffensysteme": {
+   "name": "Weapon Systems"
+  },
+  "Wappnungskunde": {
+   "name": "Arming Lore"
+  },
+  "Wartungsmeister": {
+   "name": "Maintenance Master"
+  },
+  "Weiter Schwung": {
+   "name": "Wide Swing"
+  },
+  "Werkzeug und Utensilien": {
+   "name": "Tools and Utensils"
+  },
+  "Wildniskunde I": {
+   "name": "Wilderness Lore I"
+  },
+  "Wildniskunde II": {
+   "name": "Wilderness Lore II"
+  },
+  "Winken": {
+   "name": "Beckon"
+  },
+  "Wundertäter": {
+   "name": "Miracle Worker"
+  },
+  "Zerschmettertes Schwert": {
+   "name": "Shattered Sword"
+  },
+  "Zurückdrängen": {
+   "name": "Push Back"
+  }
+ }
+}

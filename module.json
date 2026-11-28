@@ -1,0 +1,22 @@
+{
+  "id": "hexxen-automation",
+  "title": "HeXXen 1733 – Automation",
+  "description": "Automation for the official HeXXen 1733 system: targeted attacks, dodge and parry reactions, armour, damage, riders, persistent influences, the Ini 0 phase, scripted powers, and an English display layer.",
+  "version": "0.1.0",
+  "compatibility": {"minimum": "13", "verified": "14"},
+  "authors": [{"name": "Dennis"}],
+  "relationships": {
+    "systems": [{"id": "hexxen-1733", "type": "system", "compatibility": {"minimum": "3.0.0", "verified": "3.0.3"}}]
+  },
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/automation.css"],
+  "languages": [
+    {"lang": "en", "name": "English", "path": "lang/en.json"},
+    {"lang": "de", "name": "Deutsch", "path": "lang/de.json"}
+  ],
+  "socket": true,
+  "license": "GPL-3.0-or-later",
+  "url": "https://github.com/DennisPrudlik/hexxen-automation",
+  "manifest": "https://github.com/DennisPrudlik/hexxen-automation/releases/latest/download/module.json",
+  "download": "https://github.com/DennisPrudlik/hexxen-automation/releases/latest/download/hexxen-automation.zip"
+}

@@ -1,0 +1,161 @@
+/**
+ * Scripted powers.
+ *
+ * A power (Jägerkraft, upgrade effect, weapon, condition, NPC trait …) is matched by the name of the item it sits on.
+ * Handlers can be registered from code (content packs use this) or written by the GM in the script editor; the
+ * latter are kept in a world setting only a GM can change, so players cannot plant code that runs on the GM's client.
+ *
+ * Triggers
+ *   preAttack    after an attack or power roll, before targets are handled           args: {ctx, actor, item}
+ *   preDamage    before damage is worked out; attack / target / opts may be changed   args: {ctx, attack, target, opts, …}
+ *   postDamage   after a result has been applied                                      args: {ctx, result, …}
+ *   ini0         in the Ini 0 phase, once per actor                                   args: {combat, actor, item}
+ *   roundStart   at the start of each round, once per actor
+ *   combatStart / combatEnd
+ *   manual       run from the item's "Use" button
+ * Every handler also receives {actor, item, side, attackerActor, targetActor, notes, api}. `side` tells whether the
+ * power belongs to the 'attacker', the 'target' or (for timing triggers) 'self'. Strings pushed to `notes` appear on
+ * the result card.
+ */
+import {MODULE_ID, setting, warn, log} from './const.mjs';
+import {isHunter, npcProfile} from './actor-io.mjs';
+
+export const TRIGGERS = ['preAttack', 'preDamage', 'postDamage', 'ini0', 'roundStart', 'combatStart', 'combatEnd', 'manual'];
+
+const registry = new Map();
+const compiled = new Map();
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+
+/** Register handlers for the power with this (German, as stored) name. */
+export function registerPower(name, handlers) {
+  if (!name || !handlers) return;
+  const list = registry.get(name) ?? [];
+  list.push(handlers);
+  registry.set(name, list);
+}
+
+export function registerPowers(map) {
+  for (const [name, handlers] of Object.entries(map ?? {})) registerPower(name, handlers);
+}
+
+function worldScripts() {
+  try {
+    return setting('scripts') ?? {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function compile(name, trigger, code) {
+  const key = `${name}\u0000${trigger}\u0000${code}`;
+  if (compiled.has(key)) return compiled.get(key);
+  let fn = null;
+  try {
+    fn = new AsyncFunction('args', `const {actor, item, ctx, attack, target, opts, result, notes, api, side, combat, attackerActor, targetActor} = args;\n${code}`);
+  } catch (e) {
+    warn(`script for "${name}" (${trigger}) does not compile`, e);
+    ui.notifications?.error(`HeXXen Automation: script for "${name}" (${trigger}) does not compile – ${e.message}`);
+  }
+  compiled.set(key, fn);
+  return fn;
+}
+
+/** Items that count as "this actor has the power": own items plus the powers embedded in roles and professions. */
+function powerItems(actor) {
+  const list = [];
+  const push = (item) => {
+    if (!item?.name) return;
+    if (item.system?.isEnabled === false) return;
+    list.push(item);
+  };
+  for (const item of actor.items ?? []) {
+    push(item);
+    // Jägerkräfte and their upgrade effects are stored inside roles and professions
+    if (item.type !== 'role' && item.type !== 'profession') continue;
+    try {
+      for (const ability of item.system?.abilities ?? []) {
+        if (ability.system?.isEnabled === false) continue;
+        push(ability);
+        for (const effect of ability.system?.abilityEffects ?? []) push(effect);
+      }
+    } catch (e) { /* older data without embedded abilities */ }
+  }
+  if (!isHunter(actor)) {
+    const profile = npcProfile(actor);
+    for (const trait of profile.traits) list.push({name: trait.name, trait, virtual: true});
+    for (const power of profile.powers) list.push({name: power.name, power, virtual: true});
+  }
+  return list;
+}
+
+function handlersFor(name, trigger) {
+  const out = [];
+  for (const h of registry.get(name) ?? []) if (typeof h[trigger] === 'function') out.push(h[trigger]);
+  const code = worldScripts()[name]?.[trigger];
+  if (code && String(code).trim()) {
+    const fn = compile(name, trigger, String(code));
+    if (fn) out.push(fn);
+  }
+  return out;
+}
+
+export function hasScripts(name) {
+  return registry.has(name) || !!worldScripts()[name];
+}
+
+/**
+ * Run a trigger for every power of the given actors.
+ * @param {string} trigger
+ * @param {Array<{actor: Actor, side: string}>} parties
+ * @param {object} args shared, mutable argument object
+ */
+export async function callTrigger(trigger, parties, args = {}) {
+  for (const {actor, side} of parties) {
+    if (!actor) continue;
+    const seen = new Set();
+    for (const item of powerItems(actor)) {
+      if (seen.has(item.name)) continue;
+      const handlers = handlersFor(item.name, trigger);
+      if (!handlers.length) continue;
+      seen.add(item.name);
+      for (const fn of handlers) {
+        try {
+          await fn({...args, actor, item, side, trigger, api: game.modules.get(MODULE_ID)?.api, notes: args.notes ?? []});
+        } catch (e) {
+          warn(`script "${item.name}" (${trigger}) failed`, e);
+          ui.notifications?.warn(`HeXXen Automation: script "${item.name}" (${trigger}) failed – ${e.message}`);
+        }
+      }
+    }
+  }
+  return args;
+}
+
+/** GM editor for the scripts of one power. */
+export async function openScriptEditor(name) {
+  if (!game.user.isGM) return;
+  const all = foundry.utils.deepClone(worldScripts());
+  const current = all[name] ?? {};
+  const fields = TRIGGERS.map((trigger) => `
+    <div class="form-group stacked">
+      <label>${trigger}</label>
+      <textarea name="${trigger}" rows="4" spellcheck="false" style="font-family:monospace;font-size:12px">${foundry.utils.escapeHTML(current[trigger] ?? '')}</textarea>
+    </div>`).join('');
+  const result = await foundry.applications.api.DialogV2.prompt({
+    window: {title: `${game.i18n.localize('HXA.script.title')}: ${name}`},
+    position: {width: 640},
+    content: `<p class="hint">${game.i18n.localize('HXA.script.hint')}</p>${fields}`,
+    ok: {
+      label: game.i18n.localize('HXA.script.save'),
+      callback: (event, button) => new foundry.applications.ux.FormDataExtended(button.form).object
+    },
+    rejectClose: false
+  });
+  if (!result) return;
+  const cleaned = {};
+  for (const trigger of TRIGGERS) if (String(result[trigger] ?? '').trim()) cleaned[trigger] = String(result[trigger]);
+  if (Object.keys(cleaned).length) all[name] = cleaned;
+  else delete all[name];
+  await game.settings.set(MODULE_ID, 'scripts', all);
+  log('scripts saved for', name);
+}

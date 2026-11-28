@@ -1,0 +1,352 @@
+/**
+ * HeXXen 1733 – Automation
+ * Parser for the short notation NPC stat blocks use in the books and in the official Foundry compendia, e.g.
+ *   "Klauenhieb: Angriff 8, Schaden 3"
+ *   "Hexenfuror: Angriff 8, Schaden 6 + äußerer Schaden (1 pro Angriffserfolg [Blutung])"
+ *   "Biss: Erfolge 2, Schaden 2 + Panzerdurchdringer (ignoriert 1 Pw)"
+ *   "Taubheit: 10 gegen Aufmerksamkeit, 1 Malusstufe pro Differenzerfolg [Taubheit], 1 Hex pro Ziel (Gruppe)"
+ * German is the source language; the English equivalents this module displays are accepted as well.
+ * Pure functions, no Foundry globals.
+ */
+
+const ENTITIES = {'&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': '\'', '&nbsp;': ' ', '&ndash;': '–',
+  '&minus;': '−', '&auml;': 'ä', '&ouml;': 'ö', '&uuml;': 'ü', '&Auml;': 'Ä', '&Ouml;': 'Ö', '&Uuml;': 'Ü', '&szlig;': 'ß'};
+
+export function decodeEntities(text) {
+  return String(text ?? '')
+    .replace(/&(?:amp|lt|gt|quot|#39|nbsp|ndash|minus|[aouAOU]uml|szlig);/g, (m) => ENTITIES[m] ?? m)
+    .replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(Number.parseInt(n, 16)));
+}
+
+/** Strip tags, decode entities (twice: compendium notes are double encoded) and collapse whitespace. */
+export function plain(text) {
+  let s = decodeEntities(decodeEntities(String(text ?? '')));
+  s = s.replace(/<[^>]*>/g, ' ');
+  return s.replace(/[   ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+const num = (s, fallback = null) => {
+  const m = String(s ?? '').match(/-?\d+/);
+  return m ? Number.parseInt(m[0], 10) : fallback;
+};
+
+/** name → effect type. Longer names first so "Schwäche ausnutzen" wins over "Schwäche". */
+const EFFECT_NAMES = [
+  ['schwäche ausnutzen', 'exploitWeakness'], ['exploit weakness', 'exploitWeakness'],
+  ['äußerer schaden', 'outerDamage'], ['äusserer schaden', 'outerDamage'], ['outer damage', 'outerDamage'],
+  ['innerer schaden', 'innerDamage'], ['inner damage', 'innerDamage'],
+  ['lebenskraftentzug', 'lifeTheft'], ['life drain', 'lifeTheft'],
+  ['panzerdurchdringer', 'armorPenetration'], ['panzerbrecher', 'armorPenetration'], ['armour piercing', 'armorPenetration'], ['armor piercing', 'armorPenetration'],
+  ['bandenunterstützung', 'mobAlly'], ['mob support', 'mobAlly'],
+  ['bandenverräter', 'mobEnemy'], ['mob traitor', 'mobEnemy'],
+  ['arkane stärkung', 'arcaneRefresh'], ['arkane waffe', 'arcaneRefresh'], ['arcane surge', 'arcaneRefresh'],
+  ['hex-aufladung', 'hexCharge'], ['hex charge', 'hexCharge'],
+  ['ap-0-vorteil', 'ap0Boost'], ['ap 0 advantage', 'ap0Boost'], ['ap-0 advantage', 'ap0Boost'],
+  ['mehrfachtreffer', 'multiHits'], ['multiple hits', 'multiHits'],
+  ['zusatzschaden', 'additionalDamage'], ['additional damage', 'additionalDamage'],
+  ['ambitionsraub', 'ambitionTheft'], ['ambition theft', 'ambitionTheft'],
+  ['segnungsraub', 'blessingsTheft'], ['blessing theft', 'blessingsTheft'],
+  ['seelenraub', 'soulTheft'], ['soul theft', 'soulTheft'],
+  ['magieraub', 'essenceTheft'], ['magic theft', 'essenceTheft'],
+  ['zornraub', 'rageTheft'], ['rage theft', 'rageTheft'],
+  ['blutheilung', 'bloodHealing'], ['blood healing', 'bloodHealing'],
+  ['wegstoßen', 'shove'], ['wegstossen', 'shove'], ['shove', 'shove'],
+  ['wartezeit', 'cooldown'], ['cooldown', 'cooldown'],
+  ['anpassung', 'adaptation'], ['adaptation', 'adaptation'],
+  ['lähmung', 'impediment'], ['paralysis', 'impediment'],
+  ['schwäche', 'weakness'], ['weakness', 'weakness'],
+  ['malus', 'penaltyLevel'], ['penalty', 'penaltyLevel']
+];
+
+const INFLUENCE_WORDS = [
+  [/äu(?:ß|ss)ere[rn]?\s+schaden|äu(?:ß|ss)ere\s+schadensstufe|outer damage/i, 'outerDamage'],
+  [/innere[rn]?\s+schaden|innere\s+schadensstufe|inner damage/i, 'innerDamage'],
+  [/malus|penalty/i, 'penaltyLevel'],
+  [/lähmung|paralysis/i, 'impediment']
+];
+
+export function influenceFromText(text) {
+  for (const [re, key] of INFLUENCE_WORDS) if (re.test(text)) return key;
+  return null;
+}
+
+/** Split on "+" that is not inside round or square brackets. */
+export function splitTopLevel(text, separator = '+') {
+  const parts = [];
+  let depth = 0;
+  let current = '';
+  for (const ch of String(text)) {
+    if (ch === '(' || ch === '[') depth++;
+    else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+    if (ch === separator && depth === 0) {
+      parts.push(current);
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  parts.push(current);
+  return parts.map((p) => p.trim()).filter((p) => p.length);
+}
+
+/** Parse one rider such as "äußerer Schaden (1 pro Angriffserfolg bei Lep-Verlust [Blutung])". */
+export function parseEffect(text) {
+  const raw = plain(text).replace(/^\+\s*/, '');
+  if (!raw) return null;
+  const lower = raw.toLowerCase();
+  let type = 'custom';
+  for (const [name, t] of EFFECT_NAMES) {
+    if (lower.startsWith(name)) {
+      type = t;
+      break;
+    }
+  }
+  const paren = raw.match(/\((.*)\)\s*$/s);
+  const params = paren ? paren[1] : '';
+  const effect = {type, text: raw, value: 1, per: 1, successBased: true, onLepLoss: false, condition: null};
+  const cond = params.match(/\[([^\]]+)\]/);
+  if (cond) effect.condition = cond[1].replace(/^optional:\s*/i, '').trim();
+  if (/bei\s+lep-?\s?verlust|on\s+l[ei]p\s+loss|if\s+life\s+points?\s+are\s+lost/i.test(params)) effect.onLepLoss = true;
+
+  const perEach = params.match(/(\d+)[^()\[\]]*?(?:für|for)\s+(?:je|every)\s+(\d+)/i);
+  const perOne = params.match(/(\d+)[^()\[\]]*?\b(?:pro|per)\b/i);
+  if (perEach) {
+    effect.value = Number(perEach[1]);
+    effect.per = Number(perEach[2]);
+  } else if (perOne) {
+    effect.value = Number(perOne[1]);
+    effect.per = 1;
+  }
+
+  switch (type) {
+    case 'armorPenetration':
+    case 'ap0Boost':
+    case 'multiHits':
+    case 'cooldown':
+      effect.successBased = false;
+      effect.value = num(params || raw.replace(/^[^\d]*/, ''), 1);
+      effect.per = 1;
+      break;
+    case 'arcaneRefresh':
+      effect.successBased = false;
+      effect.value = num(params, 1);
+      effect.per = 1;
+      effect.onLepLoss = true;
+      break;
+    case 'hexCharge':
+      effect.successBased = false;
+      effect.max = num((params.match(/max\.?\s*(\d+)/i) ?? [])[1], 5);
+      break;
+    case 'mobAlly':
+    case 'mobEnemy': {
+      effect.successBased = false;
+      const m = params.match(/(?:für|for)\s+(?:je|every)\s+(\d+)/i);
+      effect.per = m ? Number(m[1]) : 1;
+      effect.value = 1;
+      effect.max = num((params.match(/max\.?\s*(\d+)/i) ?? [])[1], 5);
+      break;
+    }
+    case 'exploitWeakness':
+      effect.successBased = false;
+      effect.influence = influenceFromText(params);
+      effect.value = num(params, 1);
+      break;
+    case 'additionalDamage': {
+      effect.successBased = false;
+      const m = (params || raw).match(/(\d+)\s*(blut|elixier|blood|elixir)/i);
+      effect.value = m ? Number(m[1]) : 1;
+      effect.dice = m && /^(elixier|elixir)/i.test(m[2]) ? 'elixir' : 'blood';
+      break;
+    }
+    case 'shove':
+    case 'adaptation':
+    case 'custom':
+      effect.successBased = false;
+      break;
+    default:
+      break;
+  }
+  return effect;
+}
+
+const ATTACK_RE = /(Angriff|Erfolge|Attack|Successes)\s*:?\s*(\d+)\s*[,;]?\s*(?:Schaden|Damage)\s*:?\s*(\d+)\s*(Sc|Ge)?\b/i;
+
+/**
+ * Parse an attack line.
+ * @returns {null|{name,dice,auto,successes,baseDamage,damageType,effects[]}}
+ */
+export function parseAttack(text) {
+  const raw = plain(text);
+  const m = raw.match(ATTACK_RE);
+  if (!m) return null;
+  const head = raw.slice(0, m.index).replace(/[:\s]+$/, '').trim();
+  const auto = /^(erfolge|successes)$/i.test(m[1]);
+  const value = Number(m[2]);
+  const tail = raw.slice(m.index + m[0].length).trim();
+  const effects = [];
+  if (tail) {
+    for (const part of splitTopLevel(tail.replace(/^[,;]\s*/, ''), '+')) {
+      const e = parseEffect(part);
+      if (e) effects.push(e);
+    }
+  }
+  return {
+    name: head.replace(/^[NF|/\s]+:\s*/, '') || null,
+    dice: auto ? null : value,
+    auto,
+    successes: auto ? value : null,
+    baseDamage: Number(m[3]),
+    damageType: m[4] ? (m[4].toLowerCase() === 'sc' ? 'pain' : 'mind') : 'normal',
+    effects
+  };
+}
+
+const OPPOSED_RE = /(\d+|[A-Za-zÄÖÜäöüß]{2,4}(?:\s*\+\s*[A-Za-zÄÖÜäöüß\d]{1,4})*)\s+(?:gegen|vs\.?|against)\s+([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß \-]*?)(?=\s*[,;(]|\s*$)/i;
+
+/**
+ * Parse a comparative power line ("12 gegen Geistesstärke, 1 Sc pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)").
+ * @returns {null|{name,dice,pool,skill,effect,hexCost,perTarget,scope,text}}
+ */
+export function parseOpposed(text) {
+  const raw = plain(text);
+  const m = raw.match(OPPOSED_RE);
+  if (!m) return null;
+  const head = raw.slice(0, m.index).replace(/[:\s]+$/, '').trim();
+  const tail = raw.slice(m.index + m[0].length).replace(/^[,;\s]+/, '');
+  const dice = /^\d+$/.test(m[1]) ? Number(m[1]) : null;
+  const out = {
+    name: head.replace(/^[NF|/\s]+:\s*/, '') || null,
+    dice,
+    pool: dice === null ? m[1].trim() : null,
+    skill: m[2].trim(),
+    effect: {type: 'custom', value: 1, per: 1, condition: null, text: tail},
+    hexCost: 0,
+    perTarget: false,
+    scope: /\((?:gruppe|group)\)/i.test(tail) ? 'group' : (/\((?:einzeln|single)\)/i.test(tail) ? 'single' : null),
+    text: raw
+  };
+  const eff = tail.match(/(\d+)\s+([^;]*?)\s+(?:pro|per|für je|for every)\s+(\d+\s+)?(?:Differenzerfolg\w*|difference success\w*|net success\w*)/i);
+  if (eff) {
+    const what = eff[2].trim();
+    out.effect.value = Number(eff[1]);
+    out.effect.per = eff[3] ? Number(eff[3]) : 1;
+    if (/^sc\b|schmerz|pain/i.test(what)) out.effect.type = 'pain';
+    else if (/^ge\b|geist|mind/i.test(what)) out.effect.type = 'mind';
+    else {
+      const inf = influenceFromText(what);
+      if (inf) out.effect.type = inf;
+      else if (/coup/i.test(what) && /idee|idea/i.test(what)) out.effect.type = 'lifeTheft';
+      else if (/coup/i.test(what)) out.effect.type = 'weakness';
+      else if (/idee|idea/i.test(what)) out.effect.type = 'soulTheft';
+      else if (/segnung|blessing/i.test(what)) out.effect.type = 'blessingsTheft';
+      else if (/quintessenz|quintessence/i.test(what)) out.effect.type = 'essenceTheft';
+      else if (/ambition/i.test(what)) out.effect.type = 'ambitionTheft';
+      else if (/rage/i.test(what)) out.effect.type = 'rageTheft';
+    }
+    // condition: "[Furcht]" (second edition) or "(Furcht, 5: MFD)" (first edition)
+    const seg = tail.slice(eff.index, eff.index + eff[0].length + 40);
+    const cond = seg.match(/\[([^\]]+)\]/) ?? what.match(/\(([^,)]+)[,)]/);
+    if (cond) out.effect.condition = cond[1].trim();
+  }
+  const hex = tail.match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*Hex(?:\s+(pro Ziel|per target))?/i);
+  if (hex) {
+    out.hexCost = Number(hex[1]);
+    out.hexCostMax = hex[2] ? Number(hex[2]) : null;
+    out.perTarget = !!hex[3];
+  }
+  return out;
+}
+
+/** Traits whose mechanics the module applies on its own. */
+export function parseTrait(name, text) {
+  const n = plain(name);
+  const t = plain(text);
+  const lower = n.toLowerCase();
+  if (/^(abwehrvorteil|defen[cs]e advantage)/.test(lower)) {
+    const ranged = /fernkampf|ranged/i.test(n + ' ' + t);
+    const melee = /nahkampf|melee/i.test(n + ' ' + t);
+    const m = t.match(/[−–-]\s*(\d+)/) ?? t.match(/(\d+)/);
+    return {type: 'defenseAdvantage', mode: ranged && !melee ? 'ranged' : (melee && !ranged ? 'melee' : 'all'), value: m ? Number(m[1]) : 0, name: n, text: t};
+  }
+  if (/^hex-?macht|^hex power/.test(lower)) {
+    return {type: 'hexStart', formula: t.replace(/hex.*$/i, '').trim(), name: n, text: t};
+  }
+  if (/^hex-?wachstum|^hex growth/.test(lower)) {
+    return {type: 'hexGrowth', formula: t.replace(/hex.*$/i, '').trim(), ini0: /ini\s*0/i.test(t), name: n, text: t};
+  }
+  if (/^immunität|^immunity/.test(lower) || /^resistenz|^resistance/.test(lower)) {
+    const list = [];
+    if (/äu(?:ß|ss)ere|outer/i.test(t)) list.push('outerDamage');
+    if (/innere|inner/i.test(t)) list.push('innerDamage');
+    if (/malus|penalty/i.test(t)) list.push('penaltyLevel');
+    // "innerer und äußerer Schaden" lists both adjectives; "Schaden" alone is not an influence
+    return {type: /^immun/.test(lower) ? 'immunity' : 'resistance', influences: list, name: n, text: t};
+  }
+  if (/^regeneration/.test(lower)) {
+    const m = t.match(/(\d+|Jz[^,;]*?)\s*Lep/i);
+    return {type: 'regeneration', formula: m ? m[1].trim() : null, ini0: /ini\s*0/i.test(t), name: n, text: t};
+  }
+  return {type: 'text', name: n, text: t};
+}
+
+/**
+ * Parse the notes of an NPC from the official compendia into attacks, comparative powers, other powers and traits.
+ * Lines look like  "<p>N: [[/hex 9g # <b>Fechtwaffe:</b> Angriff 9, Schaden 2]]</p>"  (entity-encoded inside).
+ */
+export function parseNpcNotes(html) {
+  const out = {attacks: [], opposed: [], powers: [], traits: []};
+  if (!html) return out;
+  const blocks = String(html).split(/<\/p>|<\/li>|<br\s*\/?>|<\/h\d>/i);
+  for (const block of blocks) {
+    const text = plain(block.replace(/@UUID\[[^\]]*\](?:\{[^}]*\})?/g, ' '));
+    if (!text) continue;
+    const cmd = text.match(/\[\[\/(hex|hc|hp)\s+(.*?)\]\]/i);
+    const costMatch = text.match(/^\s*((?:[NF]+\s*(?:[|/]\s*[NF]+)?))\s*:/);
+    const cost = costMatch ? costMatch[1].replace(/\s+/g, '') : null;
+    if (cmd) {
+      let body = cmd[2];
+      let dice = null;
+      if (cmd[1].toLowerCase() === 'hex') {
+        const parts = body.split('#');
+        const formula = parts.shift().trim();
+        dice = num(formula, null);
+        body = parts.join('#').trim();
+      }
+      const attack = parseAttack(body);
+      if (attack) {
+        if (!attack.auto && attack.dice === null) attack.dice = dice;
+        out.attacks.push({...attack, cost, text: plain(body)});
+        continue;
+      }
+      const opposed = parseOpposed(body);
+      if (opposed) {
+        if (opposed.dice === null && dice !== null) opposed.dice = dice;
+        out.opposed.push({...opposed, cost});
+        continue;
+      }
+      const name = plain(body).split(':')[0].trim();
+      out.powers.push({name, cost, text: plain(body)});
+      continue;
+    }
+    // trait lines: "<strong>Name</strong>: text"
+    const strong = block.match(/<strong>(.*?)<\/strong>\s*:?\s*(.*)$/is);
+    if (strong) {
+      const name = plain(strong[1].replace(/@UUID\[[^\]]*\](?:\{[^}]*\})?/g, ' '));
+      const rest = plain(strong[2]);
+      if (name && rest && !/^(eigenschaften|handlungskräfte|beutegut|traits|action powers|loot)$/i.test(name)) {
+        out.traits.push(parseTrait(name, rest));
+      }
+    }
+  }
+  return out;
+}
+
+/** Number of actions an attack costs ("NN" → 2) and which pools it may use. */
+export function parseCost(cost) {
+  const c = String(cost ?? '').toUpperCase();
+  const melee = (c.match(/N/g) ?? []).length;
+  const ranged = (c.match(/F/g) ?? []).length;
+  if (c.includes('|') || c.includes('/')) return {melee: Math.max(melee, 0), ranged: Math.max(ranged, 0), either: true};
+  return {melee, ranged, either: false};
+}

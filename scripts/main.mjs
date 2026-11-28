@@ -1,0 +1,219 @@
+/**
+ * HeXXen 1733 – Automation
+ * Add-on for the official "hexxen-1733" system: targeted attacks, reactions, armour, damage, riders, persistent
+ * influences, the Ini 0 phase, scripted powers and an English display layer.
+ *
+ * Licensed under the GNU General Public License v3.0 or later. HeXXen 1733 is a trademark of Ulisses Spiele.
+ * This module contains no rule texts; it works with the content of the system and the modules you own.
+ */
+import {MODULE_ID, SYSTEM_ID, setting, t, log, warn} from './const.mjs';
+import * as rules from './rules.mjs';
+import * as syntax from './syntax.mjs';
+import * as actorIO from './actor-io.mjs';
+import * as dice from './dice.mjs';
+import {buildContext, currentTargets, handleCreated, resolve, engage} from './workflow.mjs';
+import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
+import {registerCombatHooks, processIni0} from './combat.mjs';
+import {registerPower, registerPowers, callTrigger, openScriptEditor, hasScripts, TRIGGERS} from './scripting.mjs';
+import {initTranslation, registerDictionary, registerPatterns, registerItems, displayName, translateElement, itemEntry} from './translate.mjs';
+
+function registerSettings() {
+  const reg = (key, data) => game.settings.register(MODULE_ID, key, {
+    name: `HXA.settings.${key}.name`, hint: `HXA.settings.${key}.hint`, scope: 'world', config: true, ...data
+  });
+  reg('enabled', {type: Boolean, default: true});
+  reg('autoApplyHunterAttacks', {type: Boolean, default: true});
+  reg('promptDefense', {type: Boolean, default: true});
+  reg('autoIni0', {type: Boolean, default: true});
+  reg('npcBloodDie', {type: Boolean, default: true});
+  reg('autoHex', {type: Boolean, default: true});
+  reg('applyConditions', {type: Boolean, default: false});
+  reg('markDefeated', {type: Boolean, default: true});
+  reg('mobDefeatAtThree', {type: Boolean, default: false});
+  reg('trackAttacks', {type: Boolean, default: true});
+  reg('resultVisibility', {
+    type: String, default: 'public',
+    choices: {public: 'HXA.settings.resultVisibility.public', gm: 'HXA.settings.resultVisibility.gm'}
+  });
+  reg('translate', {
+    scope: 'client', type: String, default: 'auto', requiresReload: true,
+    choices: {auto: 'HXA.settings.translate.auto', on: 'HXA.settings.translate.on', off: 'HXA.settings.translate.off'}
+  });
+  game.settings.register(MODULE_ID, 'scripts', {scope: 'world', config: false, type: Object, default: {}});
+}
+
+/* -------------------------------------------- */
+/*  Helpers offered to scripts and macros       */
+/* -------------------------------------------- */
+
+const num = (v) => Math.trunc(Number(v) || 0);
+
+/** Deal damage outside of an attack (traps, powers, scripts). type: 'normal' | 'pain' | 'mind'. */
+async function damage(actor, amount, {type = 'pain', ignoreArmor = false} = {}) {
+  const target = actorIO.readTarget(actor);
+  const kind = rules.normalizeDamageType(type);
+  let points = Math.max(0, num(amount));
+  if (kind === 'normal' && !ignoreArmor) points = Math.max(0, points - target.armor);
+  if (target.isHunter) {
+    const r = rules.damageHunter({lep: target.lep, buffer: target.buffer, amount: points, damageType: kind});
+    await actor.update({'system.health.value': r.lep, 'system.power.value': r.buffer});
+    return r;
+  }
+  const r = rules.damageNpc({wound: target.wound, max: target.maxLep, amount: points});
+  await actor.update({'system.health.wound': r.wound, 'system.health.value': r.value});
+  if (r.defeated && setting('markDefeated')) await actorIO.markDefeated(actor, true);
+  return r;
+}
+
+async function heal(actor, amount) {
+  const points = Math.max(0, num(amount));
+  if (actorIO.isHunter(actor)) {
+    const lep = num(actor.system.health?.value);
+    const max = num(actor.system.health?.max) || lep + points;
+    const to = Math.min(max, lep + points);
+    await actor.update({'system.health.value': to});
+    return to - lep;
+  }
+  const wound = num(actor.system.health?.wound);
+  const r = rules.healNpc({wound, amount: points});
+  await actor.update({'system.health.wound': r.wound, 'system.health.value': actorIO.npcMaxLep(actor) - r.wound});
+  return r.healed;
+}
+
+async function addInfluence(actor, type, delta) {
+  const current = actorIO.influenceLevels(actor)[type] ?? 0;
+  const to = rules.influenceLevel({type, current, delta, maxAp: num(actor.maxAp) || 5, isHunter: actorIO.isHunter(actor)});
+  if (to !== current) await actorIO.setInfluence(actor, type, to);
+  return to;
+}
+
+async function addBuffer(actor, amount) {
+  if (!actorIO.isHunter(actor) || num(actor.system.health?.value) < 0) return 0;
+  const current = num(actor.system.power?.value);
+  const max = num(actor.bufferHpMaxTotal) || rules.BUFFER_MAX;
+  const to = Math.max(0, Math.min(max, current + num(amount)));
+  await actor.update({'system.power.value': to});
+  return to - current;
+}
+
+async function changeResource(actor, key, delta) {
+  if (!actorIO.isHunter(actor)) return 0;
+  const current = num(actor.system.resources?.[key]);
+  const to = Math.max(0, current + num(delta));
+  await actor.update({[`system.resources.${key}`]: to});
+  return to - current;
+}
+
+/**
+ * Turn the attacks written in an NPC's notes into the system's structured attacks, so that its sheet offers them
+ * as buttons and counts the actions. Existing structured attacks with the same name are kept.
+ */
+async function importAttacks(actor) {
+  if (!actorIO.isNpc(actor)) return [];
+  const profile = actorIO.npcProfile(actor);
+  const existing = new Set((actor.system.attacks ?? []).map((a) => a.name));
+  const current = (actor.system.toObject?.().attacks ?? foundry.utils.deepClone(actor._source.system.attacks ?? []));
+  const added = [];
+  for (const a of profile.attacks) {
+    if (!a.name || existing.has(a.name)) continue;
+    const cost = syntax.parseCost(a.cost);
+    const ranged = cost.ranged > 0 && cost.melee === 0;
+    const effects = a.effects.filter((e) => e.type !== 'custom' && e.type !== 'adaptation' && e.type !== 'hexCharge').map((e) => ({
+      id: foundry.utils.randomID(), type: e.type, value: e.value ?? 1, valueDivider: e.per ?? 1,
+      isSuccessBased: e.successBased !== false, hpLoss: !!e.onLepLoss, target: ['bloodHealing', 'arcaneRefresh'].includes(e.type) ? 'self' : 'opponent',
+      ...(e.type === 'additionalDamage' ? {valueType: e.dice === 'elixir' ? 'elixirDice' : 'bloodDice'} : {})
+    }));
+    current.push({
+      id: foundry.utils.randomID(), name: a.name, attackType: ranged ? 'ranged' : 'melee', automaticSuccess: !!a.auto,
+      attack: a.auto ? a.successes : (a.dice ?? 0), baseDamage: a.baseDamage,
+      damageType: a.damageType === 'pain' ? 'painDamage' : (a.damageType === 'mind' ? 'mindDamage' : 'normal'),
+      cost: Math.max(1, ranged ? cost.ranged : cost.melee), extraDamageEffects: effects, target: {type: 'opponent'}, type: 'action'
+    });
+    added.push(a.name);
+  }
+  if (added.length) await actor.update({'system.attacks': current});
+  return added;
+}
+
+/* -------------------------------------------- */
+/*  Hooks                                       */
+/* -------------------------------------------- */
+
+export function onInit() {
+  if (game.system.id !== SYSTEM_ID) return;
+  registerSettings();
+  const api = {
+    rules, syntax, dice, actor: actorIO,
+    registerPower, registerPowers, callTrigger, openScriptEditor, TRIGGERS,
+    registerDictionary, registerPatterns, registerItems, displayName, translateElement, itemEntry,
+    resolve, engage, processIni0, request, note: noteCard,
+    damage, heal, addInfluence, addBuffer, changeResource, importAttacks,
+    bloodDice: dice.bloodDice, elixirDice: dice.elixirDice
+  };
+  game.modules.get(MODULE_ID).api = api;
+  globalThis.hexxenAutomation = api;
+}
+Hooks.once('init', onInit);
+
+export async function onReady() {
+  if (game.system.id !== SYSTEM_ID) {
+    warn('this module needs the hexxen-1733 system');
+    return;
+  }
+  registerSocket();
+  registerCombatHooks();
+  await initTranslation();
+  Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
+  log(`ready (system ${game.system.version}, Foundry ${game.version})`);
+}
+Hooks.once('ready', onReady);
+
+Hooks.on('preCreateChatMessage', (message) => {
+  if (game.system.id !== SYSTEM_ID) return;
+  try {
+    if (!setting('enabled')) return;
+    if (message.flags?.[MODULE_ID]) return;
+    const ctx = buildContext(message);
+    if (!ctx) return;
+    const data = {ctx};
+    if (ctx.kind === 'attack' || ctx.kind === 'opposed') data.targets = currentTargets();
+    message.updateSource({[`flags.${MODULE_ID}`]: data});
+  } catch (e) {
+    warn('could not read message', e);
+  }
+});
+
+Hooks.on('createChatMessage', (message) => {
+  if (game.system.id !== SYSTEM_ID) return;
+  handleCreated(message).catch((e) => warn('workflow failed', e));
+});
+
+Hooks.on('renderChatMessageHTML', (message, html) => {
+  if (game.system.id !== SYSTEM_ID) return;
+  try {
+    onRenderChatMessage(message, html);
+  } catch (e) {
+    warn('render failed', e);
+  }
+});
+
+/** GM tools in sheet headers: script editor on items, attack import on NPCs. */
+Hooks.on('getHeaderControlsApplicationV2', (app, controls) => {
+  if (game.system.id !== SYSTEM_ID || !game.user.isGM) return;
+  const doc = app.document;
+  if (!doc) return;
+  if (doc.documentName === 'Item') {
+    controls.push({
+      action: 'hxaScripts', icon: hasScripts(doc.name) ? 'fa-solid fa-scroll' : 'fa-regular fa-scroll',
+      label: 'HXA.script.title', onClick: () => openScriptEditor(doc.name)
+    });
+  } else if (doc.documentName === 'Actor' && actorIO.isNpc(doc)) {
+    controls.push({
+      action: 'hxaImportAttacks', icon: 'fa-solid fa-file-import', label: 'HXA.tools.importAttacks',
+      onClick: async () => {
+        const added = await importAttacks(doc);
+        ui.notifications.info(added.length ? t('tools.imported', {list: added.map((n) => displayName(n)).join(', ')}) : t('tools.nothingToImport'));
+      }
+    });
+  }
+});

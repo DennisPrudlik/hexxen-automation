@@ -1,0 +1,4 @@
+node_modules/
+*.zip
+# private additions (rule summaries you wrote from the books)
+data/content-private*.json

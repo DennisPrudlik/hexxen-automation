@@ -1,0 +1,22 @@
+.hxa-card { border: 1px solid var(--color-border-dark-4, #7a7971); border-radius: 6px; padding: 6px 8px; background: rgba(0, 0, 0, 0.04); font-size: var(--font-size-13, 13px); }
+.hxa-card header { font-weight: 700; margin-bottom: 4px; padding-bottom: 3px; border-bottom: 1px solid rgba(0, 0, 0, 0.15); }
+.hxa-card header i { opacity: 0.7; margin: 0 2px; }
+.hxa-card p { margin: 3px 0; }
+.hxa-card .hint { font-size: 11px; opacity: 0.75; }
+.hxa-line { margin: 2px 0; line-height: 1.35; }
+.hxa-line > i { width: 16px; text-align: center; opacity: 0.75; }
+.hxa-dim { opacity: 0.7; }
+.hxa-miss { font-style: italic; }
+.hxa-status { font-weight: 700; color: #8a1c1c; }
+.hxa-note { font-size: 12px; opacity: 0.85; }
+.hxa-effects { margin: 2px 0 2px 16px; padding: 0; font-size: 12px; }
+.hxa-buttons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.hxa-buttons button, .hxa-footer button { flex: 1 1 45%; min-height: 26px; line-height: 1.2; font-size: 12px; padding: 2px 6px; white-space: normal; }
+.hxa-footer { margin-top: 5px; padding-top: 4px; border-top: 1px dashed rgba(0, 0, 0, 0.2); }
+.hxa-footer button { width: 100%; }
+.hxa-resolved { opacity: 0.6; }
+.hxa-undone { display: none; font-weight: 700; color: #8a1c1c; margin-top: 4px; }
+.hxa-is-undone .hxa-undone { display: block; }
+.hxa-is-undone .hxa-line { text-decoration: line-through; opacity: 0.6; }
+.hxa-summary { margin: 0 0 6px; padding: 6px 8px; border-left: 3px solid #8a1c1c; background: rgba(138, 28, 28, 0.07); font-size: 13px; }
+.hxa-summary p { margin: 2px 0 0; }

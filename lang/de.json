@@ -1,0 +1,101 @@
+{
+  "HXA": {
+    "card": {
+      "title": "HeXXen-Automatik",
+      "attack": "Angriff",
+      "attackIntro": "{successes} Erfolge, Grundschaden {damage}",
+      "opposedIntro": "{successes} Erfolge gegen {skill}",
+      "reactionHint": "Eine defensive Reaktion kostet 1 Ap. Pro Angriff nur eine Reaktion.",
+      "melee": "Nahkampf",
+      "ranged": "Fernkampf",
+      "successes": "Erfolge",
+      "defense": "Abwehr",
+      "noAp": "keine Ap mehr für eine Reaktion",
+      "miss": "Der Angriff geht ins Leere.",
+      "resisted": "Widerstanden. Kein Effekt.",
+      "damage": "Schaden",
+      "armor": "Pw",
+      "reduction": "Reduzierung",
+      "extraDice": "Zusatzschaden",
+      "buffer": "Puffer-Lep",
+      "lep": "Lep",
+      "noLepLoss": "Kein Lep-Verlust.",
+      "npcLoses": "verliert {value} Lep",
+      "wounded": "Verletzt: unter 0 Lep, die Puffer-Lep verfallen.",
+      "critical": "Kritisch verletzt: scheidet aus dem Kampf aus.",
+      "defeated": "Besiegt",
+      "now": "jetzt {value}",
+      "penalty": "Malusstufen {levels}: −{lost} Erfolge",
+      "engaged": "gegen {count} Ziel(e) abgehandelt",
+      "attackerHeals": "{name} heilt {value} Lep",
+      "attackerHex": "{name} erhält {value} Hex",
+      "condition": "Zustand: {name}",
+      "undone": "Rückgängig gemacht"
+    },
+    "button": {
+      "dodge": "Ausweichen (1 Ap)",
+      "parry": "Parade: {skill}",
+      "takeHit": "Keine Reaktion",
+      "rollSkill": "{skill} würfeln",
+      "noRoll": "Nicht würfeln (0 Erfolge)",
+      "undo": "Rückgängig",
+      "applyToTargets": "Auf Ziele anwenden",
+      "useOnTargets": "Gegen Ziele einsetzen"
+    },
+    "damage": {"normal": "normal", "pain": "Schmerzschaden", "mind": "Geistschaden"},
+    "influence": {"outerDamage": "Äußerer Schaden", "innerDamage": "Innerer Schaden", "penaltyLevel": "Malus", "impediment": "Lähmung"},
+    "resource": {"coups": "Coups", "ideen": "Ideen", "ambition": "Ambition", "segnungen": "Segnungen", "quintessenz": "Quintessenz", "rage": "Rage", "other": "Ressource"},
+    "ini0": {
+      "title": "Ini 0 – Ende von Runde {round}",
+      "damage": "{value} Schmerzschaden durch anhaltende Einflüsse",
+      "resistance": "Resistenz entfernt {list}",
+      "bloodDie": "Blutwürfel {value}",
+      "mobOverwhelmed": "durch drei Einflussstufen besiegt",
+      "hex": "+{value} Hex (jetzt {total})",
+      "regeneration": "regeneriert {value} Lep",
+      "nothing": "Nichts passiert.",
+      "reduceHint": "Freie Reduzierungsprobe: Jeder Jäger darf einen Einfluss abbauen."
+    },
+    "combat": {"hexTitle": "Hex zu Kampfbeginn", "hexStart": "{value} Hex"},
+    "note": {
+      "tooManyAttacks": "{name} hat in dieser Runde {count} Angriffe ausgeführt. Erlaubt sind {max}.",
+      "notEnoughHex": "{name} braucht {cost} Hex, hat aber nur {hex}.",
+      "noParryRanged": "{name}: Fernkampfangriffe können nicht pariert werden. Ausweichen oder den Treffer hinnehmen.",
+      "immune": "Immun gegen {influence}.",
+      "shove": "Das Ziel verliert alle Bindungen.",
+      "cooldown": "Wartezeit: {value} Runde(n), bis der Angriff wieder möglich ist.",
+      "multiHits": "Trifft bis zu {value} Jäger mit einem Wurf.",
+      "mobEnemy": "+1 Schaden für je {value} Bandenfreunde des Jägers (max. 5): von Hand addieren."
+    },
+    "warn": {
+      "noGM": "Keine Spielleitung verbunden. Die Automatik braucht eine aktive SL.",
+      "noTargets": "Erst mindestens ein Token als Ziel markieren.",
+      "notOwner": "Das ist nicht dein Charakter.",
+      "noSkill": "Dieser Charakter hat keine Fertigkeit namens {skill}."
+    },
+    "tools": {
+      "importAttacks": "Angriffe aus den Notizen strukturieren",
+      "imported": "Angriffe ergänzt: {list}",
+      "nothingToImport": "Keine neuen Angriffe in den Notizen gefunden."
+    },
+    "script": {
+      "title": "Automatik-Skripte",
+      "hint": "JavaScript, läuft auf dem Rechner der SL. Verfügbar: actor, item, ctx, attack, target, opts, result, notes, api, side. Leeres Feld entfernt den Auslöser.",
+      "save": "Speichern"
+    },
+    "settings": {
+      "enabled": {"name": "Automatik aktiv", "hint": "Hauptschalter für Angriffe, Reaktionen, Schaden und Rundenablauf."},
+      "autoApplyHunterAttacks": {"name": "Jägerangriffe sofort abhandeln", "hint": "Der Angriff eines Jägers wirkt auf die Token, die beim Wurf als Ziel markiert waren. Aus: Knopf auf der Würfelkarte benutzen."},
+      "promptDefense": {"name": "Jäger nach ihrer Reaktion fragen", "hint": "Angegriffene Jäger bekommen eine Karte für Ausweichen, Parade oder Hinnehmen. Aus: Angriffe gegen Jäger wirken ohne Reaktion."},
+      "autoIni0": {"name": "Ini 0 abhandeln", "hint": "Schaden durch äußere und innere Schadensstufen, Abbau bei Gegnern, Hex-Wachstum und Regeneration, sobald der Tracker Ini 0 erreicht."},
+      "npcBloodDie": {"name": "Blutwürfel für Einflüsse bei Gegnern", "hint": "In Ini 0 würfelt jeder Gegner mit Einflussstufen einen Blutwürfel und baut so viele Stufen ab."},
+      "autoHex": {"name": "Hex-Punkte verwalten", "hint": "Hex zu Kampfbeginn, Hex-Wachstum in Ini 0 und Hex-Kosten vergleichender Handlungskräfte."},
+      "applyConditions": {"name": "Zustände vergeben (optionale Regel)", "hint": "Nennt ein Schadenszusatz einen Zustand in eckigen Klammern, bekommt der Jäger diesen Zustand."},
+      "markDefeated": {"name": "Besiegte Gegner markieren", "hint": "Gegner mit 0 Lep bekommen die Markierung „besiegt“ am Token und im Tracker."},
+      "mobDefeatAtThree": {"name": "Bandengegner fallen bei drei Einflussstufen (optionale Regel)", "hint": "Ein Bandengegner mit drei oder mehr Einflussstufen gleich welcher Art gilt als besiegt."},
+      "trackAttacks": {"name": "Angriffslimit im Blick behalten", "hint": "Meldet der SL, wenn ein Jäger mehr als drei Angriffe in einer Runde ausführt."},
+      "resultVisibility": {"name": "Wer Reaktions- und Ergebniskarten sieht", "hint": "Lep von Gegnern sieht immer nur die SL.", "public": "Alle", "gm": "SL und beteiligte Spieler"},
+      "translate": {"name": "Englische Anzeige", "hint": "Zeigt das deutsche System und seine Inhalte auf Englisch, ohne Daten zu ändern.", "auto": "Wenn Foundry auf Englisch steht", "on": "Immer", "off": "Nie"}
+    }
+  }
+}
