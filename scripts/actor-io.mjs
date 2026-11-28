@@ -113,9 +113,9 @@ export function readTarget(actor, {ranged = null, weapon = false} = {}) {
     maxAp: 0,
     influences,
     resources: {},
-    reduction,
+    reduction: hasEffect(actor, '§Ausgetrieben') ? 0 : reduction,
     // bewitched water lifts immunities for a while; a ward (Schutzzauber) adds one
-    immunities: hasEffect(actor, '§Verhextes Wasser') ? [] : [...immunities, ...effectsOf(actor).filter((e) => e.name === '§Schutzzauber' && e.value).map((e) => String(e.value))]
+    immunities: hasEffect(actor, '§Verhextes Wasser') || hasEffect(actor, '§Ausgetrieben') ? [] : [...immunities, ...effectsOf(actor).filter((e) => e.name === '§Schutzzauber' && e.value).map((e) => String(e.value))]
   };
 }
 

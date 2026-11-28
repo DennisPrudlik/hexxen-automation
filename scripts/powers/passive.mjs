@@ -7,14 +7,18 @@ const LEP = ['Resistenz des Jägers', 'Resistenz des Eiferers', 'Resistenz des G
   'Resistenz des Kämpfers I', 'Resistenz des Kämpfers II', 'Resistenz der Wildnis',
   // Hexenjagd
   'Resistenz des Kräuterkundlers', 'Resistenz des Ritualisten', 'Resistenz des Verfluchers', 'Resistenz des Hexenjägers', 'Resistenz der Streiterin I',
-  'Resistenz der Streiterin II', 'Resistenz des Bannbrechers', 'Resistenz des Vigilanten'];
+  'Resistenz der Streiterin II', 'Resistenz des Bannbrechers', 'Resistenz des Vigilanten',
+  // Teufelsbann
+  'Resistenz des Beschwörers', 'Resistenz des Glyphenmeisters', 'Resistenz des Dämons'];
 const INI = ['Schnelligkeit des Jägers', 'Schnelligkeit des Duellanten I', 'Schnelligkeit des Duellanten II', 'Schnelligkeit des Strategen',
   'Schnelligkeit des Eiferers', 'Schnelligkeit der Auren', 'Schnelligkeit des Musketiers I', 'Schnelligkeit des Musketiers II',
   'Schnelligkeit des Pistoleros I', 'Schnelligkeit des Pistoleros II', 'Göttliche Schnelligkeit', 'Schnelligkeit des Schattenkämpfers I',
   'Schnelligkeit des Schattenkämpfers II', 'Schnelligkeit der Wildnis', 'Schnelligkeit des Grenadiers',
   // Hexenjagd
   'Schnelligkeit des Kräuterkundlers', 'Schnelligkeit des Verfluchers', 'Schnelligkeit des Hexenjägers', 'Schnelligkeit des Ermittlers',
-  'Schnelligkeit der Seelsorgerin', 'Schnelligkeit des Vigilanten'];
+  'Schnelligkeit der Seelsorgerin', 'Schnelligkeit des Vigilanten',
+  // Teufelsbann
+  'Schnelligkeit des Dämons'];
 const IDEAS = ['Armbrustkunde I', 'Armbrustkunde II', 'Elixierkunde I', 'Elixierkunde II', 'Kriegskunde I', 'Schmähungen I', 'Schmähungen II',
   'Musketenkunde I', 'Musketenkunde II', 'Pistolenkunde I', 'Pistolenkunde II', 'Bibelkunde I', 'Bibelkunde II', 'Rüstkunde I', 'Rüstkunde II',
   'Geschosskunde I', 'Geschosskunde II', 'Taktikkunde I', 'Taktikkunde II', 'Munitionskunde I', 'Munitionskunde II',

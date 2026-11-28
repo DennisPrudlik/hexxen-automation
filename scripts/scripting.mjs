@@ -99,7 +99,9 @@ function powerItems(actor) {
       const base = baseName(name);
       if (base !== name) list.push({name: base, ...extra, virtual: true});
     };
-    for (const trait of profile.traits) add(trait.name, {trait});
+    // Austreibung: until Ini 0 the creature has no traits except its vulnerabilities
+    const driven = effectsOf(actor).some((e) => e.name === '§Ausgetrieben');
+    for (const trait of profile.traits) if (!driven || /^(anfällig|vulnerable)/i.test(trait.name)) add(trait.name, {trait});
     for (const power of profile.powers) add(power.name, {power});
     for (const power of profile.opposed) if (power.name) add(power.name, {power});
   }

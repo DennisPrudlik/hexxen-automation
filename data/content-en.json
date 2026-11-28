@@ -2709,6 +2709,399 @@
   },
   "Fluchtweg": {
    "name": "Escape Route"
+  },
+  "Verbanner": {
+   "name": "Banisher"
+  },
+  "Anrufer": {
+   "name": "Invoker"
+  },
+  "Sphärenprotektor": {
+   "name": "Sphere Protector"
+  },
+  "Geläuterter": {
+   "name": "Penitent"
+  },
+  "Gezeichnete": {
+   "name": "The Marked"
+  },
+  "Freie Mägde Gottes": {
+   "name": "Free Handmaids of God"
+  },
+  "Exorzist der Karmesinkammer": {
+   "name": "Exorcist of the Crimson Chamber"
+  },
+  "Höllenkoch": {
+   "name": "Hell's Cook"
+  },
+  "Freier Dämonenjäger": {
+   "name": "Free Demon Hunter"
+  },
+  "Höllenprominenz": {
+   "name": "Infernal Celebrity"
+  },
+  "Bannwirker": {
+   "name": "Ward Worker"
+  },
+  "Ambitionierter Verbanner": {
+   "name": "Ambitious Banisher"
+  },
+  "Dämonenbann": {
+   "name": "Demon Ban"
+  },
+  "Dämonenjäger": {
+   "name": "Demon Hunter"
+  },
+  "Bannsiegel": {
+   "name": "Ward Seal"
+  },
+  "Höllentrutz": {
+   "name": "Defiance of Hell"
+  },
+  "Reaktivbannung": {
+   "name": "Reactive Banishing"
+  },
+  "Dämonen-Nemesis": {
+   "name": "Demons' Nemesis"
+  },
+  "Austreibung": {
+   "name": "Casting Out"
+  },
+  "Ausgetrieben": {
+   "name": "Cast Out"
+  },
+  "Der Stählerne Kampf": {
+   "name": "The Steel Fight"
+  },
+  "Stählerner Kampf": {
+   "name": "Steel Fight"
+  },
+  "Gezeichnet": {
+   "name": "Marked"
+  },
+  "Kombinatorik des wahren Namens": {
+   "name": "Combinatorics of the True Name"
+  },
+  "Der Geistige Kampf": {
+   "name": "The Fight of the Mind"
+  },
+  "Dämonen beschwören": {
+   "name": "Summon Demons"
+  },
+  "Dämonenwissen": {
+   "name": "Demon Lore"
+  },
+  "Homunkulus": {
+   "name": "Homunculus"
+  },
+  "Flatterwürmer beschwören": {
+   "name": "Summon Flutter Worms"
+  },
+  "Macht der Sturmgeister": {
+   "name": "Power of the Storm Spirits"
+  },
+  "Resistenz des Beschwörers": {
+   "name": "Summoner's Resilience"
+  },
+  "Macht des Windes": {
+   "name": "Power of the Wind"
+  },
+  "Macht des Zorns": {
+   "name": "Power of Wrath"
+  },
+  "Flatterschrecken beschwören": {
+   "name": "Summon Flutter Horrors"
+  },
+  "Flammenzungen": {
+   "name": "Tongues of Flame"
+  },
+  "Verzweifelter Pakt": {
+   "name": "Desperate Pact"
+  },
+  "Teufelsdiener": {
+   "name": "Devil's Servant"
+  },
+  "Teufelswut": {
+   "name": "Devil's Fury"
+  },
+  "Infernale Raserei": {
+   "name": "Infernal Frenzy"
+  },
+  "Dämonische Glyphen": {
+   "name": "Demonic Glyphs"
+  },
+  "Glyphen": {
+   "name": "Glyphs"
+  },
+  "Glyphenwissen": {
+   "name": "Glyph Knowledge"
+  },
+  "Glyphe des Feuermantels": {
+   "name": "Glyph of the Fire Mantle"
+  },
+  "Feuermantel": {
+   "name": "Fire Mantle"
+  },
+  "Glyphe des Zorns": {
+   "name": "Glyph of Wrath"
+  },
+  "Glyphe der Schnelligkeit": {
+   "name": "Glyph of Speed"
+  },
+  "Glyphe der Geister": {
+   "name": "Glyph of Spirits"
+  },
+  "Glyphenkunde": {
+   "name": "Glyph Lore"
+  },
+  "Glyphe des Furors": {
+   "name": "Glyph of Furor"
+  },
+  "Bannglyphe": {
+   "name": "Banishing Glyph"
+  },
+  "Unheilsmacht": {
+   "name": "Power of Doom"
+  },
+  "Resistenz des Glyphenmeisters": {
+   "name": "Glyph Master's Resilience"
+  },
+  "Glyphe des Unheils": {
+   "name": "Glyph of Doom"
+  },
+  "Ätherspürsinn": {
+   "name": "Ether Sense"
+  },
+  "Äthermauer versiegeln": {
+   "name": "Seal the Ether Wall"
+  },
+  "Nexuskrieger": {
+   "name": "Nexus Warrior"
+  },
+  "Geheime Rituale": {
+   "name": "Secret Rituals"
+  },
+  "Zorn des Büssers": {
+   "name": "Penitent's Wrath"
+  },
+  "Zorn des Büßers": {
+   "name": "Penitent's Wrath"
+  },
+  "Widerstand gegen Teufelsmacht": {
+   "name": "Resistance to the Devil's Power"
+  },
+  "Teuflische Mutation": {
+   "name": "Devilish Mutation"
+  },
+  "Anpassung an die Hölle": {
+   "name": "Adapted to Hell"
+  },
+  "Mutationskontrolle": {
+   "name": "Mutation Control"
+  },
+  "Geschuppte Haut": {
+   "name": "Scaled Skin"
+  },
+  "Schleimige Haut": {
+   "name": "Slimy Skin"
+  },
+  "Schwarzes Blut": {
+   "name": "Black Blood"
+  },
+  "Schwanz": {
+   "name": "Tail"
+  },
+  "Hörner": {
+   "name": "Horns"
+  },
+  "Geschlitzte Augen": {
+   "name": "Slit Eyes"
+  },
+  "Fledermausohren": {
+   "name": "Bat Ears"
+  },
+  "Ziegenbeine": {
+   "name": "Goat Legs"
+  },
+  "Spinnenfinger": {
+   "name": "Spider Fingers"
+  },
+  "Nekrotische Haut": {
+   "name": "Necrotic Skin"
+  },
+  "Tentakelhaare": {
+   "name": "Tentacle Hair"
+  },
+  "Reißzähne": {
+   "name": "Fangs"
+  },
+  "Ledrige Schwingen": {
+   "name": "Leathery Wings"
+  },
+  "Pulsierender Buckel": {
+   "name": "Pulsing Hump"
+  },
+  "Dornenhaut": {
+   "name": "Thorn Skin"
+  },
+  "Lederartige Haut": {
+   "name": "Leathery Skin"
+  },
+  "Pulsierendes Geflecht": {
+   "name": "Pulsing Mesh"
+  },
+  "Teufelstemperament": {
+   "name": "Devil's Temper"
+  },
+  "Infernale Brandzeichen": {
+   "name": "Infernal Brands"
+  },
+  "Unnatürlich ruckartige Bewegungen": {
+   "name": "Unnaturally Jerky Movements"
+  },
+  "Sakrale Tätowierungen": {
+   "name": "Sacred Tattoos"
+  },
+  "Zeichen des Opferlamms": {
+   "name": "Sign of the Sacrificial Lamb"
+  },
+  "Brigits Kampfkunst": {
+   "name": "Brigit's Fighting Art"
+  },
+  "Liliths Durchatmen": {
+   "name": "Lilith's Deep Breath"
+  },
+  "Raphaelische Waffe": {
+   "name": "Raphaelic Weapon"
+  },
+  "Schnelligkeit der Seraphim I": {
+   "name": "Quickness of the Seraphim I"
+  },
+  "Stigmata des Opfers": {
+   "name": "Stigmata of Sacrifice"
+  },
+  "Marias Güte": {
+   "name": "Mary's Kindness"
+  },
+  "Tätowierung der Schnelligkeit": {
+   "name": "Tattoo of Speed"
+  },
+  "Erwarteter Angriff": {
+   "name": "Expected Attack"
+  },
+  "Teufelsschlag": {
+   "name": "Devil's Blow"
+  },
+  "Vielseitige Waffennutzung": {
+   "name": "Versatile Weapon Use"
+  },
+  "Verbissenheit der freien Mägde": {
+   "name": "Doggedness of the Free Handmaids"
+  },
+  "Kleiner Exorzismus": {
+   "name": "Lesser Exorcism"
+  },
+  "Grosser Exorzismus": {
+   "name": "Greater Exorcism"
+  },
+  "Großer Exorzismus": {
+   "name": "Greater Exorcism"
+  },
+  "Heiliger Choral": {
+   "name": "Holy Chorale"
+  },
+  "Teufelsspeise": {
+   "name": "Devil's Dish"
+  },
+  "Teufelsmahl": {
+   "name": "Devil's Feast"
+  },
+  "Dämonische Zutat": {
+   "name": "Demonic Ingredient"
+  },
+  "Hass des Teufels": {
+   "name": "Devil's Hatred"
+  },
+  "Kraft des Dämons": {
+   "name": "Demon's Strength"
+  },
+  "Sinne des Dämons": {
+   "name": "Demon's Senses"
+  },
+  "Panzerung des Dämons": {
+   "name": "Demon's Armour"
+  },
+  "Resistenz des Dämons": {
+   "name": "Demon's Resilience"
+  },
+  "Heimtücke des Dämons": {
+   "name": "Demon's Guile"
+  },
+  "Haut des Dämons": {
+   "name": "Demon's Skin"
+  },
+  "Macht des Erzdämons": {
+   "name": "Power of the Archdemon"
+  },
+  "Waffe des Dämons": {
+   "name": "Demon's Weapon"
+  },
+  "Schnelligkeit des Dämons": {
+   "name": "Demon's Quickness"
+  },
+  "Filetstück des Dämons": {
+   "name": "Demon Fillet"
+  },
+  "Heilige Kraft": {
+   "name": "Holy Power"
+  },
+  "Einschwören": {
+   "name": "Rallying Oath"
+  },
+  "Gabe des Sterbenden": {
+   "name": "Gift of the Dying"
+  },
+  "Infernale Insignien": {
+   "name": "Infernal Insignia"
+  },
+  "Infernale Reputation": {
+   "name": "Infernal Reputation"
+  },
+  "Spiel um deine Seele": {
+   "name": "Game for Your Soul"
+  },
+  "Seelenmarker": {
+   "name": "Soul Markers"
+  },
+  "Das Spiel beginnt": {
+   "name": "The Game Begins"
+  },
+  "Spiel mit Baal": {
+   "name": "Game with Baal"
+  },
+  "Spiel mit Baphomet": {
+   "name": "Game with Baphomet"
+  },
+  "Spiel mit Luzifer": {
+   "name": "Game with Lucifer"
+  },
+  "Spiel mit Astaroth": {
+   "name": "Game with Astaroth"
+  },
+  "Spiel mit Beelzebub": {
+   "name": "Game with Beelzebub"
+  },
+  "Spiel mit dem Tier": {
+   "name": "Game with the Beast"
+  },
+  "Infernaler Bluff": {
+   "name": "Infernal Bluff"
+  },
+  "Der letzte Einsatz": {
+   "name": "The Last Stake"
+  },
+  "Risiko!": {
+   "name": "Risk!"
   }
  }
 }
