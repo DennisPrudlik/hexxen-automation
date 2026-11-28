@@ -11,6 +11,7 @@
 const de = () => String(game.i18n.lang ?? 'en').toLowerCase().startsWith('de');
 const L = (en, german) => (de() ? german : en);
 const num = (v) => Math.trunc(Number(v) || 0);
+const MISSILES = ['Armbrüste', 'Armbrust', 'Musketen', 'Muskete', 'Pistolen', 'Pistole', 'Wurfwaffen'];
 
 export function registerMareMonstrumObscura(api) {
   const P = api.registerPower;
@@ -69,7 +70,8 @@ export function registerMareMonstrumObscura(api) {
 
   P('Geschossabwehr', {
     preDamage({side, ctx, target, item, notes}) {
-      if (side !== 'target' || ctx.kind !== 'attack' || ctx.ranged !== true) return;
+      // missiles only: a hunter's ranged power (a bolt of lightning, a gun on deck) is not turned aside
+      if (side !== 'target' || ctx.kind !== 'attack' || ctx.ranged !== true || (ctx.attackerIsHunter && !MISSILES.includes(ctx.name))) return;
       const less = firstNumber(textOf(item));
       if (less < 1) return;
       target.reduction = num(target.reduction) + less;

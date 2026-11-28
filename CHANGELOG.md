@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0
+Mare Monstrum Obscura and the Heroen.
+
+- The enemy traits and powers of the Obscura appendix that were not covered yet (about 15), converted to the second
+  edition.
+- The hero powers of the Heroen from Mare Monstrum.
+- English names for both (names only).
+
 ## 0.10.2
 - Mare Monstrum, second-edition conversion finished: Netzangriff costs the AP of the sheet's Wurfwaffen skill
   instead of a fixed 2, Fischfang also accepts a Seefahrt roll.
