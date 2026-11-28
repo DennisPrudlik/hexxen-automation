@@ -652,7 +652,8 @@ export async function reresolve(message, mods = {}) {
   }
   const ctx = foundry.utils.deepClone(stored.ctx);
   ctx.extra ??= {};
-  ctx.extra.spent = [...(ctx.extra.spent ?? []), ...(mods.spent ?? [])];
+  // what was already used on the old card is not offered a second time
+  ctx.extra.spent = [...new Set([...(ctx.extra.spent ?? []), ...(mods.spent ?? []), ...(stored.reactions ?? []).filter((r) => r.used > 0).map((r) => r.id)])];
   if (mods.successes !== undefined && mods.successes !== null) ctx.successes = Number(mods.successes) || 0;
   if (mods.successesDelta) ctx.successes = (Number(ctx.successes) || 0) + Number(mods.successesDelta);
   if (mods.baseDamageDelta) ctx.baseDamage = (Number(ctx.baseDamage) || 0) + Number(mods.baseDamageDelta);

@@ -93,7 +93,9 @@ async function heal(actor, amount) {
 async function addInfluence(actor, type, delta) {
   const current = actorIO.influenceLevels(actor)[type] ?? 0;
   if (delta > 0 && actorIO.isNpc(actor) && actorIO.readTarget(actor).immunities.includes(type)) return current;
-  const to = rules.influenceLevel({type, current, delta, maxAp: num(actor.maxAp) || 5, isHunter: actorIO.isHunter(actor)});
+  const hunter = actorIO.isHunter(actor);
+  // the getter only exists for hunters; on enemies it throws
+  const to = rules.influenceLevel({type, current, delta, maxAp: hunter ? num(actor.maxAp) || 5 : 0, isHunter: hunter});
   if (to !== current) await actorIO.setInfluence(actor, type, to);
   return to;
 }

@@ -166,6 +166,7 @@ export async function applyResult(actor, result, {conditionData = {}} = {}) {
     }
   }
   if (Object.keys(update).length) await actor.update(update);
+  undo.applied = {...update};
 
   for (const [type, change] of Object.entries(result.influences ?? {})) {
     if (change.to === change.from) continue;
@@ -253,6 +254,7 @@ export async function applyAttackerEffects(attacker, effects) {
     update['system.hex'] = hex + effects.hex;
   }
   if (Object.keys(update).length) await attacker.update(update);
+  undo.applied = {...update};
   return undo;
 }
 
@@ -261,7 +263,14 @@ export async function revert(undo) {
   if (!undo?.actorUuid) return;
   const actor = await fromUuid(undo.actorUuid);
   if (!actor) return;
-  if (Object.keys(undo.update ?? {}).length) await actor.update(undo.update);
+  // numbers go back by what was changed, not to what they were: damage dealt in between stays
+  const back = {};
+  for (const [path, old] of Object.entries(undo.update ?? {})) {
+    const applied = undo.applied?.[path];
+    const current = foundry.utils.getProperty(actor, path);
+    back[path] = [old, applied, current].every((v) => typeof v === 'number' && Number.isFinite(v)) ? current - (applied - old) : old;
+  }
+  if (Object.keys(back).length) await actor.update(back);
   for (const [type, level] of Object.entries(undo.influences ?? {})) await setInfluence(actor, type, level);
   const ids = (undo.items ?? []).filter((id) => actor.items.has(id));
   if (ids.length) await actor.deleteEmbeddedDocuments('Item', ids);
