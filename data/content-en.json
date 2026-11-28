@@ -4068,6 +4068,114 @@
   },
   "§Magische Waffe": {
    "name": "Magic weapon"
+  },
+  "Aura der Schatten": {
+   "name": "Aura of Shadows"
+  },
+  "Blasphemische Litanei": {
+   "name": "Blasphemous Litany"
+  },
+  "Choral der Sidhe": {
+   "name": "Chorale of the Sidhe"
+  },
+  "Fluch der Untätigkeit": {
+   "name": "Curse of Idleness"
+  },
+  "Fluch des Vergessens": {
+   "name": "Curse of Forgetting"
+  },
+  "Horn der Túatha": {
+   "name": "Horn of the Túatha"
+  },
+  "Konzentrierte Regeneration": {
+   "name": "Concentrated Regeneration"
+  },
+  "Lughs Speer": {
+   "name": "Lugh's Spear"
+  },
+  "Technisches Versagen": {
+   "name": "Technical Failure"
+  },
+  "Transmutation": {
+   "name": "Transmutation"
+  },
+  "Verschmelzen mit dem Stein": {
+   "name": "Merge with the Stone"
+  },
+  "Bandenvermehrung": {
+   "name": "Mob Multiplication"
+  },
+  "Verlockung": {
+   "name": "Lure"
+  },
+  "Todesverschmelzung": {
+   "name": "Death Merging"
+  },
+  "Waffenopfer": {
+   "name": "Weapon Sacrifice"
+  },
+  "Variable Immunität": {
+   "name": "Variable Immunity"
+  },
+  "Bandenheilung": {
+   "name": "Mob Healing"
+  },
+  "Höchster Einflussverlust": {
+   "name": "Highest Resource Loss"
+  },
+  "Zucht": {
+   "name": "Breeding"
+  },
+  "Tunnelkampf": {
+   "name": "Tunnel Fight"
+  },
+  "Inferno": {
+   "name": "Inferno"
+  },
+  "Zusammenschluss": {
+   "name": "Gathering"
+  },
+  "Erschüttert": {
+   "name": "Shaken"
+  },
+  "Tyrant Slayer": {
+   "name": "Tyrant Slayer"
+  },
+  "Fremdartigkeit": {
+   "name": "Strangeness"
+  },
+  "§Untätigkeit": {
+   "name": "Idle (cursed)"
+  },
+  "§Schattenmarker": {
+   "name": "Shadow markers"
+  },
+  "§Regenerationspanzer": {
+   "name": "Regenerating (armoured)"
+  },
+  "§Versteinert": {
+   "name": "Merged with stone"
+  },
+  "§Verschmolzen": {
+   "name": "Merged"
+  },
+  "§Waffenopfer": {
+   "name": "Weapon sacrifice"
+  },
+  "§Variable Immunität": {
+   "name": "Variable immunity"
+  },
+  "§Inferno": {
+   "name": "Inferno"
+  },
+  "§Tunnelkampf": {
+   "name": "Tunnel fight"
+  },
+  "§Zusammenschluss": {
+   "name": "Gathering"
+  },
+  "§Tyrant Slayer": {
+   "name": "Tyrant Slayer (wear)"
   }
  }
 }

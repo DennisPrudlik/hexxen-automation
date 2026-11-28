@@ -16,7 +16,6 @@
  * - Überladung follows the stat blocks (5 pain damage per charge above the fifth; the description says 3).
  */
 const MELEE = ['Dolche', 'Fausthieb', 'Fechtwaffen', 'Schlagwaffen', 'Schwerter', 'Stangenwaffen'];
-const ENVIRONMENTS = ['Seelenlichtfänger', 'Seelenfallenbetrieb', 'Sorbonnik-Werkstatt'];
 const CHARGE_TRAITS = ['Aufladung', 'Start-Ladung', 'StartLadung', 'Überladung', 'Ladungszauberei', 'Ladungsexplosion', 'Selbstreparatur', 'Ladungsbogen'];
 
 const de = () => String(game.i18n.lang ?? 'en').toLowerCase().startsWith('de');
@@ -333,19 +332,25 @@ export function registerGeheimnisseSorbonnik(api) {
   /*  Environment effects                                                 */
   /* ------------------------------------------------------------------ */
 
-  // the GM switches them on from a card; the card comes up at the start of a fight when a creature names one
-  const offered = (text) => ENVIRONMENTS.filter((env) => String(text).includes(env) && !groupEffect(`§${env}`));
+  // the GM switches them on from a card; the card comes up at the start of a fight when a creature names one.
+  // Other packs add theirs with api.gear.environment(name, {value, note}).
+  const ENV = {};
+  const environment = (envName, {value = 0, note}) => {
+    ENV[envName] = {value, note};
+  };
+  G.environment = environment;
+  environment('Seelenlichtfänger', {note: () => L('Seelenlichtfänger: every use of CP costs 1 more (taken automatically) and a hunter can use at most 10 CP. The hunters can destroy it from their action panel.', 'Seelenlichtfänger: jede Kp-Anwendung kostet 1 mehr (wird automatisch abgezogen), und ein Jäger kann höchstens 10 Kp nutzen. Die Jäger können ihn über ihr Aktionsfenster zerstören.')});
+  environment('Seelenfallenbetrieb', {value: 6, note: () => L('Seelenfallenbetrieb: at every Ini 0 you place 6 levels of mobs. The hunters can throttle it from their action panel.', 'Seelenfallenbetrieb: in jeder Ini-0-Phase stellst du 6 Stufen Bandengegner auf. Die Jäger können ihn über ihr Aktionsfenster eindämmen.')});
+  environment('Sorbonnik-Werkstatt', {note: () => L('Sorbonnik-Werkstatt: at Ini 0 every hunter who uses CP gains 1 and every construct with charges gains 1 more; all constructs count as having Überladung. The hunters can look for the source from their action panel.', 'Sorbonnik-Werkstatt: in Ini 0 erhält jeder Jäger mit Kp 1 Kp und jedes Konstrukt mit Ladungen 1 Ladung zusätzlich; alle Konstrukte gelten als überladen. Die Jäger können über ihr Aktionsfenster die Quelle suchen.')});
+  const offered = (text) => Object.keys(ENV).filter((env) => String(text).includes(env) && !groupEffect(`§${env}`));
   for (const trait of ['Typische Umgebungseffekte', 'Typischer Umgebungseffekt']) {
     P(trait, {
       uses: ({text}) => offered(text).map((env) => ({id: env, label: `${L('switch on', 'einschalten')}: ${name(env)}`, cost: {}, max: 1})),
       async react({id, notes}) {
-        if (!ENVIRONMENTS.includes(id) || groupEffect(`§${id}`)) return;
-        await E.addCombatEffect({name: `§${id}`, value: id === 'Seelenfallenbetrieb' ? 6 : 0, progress: 0});
-        notes.push({
-          Seelenlichtfänger: L('Seelenlichtfänger: every use of CP costs 1 more (taken automatically) and a hunter can use at most 10 CP. The hunters can destroy it from their action panel.', 'Seelenlichtfänger: jede Kp-Anwendung kostet 1 mehr (wird automatisch abgezogen), und ein Jäger kann höchstens 10 Kp nutzen. Die Jäger können ihn über ihr Aktionsfenster zerstören.'),
-          Seelenfallenbetrieb: L('Seelenfallenbetrieb: at every Ini 0 you place 6 levels of mobs. The hunters can throttle it from their action panel.', 'Seelenfallenbetrieb: in jeder Ini-0-Phase stellst du 6 Stufen Bandengegner auf. Die Jäger können ihn über ihr Aktionsfenster eindämmen.'),
-          'Sorbonnik-Werkstatt': L('Sorbonnik-Werkstatt: at Ini 0 every hunter who uses CP gains 1 and every construct with charges gains 1 more; all constructs count as having Überladung. The hunters can look for the source from their action panel.', 'Sorbonnik-Werkstatt: in Ini 0 erhält jeder Jäger mit Kp 1 Kp und jedes Konstrukt mit Ladungen 1 Ladung zusätzlich; alle Konstrukte gelten als überladen. Die Jäger können über ihr Aktionsfenster die Quelle suchen.')
-        }[id]);
+        if (!ENV[id] || groupEffect(`§${id}`)) return;
+        const value = typeof ENV[id].value === 'function' ? await ENV[id].value() : ENV[id].value;
+        await E.addCombatEffect({name: `§${id}`, value, progress: 0});
+        notes.push(ENV[id].note(value));
       },
       async combatStart({actor, item, combat}) {
         const text = textOf(item);

@@ -122,7 +122,7 @@ export function resultCard({ctx, attacker, targetActor, target, result, defenseN
   } else {
     const d = result.damage;
     // a reaction may have turned pain damage into ordinary damage
-    const shown = (type) => (ctx.extra?.mods?.painToNormal && type === 'pain' ? 'normal' : type);
+    const shown = (type) => (!isOpposed && ctx.extra?.mods?.damageType ? ctx.extra.mods.damageType : (ctx.extra?.mods?.painToNormal && type === 'pain' ? 'normal' : type));
     if (!isOpposed || d.final > 0) {
       let dmg;
       if (isOpposed) {

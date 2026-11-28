@@ -58,7 +58,11 @@ export async function processIni0(combat, round = combat.round) {
   for (const entry of npcs) {
     const {actor} = entry;
     const lv = influenceLevels(actor);
-    const amount = ini0Damage(lv.outerDamage, lv.innerDamage);
+    // a trait may still change what the levels do to the creature (Variable Immunität)
+    const dmg = {amount: ini0Damage(lv.outerDamage, lv.innerDamage), levels: lv, notes: []};
+    if (dmg.amount > 0) await callTrigger('ini0Damage', [{actor, side: 'self'}], {combat, dmg, notes: dmg.notes});
+    const amount = Math.max(0, Math.trunc(Number(dmg.amount) || 0));
+    for (const n of dmg.notes) lines.push(`<div class="hxa-line hxa-gm hxa-note"><i class="fas fa-circle-info"></i> <strong>${esc(actorLabel(actor))}</strong>: ${esc(n)}</div>`);
     let defeated = false;
     if (amount > 0) {
       const max = npcMaxLep(actor);

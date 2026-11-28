@@ -510,6 +510,13 @@ async function closePrompt(promptMessage, {defense = 0, defenseName = null, defe
 }
 
 /** Work out and apply one attack or power against one target, then report it. */
+/** Names of the free-text riders of an attack, as "+Name": packs register handlers for them under that name. */
+function riderNames(ctx) {
+  const names = (ctx.effects ?? []).filter((e) => e?.type === 'custom')
+    .map((e) => String(e.text ?? e.name ?? '').replace(/^\+\s*/, '').replace(/\s*\([\s\S]*$/, '').trim()).filter(Boolean);
+  return [...new Set(names.map((n) => `+${n}`))];
+}
+
 export async function resolve(message, ctx, attacker, targetActor, {defense = 0, defenseName = null, defenseCtx = null, noAp = false} = {}) {
   // every attack or power gets an id that stays the same when its result is worked out again
   ctx.extra ??= {};
@@ -538,7 +545,9 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   for (const n of defenseCtx?.notes ?? []) notes.push(n);
   // an enemy's power answers by its name even when the creature's notes do not list it
   const named = attacker && !isHunter(attacker) && ctx.name ? [...new Set([ctx.name, baseName(ctx.name)])] : [];
-  const parties = [{actor: attacker, side: 'attacker', also: named}, {actor: targetActor, side: 'target'}];
+  // so do the riders of its attack that the engine does not know: handlers registered as "+Name"
+  const riders = attacker && !isHunter(attacker) ? riderNames(ctx) : [];
+  const parties = [{actor: attacker, side: 'attacker', also: [...named, ...riders]}, {actor: targetActor, side: 'target'}];
   // `first(key)`: true once per attack, also when the result is worked out again after a reaction. For side effects
   // on someone other than the target, which taking the result back does not undo.
   const fired = new Set(ctx.extra?.fired ?? []);
@@ -566,6 +575,7 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
     opts.bonusDamage = -9999;
     notes.push(t('card.painImmune'));
   }
+  if (mods.damageType && ctx.kind === 'attack') attack.damageType = mods.damageType;
   // pain damage turned into ordinary damage: the target's armour counts after all
   if (mods.painToNormal) {
     if (attack.damageType === 'pain') attack.damageType = 'normal';
@@ -644,7 +654,7 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
     influences: Object.fromEntries(Object.entries(result.influences ?? {}).map(([k, v]) => [k, v.gained])),
     hit: result.hit, net: result.net, attack: result.attackSuccesses, defense: result.defenseSuccesses,
     ranged: ctx.ranged ?? null, opposed: ctx.kind === 'opposed', defended: !!defenseName, defenseName: defenseName ?? null,
-    damageType: ctx.kind === 'opposed' ? (result.damageType ?? 'pain') : (ctx.damageType ?? 'normal'),
+    damageType: ctx.kind === 'opposed' ? (result.damageType ?? 'pain') : (attack.damageType ?? ctx.damageType ?? 'normal'),
     defeated: defeated && !fizzled,
     attackerUuid: attacker?.uuid ?? null, targetUuid: targetActor.uuid, attackerIsMob: isMob(attacker)
   };
@@ -662,6 +672,24 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   };
   gather(targetActor, 'target', 'reactions');
   gather(attacker, 'attacker', 'attackerReactions');
+  // buttons of free-text riders ("+Sturmangriff")
+  if (attacker && !fizzled) {
+    for (const power of riders) {
+      for (const h of powerHandlers(power)) {
+        if (typeof h.attackerReactions !== 'function') continue;
+        let value = null;
+        try {
+          value = h.attackerReactions({actor: attacker, side: 'attacker', ctx, result, summary, attackerActor: attacker, targetActor, power, api: game.modules.get(MODULE_ID).api});
+        } catch (e) {
+          warn(`rider "${power}" (attackerReactions) failed`, e);
+        }
+        for (const r of (Array.isArray(value) ? value : [value]).filter(Boolean)) {
+          if (spent.has(r.id ?? power)) continue;
+          reactions.push({power, id: r.id ?? power, label: r.label ?? power, cost: r.cost ?? {}, max: r.max ?? 1, used: 0, side: 'attacker', hint: r.hint ?? '', gm: true, actorUuid: attacker.uuid, who: null});
+        }
+      }
+    }
+  }
   for (const ally of allies) gather(ally, 'ally', 'allyReactions');
   await ChatMessage.create({
     content: resultCard({ctx, attacker, targetActor, target, result, defenseName, noAp, notes, isOpposed: ctx.kind === 'opposed', reactions}),
