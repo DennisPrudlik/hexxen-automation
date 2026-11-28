@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.2
+- Mare Monstrum, second-edition conversion finished: Netzangriff costs the AP of the sheet's Wurfwaffen skill
+  instead of a fixed 2, Fischfang also accepts a Seefahrt roll.
+
 ## 0.10.1
 - Mare Monstrum follows the publisher's conversion rules for the second edition: Steuermann rolls Seefahrt (it asked
   for Schiffsnavigation), Seilschutz rolls Recherche (it asked for Aufmerksamkeit).

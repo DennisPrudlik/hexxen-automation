@@ -82,7 +82,7 @@ export function registerMareMonstrum(api) {
   });
   tick('Nautik', {hint: L('+3 on a mental test about ships, crew, weather or sea battles', '+3 auf eine geistige Probe zu Schiffen, Mannschaft, Wetter oder Seeschlachten'), fits: anySkill, bonus: () => 3});
   P('Fischfang', {
-    actions: ({combat}) => (fight(combat) ? null : {cost: {}, roll: ['Praktisches Wissen', 'Land und Leute'], hint: L('one downtime action: seafood worth 10 guilders per success', 'eine Fza: Meeresfrüchte im Wert von 10 Gulden pro Erfolg')}),
+    actions: ({combat}) => (fight(combat) ? null : {cost: {}, roll: ['Praktisches Wissen', 'Seefahrt', 'Land und Leute'], hint: L('one downtime action: seafood worth 10 guilders per success', 'eine Fza: Meeresfrüchte im Wert von 10 Gulden pro Erfolg')}),
     act({successes, notes}) {
       notes.push(`${successes * 10} ${L('guilders of catch (loot).', 'Gulden Fang (Beutegut).')}`);
     }
@@ -107,7 +107,8 @@ export function registerMareMonstrum(api) {
     }
   });
   P('Netzangriff', {
-    actions: ({combat}) => (fight(combat) ? {cost: {ap: 2}, roll: ['Wurfwaffen', 'Schleudern'], needs: 'npc', hint: L('throw a net: no damage, 1 penalty level per success; not against tiny or huge enemies', 'ein Netz werfen: kein Schaden, 1 Malusstufe pro Erfolg; nicht gegen winzige oder riesige Gegner')} : null),
+    // a net is thrown like a sling: the AP cost is that of the sheet's Wurfwaffen skill (second-edition weapon table)
+    actions: ({actor, combat}) => (fight(combat) ? {cost: {ap: num([...actor.items].find((i) => i.type === 'skill' && i.name === 'Wurfwaffen')?.system?.ap) || 2}, roll: ['Wurfwaffen', 'Schleudern'], needs: 'npc', hint: L('throw a net: no damage, 1 penalty level per success; not against tiny or huge enemies', 'ein Netz werfen: kein Schaden, 1 Malusstufe pro Erfolg; nicht gegen winzige oder riesige Gegner')} : null),
     async act({targets, successes, notes}) {
       const target = enemy(targets);
       if (hasTrait(target, /^(winzig|riesig)/i)) {
