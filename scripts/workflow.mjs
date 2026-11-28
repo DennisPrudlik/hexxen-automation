@@ -521,7 +521,9 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   };
   const opts = {defense, defenseName, defenseCtx, bonusDamage: 0, extraDice: {}};
   for (const n of defenseCtx?.notes ?? []) notes.push(n);
-  const parties = [{actor: attacker, side: 'attacker'}, {actor: targetActor, side: 'target'}];
+  // an enemy's power answers by its name even when the creature's notes do not list it
+  const named = attacker && !isHunter(attacker) && ctx.name ? [...new Set([ctx.name, baseName(ctx.name)])] : [];
+  const parties = [{actor: attacker, side: 'attacker', also: named}, {actor: targetActor, side: 'target'}];
   const shared = {ctx, attack, target, opts, notes, attackerActor: attacker, targetActor};
   await callTrigger('preDamage', parties, shared);
   // changes asked for when a result is worked out again

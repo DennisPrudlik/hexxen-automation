@@ -175,10 +175,11 @@ export function hasScripts(name) {
  * @param {object} args shared, mutable argument object
  */
 export async function callTrigger(trigger, parties, args = {}) {
-  for (const {actor, side} of parties) {
+  for (const {actor, side, also} of parties) {
     if (!actor) continue;
     const seen = new Set();
-    for (const item of powerItems(actor)) {
+    // `also`: powers in play by name although the actor's notes do not list them (a power typed by the GM)
+    for (const item of [...powerItems(actor), ...(also ?? []).filter(Boolean).map((name) => ({name, virtual: true}))]) {
       if (seen.has(item.name)) continue;
       const handlers = handlersFor(item.name, trigger);
       if (!handlers.length) continue;
