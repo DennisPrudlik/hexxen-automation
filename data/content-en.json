@@ -4536,6 +4536,228 @@
   },
   "§Sparks-Rum": {
    "name": "Sparks Rum"
+  },
+  "Blick der Wahrheit": {
+   "name": "Gaze of Truth"
+  },
+  "Geisterhafte Führung": {
+   "name": "Ghostly Guidance"
+  },
+  "Hex-Raserei": {
+   "name": "Hex Frenzy"
+  },
+  "Holzkörper": {
+   "name": "Wooden Body"
+  },
+  "Schleimkörper": {
+   "name": "Slime Body"
+  },
+  "Horde": {
+   "name": "Horde"
+  },
+  "Rückverwandlung": {
+   "name": "Reversion"
+  },
+  "Panzerungs-Derwisch": {
+   "name": "Armour Dervish"
+  },
+  "Klebrige Haut": {
+   "name": "Sticky Skin"
+  },
+  "Unerschütterlicher Wille": {
+   "name": "Unshakeable Will"
+  },
+  "Feuersucher": {
+   "name": "Fire Seeker"
+  },
+  "Sezieren": {
+   "name": "Dissect"
+  },
+  "Gefühlsnetz abwerfen": {
+   "name": "Cast Off the Web of Feelings"
+  },
+  "Richtspruch": {
+   "name": "Sentence"
+  },
+  "Spirituelle Sammlung": {
+   "name": "Spiritual Gathering"
+  },
+  "Tezcatlipocas Spiegel": {
+   "name": "Tezcatlipoca's Mirror"
+  },
+  "Verwandlung Hybridgestalt": {
+   "name": "Transformation: Hybrid Form"
+  },
+  "Verwandlung Möwengestalt": {
+   "name": "Transformation: Gull Form"
+  },
+  "Verwandlung Nagualgestalt": {
+   "name": "Transformation: Nagual Form"
+  },
+  "Verwandlung Spinnengestalt": {
+   "name": "Transformation: Spider Form"
+  },
+  "Herzfeuer entfachen": {
+   "name": "Ignite Heartfire"
+  },
+  "Herzfeuer": {
+   "name": "Heartfire"
+  },
+  "Opfer für die Geister": {
+   "name": "Offering to the Spirits"
+  },
+  "Einschnürende Seile": {
+   "name": "Constricting Ropes"
+  },
+  "Körperfresser": {
+   "name": "Body Eater"
+  },
+  "Gedanken beherrschen": {
+   "name": "Dominate Thoughts"
+  },
+  "Gedanken annullieren": {
+   "name": "Void a Thought"
+  },
+  "Geistersturm entfesseln": {
+   "name": "Unleash Spirit Storm"
+  },
+  "Geistersturm": {
+   "name": "Spirit Storm"
+  },
+  "Kraftlose Gliedmaße": {
+   "name": "Powerless Limb"
+  },
+  "Schmerzhafte Gefühle": {
+   "name": "Painful Feelings"
+  },
+  "Strafende Verwünschung": {
+   "name": "Punishing Curse"
+  },
+  "Verwünschung": {
+   "name": "Curse"
+  },
+  "Voodoo-Fluch": {
+   "name": "Voodoo Curse"
+  },
+  "Schiffsbrecher": {
+   "name": "Ship Breaker"
+  },
+  "Schiffsfresser": {
+   "name": "Ship Eater"
+  },
+  "Monströser Urwald": {
+   "name": "Monstrous Jungle"
+  },
+  "Dämonisches Walzwerk": {
+   "name": "Demonic Rolling Mill"
+  },
+  "Friedhof der versunkenen Seelen": {
+   "name": "Graveyard of Sunken Souls"
+  },
+  "Geister der Toten": {
+   "name": "Spirits of the Dead"
+  },
+  "Stürmische See": {
+   "name": "Stormy Sea"
+  },
+  "Schieflage": {
+   "name": "Listing Ship"
+  },
+  "Über Bord": {
+   "name": "Overboard"
+  },
+  "Wächtergeist": {
+   "name": "Guardian Spirit"
+  },
+  "Wahrer Jolly Roger": {
+   "name": "True Jolly Roger"
+  },
+  "Kairouane-Machete": {
+   "name": "Kairouane Machete"
+  },
+  "Ahnen-Hamáka": {
+   "name": "Ancestral Hamáka"
+  },
+  "Amulett des Kaziken": {
+   "name": "Cacique's Amulet"
+  },
+  "Banngold": {
+   "name": "Ban Gold"
+  },
+  "§Wellen": {
+   "name": "Waves"
+  },
+  "§Sezieren": {
+   "name": "Dissect"
+  },
+  "§Demoliert": {
+   "name": "Demolished"
+  },
+  "§Fest der Loa": {
+   "name": "Feast of the Loa"
+  },
+  "§Rausch der Loa": {
+   "name": "Trance of the Loa"
+  },
+  "§Hex-Wachstum verloren": {
+   "name": "Hex Growth Lost"
+  },
+  "§Zemi-Vorrat": {
+   "name": "Zemi Pool"
+  },
+  "§Spiegel benutzt": {
+   "name": "Mirror Used"
+  },
+  "§Im Spiegel": {
+   "name": "In the Mirror"
+  },
+  "§Aus dem Spiegel": {
+   "name": "Out of the Mirror"
+  },
+  "§Herzfeuer-Zustand": {
+   "name": "Heartfire"
+  },
+  "§Beherrscht": {
+   "name": "Dominated"
+  },
+  "§Geistersturm": {
+   "name": "Spirit Storm"
+  },
+  "§Kraftlose Gliedmaße": {
+   "name": "Powerless Limb"
+  },
+  "§Verwünschung": {
+   "name": "Curse"
+  },
+  "§Atemnot": {
+   "name": "Breathlessness"
+  },
+  "§Monströser Urwald": {
+   "name": "Monstrous Jungle"
+  },
+  "§Dämonisches Walzwerk": {
+   "name": "Demonic Rolling Mill"
+  },
+  "§Friedhof der versunkenen Seelen": {
+   "name": "Graveyard of Sunken Souls"
+  },
+  "§Geister der Toten": {
+   "name": "Spirits of the Dead"
+  },
+  "§Stürmische See": {
+   "name": "Stormy Sea"
+  },
+  "§Schieflage": {
+   "name": "Listing Ship"
+  },
+  "§Jolly Roger": {
+   "name": "Jolly Roger"
+  },
+  "§Aura des Jolly Roger": {
+   "name": "Aura of the Jolly Roger"
+  },
+  "§Kairouane-Machete": {
+   "name": "Kairouane Machete"
   }
  }
 }

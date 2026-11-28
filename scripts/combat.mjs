@@ -128,6 +128,7 @@ export async function processIni0(combat, round = combat.round) {
   for (const {actor} of alive) {
     const profile = npcProfile(actor);
     for (const trait of profile.traits) {
+      if (trait.type === 'hexGrowth' && hasEffect(actor, '§Hex-Wachstum verloren')) continue;
       if (trait.type === 'hexGrowth' && trait.ini0 && actor.type === 'npcLeader' && setting('autoHex')) {
         if (trait.conditional) {
           lines.push(`<div class="hxa-line hxa-gm hxa-note"><i class="fas fa-hat-wizard"></i> <strong>${esc(actorLabel(actor))}</strong>: ${esc(trait.text)}</div>`);

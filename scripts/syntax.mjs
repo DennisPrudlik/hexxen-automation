@@ -241,7 +241,8 @@ export function parseOpposed(text) {
     const list = [];
     parts.forEach((part, i) => {
       const m = part.match(/^(\d+)?\s*(.*)$/);
-      const what = (m?.[2] ?? part).trim();
+      // the condition in brackets does not name the effect: "1 Malusstufe (Geistersturm)" is a penalty level
+      const what = (m?.[2] ?? part).replace(/\([^)]*\)?/g, ' ').trim();
       const entry = {type: 'custom', value: m?.[1] ? Number(m[1]) : 1, per, condition: null, text: tail};
       if (/^sc\b|schmerz|pain/i.test(what)) entry.type = 'pain';
       else if (/^ge\b|geist|mind/i.test(what)) entry.type = 'mind';

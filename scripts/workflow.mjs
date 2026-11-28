@@ -5,7 +5,7 @@
  * Contexts are built on the client that creates the message (so that this user's targets are captured) and stored
  * in the message flags. Everything that changes actors runs on the active GM's client.
  */
-import {MODULE_ID, DE, setting, t, esc, warn, isActiveGM} from './const.mjs';
+import {MODULE_ID, DE, setting, t, esc, warn, isActiveGM, skillNames} from './const.mjs';
 import {displayName} from './translate.mjs';
 import {normalizeDamageType, mobSuccesses, resolveAttack, resolveOpposed, MAX_ATTACKS_PER_ROUND} from './rules.mjs';
 import {parseAttack, parseOpposed, parseCost, plain} from './syntax.mjs';
@@ -489,7 +489,7 @@ async function answerPrompt(message, ctx, actor) {
   const kind = ctx.kind === 'defense' ? 'defense' : 'opposed';
   let candidates = pendingPrompts(actor.uuid, kind);
   if (kind === 'opposed') {
-    const bySkill = candidates.filter((m) => flag(m).prompt.ctx.skill === ctx.name);
+    const bySkill = candidates.filter((m) => skillNames(flag(m).prompt.ctx.skill).includes(ctx.name));
     candidates = bySkill.length ? bySkill : candidates.filter((m) => flag(m).prompt.armed > 0);
   }
   if (!candidates.length) return;

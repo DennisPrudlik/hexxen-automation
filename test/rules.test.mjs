@@ -289,3 +289,12 @@ test('reduceNpcInfluences: locked influences stay, costly ones take more symbols
   assert.deepEqual(costly.levels, {outerDamage: 0, innerDamage: 1, penaltyLevel: 0});
   assert.deepEqual(costly.removed, {innerDamage: 1, penaltyLevel: 1});
 });
+
+test('comparative powers: a condition in brackets does not decide the effect type', () => {
+  const p = S.parseOpposed('Geistersturm entfesseln: 10 gegen Geistesstärke oder Mystik, 1 innere Schadensstufe + 1 Malusstufe (Geistersturm) pro Differenzerfolg, 1 Hex pro Ziel (1–3 Ziele)');
+  assert.equal(p.skill, 'Geistesstärke oder Mystik');
+  assert.deepEqual(p.effects.map((e) => e.type), ['innerDamage', 'penaltyLevel']);
+  const q = S.parseOpposed('Arkanes Inferno: 9 gegen Mystik, bei Erfolg: 2 Ge pro Quintessenz des Jägers, 1 Hex pro Ziel (1–3 Ziele)');
+  assert.equal(q.effects[0].type, 'mind');
+  assert.equal(q.effects[0].perResource, 'quintessenz');
+});

@@ -1,5 +1,5 @@
 /** Chat cards and their buttons. */
-import {MODULE_ID, SOCKET, DE, setting, t, esc, isActiveGM} from './const.mjs';
+import {MODULE_ID, SOCKET, DE, setting, t, esc, isActiveGM, skillNames} from './const.mjs';
 import {isHunter, actorLabel, defenseOptions} from './actor-io.mjs';
 import {displayName} from './translate.mjs';
 import {handleAction, currentTargets} from './workflow.mjs';
@@ -213,7 +213,9 @@ async function onPromptClick(message, button) {
   if (action === 'dodge') actor.rollSkill(button.dataset.skill, {});
   else if (action === 'parry') actor.rollSkill(button.dataset.skill, {isParry: true});
   else if (action === 'opposed') {
-    const skill = actor.getSkillByName?.(prompt.ctx.skill) ?? actor.items.find((i) => i.type === 'skill' && i.name === prompt.ctx.skill);
+    // "Geistesstärke oder Mystik": the better of the skills the hunter has; first-edition names find their successors
+    const skill = skillNames(prompt.ctx.skill).map((n) => actor.getSkillByName?.(n) ?? actor.items.find((i) => i.type === 'skill' && i.name === n))
+      .filter(Boolean).sort((a, b) => (Number(b.system?.value) || 0) - (Number(a.system?.value) || 0))[0];
     if (skill) actor.rollSkill(skill.id, {});
     else ui.notifications.warn(t('warn.noSkill', {skill: displayName(prompt.ctx.skill)}));
   }

@@ -8,8 +8,24 @@ export const DE = {
   melee: ['Dolche', 'Fausthieb', 'Fechtwaffen', 'Schlagwaffen', 'Schwerter', 'Stangenwaffen', 'Dolche & Messer', 'Lanzen', 'Säbel', 'Schildbenutzung'],
   ranged: ['Armbrust', 'Armbrüste', 'Musketen', 'Pistolen', 'Wurfwaffen', 'Muskete', 'Pistole', 'Schleuder'],
   reduce: {odmg: 'Unempfindlichkeit', idmg: 'Unempfindlichkeit', mdmg: 'Geistesstärke', ldmg: 'Akrobatik'},
-  ini0: 'Ini 0'
+  ini0: 'Ini 0',
+  /** first-edition skill names and what the publisher's conversion rules make of them */
+  skillAlias: {
+    Mystik: 'Mystisches Wissen', Hexenkunst: 'Mystisches Wissen', Erkennen: 'Recherche', 'Land und Leute': 'Praktisches Wissen',
+    Wissensgebiete: 'Akademisches Wissen', Reflexe: 'Ausweichen', Reiten: 'Akrobatik', Schiffsnavigation: 'Seefahrt',
+    Schleuder: 'Wurfwaffen', 'Säbel': 'Schwerter', Lanzen: 'Stangenwaffen'
+  }
 };
+
+/** The names a skill asked for in a power may go by: "Geistesstärke oder Mystik" → both, each also in its second-edition form. */
+export function skillNames(text) {
+  const out = [];
+  for (const part of String(text ?? '').split(/\s+(?:oder|or)\s+/i).map((s) => s.trim()).filter(Boolean)) {
+    out.push(part);
+    if (DE.skillAlias[part]) out.push(DE.skillAlias[part]);
+  }
+  return [...new Set(out)];
+}
 
 export const CONDITION_PACKS = ['hexxen-1733.condition-2e', 'hexxen-1733-2e-bdr-2.zustande-2e'];
 
