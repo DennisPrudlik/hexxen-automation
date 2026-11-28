@@ -670,7 +670,14 @@ export async function reresolve(message, mods = {}) {
   if (mods.successesDelta) ctx.successes = (Number(ctx.successes) || 0) + Number(mods.successesDelta);
   if (mods.baseDamageDelta) ctx.baseDamage = (Number(ctx.baseDamage) || 0) + Number(mods.baseDamageDelta);
   if (mods.note) ctx.notes = [...(ctx.notes ?? []), mods.note];
-  if (mods.mods) ctx.extra.mods = {...(ctx.extra.mods ?? {}), ...mods.mods};
+  if (mods.mods) {
+    const before = ctx.extra.mods ?? {};
+    ctx.extra.mods = {...before, ...mods.mods};
+    // numbers from several reactions add up instead of replacing each other
+    for (const key of ['bonusDamage', 'targetArmor']) {
+      if (mods.mods[key] !== undefined && before[key] !== undefined) ctx.extra.mods[key] = Number(before[key]) + Number(mods.mods[key]);
+    }
+  }
   const attacker = await resolveActor(stored.summary?.attackerUuid);
   const targetActor = await resolveActor(stored.summary?.targetUuid);
   if (!targetActor) return null;

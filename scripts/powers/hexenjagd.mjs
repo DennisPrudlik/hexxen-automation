@@ -49,14 +49,6 @@ export function registerHexenjagd(api) {
     if (names.length) notes.push(`${done}: ${names.join(', ')}`);
     if (rest > 0) notes.push(`${rest} ${L('of', 'von')} ${num(budget)} ${L('points unused.', 'Punkten nicht verbraucht.')}`);
   }
-  /** give back what an attack took, life points first, then buffer */
-  async function spare(actor, amount, summary) {
-    const back = Math.min(num(amount), num(summary.lepLost) + num(summary.bufferLost));
-    if (back < 1) return 0;
-    const healed = await api.heal(actor, Math.min(back, num(summary.lepLost)));
-    const buffer = back - healed > 0 ? await api.addBuffer(actor, back - healed) : 0;
-    return healed + buffer;
-  }
   const startGain = (power, key, amountOf = () => 1) => P(power, {
     async combatStart({actor, notes}) {
       const gained = await api.gainResource(actor, key, amountOf(actor));
@@ -330,7 +322,9 @@ export function registerHexenjagd(api) {
   P('Hexenjäger', {
     preDamage({side, ctx, actor, targetActor, opts, notes}) {
       if (side !== 'attacker' || !A.isHunter(actor) || ctx.kind !== 'attack' || !isWitch(targetActor)) return;
-      const bonus = Math.max(1, num(ctx.apCost));
+      // the AP cost of the weapon used: attacks that are powers have none
+      const bonus = num(ctx.apCost);
+      if (bonus < 1) return;
       opts.bonusDamage += bonus;
       notes.push(`${name('Hexenjäger')}: +${bonus} ${L('damage', 'Schaden')}`);
     }
@@ -368,9 +362,10 @@ export function registerHexenjagd(api) {
   P('Das Gezücht herausfordern', {
     reactions: ({actor, summary, attackerActor}) => (A.isHunter(actor) && attackerActor?.type === 'npcLeader' && summary.lepLost + summary.bufferLost > 0
       ? {id: 'Das Gezücht herausfordern', label: 'Das Gezücht herausfordern', cost: {}, hint: L('a blood die less damage', 'Blutwürfel weniger Schaden')} : null),
-    async react({actor, summary, notes}) {
+    async react({notes, reresolve}) {
       const rolled = await api.bloodDice(1);
-      notes.push(`${L('Blood die', 'Blutwürfel')} ${rolled}: ${L('damage reduced by', 'Schaden verringert um')} ${await spare(actor, rolled, summary)}`);
+      if (rolled < 1) notes.push(L('Blank face: no effect.', 'Leere Seite: keine Wirkung.'));
+      else await reresolve({mods: {bonusDamage: -rolled}, spent: ['Das Gezücht herausfordern'], note: `${name('Das Gezücht herausfordern')}: −${rolled} ${L('damage', 'Schaden')}`});
     }
   });
 
@@ -478,12 +473,12 @@ export function registerHexenjagd(api) {
   P('§Schutz vor den Elementen', {
     reactions: ({summary}) => (summary.damageType === 'pain' && summary.lepLost + summary.bufferLost > 0
       ? {id: '§Schutz vor den Elementen', label: 'Schutz vor den Elementen', cost: {}, hint: L('a blood die less pain damage; a blank ends the protection', 'Blutwürfel weniger Schmerzschaden; die leere Seite beendet den Schutz')} : null),
-    async react({actor, summary, notes}) {
+    async react({actor, notes, reresolve}) {
       const rolled = await api.bloodDice(1);
       if (rolled < 1) {
         await E.removeEffect(actor, '§Schutz vor den Elementen');
         notes.push(L('Blank face: the protection ends.', 'Leere Seite: Der Schutz endet.'));
-      } else notes.push(`${L('Blood die', 'Blutwürfel')} ${rolled}: ${L('damage reduced by', 'Schaden verringert um')} ${await spare(actor, rolled, summary)}`);
+      } else await reresolve({mods: {bonusDamage: -rolled}, spent: ['§Schutz vor den Elementen'], note: `${name('Schutz vor den Elementen')}: −${rolled} ${L('pain damage', 'Schmerzschaden')}`});
     }
   });
 
@@ -535,9 +530,13 @@ export function registerHexenjagd(api) {
     }
   });
   const holy = smite('Heiliger Zorn', {cost: {ap: 2, rage: 1}, base: 5, baseAgainst: 8, against: (enemy) => G.vulnerable(enemy, /heilig|holy/i)});
+  const holier = smite('Heiliger Zorn', {cost: {ap: 2, rage: 2}, base: 8, baseAgainst: 8, against: () => true});
   P('Heiliger Zorn', {
-    actions: ({actor, combat}) => (fight(combat) && res(actor, 'rage') > 0 ? {cost: holy.cost, roll: holy.roll, needs: 'npc', hint: L('attack with Geistesstärke: base damage 5, or 8 against enemies vulnerable to holy damage', 'Angriff mit Geistesstärke: Grundschaden 5, gegen Anfällige für heiligen Schaden 8')} : null),
-    act: holy.strike
+    actions: ({actor, combat}) => (fight(combat) && res(actor, 'rage') > 0 ? [
+      {id: 'strike', label: L('strike', 'zuschlagen'), cost: holy.cost, roll: holy.roll, needs: 'npc', hint: L('attack with Geistesstärke: base damage 5, or 8 against enemies vulnerable to holy damage', 'Angriff mit Geistesstärke: Grundschaden 5, gegen Anfällige für heiligen Schaden 8')},
+      ...(res(actor, 'rage') > 1 ? [{id: 'vulnerable', label: L('strike as if it were vulnerable', 'zuschlagen, als wäre das Ziel anfällig'), cost: holier.cost, roll: holier.roll, needs: 'npc', hint: L('one more Rage: base damage 8 against any enemy', 'eine weitere Rage: Grundschaden 8 gegen jeden Gegner')}] : [])
+    ] : null),
+    act: (args) => (args.id === 'vulnerable' ? holier.strike(args) : holy.strike(args))
   });
   P('Verderben der Mariannen', {
     actions: ({actor, combat}) => (fight(combat) && wounded(actor) && !api.isUsed(actor, 'Verderben der Mariannen', 'combat') ? ['rage', 'segnungen'].map((key) => ({id: key, label: `5 ${resource(key)}`, cost: {}})) : null),
@@ -753,7 +752,7 @@ export function registerHexenjagd(api) {
       if (successes > 0) {
         const chosen = targets.filter((m) => isMob(m) && alive(m));
         const order = [...chosen, ...mobs.filter((m) => !chosen.includes(m))];
-        await clearMobs(order, successes, {notes, source: 'Arkanes Leuchtfeuer', actor, cost: () => 1});
+        if (order.length) await clearMobs(order, successes, {notes, source: 'Arkanes Leuchtfeuer', actor, cost: () => 1});
         for (const leader of leaders) {
           const to = await api.addInfluence(leader, 'penaltyLevel', successes);
           const lost = Math.min(num(leader.system.hex), successes);
@@ -764,7 +763,7 @@ export function registerHexenjagd(api) {
         for (const hunter of hunters.filter((h) => h.uuid !== actor.uuid)) healed.push(`${label(hunter)} +${await api.heal(hunter, successes)}`);
         if (healed.length) notes.push(`${L('LP', 'Lep')}: ${healed.join(', ')}`);
       }
-      await actor.update({'system.health.value': -11});
+      await actor.update({'system.health.value': -11, 'system.power.value': 0});
       notes.push(`${label(actor)}: −11 ${L('LP, out of the fight. Your status changes to hunted.', 'Lep, aus dem Kampf ausgeschieden. Dein Status wechselt zu „Gejagt“.')}`);
     }
   });
