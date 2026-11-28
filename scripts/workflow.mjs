@@ -511,6 +511,9 @@ async function closePrompt(promptMessage, {defense = 0, defenseName = null, defe
 
 /** Work out and apply one attack or power against one target, then report it. */
 export async function resolve(message, ctx, attacker, targetActor, {defense = 0, defenseName = null, defenseCtx = null, noAp = false} = {}) {
+  // every attack or power gets an id that stays the same when its result is worked out again
+  ctx.extra ??= {};
+  ctx.extra.id ??= foundry.utils.randomID();
   // a vulnerability lent for one attack (effect "§Anfällig"): it belongs to the first attack that meets it and is
   // still there when that attack is worked out again, but gone for the next one
   const lent = ctx.kind === 'attack' ? effectsOf(targetActor).find((e) => e.name === '§Anfällig') : null;

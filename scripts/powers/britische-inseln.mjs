@@ -199,7 +199,7 @@ export function registerBritischeInseln(api) {
         budget -= level(mob);
         if (await api.defeatMob(mob, {source: 'Ernte der Vernichtung', attackerActor: actor})) down.push(label(mob));
       }
-      notes.push(`${L('Defeated', 'Besiegt')}: ${down.join(', ') || '–'}${budget > 0 ? ` (${budget} ${L('levels unused', 'Stufen ungenutzt')})` : ''}`);
+      notes.push(`${L('Defeated', 'Besiegt')}: ${down.join(', ') || '–'}${budget > 0 ? ` (${L('levels unused', 'Stufen ungenutzt')}: ${budget})` : ''}`);
     }
   });
   P('Ernte der Wiederbelebung', {
@@ -322,14 +322,16 @@ export function registerBritischeInseln(api) {
     async react({attackerActor, ctx, notes}) {
       if (!attackerActor || !ctx?.name) return;
       const banned = E.effectsOf(attackerActor).find((e) => e.name === '§Waffenbann')?.attacks ?? [];
-      await E.addEffect(attackerActor, '§Waffenbann', {attacks: [...new Set([...banned, ctx.name])]});
+      // the hit that was just taken keeps its riders, also when its result is worked out again
+      await E.addEffect(attackerActor, '§Waffenbann', {attacks: [...banned.filter((b) => b.name !== ctx.name), {name: ctx.name, except: ctx.extra?.id ?? null}]});
       notes.push(`${label(attackerActor)} – ${ctx.name}: ${L('no riders for the rest of the fight.', 'keine Schadenszusätze mehr für den Rest des Kampfes.')}`);
     }
   });
   P('§Waffenbann', {
     preDamage({side, ctx, actor, attack, notes}) {
       const banned = E.effectsOf(actor).find((e) => e.name === '§Waffenbann')?.attacks ?? [];
-      if (side !== 'attacker' || ctx.kind !== 'attack' || !banned.includes(ctx.name) || !(attack.effects ?? []).length) return;
+      const ban = banned.find((b) => b.name === ctx.name);
+      if (side !== 'attacker' || ctx.kind !== 'attack' || !ban || ban.except === ctx.extra?.id || !(attack.effects ?? []).length) return;
       attack.effects = [];
       notes.push(`${name('Waffenbann')}: ${L('riders annulled', 'Schadenszusätze annulliert')}`);
     }
@@ -412,7 +414,7 @@ export function registerBritischeInseln(api) {
         budget -= level(mob);
         if (await api.defeatMob(mob, {source: 'Albentiere', attackerActor: actor})) down.push(label(mob));
       }
-      notes.push(`${L('Defeated', 'Besiegt')}: ${down.join(', ') || '–'}${budget > 0 ? ` (${budget} ${L('levels unused', 'Stufen ungenutzt')})` : ''}. ${id === 'risky'
+      notes.push(`${L('Defeated', 'Besiegt')}: ${down.join(', ') || '–'}${budget > 0 ? ` (${L('levels unused', 'Stufen ungenutzt')}: ${budget})` : ''}. ${id === 'risky'
         ? L('No further summoning in this fight.', 'Keine weitere Beschwörung in diesem Kampf.') : ''}`);
       return undefined;
     }
@@ -676,9 +678,9 @@ export function registerBritischeInseln(api) {
   });
 
   P('Stich und Schuss', {
-    options: ({mode, skillName, focused}) => (mode === 'attack' && !focused && [...MELEE, ...RANGED].includes(skillName)
+    options: ({actor, mode, skillName, focused}) => (mode === 'attack' && !focused && !E.hasEffect(actor, '§Blutkrieger') && [...MELEE, ...RANGED].includes(skillName)
       ? {id: 'Stich und Schuss', label: 'Stich und Schuss', cost: {}, max: 1, hint: L('your first melee attack in your initiative phase, and a ranged attack on the same enemy right after it: focused (+3) at no cost', 'dein erster Nahkampfangriff in deiner Ini-Phase und ein Fernkampfangriff auf denselben Gegner direkt danach: fokussiert (+3) ohne Kosten')} : null),
-    rollBonus: ({focused, chosen}) => (!focused && chosen?.['Stich und Schuss'] ? 3 : 0)
+    rollBonus: ({actor, focused, chosen}) => (!focused && !E.hasEffect(actor, '§Blutkrieger') && chosen?.['Stich und Schuss'] ? 3 : 0)
   });
 
   P('Rächer der Armen', {
