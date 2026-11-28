@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0
+Teufelspakt.
+
+- The demon traits and action powers of the book's appendix (about 10 powers).
+- Fixed: when a button on a result card worked the result out again, effects on the attacker were applied a second
+  time (the pain damage of Gegenschlag or In die Klinge laufen lassen, the levels from Feuerpanzer, Blendender Kürass
+  and Klingenschild, the Ambition of Gardehandwerk, the Idea of Trickschuss). Handlers now get `first(key)`, which
+  is true once per attack.
+- English names for the Teufelspakt content (names only).
+
 ## 0.7.0
 Hexenzorn.
 

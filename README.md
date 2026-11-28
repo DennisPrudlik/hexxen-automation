@@ -150,6 +150,22 @@ fighters of their own and the powers built on them are not automated.
   Verschmutzung), environment effects, rituals, witch signs and the slow-acting items (Bilsenrauschpulver,
   Geistesparasit, Gift des ewigen Schlummers, Hörigkeits- and Liebestrank).
 
+**Teufelspakt**
+
+The book has no hunter powers; this is the demons' side.
+
+- Traits: Baphomets Segen (two buttons on the result card: half the damage for 1 Hex, none for 2), Teuflische
+  Schnelligkeit (raises the creature's initiative in the tracker by 2 after five successes, up to double), Klebriger
+  Körper (a punch gives the hunter a blood die of impediment levels; for weapons the card asks for the test),
+  Schnelle Raserei (a reminder at the start of each round).
+- Action powers as GM cards: Doppelgänger (then a Janus button on hits against it), Glyphe des Terrors (each glyph
+  strikes a random hunter at the start of every round), Höllenschlund erzeugen (pays its Hex every round or closes),
+  Chemische Explosion, Unsichtbarkeit (hunters attack it at −5 in the roll dialog until it attacks), Woge des Chaos
+  (rolls on the table).
+- The comparative powers (Paranoia verursachen, Halluzinationen, Fesseln, Arkanes Inferno, …) are read from the
+  creature's notes. Offene Wunden, the riders Lepröser Verfall and Experimenteller Effekt, Ablenkend and the
+  environment effects come as text on the card only.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -215,7 +231,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`) and Hexenzorn (`hexenzorn.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`) and Teufelspakt (`teufelspakt.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
