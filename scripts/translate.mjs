@@ -75,6 +75,8 @@ export function itemEntry(name) {
 
 /** English display name of a German term; unchanged when translation is off or the term is unknown. */
 export function displayName(name) {
+  // lasting effects are named after the power that made them, with a leading "§"
+  if (typeof name === 'string' && name.startsWith('§')) return displayName(name.slice(1));
   if (!active || !name) return name;
   const hit = dict.get(norm(name));
   if (hit !== undefined) return hit;
