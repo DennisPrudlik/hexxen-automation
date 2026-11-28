@@ -171,6 +171,7 @@ export async function applyResult(actor, result, {conditionData = {}} = {}) {
   for (const [type, change] of Object.entries(result.influences ?? {})) {
     if (change.to === change.from) continue;
     undo.influences[type] = change.from;
+    (undo.influencesApplied ??= {})[type] = change.to;
     await setInfluence(actor, type, change.to);
   }
 
@@ -264,14 +265,20 @@ export async function revert(undo) {
   const actor = await fromUuid(undo.actorUuid);
   if (!actor) return;
   // numbers go back by what was changed, not to what they were: damage dealt in between stays
+  // (message flags store dotted keys as nested objects, so both forms are flattened first)
+  const before = foundry.utils.flattenObject(undo.update ?? {});
+  const applied = foundry.utils.flattenObject(undo.applied ?? {});
   const back = {};
-  for (const [path, old] of Object.entries(undo.update ?? {})) {
-    const applied = undo.applied?.[path];
+  for (const [path, old] of Object.entries(before)) {
     const current = foundry.utils.getProperty(actor, path);
-    back[path] = [old, applied, current].every((v) => typeof v === 'number' && Number.isFinite(v)) ? current - (applied - old) : old;
+    back[path] = [old, applied[path], current].every((v) => typeof v === 'number' && Number.isFinite(v)) ? current - (applied[path] - old) : old;
   }
   if (Object.keys(back).length) await actor.update(back);
-  for (const [type, level] of Object.entries(undo.influences ?? {})) await setInfluence(actor, type, level);
+  for (const [type, level] of Object.entries(undo.influences ?? {})) {
+    const to = undo.influencesApplied?.[type];
+    const current = influenceLevels(actor)[type];
+    await setInfluence(actor, type, typeof to === 'number' ? Math.max(0, current - (to - level)) : level);
+  }
   const ids = (undo.items ?? []).filter((id) => actor.items.has(id));
   if (ids.length) await actor.deleteEmbeddedDocuments('Item', ids);
   if (undo.defeated) await markDefeated(actor, false);
