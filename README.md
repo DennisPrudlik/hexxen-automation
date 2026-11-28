@@ -166,6 +166,32 @@ The book has no hunter powers; this is the demons' side.
   creature's notes. Offene Wunden, the riders Lepröser Verfall and Experimenteller Effekt, Ablenkend and the
   environment effects come as text on the card only.
 
+**Teufelsbann**
+
+- Verbanner: Ambition at the start of a fight, Dämonenjäger (+2 base damage on a focused attack against an
+  unnatural enemy), Dämonen-Nemesis, Reaktivbannung (a button after a defence with five successes), Austreibung
+  (once the test is won the enemy has no traits except vulnerabilities until Ini 0), Der Stählerne Kampf (marks a
+  leader; every hunter then finds "strike the marked enemy" in the action panel), Kombinatorik des wahren Namens
+  (tick "True name" in the roll dialog: esprit stars count double).
+- Anrufer: the summonings and powers of Dämonen beschwören, Teufelsdiener, Teufelswut, Infernale Raserei, and the
+  demonic glyphs: place a glyph for 2 AP, wake it each round for 1 Quintessence. Glyphs of doom are counted and
+  strike a random hunter at the start of every round.
+- Professions: Sphärenprotektor (Nexuskrieger, Ätherspürsinn), Geläuterter (Geheime Rituale, Zorn des Büßers),
+  Gezeichnete (put the mutation's name on the sheet as a state item: Geschuppte Haut, Hörner, Tentakelhaare,
+  Pulsierendes Geflecht, …), Freie Mägde Gottes (the tattoo effects, Vielseitige Waffennutzung, Verbissenheit),
+  Exorzist (Kleiner and Großer Exorzismus, Heiliger Choral), Höllenkoch, Freier Dämonenjäger (Heilige Kraft as a
+  button for the attacker or a comrade, Einschwören, Gabe des Sterbenden).
+- Höllenkoch: demonic ingredients are an item called "Dämonische Zutat" with a quantity; the dishes use one up.
+- Höllenprominenz: Infernale Insignien, Infernale Reputation (a mob's hit is turned into a miss for 1 AP), and the
+  game for your soul with its soul markers: pain damage at every Ini 0, the moves in the action panel, LP back when
+  the fight ends.
+- Corruption is read from the sheet. Hass des Teufels and Infernale Insignien change it and put it back.
+- Comparative tests against an enemy's Wil (Austreibung, Der Stählerne Kampf) show the hunter's successes and the
+  enemy's dice; the GM rolls and presses the follow-up.
+- Left to the table: rerolls (Dämonenbann), Bannsiegel, Widerstand gegen Teufelsmacht, Teuflische Mutation as a
+  purchase, the remaining mutations (Schwanz, Dornenhaut, Schleimige Haut, Schwarzes Blut, Ledrige Schwingen),
+  Tätowierung der Schnelligkeit, initiative changes in general, Homunkuli and Dz as stock you count yourself.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -231,7 +257,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`) and Teufelspakt (`teufelspakt.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`) and Teufelsbann (`teufelsbann.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

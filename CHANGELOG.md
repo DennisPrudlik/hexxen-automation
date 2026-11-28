@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.0
+Teufelsbann.
+
+- The roles Verbanner and Anrufer, the professions Sphärenprotektor, Geläuterter, Gezeichnete, Freie Mägde Gottes,
+  Exorzist der Karmesinkammer, Höllenkoch and Freier Dämonenjäger, and the master profession Höllenprominenz (about
+  110 powers, effects and mutations).
+- Effects on the whole group can offer actions: every hunter's action panel shows them (used by Der Stählerne
+  Kampf).
+- An enemy can lose its traits for a while (Austreibung): they are skipped when its numbers are read and when its
+  powers are looked up.
+- English names for the Teufelsbann content (names only).
+
 ## 0.8.0
 Teufelspakt.
 
