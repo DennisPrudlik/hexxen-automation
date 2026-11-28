@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+Gear of the core rules and the Fibel des Jägerhandwerks.
+
+- Elixirs, weapon poisons, projectiles, Mechanikum apparatus and Unikate (about 60 items): used from the action
+  panel, the roll dialog or the result card, with the item's quantity counted down.
+- Fibel: Mystiker, Reiter, the eight master professions, beast ammunition and combination weapons (about 70 powers
+  and items). Riders switch between mounted and on foot in the action panel; battle tactics of the Garde-Offizier
+  apply to every hunter in the fight.
+- New trigger `enemyDefeated` for the powers of whoever brought an enemy down; lasting effects can put a value back
+  when they end; `api.countItem` and `api.consume` for consumables.
+- English names for the gear and the Fibel content (names only).
+
 ## 0.4.0
 Second batch of hunter powers from the core rules, about 55 more.
 

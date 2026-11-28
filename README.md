@@ -82,6 +82,33 @@ upgrade effects (LP, Ini, Coups, Ideas, skills) so they can be checked against t
 Where a power changes the attack itself (ignore armour, ignore riders, armour +1), the result is taken back and
 worked out again. Taking back works by difference, so damage dealt in between stays.
 
+**Gear of the core rules**
+
+Gear is matched by the name of the item on the hunter's sheet; consumables lower its quantity.
+
+- Elixirs are in the action panel: drink (1 AP in a fight) or give to the targeted hunter (2 AP). The elixir die is
+  rolled and applied: life points, buffer LP, Coups, Ideas, or influence levels taken off.
+- Weapon poisons appear as buttons on the result card after a dagger attack that cost life points (also fencing
+  weapons, swords and crossbows with the matching gear or power): Schwächegift, Wundgift, Feuergift, Einfaches and
+  Effektives Waffengift, Lotusgift, Gift des Erstarrens. Resistance, immunity and vulnerability to fire are respected.
+- Projectiles appear after a hit with Wurfwaffen: Blitzbombe, Brandgeschoss, Frostbombe, Säurebombe, Wurfgranate,
+  Schmierbombe. Explosivgranate and Nebelbombe are in the action panel. Mächtiges Schießpulver is ticked in the
+  roll dialog of a pistol or musket attack.
+- Mechanikum apparatus: the "+1 success for 1 Kp" devices and Waffenhalterung are ticked in the roll dialog,
+  Vibrierende Klinge and Zielsystem are buttons after the attack, Bewegungsunterstützer, Linsensystem, Kraftquelle
+  and Panzerplatten act at the start of a fight.
+- Unikate: Donnerschuss weapons, silver weapons, Entflammbares Schwert, Feuerbolzen-Armbrust, Repetier-Armbrust,
+  Schnellschuss-Pistole, Wirbel weapons, Schleuder weapons, Blendender Kürass, Feuerpanzer.
+
+**Fibel des Jägerhandwerks**
+
+Mystiker (Quintessence powers, Zauberentladung, Magischer Funken), Reiter (a mount/dismount switch in the action
+panel; saddle bonuses, the −3 for shooting from the saddle, Niederreiten, Überspringen), Garde-Offizier (battle
+tactics for the whole group), Elitegrenadier, Hand Gottes, Komtur, Monsterjäger (beast ammunition is ticked in the
+roll dialog: Silberkugel, Geweihte Kugel, Teufelsbolzen, Feenbolzen, Erlöserbolzen, Schmerzbolzen, Fluchkugel,
+Explosionskugel), Waffenerfinder and a dozen combination weapons. Spells of the Mystische Tradition, horses as
+fighters of their own and the powers built on them are not automated.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -147,7 +174,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`) and the Fibel (`fibel.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
