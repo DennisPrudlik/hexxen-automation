@@ -11,6 +11,7 @@ import {MODULE_ID, setting, warn} from './const.mjs';
 const dict = new Map();
 const patterns = [];
 const items = new Map();
+const bases = new Map();
 let active = false;
 let observer = null;
 
@@ -59,6 +60,12 @@ export function registerItems(entries) {
     if (!entry) continue;
     items.set(norm(de), entry);
     if (entry.name && entry.name !== de) dict.set(norm(de), entry.name);
+    // "Ätherischer Körper (X)" also answers to "Ätherischer Körper" and to "Ätherischer Körper (-3)"
+    const tail = /\s*\([^)]*\)\s*$/;
+    if (entry.name && tail.test(de) && tail.test(entry.name)) {
+      const key = norm(de.replace(tail, ''));
+      if (!bases.has(key) && !dict.has(key)) bases.set(key, entry.name.replace(tail, ''));
+    }
   }
 }
 
@@ -69,7 +76,11 @@ export function itemEntry(name) {
 /** English display name of a German term; unchanged when translation is off or the term is unknown. */
 export function displayName(name) {
   if (!active || !name) return name;
-  return dict.get(norm(name)) ?? name;
+  const hit = dict.get(norm(name));
+  if (hit !== undefined) return hit;
+  const m = String(name).match(/^(.*?)(\s*\([^)]*\))?\s*$/);
+  const base = bases.get(norm(m?.[1] ?? ''));
+  return base ? `${base}${m[2] ?? ''}` : name;
 }
 
 /** Exact match or pattern match for one fragment; the fragment itself when nothing fits. */

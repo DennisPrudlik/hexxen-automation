@@ -11,7 +11,7 @@ import * as rules from './rules.mjs';
 import * as syntax from './syntax.mjs';
 import * as actorIO from './actor-io.mjs';
 import * as dice from './dice.mjs';
-import {buildContext, currentTargets, handleCreated, resolve, reresolve, engage, payDialogCosts} from './workflow.mjs';
+import {buildContext, currentTargets, handleCreated, resolve, reresolve, engage, payDialogCosts, registerEnricherTracking, clickedActor} from './workflow.mjs';
 import {beforeDefeat, afterDefeat, defeatMob} from './defeat.mjs';
 import {registerDialogHooks} from './dialog.mjs';
 import {registerCorePowers} from './powers/core.mjs';
@@ -124,10 +124,20 @@ async function gainHex(actor, amount) {
 function combatants() {
   const hunters = [];
   const npcs = [];
-  for (const c of game.combat?.combatants ?? []) {
-    if (!c.actor) continue;
-    if (actorIO.isHunter(c.actor)) hunters.push(c.actor);
-    else if (actorIO.isNpc(c.actor) && !c.defeated) npcs.push(c.actor);
+  if (game.combat) {
+    for (const c of game.combat.combatants) {
+      if (!c.actor) continue;
+      if (actorIO.isHunter(c.actor)) hunters.push(c.actor);
+      else if (actorIO.isNpc(c.actor) && !c.defeated) npcs.push(c.actor);
+    }
+  } else {
+    // no fight running: everyone on the scene the GM is looking at
+    for (const tk of canvas?.scene?.tokens ?? []) {
+      if (!tk.actor) continue;
+      if (actorIO.isHunter(tk.actor)) {
+        if (!hunters.includes(tk.actor)) hunters.push(tk.actor);
+      } else if (actorIO.isNpc(tk.actor) && !tk.actor.statuses?.has('dead')) npcs.push(tk.actor);
+    }
   }
   return {hunters, npcs, mobs: npcs.filter((a) => actorIO.isMob(a)), leaders: npcs.filter((a) => !actorIO.isMob(a))};
 }
@@ -227,6 +237,7 @@ export async function onReady() {
   registerSocket();
   registerCombatHooks();
   registerDialogHooks();
+  registerEnricherTracking();
   registerCorePowers(game.modules.get(MODULE_ID).api);
   registerNpcCorePowers(game.modules.get(MODULE_ID).api);
   await initTranslation();
@@ -245,6 +256,11 @@ Hooks.on('preCreateChatMessage', (message) => {
     const data = {ctx};
     if (ctx.kind === 'attack' || ctx.kind === 'opposed') data.targets = currentTargets();
     message.updateSource({[`flags.${MODULE_ID}`]: data});
+    // a link clicked in a creature's sheet: let the creature speak, not the GM's selected token or character
+    const clicked = clickedActor(message);
+    if (clicked && clicked.uuid === ctx.attackerUuid && ChatMessage.getSpeakerActor(message.speaker) !== clicked) {
+      message.updateSource({speaker: ChatMessage.getSpeaker({actor: clicked, token: clicked.token ?? undefined})});
+    }
     payDialogCosts(ctx);
   } catch (e) {
     warn('could not read message', e);

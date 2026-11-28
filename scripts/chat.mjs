@@ -88,7 +88,7 @@ function reactionButtons(entries) {
   return entries.map(([r, i]) => {
     const cost = Object.entries(r.cost ?? {}).filter(([, n]) => n).map(([k, n]) => `${k === 'ap' ? 'AP' : (k === 'hex' ? 'Hex' : t(`resource.${k}`))} ${n}`).join(', ');
     const label = r.power === '*' ? r.label : displayName(r.label);
-    return `<button type="button" data-hxa="react" data-index="${i}"${r.hint ? ` data-tooltip="${esc(r.hint)}"` : ''}><i class="fas fa-bolt"></i> ${esc(label)}${cost ? ` (${esc(cost)})` : ''}</button>`;
+    return `<button type="button" data-hxa="react" data-index="${i}"${r.hint ? ` data-tooltip="${esc(r.hint)}"` : ''}><i class="fas fa-bolt"></i> ${esc(label)}${cost && r.power !== '*' ? ` (${esc(cost)})` : ''}</button>`;
   }).join('');
 }
 

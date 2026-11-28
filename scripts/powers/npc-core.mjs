@@ -371,7 +371,7 @@ export function registerNpcCorePowers(api) {
       if (shield < 1) return;
       if (shield > 1) await actor.setFlag(MODULE_ID, 'shield', shield - 1);
       else await actor.unsetFlag(MODULE_ID, 'shield');
-      notes.push(`${label(actor)} – ${name('Schutzfeld')}: ${shield - 1}`);
+      notes.push(`${label(actor)} – ${name('Schutzfeld')}: ${shield > 1 ? `${L('now', 'jetzt')} −${shield - 1} ${L('damage', 'Schaden')}` : L('gone', 'erloschen')}`);
     },
     async combatStart({actor}) {
       if (actor.getFlag(MODULE_ID, 'shield')) await actor.unsetFlag(MODULE_ID, 'shield');

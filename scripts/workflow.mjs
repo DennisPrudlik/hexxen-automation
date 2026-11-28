@@ -78,6 +78,35 @@ function speakerActor(message) {
   }
 }
 
+/**
+ * The system posts what is clicked in a sheet's text ("[[/hc …]]", "[[/hex …]]") with the default speaker, which is
+ * the selected token or the user's own character, not the creature whose sheet was clicked. Remember the sheet.
+ */
+let lastClick = null;
+let trackingClicks = false;
+export function registerEnricherTracking() {
+  if (trackingClicks) return;
+  trackingClicks = true;
+  document.addEventListener('click', (event) => {
+    const link = event.target?.closest?.('a.hex-chat, a.hex-roll');
+    if (!link) return;
+    lastClick = null;
+    const el = link.closest('.application, .app');
+    if (!el) return;
+    const app = foundry.applications.instances.get(el.id) ?? Object.values(ui.windows ?? {}).find((w) => (w.element?.[0] ?? w.element) === el);
+    const doc = app?.document ?? app?.actor ?? app?.object ?? null;
+    const actor = doc?.documentName === 'Actor' ? doc : (doc?.actor ?? null);
+    if (actor?.documentName === 'Actor') lastClick = {actor, time: Date.now(), chat: link.classList.contains('hex-chat'), message: link.dataset.message ?? ''};
+  }, true);
+}
+
+/** The actor whose sheet text produced this message, if a link in a sheet was clicked just now. */
+export function clickedActor(message) {
+  if (!lastClick || Date.now() - lastClick.time > 60000) return null;
+  if (lastClick.chat) return String(message?.content ?? '') === lastClick.message ? lastClick.actor : null;
+  return message?.rolls?.[0]?.data?.type === 'enricher' ? lastClick.actor : null;
+}
+
 function baseContext(actor, extra) {
   return {
     attackerUuid: actor?.uuid ?? null,
@@ -158,15 +187,15 @@ export function buildContext(message) {
   if (!roll) {
     const auto = contextFromAutoCard(message);
     if (auto) return auto;
-    const actor = speakerActor(message);
+    const actor = clickedActor(message) ?? speakerActor(message);
     if (actor && isNpc(actor)) return contextFromText(actor, message.content, 0, false) ?? contextFromPower(actor, message.content);
     return null;
   }
   const data = roll.data ?? {};
   const successes = successesOf(roll);
-  let actor = null;
+  let actor = clickedActor(message);
   try {
-    actor = data.actorUuid ? fromUuidSync(data.actorUuid) : null;
+    actor ??= data.actorUuid ? fromUuidSync(data.actorUuid) : null;
   } catch (e) { /* compendium uuid */ }
   actor ??= speakerActor(message);
   if (!actor) return null;
@@ -698,7 +727,8 @@ export async function handleAction(action, data, userId) {
           warn(`reaction "${reaction.power}" failed`, e);
         }
       }
-      const title = reaction.power === '*' ? `${result.summary?.power ?? ''}: ${reaction.label}` : displayName(reaction.label);
+      const title = reaction.power === '*' ? `${displayName(result.summary?.power ?? '')}: ${reaction.label}` : displayName(reaction.label);
+      if (!notes.length && !isHunter(actor) && reaction.power !== '*') break;
       await noteCard(`<header><i class="fas fa-bolt"></i> ${esc(actorLabel(actor))}: ${esc(title)}</header>${notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}`,
         {gmOnly: !isHunter(actor) && !notes.length});
       break;
