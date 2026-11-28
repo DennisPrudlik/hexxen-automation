@@ -51,7 +51,9 @@ export function promptCard({prompt, attacker, targetActor}) {
   const {dodge, parry} = defenseOptions(targetActor);
   const buttons = [];
   if (dodge) buttons.push(`<button type="button" data-hxa="dodge" data-skill="${dodge.id}"><i class="fas fa-person-running"></i> ${t('button.dodge')}</button>`);
-  if (ctx.ranged !== true) {
+  // an area hit (Flächentreffer) can only be dodged
+  const areaHit = (ctx.effects ?? []).some((e) => /^(flächentreffer|area hit)/i.test(String(e.text ?? e.name ?? '').replace(/^\+\s*/, '')));
+  if (ctx.ranged !== true && !areaHit) {
     for (const skill of parry) {
       const mod = Number(skill.parryMod) || 0;
       const modText = mod ? ` (${mod > 0 ? '+' : ''}${mod})` : '';

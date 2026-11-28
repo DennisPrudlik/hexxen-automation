@@ -14,7 +14,7 @@ import {bloodDice, elixirDice, janusPenalty, successesOf, espritOf} from './dice
 import {callTrigger, collect, powerHandlers, baseName} from './scripting.mjs';
 import {beforeDefeat, afterDefeat} from './defeat.mjs';
 import {consumeRoll, handleAct} from './actions.mjs';
-import {hasEffect} from './effects.mjs';
+import {hasEffect, kpSurcharge} from './effects.mjs';
 import {takePending} from './dialog.mjs';
 import {promptCard, resultCard, powerCard, noteCard} from './chat.mjs';
 
@@ -437,7 +437,7 @@ export async function engage(message, ctx, attacker, targetUuids) {
     if (cost > 0) {
       if (hex < cost) await noteCard(t('note.notEnoughHex', {name: actorLabel(attacker), cost, hex}), {gmOnly: true});
       await attacker.update({'system.hex': Math.max(0, hex - cost)});
-      if (hex > 0) await hexSpent(attacker);
+      if (hex > 0) await hexSpent(attacker, Math.min(hex, cost));
     }
   }
 
@@ -542,6 +542,15 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   if (mods.ignoreReduction) target.reduction = 0;
   if (mods.stripEffects) attack.effects = [];
   if (mods.bonusDamage) opts.bonusDamage += Number(mods.bonusDamage);
+  // Schmerzimmunität: pain damage does nothing at all, and neither do its side effects
+  const painful = ctx.kind === 'opposed' ? (ctx.opposedEffects ?? [ctx.effect]).some((e) => e?.type === 'pain') : attack.damageType === 'pain';
+  const painImmune = !!target.painImmune && painful && !mods.painToNormal;
+  if (painImmune) {
+    attack.effects = [];
+    attack.baseDamage = 0;
+    opts.bonusDamage = -9999;
+    notes.push(t('card.painImmune'));
+  }
   // pain damage turned into ordinary damage: the target's armour counts after all
   if (mods.painToNormal) {
     if (attack.damageType === 'pain') attack.damageType = 'normal';
@@ -554,7 +563,7 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
     // damage dice of a power ("1 blood die of pain damage for every 2 successes") are rolled here
     const net = Math.max(0, attack.successes - opts.defense);
     const effects = [];
-    for (const e of ctx.opposedEffects ?? [ctx.effect]) {
+    for (const e of (painImmune ? [] : (ctx.opposedEffects ?? [ctx.effect]))) {
       if (!e?.dice) {
         effects.push(e);
         continue;
@@ -650,8 +659,10 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
 }
 
 /** An enemy paid Hex: powers of the hunters may answer (trigger `hexSpent`, the spender is `args.spender`). */
-export async function hexSpent(spender) {
+export async function hexSpent(spender, amount = 0) {
   const notes = [];
+  // the spender's own bookkeeping (charges that were paid as Hex)
+  await callTrigger('hexPaid', [{actor: spender, side: 'self'}], {amount: Number(amount) || 0, notes});
   await callTrigger('hexSpent', standingBy(null, null).map((actor) => ({actor, side: 'ally'})), {spender, notes});
   if (notes.length) await noteCard(notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join(''));
 }
@@ -758,20 +769,22 @@ export async function handleAction(action, data, userId) {
       if (reaction.used >= (reaction.max ?? 1)) return;
       const res = actor.system.resources ?? {};
       const have = (key) => (key === 'hex' ? Number(actor.system.hex) || 0 : (key === 'ap' ? Number(actor.availableAp) || 0 : Number(res[key]) || 0));
-      for (const [key, n] of Object.entries(reaction.cost ?? {})) {
+      const cost = {...(reaction.cost ?? {})};
+      if (cost.kp > 0 && isHunter(actor)) cost.kp += kpSurcharge();
+      for (const [key, n] of Object.entries(cost)) {
         if (have(key) < n) {
           await noteCard(t('note.cannotPay', {name: actorLabel(actor), power: displayName(reaction.power === '*' ? reaction.label : reaction.power)}), {gmOnly: !isHunter(actor)});
           return;
         }
       }
       const update = {};
-      for (const [key, n] of Object.entries(reaction.cost ?? {})) {
+      for (const [key, n] of Object.entries(cost)) {
         if (key === 'hex') update['system.hex'] = have('hex') - n;
         else if (key === 'ap') update['system.encounter.ap.remaining'] = Math.max(0, (Number(actor.system.encounter?.ap?.remaining) || 0) - n);
         else update[`system.resources.${key}`] = (Number(res[key]) || 0) - n;
       }
       if (Object.keys(update).length) await actor.update(update);
-      if (Number(reaction.cost?.hex) > 0) await hexSpent(actor);
+      if (Number(cost.hex) > 0) await hexSpent(actor, Number(cost.hex));
       const reactions = foundry.utils.deepClone(result.reactions);
       reactions[data.index].used = (reactions[data.index].used ?? 0) + 1;
       await message.update({[`flags.${MODULE_ID}.result.reactions`]: reactions});
@@ -787,7 +800,7 @@ export async function handleAction(action, data, userId) {
           await h.react({
             id: reaction.id, actor, side, targetActor, attackerActor, targets, summary: result.summary, ctx: result.ctx ?? null,
             text: result.summary?.text ?? '', name: result.summary?.power ?? reaction.power, notes,
-            api: game.modules.get(MODULE_ID).api, used: reactions[data.index].used, reresolve: (mods) => reresolve(message, mods)
+            api: game.modules.get(MODULE_ID).api, used: reactions[data.index].used, message, reresolve: (mods) => reresolve(message, mods)
           });
         } catch (e) {
           warn(`reaction "${reaction.power}" failed`, e);

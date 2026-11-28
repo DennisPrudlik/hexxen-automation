@@ -3708,6 +3708,114 @@
   },
   "§Selbstschusspistole leer": {
    "name": "Spring-gun pistol empty"
+  },
+  "Aufladung": {
+   "name": "Charging"
+  },
+  "Start-Ladung": {
+   "name": "Starting Charge"
+  },
+  "StartLadung": {
+   "name": "Starting Charge"
+  },
+  "Überladung": {
+   "name": "Overload"
+  },
+  "Ladungszauberei": {
+   "name": "Charge Sorcery"
+  },
+  "Ladungsexplosion": {
+   "name": "Charge Explosion"
+  },
+  "Selbstreparatur": {
+   "name": "Self-Repair"
+  },
+  "Ladungsbogen": {
+   "name": "Charge Arc"
+  },
+  "Ladungsmacht": {
+   "name": "Charge Power"
+  },
+  "Flächentreffer": {
+   "name": "Area Hit"
+  },
+  "Massenaura": {
+   "name": "Mass Aura"
+  },
+  "Sabotierbar": {
+   "name": "Open to Sabotage"
+  },
+  "Schmerzimmunität": {
+   "name": "Pain Immunity"
+  },
+  "Stationär": {
+   "name": "Stationary"
+  },
+  "Verankern": {
+   "name": "Anchor"
+  },
+  "Vorteilhafte Position": {
+   "name": "Advantageous Position"
+  },
+  "Ziel markieren": {
+   "name": "Mark Target"
+  },
+  "Seelenfallenbetrieb": {
+   "name": "Soul Trap in Operation"
+  },
+  "Sorbonnik-Werkstatt": {
+   "name": "Sorbonnic Workshop"
+  },
+  "Typischer Umgebungseffekt": {
+   "name": "Typical Environment Effect"
+  },
+  "Typische Umgebungseffekte": {
+   "name": "Typical Environment Effects"
+  },
+  "Faust-Laudanum": {
+   "name": "Faust Laudanum"
+  },
+  "Muscarit": {
+   "name": "Muscarite"
+  },
+  "Sucht": {
+   "name": "Addiction"
+  },
+  "§Ladung": {
+   "name": "Charges"
+  },
+  "§Ladungshex": {
+   "name": "Charges held as Hex"
+  },
+  "§Verankert": {
+   "name": "Anchored"
+  },
+  "§Vorteilhafte Position": {
+   "name": "Advantageous position"
+  },
+  "§Zielmarkierung": {
+   "name": "Target mark"
+  },
+  "§Sabotage": {
+   "name": "Sabotage"
+  },
+  "§Sabotiert": {
+   "name": "Sabotaged"
+  },
+  "§Seelenlichtfänger": {
+   "name": "Soul-Light Catcher (environment)"
+  },
+  "§Seelenfallenbetrieb": {
+   "name": "Soul trap in operation"
+  },
+  "§Sorbonnik-Werkstatt": {
+   "name": "Sorbonnic workshop"
+  },
+  "§Dosen Faust-Laudanum": {
+   "name": "Doses of Faust Laudanum"
+  },
+  "§Dosen Muscarit": {
+   "name": "Doses of Muscarite"
   }
  }
 }

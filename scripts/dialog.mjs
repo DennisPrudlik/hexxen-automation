@@ -8,6 +8,7 @@
 import {DE, t, esc, warn} from './const.mjs';
 import {isHunter} from './actor-io.mjs';
 import {collect} from './scripting.mjs';
+import {kpSurcharge} from './effects.mjs';
 import {displayName} from './translate.mjs';
 
 const pending = new Map();
@@ -137,7 +138,7 @@ function remember(app) {
     const count = Number(state.options[opt.id]) || 0;
     if (!count) continue;
     chosen[opt.id] = count;
-    for (const [key, n] of Object.entries(opt.cost ?? {})) costs[key] = (costs[key] ?? 0) + n * count;
+    for (const [key, n] of Object.entries(opt.cost ?? {})) costs[key] = (costs[key] ?? 0) + (n + (key === 'kp' && n > 0 ? kpSurcharge() : 0)) * count;
   }
   pending.set(actor.uuid, {
     time: Date.now(), skillId: app.skill?.id ?? null, mode: args.mode, focused: args.focused, insidious: args.insidious,

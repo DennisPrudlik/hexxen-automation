@@ -52,6 +52,9 @@ export function combatEffects() {
   return (combat.getFlag(MODULE_ID, 'effects') ?? []).filter((e) => e.round === undefined || e.round === null || e.round === combat.round);
 }
 
+/** The environment effect Seelenlichtfänger is running: every use of construction points costs one more. */
+export const kpSurcharge = () => (combatEffects().some((e) => e.name === '§Seelenlichtfänger') ? 1 : 0);
+
 /** Rewrite the whole list of group effects: `change(list)` returns the new one. */
 export async function updateCombatEffects(change) {
   const combat = game.combat;

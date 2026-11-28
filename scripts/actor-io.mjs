@@ -125,8 +125,10 @@ export function readTarget(actor, {ranged = null, weapon = false} = {}) {
     influences,
     resources: {},
     reduction: hasEffect(actor, '§Ausgetrieben') ? 0 : reduction,
-    // bewitched water lifts immunities for a while; a ward (Schutzzauber) adds one
-    immunities: hasEffect(actor, '§Verhextes Wasser') || hasEffect(actor, '§Ausgetrieben') ? [] : [...immunities, ...effectsOf(actor).filter((e) => e.name === '§Schutzzauber' && e.value).map((e) => String(e.value))]
+    // constructs that shrug off pain damage altogether (Geheimnisse der Sorbonnik)
+    painImmune: !hasEffect(actor, '§Ausgetrieben') && profile.traits.some((tr) => /^(schmerzimmunität|pain immunity)/i.test(tr.name)),
+    // bewitched water lifts immunities for a while; a ward (Schutzzauber) or an anchored construct adds one
+    immunities: hasEffect(actor, '§Verhextes Wasser') || hasEffect(actor, '§Ausgetrieben') ? [] : [...immunities, ...effectsOf(actor).filter((e) => ['§Schutzzauber', '§Verankert'].includes(e.name) && e.value).map((e) => String(e.value))]
   };
 }
 

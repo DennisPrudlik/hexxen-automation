@@ -10,6 +10,7 @@
 import {MODULE_ID, t, esc, warn} from './const.mjs';
 import {isHunter, actorLabel} from './actor-io.mjs';
 import {collect, powerHandlers, actorPowers} from './scripting.mjs';
+import {kpSurcharge} from './effects.mjs';
 import {passiveBonuses} from './powers/passive.mjs';
 import {displayName} from './translate.mjs';
 
@@ -33,6 +34,7 @@ export function listActions(actor) {
 function totalCost(entry, value) {
   const cost = {...entry.cost};
   for (const [key, n] of Object.entries(entry.costPer ?? {})) cost[key] = (cost[key] ?? 0) + n * value;
+  if (cost.kp > 0) cost.kp += kpSurcharge();
   return cost;
 }
 

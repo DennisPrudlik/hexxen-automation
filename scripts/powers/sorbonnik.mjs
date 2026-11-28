@@ -733,7 +733,10 @@ export function registerSorbonnik(api) {
       {id: 'on', label: L('switch on', 'einschalten'), cost: {ap: 1}, hint: L('every device that costs CP costs 1 CP more; sorbonnic weapons and constructs act at −1, one more each round', 'jedes Gerät, das Kp kostet, kostet 1 Kp mehr; sorbonnische Waffen und Konstrukte handeln mit −1, jede Runde um 1 mehr')},
       {id: 'off', label: L('switch off', 'ausschalten'), cost: {ap: 1}, hint: L('the limits end at the next Ini 0', 'die Einschränkungen enden in der nächsten Ini-0-Phase')}
     ] : null),
-    act({id, notes}) {
+    async act({id, notes}) {
+      // the same environment effect as in Geheimnisse der Sorbonnik: CP costs are raised automatically
+      if (id === 'on') await E.addCombatEffect({name: '§Seelenlichtfänger', value: 0, progress: 0});
+      else await E.updateCombatEffects((list) => list.map((e) => (e.name === '§Seelenlichtfänger' ? {...e, ending: true} : e)));
       notes.push(id === 'on'
         ? L('Environment effect Seelenlichtfänger: CP costs +1; sorbonnic weapons and constructs −1, growing by 1 from each Ini 0 on.', 'Umgebungseffekt Seelenlichtfänger: Kp-Kosten +1; sorbonnische Waffen und Konstrukte −1, ab jeder Ini 0 um 1 mehr.')
         : L('The Seelenlichtfänger is off: its limits end at the next Ini 0.', 'Der Seelenlichtfänger ist aus: seine Einschränkungen enden in der nächsten Ini-0-Phase.'));

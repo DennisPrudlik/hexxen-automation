@@ -12,6 +12,7 @@
       "defense": "Defence",
       "noAp": "no AP left for a reaction",
       "miss": "The attack misses.",
+      "painImmune": "Immune to pain damage: no damage and no side effects.",
       "resisted": "Resisted. No effect.",
       "damage": "Damage",
       "armor": "armour",

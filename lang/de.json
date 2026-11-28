@@ -12,6 +12,7 @@
       "defense": "Abwehr",
       "noAp": "keine Ap mehr für eine Reaktion",
       "miss": "Der Angriff geht ins Leere.",
+      "painImmune": "Immun gegen Schmerzschaden: kein Schaden und keine Nebenwirkungen.",
       "resisted": "Widerstanden. Kein Effekt.",
       "damage": "Schaden",
       "armor": "Pw",

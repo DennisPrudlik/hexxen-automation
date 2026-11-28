@@ -26,6 +26,7 @@ import {registerTeufelsbann} from './powers/teufelsbann.mjs';
 import {registerMareMonstrum} from './powers/mare-monstrum.mjs';
 import {registerMareMonstrumObscura} from './powers/mare-monstrum-obscura.mjs';
 import {registerSorbonnik} from './powers/sorbonnik.mjs';
+import {registerGeheimnisseSorbonnik} from './powers/geheimnisse-sorbonnik.mjs';
 import {openActionPanel, listActions, registerActionHooks} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -70,6 +71,7 @@ async function damage(actor, amount, {type = 'pain', ignoreArmor = false, source
   const kind = rules.normalizeDamageType(type);
   let points = Math.max(0, num(amount));
   if (kind === 'normal' && !ignoreArmor) points = Math.max(0, points - target.armor);
+  if (kind === 'pain' && target.painImmune) points = 0;
   if (target.isHunter) {
     const r = rules.damageHunter({lep: target.lep, buffer: target.buffer, amount: points, damageType: kind});
     await actor.update({'system.health.value': r.lep, 'system.power.value': r.buffer});
@@ -125,7 +127,7 @@ async function spendHex(actor, amount) {
   if (!actor || have < cost) return false;
   if (cost > 0) {
     await actor.update({'system.hex': have - cost});
-    await hexSpent(actor);
+    await hexSpent(actor, cost);
   }
   return true;
 }
@@ -300,6 +302,7 @@ export async function onReady() {
   registerMareMonstrum(game.modules.get(MODULE_ID).api);
   registerMareMonstrumObscura(game.modules.get(MODULE_ID).api);
   registerSorbonnik(game.modules.get(MODULE_ID).api);
+  registerGeheimnisseSorbonnik(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);
