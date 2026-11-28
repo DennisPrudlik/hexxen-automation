@@ -114,7 +114,7 @@ https://github.com/DennisPrudlik/hexxen-automation/releases/latest/download/modu
 
 Then enable **HeXXen 1733 – Automation** in the world.
 
-The install files are built by the included workflow whenever a GitHub release is published (tag such as `v0.1.0`).
+The install files are built by the included workflow: every push to `main` creates the release for the version in `module.json` if it does not exist yet. To publish a new version, raise `version` in `module.json` and push.
 
 Settings are under *Configure Settings → HeXXen 1733 – Automation*.
 

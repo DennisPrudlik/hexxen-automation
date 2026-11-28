@@ -1,37 +1,62 @@
-# Builds the installable files for a version. Two ways to start it:
-#   - publish a GitHub release with a tag such as v0.1.0, or
-#   - push such a tag (git tag v0.1.0 && git push origin v0.1.0); the release is then created for you.
-# The manifest link for Foundry is
+# Builds the installable files (module.json + hexxen-automation.zip) and attaches them to a GitHub release.
+#
+# It runs on every push to main: when there is no release yet for the version in module.json, it creates
+# the release "v<version>". To publish a new version, raise "version" in module.json and push.
+# It also runs when you publish a release by hand or push a tag such as v0.2.0.
+#
+# Manifest link for Foundry:
 #   https://github.com/<you>/<repository>/releases/latest/download/module.json
 name: Release
 on:
+  push:
+    branches: [main]
+    tags: ['v*']
   release:
     types: [published]
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - name: Work out the version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v$(jq -r .version module.json)"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" != refs/tags/* ]] && gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, nothing to do."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Run unit tests
+        if: steps.version.outputs.build == 'true'
         run: node --test test/rules.test.mjs
       - name: Fill in version and links
+        if: steps.version.outputs.build == 'true'
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          TAG="${{ steps.version.outputs.tag }}"
           BASE="https://github.com/${GITHUB_REPOSITORY}"
-          jq --arg v "$VERSION" --arg url "$BASE" \
+          jq --arg v "${TAG#v}" --arg url "$BASE" \
              --arg manifest "$BASE/releases/latest/download/module.json" \
-             --arg download "$BASE/releases/download/${GITHUB_REF_NAME}/hexxen-automation.zip" \
+             --arg download "$BASE/releases/download/$TAG/hexxen-automation.zip" \
              '.version=$v | .url=$url | .manifest=$manifest | .download=$download' module.json > module.tmp.json
           mv module.tmp.json module.json
       - name: Zip
+        if: steps.version.outputs.build == 'true'
         run: zip -r hexxen-automation.zip module.json LICENSE README.md CHANGELOG.md lang scripts styles data
-      - name: Attach to release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Create release and attach files
+        if: steps.version.outputs.build == 'true'
         run: |
-          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes "See CHANGELOG.md for what is in this version."
-          gh release upload "${GITHUB_REF_NAME}" module.json hexxen-automation.zip --clobber
+          TAG="${{ steps.version.outputs.tag }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes "See CHANGELOG.md for what is in this version."
+          gh release upload "$TAG" module.json hexxen-automation.zip --clobber
