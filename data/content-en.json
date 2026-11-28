@@ -2658,6 +2658,57 @@
   },
   "Hexenküche": {
    "name": "Witch's Kitchen"
+  },
+  "Baphomets Segen": {
+   "name": "Baphomet's Blessing"
+  },
+  "Schnelle Raserei": {
+   "name": "Quick Frenzy"
+  },
+  "Teuflische Schnelligkeit": {
+   "name": "Devilish Speed"
+  },
+  "Klebriger Körper": {
+   "name": "Sticky Body"
+  },
+  "Doppelgänger": {
+   "name": "Doppelganger"
+  },
+  "Glyphe des Terrors": {
+   "name": "Glyph of Terror"
+  },
+  "Höllenschlund erzeugen": {
+   "name": "Open the Maw of Hell"
+  },
+  "Höllenschlund": {
+   "name": "Maw of Hell"
+  },
+  "Offene Wunden": {
+   "name": "Open Wounds"
+  },
+  "Paranoia verursachen": {
+   "name": "Cause Paranoia"
+  },
+  "Woge des Chaos": {
+   "name": "Wave of Chaos"
+  },
+  "Unsichtbar": {
+   "name": "Invisible"
+  },
+  "Unsichtbarer Gegner": {
+   "name": "Unseen Enemy"
+  },
+  "Lepröser Verfall": {
+   "name": "Leprous Decay"
+  },
+  "Experimenteller Effekt": {
+   "name": "Experimental Effect"
+  },
+  "Alchemistisches Labor": {
+   "name": "Alchemical Laboratory"
+  },
+  "Fluchtweg": {
+   "name": "Escape Route"
   }
  }
 }
