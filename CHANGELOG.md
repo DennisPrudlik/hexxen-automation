@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0
+Enemy traits and action powers of the core rules (Buch der Regeln 2).
+
+- About 25 traits are wired up: applied on their own where the module knows enough (Gegenschlag, Explosiv, Raserei
+  thresholds, Schildwache, Teufelsterror, …), as a GM button on the result card where the enemy pays Hex or the
+  condition depends on bonds (Schicksalserfolg, Zauberverbrennung, Tarnung der Geister, Zusammenrotten, …), or as a
+  reminder at the right moment.
+- Action powers without a roll (Blutmagie, Giftwolke, Schutzfeld, Beschwörung, …) get a GM card with buttons that
+  take the Hex and apply the effect; every other power that names a Hex cost gets a pay button.
+- Comparative powers: AP loss, damage dice, damage per resource point, resource loss per life point, and the rest
+  of the text as a reminder.
+- Result cards can carry buttons for the attacking side; a result can be taken back and worked out again with
+  changed numbers (`api.reresolve`).
+- Links clicked in a creature's sheet now act for that creature. The system posted them for the selected token or
+  the GM's own character.
+- New triggers `beforeDefeat` and `defeated`; hunter powers that take a mob out without damage respect
+  Bandenwiderstand and Schildwache (`api.defeatMob`).
+- Trait lines written with `<b>` and old `@Compendium` links (first-edition packs) are read.
+
 ## 0.2.0
 Power framework and a first batch of hunter powers from the core rules.
 

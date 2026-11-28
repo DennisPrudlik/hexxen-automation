@@ -37,7 +37,28 @@ leaders roll Janus dice against their penalty levels. The GM header button **Str
 the text into the system's structured attacks if you prefer buttons on the sheet.
 
 Traits read from the notes: defence advantage (melee/ranged), immunity, resistance, Hex power, Hex growth,
-regeneration.
+regeneration (fixed, by number of hunters or rolled), ethereal body.
+
+Links in a creature's sheet text act for that creature, whichever token is selected.
+
+**Enemy traits and action powers (core rules)**
+
+- Applied on their own: Gegenschlag, Explosiv, Schleicher der Finsternis, Bandendeckung, Teufelsterror, Raserei
+  (thresholds are watched; "+X Hex" is added, everything else is announced), Schildwache and Bandenwiderstand
+  (Janus die; the attack is taken back when it fizzles), Anrückende Horde, Todesreife, Reittier.
+- Buttons for the GM on the result card, paid in Hex where the trait costs Hex: Schicksalserfolg (a missed roll
+  wins with 1 success), Zauberverbrennung (+2 damage per Hex), Tarnung der Geister (damage −5), Lebensverbindung,
+  and, because the module does not track bonds, Zusammenrotten and Einzelkämpfer (the attack is worked out again
+  with the bonus).
+- Reminders at the right moment: Wildheit, In die Enge getrieben, Chaotisches Verhalten, Feigheit, Aura der
+  Verzückung, Amorpher Körper and Riesig against insidious attacks.
+- Action powers without a roll get a GM card when they are clicked in the sheet: Hex-Heilung, Blutmagie, Arkanes
+  Wissen, Giftwolke, Schutzfeld, Seelenfressen, Leid ausnutzen, Tod im Schlaf, Unholdfeuer, Bandenstärke, Heilendes
+  Mondlicht, Bandenexplosion, Beschwörung and Blutbeschwörung. Powers that hit chosen hunters use the GM's current
+  targets. Any other power that names a Hex cost gets a **Pay Hex** button.
+- Comparative powers also take AP ("pro Differenzerfolg −1 Ap"), roll damage dice ("1 Blutwürfel Sc pro 2
+  Differenzerfolge"), deal damage per resource point and take resources per life point lost. What a power says
+  beyond that is shown on the card as a reminder.
 
 **Comparative powers**
 
@@ -82,9 +103,12 @@ Hooks.once('hexxen-automation.ready', (api) => {
 });
 ```
 
-Triggers: `preAttack`, `preDamage`, `postDamage`, `ini0`, `roundStart`, `combatStart`, `combatEnd`, `manual`.
+Triggers: `preAttack`, `preDamage`, `postDamage`, `beforeDefeat`, `defeated`, `ini0`, `roundStart`, `combatStart`,
+`combatEnd`, `manual`. Code handlers can also offer buttons: `reactions` (the side that was hit),
+`attackerReactions` (the side that attacked) and `uses` (an action power without a roll), each answered by `react`.
 Helpers on `api`: `damage(actor, n, {type})`, `heal`, `addInfluence(actor, 'outerDamage', 2)`, `addBuffer`,
-`changeResource(actor, 'coups', -1)`, `bloodDice`, `elixirDice`, `note(html)`. Scripts written in the editor are
+`changeResource(actor, 'coups', -1)`, `spendHex`, `gainHex`, `defeatMob(actor)`, `reresolve(message, {successesDelta})`,
+`combatants()`, `bloodDice`, `elixirDice`, `janusBonus`, `note(html)`. Scripts written in the editor are
 stored in a world setting only a GM can change and run on the GM's client.
 
 ## Using it at the table
@@ -101,8 +125,9 @@ A GM must be connected: all changes to actors are made by the GM's client.
   the core rules and the other books follow pack by pack. Powers that depend on bonds or positioning are left to the table.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are still entered on the sheet by hand.
 - Bonds (free-standing/bound), movement and the three-attacks limit are not enforced. The GM is told when a hunter
-  makes a fourth attack.
-- Hex costs of powers that are not comparative tests, summoning, transformations.
+  makes a fourth attack. Traits that depend on bonds are buttons or reminders for the GM.
+- Summoned creatures are announced, not placed. Transformations, invisibility and other states of an enemy are
+  left to the GM.
 - Rule summaries in English: the file `data/content-en.json` holds names only. Add `"summary"` to an entry to show
   an English summary on the item sheet.
 
