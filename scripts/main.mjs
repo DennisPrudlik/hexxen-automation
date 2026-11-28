@@ -31,6 +31,7 @@ import {registerBritischeInseln} from './powers/britische-inseln.mjs';
 import {registerGeheimnisseBritischeInseln} from './powers/geheimnisse-britische-inseln.mjs';
 import {registerKaribik} from './powers/karibik.mjs';
 import {registerGeheimnisseKaribik} from './powers/geheimnisse-karibik.mjs';
+import {registerEwigesEis} from './powers/ewiges-eis.mjs';
 import {openActionPanel, listActions, registerActionHooks} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -316,6 +317,7 @@ export async function onReady() {
   registerGeheimnisseBritischeInseln(game.modules.get(MODULE_ID).api);
   registerKaribik(game.modules.get(MODULE_ID).api);
   registerGeheimnisseKaribik(game.modules.get(MODULE_ID).api);
+  registerEwigesEis(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

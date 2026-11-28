@@ -806,7 +806,7 @@ export function registerGeheimnisseKaribik(api) {
   // Stürmische See: −5 on deck, −3 below, and a test at every Ini 0
   P('§Stürmische See', {
     options: ({mode}) => (['attack', 'parry', 'dodge'].includes(mode) ? {id: '§Stürmische See', label: L('Below deck (−3 instead of −5)', 'Unter Deck (−3 statt −5)'), cost: {}, max: 1} : null),
-    rollBonus: ({mode, chosen}) => (['attack', 'parry', 'dodge'].includes(mode) ? (num(chosen?.['§Stürmische See']) ? -3 : -5) : 0),
+    rollBonus: ({actor, mode, chosen}) => (['attack', 'parry', 'dodge'].includes(mode) && !api.hasPower(actor, 'Wegfinder') ? (num(chosen?.['§Stürmische See']) ? -3 : -5) : 0),
     ini0({actor, notes}) {
       if (leadHunter(actor)) notes.push(`${name('Stürmische See')}: ${L('everyone rolls Akrobatik. A failure below deck costs a blood die of pain damage; on deck a hunter gives up 1 Coup (an NPC an action) or goes over the rail – roped up, a blood die of pain damage instead.', 'alle würfeln Akrobatik. Ein Misserfolg unter Deck kostet einen Blutwürfel Schmerzschaden; an Deck opfert ein Jäger 1 Coup (ein Nsc eine Handlung) oder geht über die Reling – angeseilt stattdessen einen Blutwürfel Schmerzschaden.')}`);
     },

@@ -760,10 +760,13 @@ export function registerBritischeInseln(api) {
     }
   });
 
+  // the Völva of the Ewiges Eis book has a power of the same name; her pack handles hunters with her gifts
+  const volva = (actor) => ['Heiliges Blut', 'Weissagung', 'Halbblut'].some((p) => api.hasPower(actor, p));
   P('Geisterbann', {
-    actions: ({combat}) => (fight(combat)
+    actions: ({actor, combat}) => (fight(combat) && !volva(actor)
       ? {cost: {ap: 1}, roll: 'Akademisches Wissen', needs: 'npc', hint: L('a leader, once per round and enemy: its level is taken off the successes; every 2 left lock an ethereal body or invisibility until the round ends, otherwise armour −1', 'ein Anführer, einmal pro Runde und Gegner: die As wird von den Erfolgen abgezogen; je 2 übrige sperren Ätherischer Körper oder Unsichtbarkeit bis zum Ende der Runde, sonst Pw −1')} : null),
-    async act({targets, successes, notes}) {
+    async act({id, targets, successes, notes}) {
+      if (id === 'volva') return undefined;
       const foe = (targets ?? []).find((a) => isLeader(a) && alive(a));
       if (!foe) return needEnemy(notes);
       if (E.hasEffect(foe, '§Geisterbann') || E.hasEffect(foe, '§Gebannt')) {

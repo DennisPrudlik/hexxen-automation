@@ -4758,6 +4758,273 @@
   },
   "§Kairouane-Machete": {
    "name": "Kairouane Machete"
+  },
+  "Albenblütiger": {
+   "name": "Alb-Blooded"
+  },
+  "Runenmeister": {
+   "name": "Rune Master"
+  },
+  "Berserker": {
+   "name": "Berserker"
+  },
+  "Skalde": {
+   "name": "Skald"
+  },
+  "Einherjar": {
+   "name": "Einherjar"
+  },
+  "Schildmaid": {
+   "name": "Shield Maiden"
+  },
+  "Völva": {
+   "name": "Völva"
+  },
+  "Eisforscher": {
+   "name": "Ice Explorer"
+  },
+  "Frederiksgardist": {
+   "name": "Frederik Guardsman"
+  },
+  "Leidensgeschichte": {
+   "name": "Tale of Suffering"
+  },
+  "Schärpe der Frederiksgarde": {
+   "name": "Sash of the Frederik Guard"
+  },
+  "Eispickel": {
+   "name": "Ice Pick"
+  },
+  "Fellharnisch": {
+   "name": "Fur Harness"
+  },
+  "Halbblut": {
+   "name": "Half-Blood"
+  },
+  "Hart wie der Norden": {
+   "name": "Hard as the North"
+  },
+  "Feuer und Eis": {
+   "name": "Fire and Ice"
+  },
+  "Elementarkraft": {
+   "name": "Elemental Power"
+  },
+  "Kraft des Feuers": {
+   "name": "Power of Fire"
+  },
+  "Schutz des Eises": {
+   "name": "Shelter of Ice"
+  },
+  "Vorteil des Sturms": {
+   "name": "Edge of the Storm"
+  },
+  "Kraft aus den Elementen": {
+   "name": "Strength from the Elements"
+  },
+  "Schnelligkeit des Sturms": {
+   "name": "Speed of the Storm"
+  },
+  "Eisblock": {
+   "name": "Block of Ice"
+  },
+  "Glutlohe": {
+   "name": "Blaze"
+  },
+  "Kraft aus Leid": {
+   "name": "Strength from Suffering"
+  },
+  "Zähigkeit des Frostes": {
+   "name": "Toughness of the Frost"
+  },
+  "Macht des Nordens": {
+   "name": "Might of the North"
+  },
+  "Rituelle Narben": {
+   "name": "Ritual Scars"
+  },
+  "Magische Runen": {
+   "name": "Magic Runes"
+  },
+  "Runenschmied": {
+   "name": "Rune Smith"
+  },
+  "Runen der inneren Kraft": {
+   "name": "Runes of Inner Strength"
+  },
+  "Runen der Inneren Kraft": {
+   "name": "Runes of Inner Strength"
+  },
+  "Runen der Götter": {
+   "name": "Runes of the Gods"
+  },
+  "Runen der Zerstörung": {
+   "name": "Runes of Destruction"
+  },
+  "Runenkunde I": {
+   "name": "Rune Lore I"
+  },
+  "Runenkunde II": {
+   "name": "Rune Lore II"
+  },
+  "Resistenz des Runenmeisters": {
+   "name": "Rune Master's Resilience"
+  },
+  "Runen der Mythen": {
+   "name": "Runes of Myth"
+  },
+  "Herzrunen": {
+   "name": "Heart Runes"
+  },
+  "Explodierende Runen": {
+   "name": "Exploding Runes"
+  },
+  "Arkane Rune": {
+   "name": "Arcane Rune"
+  },
+  "Berserker-Rune": {
+   "name": "Berserker Rune"
+  },
+  "Berserkerrune": {
+   "name": "Berserker Rune"
+  },
+  "Blitzrune": {
+   "name": "Lightning Rune"
+  },
+  "Dolch-Rune": {
+   "name": "Dagger Rune"
+  },
+  "Dolchrune": {
+   "name": "Dagger Rune"
+  },
+  "Fenris-Rune": {
+   "name": "Fenris Rune"
+  },
+  "Fenrisrune": {
+   "name": "Fenris Rune"
+  },
+  "Hammer-Rune": {
+   "name": "Hammer Rune"
+  },
+  "Hammerrune": {
+   "name": "Hammer Rune"
+  },
+  "Odins Rune": {
+   "name": "Odin's Rune"
+  },
+  "Rabenrune": {
+   "name": "Raven Rune"
+  },
+  "Skalden-Rune": {
+   "name": "Skald Rune"
+  },
+  "Skaldenrune": {
+   "name": "Skald Rune"
+  },
+  "Sleipnir-Rune": {
+   "name": "Sleipnir Rune"
+  },
+  "Thors Rune": {
+   "name": "Thor's Rune"
+  },
+  "Ymirs Rune": {
+   "name": "Ymir's Rune"
+  },
+  "Arkanes Blut": {
+   "name": "Arcane Blood"
+  },
+  "Waffe aus Aseneis": {
+   "name": "Weapon of Aesir Ice"
+  },
+  "Wildes Gemetzel": {
+   "name": "Wild Slaughter"
+  },
+  "Kampfrausch": {
+   "name": "Battle Frenzy"
+  },
+  "Rücksichtsloser Angriff": {
+   "name": "Reckless Attack"
+  },
+  "Heldenhafte Kriegstaktik": {
+   "name": "Heroic War Tactics"
+  },
+  "Mythen und Geschichten": {
+   "name": "Myths and Tales"
+  },
+  "Met brauen": {
+   "name": "Brewing Mead"
+  },
+  "Met": {
+   "name": "Mead"
+  },
+  "Dem Tode nahe": {
+   "name": "Close to Death"
+  },
+  "Geleitet durch die Ahnen": {
+   "name": "Guided by the Ancestors"
+  },
+  "Riesenbändiger": {
+   "name": "Giant Tamer"
+  },
+  "Freyas Segen": {
+   "name": "Freya's Blessing"
+  },
+  "Schildwall": {
+   "name": "Shield Wall"
+  },
+  "Schildschlag": {
+   "name": "Shield Bash"
+  },
+  "Speerwurf": {
+   "name": "Spear Throw"
+  },
+  "Heiliges Blut": {
+   "name": "Holy Blood"
+  },
+  "Weissagung": {
+   "name": "Prophecy"
+  },
+  "Gespür für die Umgebung": {
+   "name": "Feel for the Land"
+  },
+  "Wetterresistenz": {
+   "name": "Weather Resistance"
+  },
+  "Wegfinder": {
+   "name": "Pathfinder"
+  },
+  "§Macht des Nordens": {
+   "name": "Might of the North"
+  },
+  "§Rituelle Narben": {
+   "name": "Ritual Scars"
+  },
+  "§Kampfrausch": {
+   "name": "Battle Frenzy"
+  },
+  "§Wie im Minus": {
+   "name": "As if Below Zero"
+  },
+  "§Heldentaten": {
+   "name": "Heroic Deeds"
+  },
+  "§Heldentat": {
+   "name": "Heroic Deed"
+  },
+  "§Met": {
+   "name": "Mead"
+  },
+  "§Dem Tode nahe": {
+   "name": "Close to Death"
+  },
+  "§Freyas Segen": {
+   "name": "Freya's Blessing"
+  },
+  "§Schildwall": {
+   "name": "Shield Wall"
+  },
+  "§Gespür": {
+   "name": "Feel for the Land"
   }
  }
 }

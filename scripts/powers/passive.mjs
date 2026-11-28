@@ -9,7 +9,9 @@ const LEP = ['Resistenz des Jägers', 'Resistenz des Eiferers', 'Resistenz des G
   'Resistenz des Kräuterkundlers', 'Resistenz des Ritualisten', 'Resistenz des Verfluchers', 'Resistenz des Hexenjägers', 'Resistenz der Streiterin I',
   'Resistenz der Streiterin II', 'Resistenz des Bannbrechers', 'Resistenz des Vigilanten',
   // Teufelsbann
-  'Resistenz des Beschwörers', 'Resistenz des Glyphenmeisters', 'Resistenz des Dämons'];
+  'Resistenz des Beschwörers', 'Resistenz des Glyphenmeisters', 'Resistenz des Dämons',
+  // Jäger des Ewigen Eises
+  'Zähigkeit des Frostes', 'Resistenz des Runenmeisters'];
 const INI = ['Schnelligkeit des Jägers', 'Schnelligkeit des Duellanten I', 'Schnelligkeit des Duellanten II', 'Schnelligkeit des Strategen',
   'Schnelligkeit des Eiferers', 'Schnelligkeit der Auren', 'Schnelligkeit des Musketiers I', 'Schnelligkeit des Musketiers II',
   'Schnelligkeit des Pistoleros I', 'Schnelligkeit des Pistoleros II', 'Göttliche Schnelligkeit', 'Schnelligkeit des Schattenkämpfers I',
@@ -20,7 +22,9 @@ const INI = ['Schnelligkeit des Jägers', 'Schnelligkeit des Duellanten I', 'Sch
   // Teufelsbann
   'Schnelligkeit des Dämons',
   // Jäger der Britischen Inseln
-  'Schnelligkeit der Albenzauberei'];
+  'Schnelligkeit der Albenzauberei',
+  // Jäger des Ewigen Eises
+  'Schnelligkeit des Sturms'];
 const IDEAS = ['Armbrustkunde I', 'Armbrustkunde II', 'Elixierkunde I', 'Elixierkunde II', 'Kriegskunde I', 'Schmähungen I', 'Schmähungen II',
   'Musketenkunde I', 'Musketenkunde II', 'Pistolenkunde I', 'Pistolenkunde II', 'Bibelkunde I', 'Bibelkunde II', 'Rüstkunde I', 'Rüstkunde II',
   'Geschosskunde I', 'Geschosskunde II', 'Taktikkunde I', 'Taktikkunde II', 'Munitionskunde I', 'Munitionskunde II',
@@ -30,7 +34,9 @@ const COUPS = ['Fechtkunde I', 'Fechtkunde II', 'Giftkunde I', 'Giftkunde II', '
   'Schwertkunde II', 'Schildkunde I', 'Schildkunde II', 'Stangenkunde I', 'Stangenkunde II', 'Schattenkunde I', 'Schattenkunde II', 'Wildniskunde I',
   'Wildniskunde II', 'Kombinationskunde I', 'Kombinationskunde II', 'Rosskunde I', 'Rosskunde II', 'Reiterkunde I', 'Reiterkunde II',
   // Mare Monstrum
-  'Seilkunde I', 'Seilkunde II', 'Seekampfkunde I', 'Seekampfkunde II'];
+  'Seilkunde I', 'Seilkunde II', 'Seekampfkunde I', 'Seekampfkunde II',
+  // Jäger des Ewigen Eises
+  'Runenkunde I', 'Runenkunde II'];
 const EITHER = ['Unikatkunde I', 'Unikatkunde II'];
 const SKILLS = {
   'Grundwissen der Alchemie': 'Mystisches Wissen', Fingerspitzengefühl: 'Fingerfertigkeit', Hammerschmied: 'Muskelspiel', Seelsorger: 'Redekunst',
