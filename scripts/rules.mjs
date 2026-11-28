@@ -154,18 +154,22 @@ export function ini0Damage(outer = 0, inner = 0) {
 
 /**
  * Remove up to `amount` influence levels from an NPC, outer and inner damage first (they hurt most).
+ * A curse or poison can lock an influence or make its levels cost more than one symbol each.
  * @returns {{levels:object, removed:object}}
  */
-export function reduceNpcInfluences(levels, amount) {
+export function reduceNpcInfluences(levels, amount, {locked = [], cost = {}} = {}) {
   const out = {...levels};
   const removed = {};
   let left = Math.max(0, int(amount));
   for (const key of ['outerDamage', 'innerDamage', 'penaltyLevel']) {
-    const take = Math.min(left, Math.max(0, int(out[key])));
+    // `locked`: an influence that cannot be shed at all; `cost`: symbols it takes to shed one level of it
+    if (locked.includes(key)) continue;
+    const per = Math.max(1, int(cost[key], 1));
+    const take = Math.min(Math.floor(left / per), Math.max(0, int(out[key])));
     if (take > 0) {
       out[key] = int(out[key]) - take;
       removed[key] = take;
-      left -= take;
+      left -= take * per;
     }
   }
   return {levels: out, removed};

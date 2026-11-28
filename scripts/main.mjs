@@ -29,6 +29,7 @@ import {registerSorbonnik} from './powers/sorbonnik.mjs';
 import {registerGeheimnisseSorbonnik} from './powers/geheimnisse-sorbonnik.mjs';
 import {registerBritischeInseln} from './powers/britische-inseln.mjs';
 import {registerGeheimnisseBritischeInseln} from './powers/geheimnisse-britische-inseln.mjs';
+import {registerKaribik} from './powers/karibik.mjs';
 import {openActionPanel, listActions, registerActionHooks} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -198,6 +199,10 @@ async function consume(actor, name) {
   const item = [...(actor?.items ?? [])].find((i) => i.name === name && num(i.system?.quantity ?? 1) > 0);
   if (!item) return false;
   await item.update({'system.quantity': num(item.system?.quantity ?? 1) - 1});
+  // powers that react to a consumable being used (the Loa Ogoun)
+  const notes = [];
+  await callTrigger('consumed', [{actor, side: 'self'}], {itemName: name, notes});
+  if (notes.length) await noteCard(notes.map((n) => `<div class="hxa-line hxa-note"><i class="fas fa-circle-info"></i> ${foundry.utils.escapeHTML(n)}</div>`).join(''));
   return true;
 }
 
@@ -224,6 +229,7 @@ async function gainResource(actor, key, amount, {overMax = false} = {}) {
     // the sheet's own adjustment of a maximum (lowered by Sündige Gedanken, for example)
     max = Math.max(0, 5 + num(actor.system.resources?.[`${key}MaxMod`]));
     if (key === 'quintessenz' && hasPower(actor, 'Robe des Zauberers')) max += 2;
+    if (key === 'quintessenz' && hasPower(actor, 'Voodoo-Macht')) max += 1;
   }
   const to = overMax ? current + num(amount) : Math.max(current, Math.min(max, current + num(amount)));
   if (to !== current) await actor.update({[`system.resources.${key}`]: to});
@@ -307,6 +313,7 @@ export async function onReady() {
   registerGeheimnisseSorbonnik(game.modules.get(MODULE_ID).api);
   registerBritischeInseln(game.modules.get(MODULE_ID).api);
   registerGeheimnisseBritischeInseln(game.modules.get(MODULE_ID).api);
+  registerKaribik(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

@@ -281,3 +281,11 @@ test('passive bonuses of upgrade effects are added up', async () => {
   assert.deepEqual([p.lep, p.ini, p.coups, p.ideen, p.either], [4, 1, 2, 1, 0]);
   assert.deepEqual(p.skills, ['Redekunst']);
 });
+
+test('reduceNpcInfluences: locked influences stay, costly ones take more symbols', () => {
+  const locked = R.reduceNpcInfluences({outerDamage: 1, innerDamage: 2, penaltyLevel: 1}, 3, {locked: ['innerDamage']});
+  assert.deepEqual(locked.levels, {outerDamage: 0, innerDamage: 2, penaltyLevel: 0});
+  const costly = R.reduceNpcInfluences({outerDamage: 0, innerDamage: 2, penaltyLevel: 1}, 3, {cost: {innerDamage: 2}});
+  assert.deepEqual(costly.levels, {outerDamage: 0, innerDamage: 1, penaltyLevel: 0});
+  assert.deepEqual(costly.removed, {innerDamage: 1, penaltyLevel: 1});
+});

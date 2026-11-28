@@ -116,7 +116,7 @@ export function readTarget(actor, {ranged = null, weapon = false} = {}) {
       if (applies) reduction += num(trait.value);
     } else if (trait.type === 'immunity') {
       immunities.push(...(trait.influences ?? []));
-    } else if (trait.type === 'ethereal' && !hasEffect(actor, '§Geisterbann')) {
+    } else if (trait.type === 'ethereal' && !hasEffect(actor, '§Geisterbann') && !hasEffect(actor, '§Geisterfalle')) {
       // half in this world: weapons do less, lasting influences do nothing
       if (weapon) reduction += num(trait.value);
       immunities.push('outerDamage', 'innerDamage', 'penaltyLevel', 'impediment');

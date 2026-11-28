@@ -4176,6 +4176,366 @@
   },
   "§Tyrant Slayer": {
    "name": "Tyrant Slayer (wear)"
+  },
+  "Voodoo-Mystiker": {
+   "name": "Voodoo Mystic"
+  },
+  "Kopfjäger": {
+   "name": "Headhunter"
+  },
+  "Gouverneur": {
+   "name": "Governor"
+  },
+  "Hexendoktor": {
+   "name": "Witch Doctor"
+  },
+  "Voodoo-Priester": {
+   "name": "Voodoo Priest"
+  },
+  "Karibischer Pirat": {
+   "name": "Caribbean Pirate"
+  },
+  "Libertador": {
+   "name": "Libertador"
+  },
+  "Inquisitor der Neuen Welt": {
+   "name": "Inquisitor of the New World"
+  },
+  "Voodoo-Kleidung": {
+   "name": "Voodoo Garb"
+  },
+  "Gefäß für die Loa": {
+   "name": "Vessel of the Loa"
+  },
+  "Gefäss für die Loa": {
+   "name": "Vessel of the Loa"
+  },
+  "Rada-Nachon": {
+   "name": "Rada Nachon"
+  },
+  "Ghede-Nachon": {
+   "name": "Ghede Nachon"
+  },
+  "Petro-Nachon": {
+   "name": "Petro Nachon"
+  },
+  "Christianisiertes Voodoo": {
+   "name": "Christianised Voodoo"
+  },
+  "Diener eines Loa": {
+   "name": "Servant of a Loa"
+  },
+  "Angriff der Geister": {
+   "name": "Assault of the Spirits"
+  },
+  "Ätherwaffe": {
+   "name": "Ether Weapon"
+  },
+  "Beschwörung der Ahnen": {
+   "name": "Summoning the Ancestors"
+  },
+  "Geistersicht": {
+   "name": "Spirit Sight"
+  },
+  "Grabesruhe": {
+   "name": "Rest of the Grave"
+  },
+  "Heilende Narben": {
+   "name": "Healing Scars"
+  },
+  "Herzfeuer entzünden": {
+   "name": "Kindle Heartfire"
+  },
+  "Kreislauf des Lebens": {
+   "name": "Circle of Life"
+  },
+  "Loa-Orakel": {
+   "name": "Loa Oracle"
+  },
+  "Rache der Halbtoten": {
+   "name": "Revenge of the Half-Dead"
+  },
+  "Reinigung der Seele": {
+   "name": "Cleansing of the Soul"
+  },
+  "Schutz vor den dunklen Mächten": {
+   "name": "Ward against the Dark Powers"
+  },
+  "Seelengespräch": {
+   "name": "Soul Talk"
+  },
+  "Tod zu Leben": {
+   "name": "Death into Life"
+  },
+  "Unsichtbar für die Toten": {
+   "name": "Unseen by the Dead"
+  },
+  "Unsichtbar für Geister": {
+   "name": "Unseen by Spirits"
+  },
+  "Veve des Schutzbanns": {
+   "name": "Veve of Warding"
+  },
+  "Voodoo-Puppe": {
+   "name": "Voodoo Doll"
+  },
+  "Voodoo-Ritual": {
+   "name": "Voodoo Ritual"
+  },
+  "Zombifizierung": {
+   "name": "Zombification"
+  },
+  "Zombiegift": {
+   "name": "Zombie Poison"
+  },
+  "Wie ein Blitz": {
+   "name": "Like Lightning"
+  },
+  "Schrumpfkopf herstellen": {
+   "name": "Making Shrunken Heads"
+  },
+  "Schrumpfkopf": {
+   "name": "Shrunken Head"
+  },
+  "Präparator": {
+   "name": "Preparator"
+  },
+  "Schrumpfkopf der Führung": {
+   "name": "Shrunken Head of Guidance"
+  },
+  "Schrumpfkopf der Wunder": {
+   "name": "Shrunken Head of Wonders"
+  },
+  "Schrumpfkopf der Stärkung": {
+   "name": "Shrunken Head of Vigour"
+  },
+  "Schrumpfkopf der arkanen Kraft": {
+   "name": "Shrunken Head of Arcane Power"
+  },
+  "Schrumpfkopf d. arkanen Kraft": {
+   "name": "Shrunken Head of Arcane Power"
+  },
+  "Schrumpfkopf der Stimme": {
+   "name": "Shrunken Head of the Voice"
+  },
+  "Kopfverwerter": {
+   "name": "Head Reclaimer"
+  },
+  "Schrumpfkopfbeißer": {
+   "name": "Biting Shrunken Head"
+  },
+  "Schrumpfkopffalle": {
+   "name": "Shrunken Head Trap"
+  },
+  "Schrumpfkopf des Widerstands": {
+   "name": "Shrunken Head of Resistance"
+  },
+  "Schrumpfkopf d. Widerstands": {
+   "name": "Shrunken Head of Resistance"
+  },
+  "Übertölpeln": {
+   "name": "Catch Off Guard"
+  },
+  "Inseldomäne": {
+   "name": "Island Domain"
+  },
+  "Opportunistisches Gefolge": {
+   "name": "Opportunistic Retinue"
+  },
+  "Steckbrief ausstellen": {
+   "name": "Post a Bounty"
+  },
+  "Voodoo-Medizin": {
+   "name": "Voodoo Medicine"
+  },
+  "Heilkraft des Voodoo": {
+   "name": "Healing Power of Voodoo"
+  },
+  "Heilungsmedizin": {
+   "name": "Healing Medicine"
+  },
+  "Geistermedizin": {
+   "name": "Spirit Medicine"
+  },
+  "Schutzmedizin": {
+   "name": "Protective Medicine"
+  },
+  "Meeresmedizin": {
+   "name": "Sea Medicine"
+  },
+  "Medizinische Zauberkraft": {
+   "name": "Medicinal Sorcery"
+  },
+  "Medizinkunde I": {
+   "name": "Medical Lore I"
+  },
+  "Medizinkunde II": {
+   "name": "Medical Lore II"
+  },
+  "Zombiemedizin": {
+   "name": "Zombie Medicine"
+  },
+  "Kraft der Geisterwelt": {
+   "name": "Power of the Spirit World"
+  },
+  "Wunderheiler": {
+   "name": "Miracle Healer"
+  },
+  "Fernheilung": {
+   "name": "Healing from Afar"
+  },
+  "Friedhofsgift": {
+   "name": "Graveyard Poison"
+  },
+  "Gift der Todesstarre": {
+   "name": "Poison of Rigor Mortis"
+  },
+  "Kugelfischgift": {
+   "name": "Puffer-Fish Poison"
+  },
+  "Loa-Blut": {
+   "name": "Loa Blood"
+  },
+  "Muschelpulver": {
+   "name": "Shell Powder"
+  },
+  "Regenerationstrank": {
+   "name": "Regeneration Potion"
+  },
+  "Pulver der Trägheit": {
+   "name": "Powder of Torpor"
+  },
+  "Pulver des Erwachens": {
+   "name": "Powder of Awakening"
+  },
+  "Tiefschlafsaft": {
+   "name": "Deep-Sleep Syrup"
+  },
+  "Trancebeutel": {
+   "name": "Trance Pouch"
+  },
+  "Voodoo-Macht": {
+   "name": "Voodoo Might"
+  },
+  "Voodoo-Weihe": {
+   "name": "Voodoo Blessing"
+  },
+  "Rassel und Trommel": {
+   "name": "Rattle and Drum"
+  },
+  "Schätze vergraben": {
+   "name": "Burying Treasure"
+  },
+  "Aberglaube des Piraten": {
+   "name": "Pirate's Superstition"
+  },
+  "Zorn des Hidalgo": {
+   "name": "Hidalgo's Wrath"
+  },
+  "Vertrauen in den Herrn": {
+   "name": "Trust in the Lord"
+  },
+  "Gefährten Gottes": {
+   "name": "Companions of God"
+  },
+  "Gewaltsame Bekehrung": {
+   "name": "Forcible Conversion"
+  },
+  "Omiero-Kräutersäckchen": {
+   "name": "Omiero Herb Pouch"
+  },
+  "Omiero": {
+   "name": "Omiero"
+  },
+  "Sparks-Rum": {
+   "name": "Sparks Rum"
+  },
+  "Mastzier": {
+   "name": "Mast Charm"
+  },
+  "§Loa": {
+   "name": "Loa"
+  },
+  "§Loa-Wahl": {
+   "name": "Choice of Loa"
+  },
+  "§Loa-Ruhe": {
+   "name": "Loa Rest"
+  },
+  "§Orakel bereit": {
+   "name": "Oracle Ready"
+  },
+  "§Loa-Orakel": {
+   "name": "Loa Oracle"
+  },
+  "§Quintessenz": {
+   "name": "Quintessence"
+  },
+  "§Kopf-Punkte": {
+   "name": "Head Points"
+  },
+  "§Kopfjagd": {
+   "name": "Headhunt"
+  },
+  "§Herzfeuer": {
+   "name": "Heartfire"
+  },
+  "§Herzfeuer-Opfer": {
+   "name": "Heartfire Victim"
+  },
+  "§Veve": {
+   "name": "Veve"
+  },
+  "§Verbannt": {
+   "name": "Banned"
+  },
+  "§Voodoo-Puppe": {
+   "name": "Voodoo Doll"
+  },
+  "§Voodoo-Weihe": {
+   "name": "Voodoo Blessing"
+  },
+  "§Steckbrief": {
+   "name": "Bounty"
+  },
+  "§Geisterfalle": {
+   "name": "Spirit Trap"
+  },
+  "§Mastzier verstummt": {
+   "name": "Mast Charm Silent"
+  },
+  "§Tod zu Leben": {
+   "name": "Death into Life"
+  },
+  "§Unsichtbar für die Toten": {
+   "name": "Unseen by the Dead"
+  },
+  "§Schrumpfkopf des Widerstands": {
+   "name": "Shrunken Head of Resistance"
+  },
+  "§Kugelfischgift": {
+   "name": "Puffer-Fish Poison"
+  },
+  "§Loa-Blut": {
+   "name": "Loa Blood"
+  },
+  "§Regenerierend": {
+   "name": "Regenerating"
+  },
+  "§Trägheit": {
+   "name": "Torpor"
+  },
+  "§Rassel und Trommel": {
+   "name": "Rattle and Drum"
+  },
+  "§Bekehrung": {
+   "name": "Conversion"
+  },
+  "§Omiero": {
+   "name": "Omiero"
+  },
+  "§Sparks-Rum": {
+   "name": "Sparks Rum"
   }
  }
 }

@@ -362,6 +362,13 @@ export async function handleCreated(message) {
   if (!ctx) return;
   const attacker = await resolveActor(ctx.attackerUuid);
 
+  // every roll of a hunter: powers that watch tests (a Loa's Quintessence, a bonus that is used up by one test)
+  if (attacker && isHunter(attacker) && ['skill', 'attack', 'defense'].includes(ctx.kind)) {
+    const seen = [];
+    await callTrigger('rolled', [{actor: attacker, side: 'self'}], {ctx, notes: seen});
+    if (seen.length) await noteCard(seen.map((n) => `<div class="hxa-line hxa-note"><i class="fas fa-circle-info"></i> ${esc(n)}</div>`).join(''));
+  }
+
   // a roll that belongs to an action started from the action panel
   if (attacker && isHunter(attacker) && (ctx.kind === 'skill' || ctx.kind === 'attack') && await consumeRoll(attacker, ctx)) return;
 

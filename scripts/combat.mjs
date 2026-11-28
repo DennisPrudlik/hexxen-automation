@@ -4,7 +4,7 @@ import {ini0Damage, damageHunter, damageNpc, healNpc, reduceNpcInfluences, evalH
 import {isHunter, isNpc, isMob, influenceLevels, npcProfile, npcMaxLep, setInfluence, markDefeated, actorLabel} from './actor-io.mjs';
 import {bloodDice, elixirDice} from './dice.mjs';
 import {afterDefeat} from './defeat.mjs';
-import {clearEffects, hasEffect} from './effects.mjs';
+import {clearEffects, hasEffect, removeEffect} from './effects.mjs';
 import {callTrigger} from './scripting.mjs';
 import {noteCard} from './chat.mjs';
 
@@ -89,10 +89,13 @@ export async function processIni0(combat, round = combat.round) {
     let lv = influenceLevels(actor);
     const profile = npcProfile(actor);
     const cleared = [];
+    // puffer-fish poison: its inner damage cannot be shed in any way; a heart set on fire burns twice as long
+    const locked = hasEffect(actor, '§Kugelfischgift') ? ['innerDamage'] : [];
+    const cost = hasEffect(actor, '§Herzfeuer') ? {innerDamage: 2} : {};
     for (const trait of profile.traits) {
       if (trait.type !== 'resistance') continue;
       for (const key of trait.influences ?? []) {
-        if (lv[key] > 0) {
+        if (lv[key] > 0 && !locked.includes(key)) {
           await setInfluence(actor, key, 0);
           cleared.push(t(`influence.${key}`));
         }
@@ -102,11 +105,12 @@ export async function processIni0(combat, round = combat.round) {
       lines.push(`<div class="hxa-line"><i class="fas fa-shield"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.resistance', {list: cleared.join(', ')})}</div>`);
       lv = influenceLevels(actor);
     }
-    const total = lv.outerDamage + lv.innerDamage + lv.penaltyLevel;
+    const total = lv.outerDamage + (locked.includes('innerDamage') ? 0 : lv.innerDamage) + lv.penaltyLevel;
     if (total > 0 && setting('npcBloodDie')) {
       const rolled = await bloodDice(1);
-      const {levels, removed} = reduceNpcInfluences(lv, rolled);
+      const {levels, removed} = reduceNpcInfluences(lv, rolled, {locked, cost});
       for (const key of Object.keys(removed)) await setInfluence(actor, key, levels[key]);
+      if (cost.innerDamage && levels.innerDamage < 1) await removeEffect(actor, '§Herzfeuer');
       const list = Object.entries(removed).map(([k, v]) => `${t(`influence.${k}`)} −${v}`).join(', ');
       lines.push(`<div class="hxa-line"><i class="fas fa-droplet"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.bloodDie', {value: rolled})}${list ? ` · ${list}` : ''}</div>`);
     }
