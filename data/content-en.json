@@ -1374,6 +1374,231 @@
   },
   "Zurückdrängen": {
    "name": "Push Back"
+  },
+  "Abwehrautomatik": {
+   "name": "Automatic Defence"
+  },
+  "Bewegungsunterstützer": {
+   "name": "Motion Assist"
+  },
+  "Kraftquelle": {
+   "name": "Power Source"
+  },
+  "Kraftverstärker": {
+   "name": "Strength Amplifier"
+  },
+  "Linsensystem": {
+   "name": "Lens System"
+  },
+  "Multifunktionswerkzeug": {
+   "name": "Multi-Tool"
+  },
+  "Panzerplatten": {
+   "name": "Armour Plates"
+  },
+  "Präzises Feinwerkzeug": {
+   "name": "Precision Tools"
+  },
+  "Seelenlichtkanone": {
+   "name": "Soul-Light Cannon"
+  },
+  "Sinnesverstärker": {
+   "name": "Sense Amplifier"
+  },
+  "Sprungfedern": {
+   "name": "Jump Springs"
+  },
+  "Vibrierende Klinge": {
+   "name": "Vibrating Blade"
+  },
+  "Waffenhalterung": {
+   "name": "Weapon Mount"
+  },
+  "Wundversorger": {
+   "name": "Wound Dresser"
+  },
+  "Wurfhakenschleuder": {
+   "name": "Grappling-Hook Launcher"
+  },
+  "Zielsystem": {
+   "name": "Targeting System"
+  },
+  "Kürass (schwere Panzerung)": {
+   "name": "Cuirass (heavy armour)"
+  },
+  "Lederkoller (mittlere Panzerung)": {
+   "name": "Buff Coat (medium armour)"
+  },
+  "Ausdauer-Elixier": {
+   "name": "Elixir of Endurance"
+  },
+  "Coup-Elixier": {
+   "name": "Coup Elixir"
+  },
+  "Gegengift": {
+   "name": "Antidote"
+  },
+  "Heil-Elixier": {
+   "name": "Healing Elixir"
+  },
+  "Ideen-Elixier": {
+   "name": "Idea Elixir"
+  },
+  "Mut-Elixier": {
+   "name": "Elixir of Courage"
+  },
+  "Panzer-Elixier": {
+   "name": "Armour Elixir"
+  },
+  "Talent-Elixier": {
+   "name": "Talent Elixir"
+  },
+  "Blendender Kürass": {
+   "name": "Dazzling Cuirass"
+  },
+  "Donnerschuss-Muskete": {
+   "name": "Thundershot Musket"
+  },
+  "Donnerschuss-Pistole": {
+   "name": "Thundershot Pistol"
+  },
+  "Effektives Waffengift": {
+   "name": "Potent Weapon Poison"
+  },
+  "Einfaches Waffengift": {
+   "name": "Simple Weapon Poison"
+  },
+  "Entflammbares Schwert": {
+   "name": "Flaming Sword"
+  },
+  "Feuerbolzen-Armbrust": {
+   "name": "Fire-Bolt Crossbow"
+  },
+  "Feuergift": {
+   "name": "Fire Poison"
+  },
+  "Feuerpanzer": {
+   "name": "Fire Armour"
+  },
+  "Gift des Erstarrens": {
+   "name": "Poison of Stiffening"
+  },
+  "Giftkanal-Fechtwaffe": {
+   "name": "Venom-Channel Fencing Weapon"
+  },
+  "Giftkanal-Schwert": {
+   "name": "Venom-Channel Sword"
+  },
+  "Lotusgift": {
+   "name": "Lotus Poison"
+  },
+  "Modularer Kürass": {
+   "name": "Modular Cuirass"
+  },
+  "Modularer Lederkoller": {
+   "name": "Modular Buff Coat"
+  },
+  "Repetier-Armbrust": {
+   "name": "Repeating Crossbow"
+  },
+  "Schlafgift": {
+   "name": "Sleeping Poison"
+  },
+  "Schleuder-Armbrust": {
+   "name": "Sling Crossbow"
+  },
+  "Schleuder-Muskete": {
+   "name": "Sling Musket"
+  },
+  "Schleuder-Pistole": {
+   "name": "Sling Pistol"
+  },
+  "Schnellschuss-Pistole": {
+   "name": "Quick-Shot Pistol"
+  },
+  "Schuss-Schlagwaffe": {
+   "name": "Shooting Bludgeon"
+  },
+  "Schuss-Stangenwaffe": {
+   "name": "Shooting Polearm"
+  },
+  "Schwächegift": {
+   "name": "Weakening Poison"
+  },
+  "Silber-Dolch": {
+   "name": "Silver Dagger"
+  },
+  "Silber-Fechtwaffe": {
+   "name": "Silver Fencing Weapon"
+  },
+  "Silber-Schwert": {
+   "name": "Silver Sword"
+  },
+  "Verhärtender Lederkoller": {
+   "name": "Hardening Buff Coat"
+  },
+  "Wirbel-Schlagwaffe": {
+   "name": "Whirling Bludgeon"
+  },
+  "Wirbel-Stangenwaffe": {
+   "name": "Whirling Polearm"
+  },
+  "Wundgift": {
+   "name": "Wound Poison"
+  },
+  "Blitzbombe": {
+   "name": "Lightning Bomb"
+  },
+  "Brandgeschoss": {
+   "name": "Incendiary"
+  },
+  "Explosivgranate": {
+   "name": "Explosive Grenade"
+  },
+  "Frostbombe": {
+   "name": "Frost Bomb"
+  },
+  "Mächtiges Schiesspulver": {
+   "name": "Mighty Gunpowder"
+  },
+  "Mächtiges Schießpulver": {
+   "name": "Mighty Gunpowder"
+  },
+  "Nebelbombe": {
+   "name": "Smoke Bomb"
+  },
+  "Schmierbombe": {
+   "name": "Grease Bomb"
+  },
+  "Säurebombe": {
+   "name": "Acid Bomb"
+  },
+  "Wurfgranate": {
+   "name": "Hand Grenade"
+  },
+  "Bogen": {
+   "name": "Bow"
+  },
+  "Dolch": {
+   "name": "Dagger"
+  },
+  "Fechtwaffe": {
+   "name": "Fencing Weapon"
+  },
+  "Lanze": {
+   "name": "Lance"
+  },
+  "Schlagwaffe": {
+   "name": "Bludgeon"
+  },
+  "Schleuder": {
+   "name": "Sling"
+  },
+  "Schwert": {
+   "name": "Sword"
+  },
+  "Stangenwaffe": {
+   "name": "Polearm"
   }
  }
 }

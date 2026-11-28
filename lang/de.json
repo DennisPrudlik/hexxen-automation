@@ -63,7 +63,8 @@
       "segnungen": "Segnungen",
       "quintessenz": "Quintessenz",
       "rage": "Rage",
-      "other": "Ressource"
+      "other": "Ressource",
+      "kp": "Kp"
     },
     "ini0": {
       "title": "Ini 0 – Ende von Runde {round}",

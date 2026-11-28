@@ -17,6 +17,7 @@ import {registerDialogHooks} from './dialog.mjs';
 import {registerCorePowers} from './powers/core.mjs';
 import {registerNpcCorePowers} from './powers/npc-core.mjs';
 import {registerCorePowers2} from './powers/core2.mjs';
+import {registerCoreGear} from './powers/gear-core.mjs';
 import {openActionPanel, listActions, registerActionHooks} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -170,6 +171,21 @@ async function once(actor, key, scope = 'round') {
   return true;
 }
 
+/** How many of a carried item (elixir, poison vial, projectile …) a hunter has left. */
+function countItem(actor, name) {
+  let total = 0;
+  for (const item of actor?.items ?? []) if (item.name === name) total += Math.max(0, num(item.system?.quantity ?? 1));
+  return total;
+}
+
+/** Use up one of a carried item. The entry stays on the sheet with quantity 0. Returns false when there is none. */
+async function consume(actor, name) {
+  const item = [...(actor?.items ?? [])].find((i) => i.name === name && num(i.system?.quantity ?? 1) > 0);
+  if (!item) return false;
+  await item.update({'system.quantity': num(item.system?.quantity ?? 1) - 1});
+  return true;
+}
+
 /** Has this "once per round / fight" key been used already? (the question `once` asks, without marking it) */
 function isUsed(actor, key, scope = 'round') {
   const combat = game.combat;
@@ -235,7 +251,7 @@ export function onInit() {
     registerDictionary, registerPatterns, registerItems, displayName, translateElement, itemEntry,
     resolve, reresolve, engage, processIni0, request, note: noteCard,
     damage, heal, addInfluence, addBuffer, changeResource, importAttacks, spendHex, gainHex, combatants,
-    beforeDefeat, afterDefeat, defeatMob, isUsed, effects, openActionPanel, listActions,
+    beforeDefeat, afterDefeat, defeatMob, isUsed, effects, openActionPanel, listActions, countItem, consume,
     bloodDice: dice.bloodDice, elixirDice: dice.elixirDice, janusBonus: dice.janusBonus
   };
   game.modules.get(MODULE_ID).api = api;
@@ -256,6 +272,7 @@ export async function onReady() {
   registerCorePowers(game.modules.get(MODULE_ID).api);
   registerNpcCorePowers(game.modules.get(MODULE_ID).api);
   registerCorePowers2(game.modules.get(MODULE_ID).api);
+  registerCoreGear(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);
