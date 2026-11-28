@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.16.0
+Jäger der Karibik (a first-edition book, converted to the second edition).
+
+- The role Voodoo-Mystiker: possession by one of fifteen Loa with their bonuses and their ways of bringing
+  Quintessence, twenty voodoo spells, the general use of Quintessence.
+- The professions Kopfjäger, Gouverneur, Hexendoktor, Voodoo-Priester, Karibischer Pirat and Libertador, and the
+  Inquisitor der Neuen Welt.
+- Voodoo medicine, Omiero-Kräutersäckchen, Sparks-Rum and the optional Mastzier as items.
+- An enemy under Kugelfischgift cannot shed inner damage at Ini 0; under Herzfeuer it takes two symbols per level.
+- For script authors: the triggers `rolled` (every roll of a hunter, with its context) and `consumed` (a carried
+  item was used up through `api.consume`), and `api.gear.takesPoison(actor, ctx)`.
+- English names for the book (names only).
+
 ## 0.15.0
 Geheimnisse der Britischen Inseln.
 

@@ -317,6 +317,41 @@ The book has no hunter powers; this is the demons' side.
 - By hand: armour, weapons and skills changed by Transmutation or Fluch des Vergessens, initiative after
   Verschmelzen mit dem Stein, the optional conditions (Erschüttert), Fremdartigkeit, the creatures themselves.
 
+**Jäger der Karibik**
+
+A first-edition book, converted with the official rules (Mystik → Mystisches Wissen, Schiffsnavigation → Seefahrt,
+Erkennen → Recherche, Land und Leute → Praktisches Wissen, Schleuder → Wurfwaffen; fire damage is pain damage).
+
+- Voodoo-Mystiker: Gefäß für die Loa calls a Loa from the action panel (Janus die: you choose, or a d20 does;
+  "Diener eines Loa (Ogoun)" on the sheet lets you take that Loa without the die). The possession is an effect that
+  stays between fights. Each of the fifteen Loa gives its bonus by itself and brings Quintessence the way the table
+  says: successful tests of its skill, attacks that harm the right enemy, a defence that holds, a consumable used,
+  the end of a fight. Nothing that costs Quintessence is offered while a Loa rides you.
+- Quintessence staked on a resource point you just spent (one HeXXen die each), Christianisiertes Voodoo,
+  Voodoo-Kleidung, Loa-Orakel.
+- Twenty spells, among them Angriff der Geister, Ätherwaffe (a box on attacks), Herzfeuer entzünden (its inner damage
+  takes two symbols per level to shed), Kreislauf des Lebens, Rache der Halbtoten, Tod zu Leben (heals the other
+  hunter with the fewest LP whenever a mob falls), Unsichtbar für die Toten (attacks of spirits and the half-dead
+  fail), Veve des Schutzbanns (banned mobs roll a Janus die at Ini 0), Voodoo-Puppe (five needles for one victim),
+  Voodoo-Ritual (every dancer is ridden by a random Loa until it has brought 3 Quintessence) and Zombifizierung.
+- Kopfjäger: head points are counted at the end of a fight, Präparator turns them into shrunken heads (an item with
+  a quantity), and the craft's effects use them up. Wie ein Blitz, Übertölpeln.
+- Gouverneur (Inseldomäne, Opportunistisches Gefolge, Steckbrief ausstellen), Hexendoktor (Voodoo-Medizin,
+  Medizinische Zauberkraft, Wunderheiler, Fernheilung), Voodoo-Priester (Voodoo-Macht raises the Quintessence cap to
+  6, Voodoo-Weihe, Rassel und Trommel as a box in the other hunters' roll dialogs), Karibischer Pirat (Schätze
+  vergraben, Aberglaube des Piraten), Libertador (Zorn des Hidalgo, Vertrauen in den Herrn, Gefährten Gottes) and
+  the Inquisitor der Neuen Welt (Gewaltsame Bekehrung).
+- Voodoo medicine as items: Regenerationstrank (heals at every Ini 0 until the die says stop), Friedhofsgift,
+  Kugelfischgift (inner damage that can never be shed), Gift der Todesstarre, Loa-Blut, Pulver der Trägheit,
+  Pulver des Erwachens, Tiefschlafsaft, Trancebeutel, Muschelpulver, Zombiegift. Also Omiero-Kräutersäckchen (rolls
+  its table at every Ini 0), Sparks-Rum and the optional Mastzier.
+- Which enemies are half-dead or undead is read from their type line, name and trait names ("halbtot", "untot",
+  "Zombie" …).
+- By hand: whether a test was "relevant" for a Loa, reduction tests and tests to make consumables are ticked in the
+  roll dialog (Jean Petro, Ogoun), mob friends, money, initiative changes (Übertölpeln, Omiero), EH and MH boxes,
+  the maximum LP lost to Reinigung der Seele, which medicines a brewing test yields. Enterspezialist is the power
+  of the Mare Monstrum pack; the sea appendix repeats that book.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -382,7 +417,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger der Karibik (`karibik.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
