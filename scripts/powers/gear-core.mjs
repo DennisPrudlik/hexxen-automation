@@ -109,7 +109,9 @@ export function registerCoreGear(api) {
   /*  Elixirs                                                             */
   /* ------------------------------------------------------------------ */
 
-  const elixir = (item, hint, effect) => P(item, {
+  // sheets also carry them written without the hyphen ("Panzer Elixier")
+  const elixir = (base, hint, effect) => [base, base.replace('-', ' ')].forEach((item) => P(item, elixirHandlers(item, hint, effect)));
+  const elixirHandlers = (item, hint, effect) => ({
     actions: ({actor, item: owned, combat}) => {
       if (left(owned) < 1) return null;
       const fight = !!combat?.started;

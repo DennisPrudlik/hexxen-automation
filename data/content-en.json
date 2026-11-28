@@ -1599,6 +1599,27 @@
   },
   "Stangenwaffe": {
    "name": "Polearm"
+  },
+  "Ausdauer Elixier": {
+   "name": "Elixir of Endurance"
+  },
+  "Coup Elixier": {
+   "name": "Coup Elixir"
+  },
+  "Heil Elixier": {
+   "name": "Healing Elixir"
+  },
+  "Ideen Elixier": {
+   "name": "Idea Elixir"
+  },
+  "Mut Elixier": {
+   "name": "Elixir of Courage"
+  },
+  "Panzer Elixier": {
+   "name": "Armour Elixir"
+  },
+  "Talent Elixier": {
+   "name": "Talent Elixir"
   }
  }
 }
