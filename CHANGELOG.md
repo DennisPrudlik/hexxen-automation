@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.15.0
+Geheimnisse der Britischen Inseln.
+
+- The appendix of the GM book: eleven enemy powers, five traits, four riders, and the environment effects Inferno,
+  Tunnelkampf and Zusammenschluss.
+- The Tyrant Slayer.
+- For script authors: riders the engine does not know run handlers registered as `+Name`, `mods.damageType` when
+  a result is worked out again, the trigger `ini0Damage` now also runs for enemies, and
+  `api.gear.environment(name, {value, note, start})` adds an environment effect to the GM card.
+- English names for the book (names only).
+
 ## 0.14.0
 Jäger der Britischen Inseln.
 

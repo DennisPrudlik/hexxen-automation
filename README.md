@@ -298,6 +298,25 @@ The book has no hunter powers; this is the demons' side.
 - The Heroen power Albenblut from Mare Monstrum has the same name: a hunter with Feenzauberer powers gets this
   book's version.
 
+**Geheimnisse der Britischen Inseln**
+
+- GM cards: Aura der Schatten (shadow markers: every hunter rolls at −1 per marker, one goes at each Ini 0),
+  Choral der Sidhe (one button per number of singers), Horn der Túatha (rolls the pool named in the power),
+  Konzentrierte Regeneration, Technisches Versagen, Verschmelzen mit dem Stein, Bandenvermehrung.
+- Comparative powers of the book parse as usual; Fluch der Untätigkeit, Fluch des Vergessens and Transmutation
+  add what their result means for the hunter.
+- Traits: Verlockung (the first attack of a hunter on the creature each round reminds of the test; a GM button
+  takes the AP on a failure), Todesverschmelzung, Waffenopfer (a GM button on the creature's attack: +5 dice, mind
+  damage, the attack is gone for the fight), Variable Immunität (at Ini 0, before its damage levels hurt it).
+- Riders: "+ Sturmangriff" and "+ Bandenheilung" as GM buttons on the attack, "+ Höchster Einflussverlust" takes
+  the hunter's fullest resource, "+ Zucht" tells the GM what to place.
+- Environment effects on the same GM card as the Sorbonnik ones: Inferno (outer damage levels for every hunter
+  when it starts and at every round start, one level less each Ini 0), Tunnelkampf and Zusammenschluss (reminders).
+- Tyrant Slayer: an item of that name gives a box on musket attacks (base damage 10, 1 penalty level per 2
+  successes); its wear is kept from the action panel.
+- By hand: armour, weapons and skills changed by Transmutation or Fluch des Vergessens, initiative after
+  Verschmelzen mit dem Stein, the optional conditions (Erschüttert), Fremdartigkeit, the creatures themselves.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -363,7 +382,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger der Britischen Inseln (`britische-inseln.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
