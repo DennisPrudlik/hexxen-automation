@@ -620,10 +620,10 @@ export function registerFibel(api) {
     }
   });
   P('Klingenschild', {
-    async postDamage({side, actor, opts, result, attackerActor, ctx, notes}) {
+    async postDamage({side, actor, opts, result, attackerActor, ctx, notes, first}) {
       if (side !== 'target' || !A.isHunter(actor) || ctx.kind !== 'attack' || ctx.ranged !== false || !/^schild/i.test(String(opts.defenseName ?? ''))) return;
       const levels = Math.floor((num(result.defenseSuccesses) - num(result.attackSuccesses)) / 3);
-      if (levels < 1 || !attackerActor) return;
+      if (levels < 1 || !attackerActor || !first('Klingenschild')) return;
       const to = await api.addInfluence(attackerActor, 'outerDamage', levels);
       notes.push(`${name('Klingenschild')}: ${label(attackerActor)} ${influence('outerDamage')} ${to}`);
     }

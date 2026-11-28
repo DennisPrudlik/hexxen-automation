@@ -48,8 +48,8 @@ export function registerTeufelspakt(api) {
   });
 
   P('Teuflische Schnelligkeit', {
-    async postDamage({side, actor, result, notes}) {
-      if (side !== 'attacker' || num(result.attackSuccesses ?? 0) < 5 && num(result.net) < 5) return;
+    async postDamage({side, actor, result, notes, first}) {
+      if (side !== 'attacker' || (num(result.attackSuccesses ?? 0) < 5 && num(result.net) < 5) || !first('Teuflische Schnelligkeit')) return;
       const combatant = game.combat?.combatants.find((c) => c.actor?.uuid === actor.uuid);
       if (!combatant || combatant.initiative === null || combatant.initiative === undefined) return;
       const base = num(combatant.getFlag('hexxen-automation', 'baseIni')) || num(combatant.initiative);
@@ -62,8 +62,8 @@ export function registerTeufelspakt(api) {
   });
 
   P('Klebriger Körper', {
-    async postDamage({side, ctx, actor, result, attackerActor, notes}) {
-      if (side !== 'target' || !melee(ctx) || !result.hit || !A.isHunter(attackerActor)) return;
+    async postDamage({side, ctx, actor, result, attackerActor, notes, first}) {
+      if (side !== 'target' || !melee(ctx) || !result.hit || !A.isHunter(attackerActor) || !first('Klebriger Körper')) return;
       if (ctx.name === 'Fausthieb') {
         const rolled = await api.bloodDice(1);
         const to = rolled > 0 ? await api.addInfluence(attackerActor, 'impediment', rolled) : num(A.influenceLevels(attackerActor).impediment);

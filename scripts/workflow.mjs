@@ -524,7 +524,16 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   // an enemy's power answers by its name even when the creature's notes do not list it
   const named = attacker && !isHunter(attacker) && ctx.name ? [...new Set([ctx.name, baseName(ctx.name)])] : [];
   const parties = [{actor: attacker, side: 'attacker', also: named}, {actor: targetActor, side: 'target'}];
-  const shared = {ctx, attack, target, opts, notes, attackerActor: attacker, targetActor};
+  // `first(key)`: true once per attack, also when the result is worked out again after a reaction. For side effects
+  // on someone other than the target, which taking the result back does not undo.
+  const fired = new Set(ctx.extra?.fired ?? []);
+  const first = (key) => {
+    if (fired.has(key)) return false;
+    fired.add(key);
+    ctx.extra = {...(ctx.extra ?? {}), fired: [...fired]};
+    return true;
+  };
+  const shared = {ctx, attack, target, opts, notes, attackerActor: attacker, targetActor, first};
   await callTrigger('preDamage', parties, shared);
   // changes asked for when a result is worked out again
   const mods = ctx.extra?.mods ?? {};

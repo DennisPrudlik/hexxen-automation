@@ -79,8 +79,8 @@ export function registerHexenzorn(api) {
       if (side !== 'attacker' || ctx.kind !== 'opposed' || power(ctx) !== 'Sündige Gedanken') return;
       ctx.opposedEffects = [];
     },
-    async postDamage({side, ctx, result, targetActor, notes}) {
-      if (side !== 'attacker' || ctx.kind !== 'opposed' || power(ctx) !== 'Sündige Gedanken' || !result.hit || !A.isHunter(targetActor)) return;
+    async postDamage({side, ctx, result, targetActor, notes, first}) {
+      if (side !== 'attacker' || ctx.kind !== 'opposed' || power(ctx) !== 'Sündige Gedanken' || !result.hit || !A.isHunter(targetActor) || !first('Sündige Gedanken')) return;
       const lost = Math.max(0, num(result.net));
       const res = targetActor.system.resources ?? {};
       const mod = num(res.segnungenMaxMod) - lost;

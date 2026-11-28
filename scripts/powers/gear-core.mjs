@@ -376,11 +376,11 @@ export function registerCoreGear(api) {
   sling('Schleuder-Armbrust', CROSSBOW);
 
   const retaliating = (item, type, per, perVulnerable = per) => P(item, {
-    async postDamage({side, ctx, actor, attack, result, attackerActor, notes}) {
+    async postDamage({side, ctx, actor, attack, result, attackerActor, notes, first}) {
       if (side !== 'target' || !A.isHunter(actor) || ctx.kind !== 'attack' || ctx.ranged !== false || !result.hit || !attackerActor) return;
       const step = vulnerable(attackerActor, FIRE) ? perVulnerable : per;
       const gained = Math.floor(num(attack.successes) / step);
-      if (gained < 1) return;
+      if (gained < 1 || !first(item)) return;
       const to = await api.addInfluence(attackerActor, type, gained);
       notes.push(`${name(item)}: ${label(attackerActor)} ${influence(type)} ${to}`);
     }

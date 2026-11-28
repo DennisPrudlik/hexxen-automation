@@ -88,8 +88,8 @@ export function registerNpcCorePowers(api) {
   /* ------------------------------------------------------------------ */
 
   P('Gegenschlag', {
-    async postDamage({side, ctx, result, attackerActor, item, notes}) {
-      if (side !== 'target' || !meleeHit(ctx) || !result.hit || !A.isHunter(attackerActor)) return;
+    async postDamage({side, ctx, result, attackerActor, item, notes, first}) {
+      if (side !== 'target' || !meleeHit(ctx) || !result.hit || !A.isHunter(attackerActor) || !first('Gegenschlag')) return;
       const rolled = await api.bloodDice(diceCount(textOf(item)));
       if (rolled > 0) await api.damage(attackerActor, rolled, {type: 'pain'});
       notes.push(`${name('Gegenschlag')}: ${pain(rolled)} ${L('to', 'bei')} ${label(attackerActor)}`);

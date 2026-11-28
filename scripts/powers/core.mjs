@@ -153,9 +153,9 @@ export function registerCorePowers(api) {
       }
       if (ctx.successes >= 5) ctx.extra.klinge.dice = 1;
     },
-    async postDamage({side, opts, attackerActor, notes}) {
+    async postDamage({side, opts, attackerActor, notes, first}) {
       const k = opts.defenseCtx?.extra?.klinge;
-      if (side !== 'target' || !k || !attackerActor) return;
+      if (side !== 'target' || !k || !attackerActor || !first('In die Klinge laufen lassen')) return;
       const amount = k.esprit * 2 + (k.dice ? await api.bloodDice(k.dice) : 0);
       if (amount < 1) return;
       await api.damage(attackerActor, amount, {type: 'pain'});
@@ -194,8 +194,8 @@ export function registerCorePowers(api) {
   /* ------------------------------------------------------------------ */
 
   P('Gardehandwerk', {
-    async postDamage({side, result, targetActor, notes}) {
-      if (side !== 'target' || result.hit || result.attackSuccesses < 1 || result.defenseSuccesses < 1) return;
+    async postDamage({side, result, targetActor, notes, first}) {
+      if (side !== 'target' || result.hit || result.attackSuccesses < 1 || result.defenseSuccesses < 1 || !first('Gardehandwerk')) return;
       if (await api.gainResource(targetActor, 'ambition', 1)) await api.note(`<div class="hxa-line">${name('Gardehandwerk')}: ${api.actor.actorLabel(targetActor)} +1 Ambition</div>`);
     }
   });
@@ -467,8 +467,8 @@ export function registerCorePowers(api) {
   firstShot('Kugel im Lauf', PISTOL, 'blood');
 
   P('Trickschuss', {
-    async postDamage({side, ctx, result, attackerActor}) {
-      if (side !== 'attacker' || !PISTOL.includes(ctx.name) || !result.target?.defeated) return;
+    async postDamage({side, ctx, result, attackerActor, first}) {
+      if (side !== 'attacker' || !PISTOL.includes(ctx.name) || !result.target?.defeated || !first('Trickschuss')) return;
       if (await api.gainResource(attackerActor, 'ideen', 1)) await api.note(`<div class="hxa-line">${name('Trickschuss')}: ${api.actor.actorLabel(attackerActor)} +1 ${L('Idea', 'Idee')}</div>`);
     }
   });
