@@ -2523,6 +2523,141 @@
   },
   "Hexenhammer": {
    "name": "Hammer of Witches"
+  },
+  "Tanzplatzresistenz": {
+   "name": "Dancing Ground Resistance"
+  },
+  "Götzentotem": {
+   "name": "Idol Totem"
+  },
+  "Opfer für den Meister": {
+   "name": "Sacrifice for the Master"
+  },
+  "Feuer verschlingen": {
+   "name": "Devour Fire"
+  },
+  "Fleisches Untertan": {
+   "name": "Subject of the Flesh"
+  },
+  "Freiwillige Explosion": {
+   "name": "Willing Explosion"
+  },
+  "Herz aus Eis": {
+   "name": "Heart of Ice"
+  },
+  "Körper aus Eis": {
+   "name": "Body of Ice"
+  },
+  "Fluch der Anderswelt": {
+   "name": "Curse of the Otherworld"
+  },
+  "Macht der Kelten": {
+   "name": "Power of the Celts"
+  },
+  "Magischer Pfeil": {
+   "name": "Magic Arrow"
+  },
+  "Schlechtes Gewissen einflüstern": {
+   "name": "Whisper a Guilty Conscience"
+  },
+  "Schutzzauber": {
+   "name": "Warding Spell"
+  },
+  "Sphäre des Blutes": {
+   "name": "Sphere of Blood"
+  },
+  "Spinnenfluch wirken": {
+   "name": "Cast the Spider Curse"
+  },
+  "Sündige Gedanken": {
+   "name": "Sinful Thoughts"
+  },
+  "Tausend Taranteln": {
+   "name": "A Thousand Tarantulas"
+  },
+  "Tollwütiger Blutrausch": {
+   "name": "Rabid Bloodlust"
+  },
+  "Unbezwingbare Diener": {
+   "name": "Invincible Servants"
+  },
+  "Unbezwingbar": {
+   "name": "Invincible"
+  },
+  "Hexentanz": {
+   "name": "Witches' Dance"
+  },
+  "Nachwuchserzeugung": {
+   "name": "Raising Offspring"
+  },
+  "Blut-Beschwörung": {
+   "name": "Blood Summoning"
+  },
+  "Eiswüste": {
+   "name": "Ice Waste"
+  },
+  "Entrückung": {
+   "name": "Rapture"
+  },
+  "Schlechtes Gewissen": {
+   "name": "Guilty Conscience"
+  },
+  "Spinnenfluch": {
+   "name": "Spider Curse"
+  },
+  "Tollwut": {
+   "name": "Rabies"
+  },
+  "Verschmutzung": {
+   "name": "Befoulment"
+  },
+  "Alraunenelixier": {
+   "name": "Mandrake Elixir"
+  },
+  "Bilsenrauschpulver": {
+   "name": "Henbane Powder"
+  },
+  "Flugsalbe": {
+   "name": "Flying Ointment"
+  },
+  "Geistesparasit": {
+   "name": "Mind Parasite"
+  },
+  "Gift des ewigen Schlummers": {
+   "name": "Poison of Eternal Slumber"
+  },
+  "Hexenpuppe": {
+   "name": "Witch's Doll"
+  },
+  "Hörigkeitstrank": {
+   "name": "Potion of Thrall"
+  },
+  "Libellentrank": {
+   "name": "Dragonfly Potion"
+  },
+  "Liebestrank": {
+   "name": "Love Potion"
+  },
+  "Magischer Besen": {
+   "name": "Magic Broom"
+  },
+  "Miniaturhelfer": {
+   "name": "Miniature Helpers"
+  },
+  "Nachtmahrgift": {
+   "name": "Nightmare Poison"
+  },
+  "Topf der Finsternis": {
+   "name": "Pot of Darkness"
+  },
+  "Trank der Hekate": {
+   "name": "Potion of Hecate"
+  },
+  "Trank der schönen Maid": {
+   "name": "Potion of the Fair Maid"
+  },
+  "Hexenküche": {
+   "name": "Witch's Kitchen"
   }
  }
 }

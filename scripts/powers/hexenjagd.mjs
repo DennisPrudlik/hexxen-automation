@@ -808,7 +808,7 @@ export function registerHexenjagd(api) {
     actions: ({actor, combat}) => (fight(combat) && res(actor, 'rage') > 0 && !api.isUsed(actor, 'Wurzelranken')
       ? [['penaltyLevel', L('hold', 'festhalten')], ['outerDamage', L('strangle', 'würgen')], ['mixed', L('both in turn', 'beides abwechselnd')]].map(([id, text]) => ({
         id, label: text, cost: {ap: 2, rage: 1}, roll: 'Mystisches Wissen', needs: 'npc',
-        hint: L('leader: successes minus armour become levels; mob: loses successes + 4 LP; once per round', 'Anführer: Erfolge minus As werden Stufen; Bandengegner: verliert Erfolge + 4 Lep; einmal pro Runde')
+        hint: L('leader: successes minus its leader level become levels; mob: loses successes + 4 LP; once per round', 'Anführer: Erfolge minus As werden Stufen; Bandengegner: verliert Erfolge + 4 Lep; einmal pro Runde')
       })) : null),
     async act({id, actor, targets, successes, notes}) {
       await api.once(actor, 'Wurzelranken', 'round');
@@ -818,7 +818,8 @@ export function registerHexenjagd(api) {
         notes.push(`${label(enemy)}: −${successes + 4} ${L('LP', 'Lep')}. ${witchRoll}`);
         return;
       }
-      const levels = Math.max(0, successes - num(enemy.system?.armorValue));
+      // As is the leader level, not the armour
+      const levels = Math.max(0, successes - mobLevel(enemy));
       const penalty = id === 'penaltyLevel' ? levels : (id === 'mixed' ? Math.ceil(levels / 2) : 0);
       const outer = levels - penalty;
       const parts = [];

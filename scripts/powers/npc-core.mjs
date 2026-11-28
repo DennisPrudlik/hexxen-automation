@@ -510,4 +510,5 @@ export function registerNpcCorePowers(api) {
   });
   summon('Beschwörung');
   summon('Blutbeschwörung');
+  summon('Blut-Beschwörung');
 }
