@@ -3102,6 +3102,147 @@
   },
   "Risiko!": {
    "name": "Risk!"
+  },
+  "Seefahrer": {
+   "name": "Seafarer"
+  },
+  "Schatzjäger": {
+   "name": "Treasure Hunter"
+  },
+  "Assassine": {
+   "name": "Assassin"
+  },
+  "Seeräuber": {
+   "name": "Sea Raider"
+  },
+  "Johanneus-Bruder": {
+   "name": "Brother of St John"
+  },
+  "Schiffsnavigation": {
+   "name": "Ship Navigation"
+  },
+  "Meine Heimat ist das Meer": {
+   "name": "The Sea Is My Home"
+  },
+  "Nautik": {
+   "name": "Nautical Science"
+  },
+  "Fischfang": {
+   "name": "Fishing"
+  },
+  "Seilmeister": {
+   "name": "Rope Master"
+  },
+  "Seile und Knoten": {
+   "name": "Ropes and Knots"
+  },
+  "Seile durchschlagen": {
+   "name": "Cut the Ropes"
+  },
+  "Seilschwinger": {
+   "name": "Rope Swinger"
+  },
+  "In die Takelage!": {
+   "name": "Into the Rigging!"
+  },
+  "Seilschutz": {
+   "name": "Rope Cover"
+  },
+  "Netzangriff": {
+   "name": "Net Attack"
+  },
+  "Seilkunde I": {
+   "name": "Rope Lore I"
+  },
+  "Seilkunde II": {
+   "name": "Rope Lore II"
+  },
+  "Löse die Taue": {
+   "name": "Loose the Lines"
+  },
+  "Lehrmeister der Seile": {
+   "name": "Teacher of Ropes"
+  },
+  "Kampf zur See": {
+   "name": "Fighting at Sea"
+  },
+  "Seemannsbeine": {
+   "name": "Sea Legs"
+  },
+  "Kampf im Wasser": {
+   "name": "Fighting in the Water"
+  },
+  "Seemannswaffen": {
+   "name": "Sailor's Weapons"
+  },
+  "Kanonier": {
+   "name": "Gunner"
+  },
+  "Harpunier": {
+   "name": "Harpooner"
+  },
+  "Seekampfkunde I": {
+   "name": "Sea Fighting Lore I"
+  },
+  "Seekampfkunde II": {
+   "name": "Sea Fighting Lore II"
+  },
+  "Schiffskommando": {
+   "name": "Ship Command"
+  },
+  "Steuermann": {
+   "name": "Helmsman"
+  },
+  "Navigationsmarker": {
+   "name": "Navigation Markers"
+  },
+  "Taktisches Seegefecht": {
+   "name": "Tactical Sea Battle"
+  },
+  "Instinkt des Schatzjägers": {
+   "name": "Treasure Hunter's Instinct"
+  },
+  "Auge des Schatzsuchers": {
+   "name": "Treasure Seeker's Eye"
+  },
+  "Glitzernde Ablenkung": {
+   "name": "Glittering Distraction"
+  },
+  "Todeshieb": {
+   "name": "Death Blow"
+  },
+  "Skrupellosigkeit": {
+   "name": "Ruthlessness"
+  },
+  "Assassinendroge": {
+   "name": "Assassin's Drug"
+  },
+  "Beute verprassen": {
+   "name": "Squander the Loot"
+  },
+  "Verstohlenheit des Seeräubers": {
+   "name": "Sea Raider's Stealth"
+  },
+  "Enterspezialist": {
+   "name": "Boarding Specialist"
+  },
+  "Göttliche Essenz": {
+   "name": "Divine Essence"
+  },
+  "Mystik des Teufels": {
+   "name": "Mysticism of the Devil"
+  },
+  "Waffenöle": {
+   "name": "Weapon Oils"
+  },
+  "Waffenöl": {
+   "name": "Weapon Oil"
+  },
+  "Seefahrerkleidung": {
+   "name": "Seafarer's Clothes"
+  },
+  "Heroen": {
+   "name": "Heroes"
   }
  }
 }

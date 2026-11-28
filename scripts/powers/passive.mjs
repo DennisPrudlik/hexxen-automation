@@ -26,7 +26,9 @@ const IDEAS = ['Armbrustkunde I', 'Armbrustkunde II', 'Elixierkunde I', 'Elixier
   'Pflanzenkunde I', 'Pflanzenkunde II', 'Visionskunde I', 'Visionskunde II'];
 const COUPS = ['Fechtkunde I', 'Fechtkunde II', 'Giftkunde I', 'Giftkunde II', 'Hammerkunde I', 'Hammerkunde II', 'Wappnungskunde', 'Schwertkunde I',
   'Schwertkunde II', 'Schildkunde I', 'Schildkunde II', 'Stangenkunde I', 'Stangenkunde II', 'Schattenkunde I', 'Schattenkunde II', 'Wildniskunde I',
-  'Wildniskunde II', 'Kombinationskunde I', 'Kombinationskunde II', 'Rosskunde I', 'Rosskunde II', 'Reiterkunde I', 'Reiterkunde II'];
+  'Wildniskunde II', 'Kombinationskunde I', 'Kombinationskunde II', 'Rosskunde I', 'Rosskunde II', 'Reiterkunde I', 'Reiterkunde II',
+  // Mare Monstrum
+  'Seilkunde I', 'Seilkunde II', 'Seekampfkunde I', 'Seekampfkunde II'];
 const EITHER = ['Unikatkunde I', 'Unikatkunde II'];
 const SKILLS = {
   'Grundwissen der Alchemie': 'Mystisches Wissen', Fingerspitzengefühl: 'Fingerfertigkeit', Hammerschmied: 'Muskelspiel', Seelsorger: 'Redekunst',

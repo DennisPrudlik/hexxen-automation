@@ -23,6 +23,7 @@ import {registerHexenjagd} from './powers/hexenjagd.mjs';
 import {registerHexenzorn} from './powers/hexenzorn.mjs';
 import {registerTeufelspakt} from './powers/teufelspakt.mjs';
 import {registerTeufelsbann} from './powers/teufelsbann.mjs';
+import {registerMareMonstrum} from './powers/mare-monstrum.mjs';
 import {openActionPanel, listActions, registerActionHooks} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -291,6 +292,7 @@ export async function onReady() {
   registerHexenzorn(game.modules.get(MODULE_ID).api);
   registerTeufelspakt(game.modules.get(MODULE_ID).api);
   registerTeufelsbann(game.modules.get(MODULE_ID).api);
+  registerMareMonstrum(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);
