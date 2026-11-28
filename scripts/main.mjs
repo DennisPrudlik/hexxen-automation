@@ -17,7 +17,7 @@ import {registerDialogHooks} from './dialog.mjs';
 import {registerCorePowers} from './powers/core.mjs';
 import {registerNpcCorePowers} from './powers/npc-core.mjs';
 import {registerCorePowers2} from './powers/core2.mjs';
-import {openActionPanel, listActions} from './actions.mjs';
+import {openActionPanel, listActions, registerActionHooks} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
 import {registerCombatHooks, processIni0} from './combat.mjs';
@@ -252,6 +252,7 @@ export async function onReady() {
   registerCombatHooks();
   registerDialogHooks();
   registerEnricherTracking();
+  registerActionHooks();
   registerCorePowers(game.modules.get(MODULE_ID).api);
   registerNpcCorePowers(game.modules.get(MODULE_ID).api);
   registerCorePowers2(game.modules.get(MODULE_ID).api);

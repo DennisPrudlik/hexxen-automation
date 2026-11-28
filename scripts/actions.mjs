@@ -207,6 +207,32 @@ function panelClass() {
   return Panel;
 }
 
+/** A lightning-bolt button in the header of hunter sheets, next to the sheet's own menu. */
+function onRenderHunterSheet(app, element) {
+  const actor = app.document;
+  if (actor?.documentName !== 'Actor' || !isHunter(actor) || !actor.isOwner) return;
+  const root = element instanceof HTMLElement ? element : app.element;
+  const header = root?.querySelector?.('.window-header');
+  if (!header || header.querySelector('.hxa-actions-button')) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'header-control icon fa-solid fa-bolt hxa-actions-button';
+  button.dataset.tooltip = t('actions.title');
+  button.setAttribute('aria-label', t('actions.title'));
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    openActionPanel(actor);
+  });
+  const anchor = header.querySelector('[data-action="toggleControls"]');
+  if (anchor) anchor.before(button);
+  else header.append(button);
+}
+
+export function registerActionHooks() {
+  Hooks.on('renderApplicationV2', onRenderHunterSheet);
+}
+
 export function openActionPanel(actor) {
   if (!actor || !isHunter(actor)) return null;
   const Cls = panelClass();
