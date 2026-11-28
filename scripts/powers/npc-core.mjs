@@ -261,7 +261,7 @@ export function registerNpcCorePowers(api) {
       if (side === 'target') await checkRage(actor);
     },
     async combatStart({actor}) {
-      if (actor.getFlag(MODULE_ID, 'rage')?.length) await actor.unsetFlag(MODULE_ID, 'rage');
+      if (actor.getFlag(MODULE_ID, 'rage')?.length) await actor.setFlag(MODULE_ID, 'rage', []); // unsetFlag leaves list flags on unlinked token actors
       for (const key of [...rageBusy]) if (key.startsWith(`${actor.uuid}:`)) rageBusy.delete(key);
     }
   });

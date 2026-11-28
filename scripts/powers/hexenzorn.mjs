@@ -208,7 +208,10 @@ export function registerHexenzorn(api) {
       const n = Math.min(5, E.effectValue(actor, '§Macht der Kelten') + 1);
       await E.addEffect(actor, '§Macht der Kelten', {value: n});
       notes.push(`${label(actor)}: +${n} ${L('on all its rolls and', 'auf alle seine Proben und')} +${n * 2} ${L('LP at Ini 0, until the fight ends.', 'Lep in Ini 0, bis der Kampf endet.')}`);
-    },
+    }
+  });
+  // the lasting part hangs on the effect, so it also works for a creature whose notes do not list the power
+  P('§Macht der Kelten', {
     async ini0({actor, notes}) {
       const n = E.effectValue(actor, '§Macht der Kelten');
       if (n < 1 || actor.statuses?.has('dead')) return;
@@ -264,7 +267,9 @@ export function registerHexenzorn(api) {
     async react({actor, notes}) {
       await E.addEffect(actor, '§Sphäre des Blutes');
       notes.push(L('From the next round on every hunter gains 1 impediment level at the start of the round, as long as the enemy pays 1 Hex each round.', 'Ab der nächsten Runde erhält jeder Jäger zu Rundenbeginn 1 Lähmungsstufe, solange der Gegner jede Runde 1 Hex zahlt.'));
-    },
+    }
+  });
+  P('§Sphäre des Blutes', {
     async roundStart({actor, notes}) {
       if (!E.hasEffect(actor, '§Sphäre des Blutes')) return;
       if (actor.statuses?.has('dead') || !(await api.spendHex(actor, 1))) {

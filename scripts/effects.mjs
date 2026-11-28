@@ -22,7 +22,7 @@ export async function removeEffect(actor, name) {
   if (entry?.restore) await restore(actor, entry.restore);
   const list = effectsOf(actor).filter((e) => e.name !== name);
   if (list.length) await actor.setFlag(MODULE_ID, 'effects', list);
-  else await actor.unsetFlag(MODULE_ID, 'effects');
+  else await actor.setFlag(MODULE_ID, 'effects', []); // unsetFlag leaves list flags on unlinked token actors
 }
 
 async function restore(actor, {path, delta, value}) {
@@ -42,7 +42,7 @@ export async function clearEffects(actor) {
   const kept = list.filter((e) => e.keep);
   if (kept.length === list.length) return;
   if (kept.length) await actor.setFlag(MODULE_ID, 'effects', kept);
-  else await actor.unsetFlag(MODULE_ID, 'effects');
+  else await actor.setFlag(MODULE_ID, 'effects', []); // unsetFlag leaves list flags on unlinked token actors
 }
 
 /** Effects on everyone on the hunters' side, kept on the fight itself. `round` limits them to one round. */
