@@ -387,4 +387,7 @@ export function registerCoreGear(api) {
   });
   retaliating('Blendender Kürass', 'penaltyLevel', 5);
   retaliating('Feuerpanzer', 'outerDamage', 5, 3);
+
+  // other packs add their own consumables with the same helpers
+  api.gear = {elixir, poison, projectile, vulnerable, shrugsOff};
 }

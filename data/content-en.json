@@ -2073,6 +2073,456 @@
   },
   "Abrichten": {
    "name": "Animal Training"
+  },
+  "Hexenmystiker": {
+   "name": "Witch Mystic"
+  },
+  "Hexenfeind": {
+   "name": "Witch Foe"
+  },
+  "Purgator": {
+   "name": "Purgator"
+  },
+  "Okuluth": {
+   "name": "Oculuth"
+  },
+  "Investigator": {
+   "name": "Investigator"
+  },
+  "Feuerprediger": {
+   "name": "Fire Preacher"
+  },
+  "Mariannen-Streiterin": {
+   "name": "Marian Champion"
+  },
+  "Mariannen-Seelsorgerin": {
+   "name": "Marian Chaplain"
+  },
+  "Freischaffender Hexenjäger": {
+   "name": "Freelance Witch Hunter"
+  },
+  "Hexenrichter": {
+   "name": "Witch Judge"
+  },
+  "Kräuterkundler": {
+   "name": "Herbalist"
+  },
+  "Vigilant": {
+   "name": "Vigilant"
+  },
+  "Weiße Hexe": {
+   "name": "White Witch"
+  },
+  "Hand auflegen": {
+   "name": "Laying on of Hands"
+  },
+  "Heilung durch Marias Wort": {
+   "name": "Healing by Mary's Word"
+  },
+  "Mystizismus": {
+   "name": "Mysticism"
+  },
+  "Ritualdolch": {
+   "name": "Ritual Dagger"
+  },
+  "Aus Schmerz gespeist": {
+   "name": "Fed by Pain"
+  },
+  "Blutritual": {
+   "name": "Blood Ritual"
+  },
+  "Höheres Blutritual": {
+   "name": "Greater Blood Ritual"
+  },
+  "Blutmagie I": {
+   "name": "Blood Magic I"
+  },
+  "Blutmagie II": {
+   "name": "Blood Magic II"
+  },
+  "Ritual der Macht": {
+   "name": "Ritual of Power"
+  },
+  "Ritual der Abhärtung": {
+   "name": "Ritual of Hardening"
+  },
+  "Ritual der Blutheilung": {
+   "name": "Ritual of Blood Healing"
+  },
+  "Mystik der Flüche": {
+   "name": "Mysticism of Curses"
+  },
+  "Fluchkunde": {
+   "name": "Curse Lore"
+  },
+  "Fluchkunde I": {
+   "name": "Curse Lore I"
+  },
+  "Flüche des Leidens": {
+   "name": "Curses of Suffering"
+  },
+  "Fluch der Schmerzen": {
+   "name": "Curse of Pain"
+  },
+  "Fluch der Zwietracht": {
+   "name": "Curse of Discord"
+  },
+  "Fluch des Chaos": {
+   "name": "Curse of Chaos"
+  },
+  "Fluch des Scheiterns": {
+   "name": "Curse of Failure"
+  },
+  "Verflucht": {
+   "name": "Cursed"
+  },
+  "Kräuterwissen": {
+   "name": "Herb Lore"
+  },
+  "Kräuter-Drogen": {
+   "name": "Herbal Drugs"
+  },
+  "Kräuter-Gifte": {
+   "name": "Herbal Poisons"
+  },
+  "Kräuter-Pulver": {
+   "name": "Herbal Powders"
+  },
+  "Kräuter-Salben": {
+   "name": "Herbal Salves"
+  },
+  "Kräuter-Tränke": {
+   "name": "Herbal Potions"
+  },
+  "Kräuteressenzen": {
+   "name": "Herbal Essences"
+  },
+  "Kochexperte": {
+   "name": "Expert Cook"
+  },
+  "Pflanzenkunde I": {
+   "name": "Plant Lore I"
+  },
+  "Pflanzenkunde II": {
+   "name": "Plant Lore II"
+  },
+  "Resistenz des Kräuterkundlers": {
+   "name": "Herbalist's Resilience"
+  },
+  "Resistenz des Ritualisten": {
+   "name": "Ritualist's Resilience"
+  },
+  "Resistenz des Verfluchers": {
+   "name": "Curser's Resilience"
+  },
+  "Schnelligkeit des Kräuterkundlers": {
+   "name": "Herbalist's Quickness"
+  },
+  "Schnelligkeit des Verfluchers": {
+   "name": "Curser's Quickness"
+  },
+  "Bannpulver": {
+   "name": "Banishing Powder"
+  },
+  "Glitzerpulver": {
+   "name": "Glitter Powder"
+  },
+  "Heilungssalbe": {
+   "name": "Healing Salve"
+  },
+  "Hexengift": {
+   "name": "Witch Poison"
+  },
+  "Notfallabsud": {
+   "name": "Emergency Decoction"
+  },
+  "Irrwischkraut": {
+   "name": "Will-o'-the-Wisp Herb"
+  },
+  "Zauberkraut": {
+   "name": "Magic Herb"
+  },
+  "Verhextes Wasser": {
+   "name": "Bewitched Water"
+  },
+  "Warzengift": {
+   "name": "Wart Poison"
+  },
+  "Wundtrank": {
+   "name": "Wound Draught"
+  },
+  "Erzfeind Hexen": {
+   "name": "Archenemy: Witches"
+  },
+  "Feindeskunde I": {
+   "name": "Enemy Lore I"
+  },
+  "Feindeskunde II": {
+   "name": "Enemy Lore II"
+  },
+  "Hexenjäger": {
+   "name": "Witch Hunter"
+  },
+  "Vielseitige Ambition": {
+   "name": "Versatile Ambition"
+  },
+  "Waffenambition": {
+   "name": "Weapon Ambition"
+  },
+  "Ambitioniertes Vorbild": {
+   "name": "Ambitious Example"
+  },
+  "Hexen-Nemesis": {
+   "name": "Witches' Nemesis"
+  },
+  "Geistiger Schutz": {
+   "name": "Mental Protection"
+  },
+  "Verhör": {
+   "name": "Interrogation"
+  },
+  "Infiltration": {
+   "name": "Infiltration"
+  },
+  "Das Gezücht herausfordern": {
+   "name": "Challenge the Brood"
+  },
+  "Hexenwerk durchkreuzen": {
+   "name": "Thwart Witchcraft"
+  },
+  "Resistenz des Hexenjägers": {
+   "name": "Witch Hunter's Resilience"
+  },
+  "Schnelligkeit des Hexenjägers": {
+   "name": "Witch Hunter's Quickness"
+  },
+  "Schriftgelehrter": {
+   "name": "Scribe"
+  },
+  "Diener des Bösen kontrollieren": {
+   "name": "Control Servants of Evil"
+  },
+  "Kraft aus Verderbnis": {
+   "name": "Strength from Corruption"
+  },
+  "Sechster Sinn": {
+   "name": "Sixth Sense"
+  },
+  "Verborgenes entdecken": {
+   "name": "Discover the Hidden"
+  },
+  "Schwächen offenlegen": {
+   "name": "Expose Weaknesses"
+  },
+  "Absichten durchschauen": {
+   "name": "See Through Intentions"
+  },
+  "Eingebung": {
+   "name": "Inspiration"
+  },
+  "Erleuchtung": {
+   "name": "Enlightenment"
+  },
+  "Visionskunde I": {
+   "name": "Vision Lore I"
+  },
+  "Visionskunde II": {
+   "name": "Vision Lore II"
+  },
+  "Schnelligkeit des Ermittlers": {
+   "name": "Investigator's Quickness"
+  },
+  "Flammenexplosion": {
+   "name": "Flame Burst"
+  },
+  "Reinigende Flammen": {
+   "name": "Cleansing Flames"
+  },
+  "Schutz vor den Elementen": {
+   "name": "Protection from the Elements"
+  },
+  "Zorn des Siegers": {
+   "name": "Victor's Wrath"
+  },
+  "Gesegnete Rage": {
+   "name": "Blessed Rage"
+  },
+  "Feuer im Herzen": {
+   "name": "Fire in the Heart"
+  },
+  "Grimmiger Ruf": {
+   "name": "Grim Call"
+  },
+  "Wütender Ansturm": {
+   "name": "Furious Charge"
+  },
+  "Vielseitiger Zorn": {
+   "name": "Versatile Wrath"
+  },
+  "Rasender Hieb": {
+   "name": "Raging Blow"
+  },
+  "Heiliger Zorn": {
+   "name": "Holy Wrath"
+  },
+  "Verderben der Mariannen": {
+   "name": "Bane of the Marians"
+  },
+  "Resistenz der Streiterin I": {
+   "name": "Champion's Resilience I"
+  },
+  "Resistenz der Streiterin II": {
+   "name": "Champion's Resilience II"
+  },
+  "Kirchenlehre": {
+   "name": "Church Doctrine"
+  },
+  "Pilgerreise": {
+   "name": "Pilgrimage"
+  },
+  "Macht des Glaubens": {
+   "name": "Power of Faith"
+  },
+  "Pflege der Mariannen": {
+   "name": "Care of the Marians"
+  },
+  "Göttlicher Einfluss": {
+   "name": "Divine Influence"
+  },
+  "Wider die Dunkelheit": {
+   "name": "Against the Darkness"
+  },
+  "Mariannenkunde I": {
+   "name": "Marian Lore I"
+  },
+  "Mariannenkunde II": {
+   "name": "Marian Lore II"
+  },
+  "Vermächtnis": {
+   "name": "Legacy"
+  },
+  "Schnelligkeit der Seelsorgerin": {
+   "name": "Chaplain's Quickness"
+  },
+  "Ambition des Bannbrechers": {
+   "name": "Spellbreaker's Ambition"
+  },
+  "Bannbrecher I": {
+   "name": "Spellbreaker I"
+  },
+  "Bannbrecher II": {
+   "name": "Spellbreaker II"
+  },
+  "Eigener Wille": {
+   "name": "A Will of One's Own"
+  },
+  "Geistesschutz gegen Hexen": {
+   "name": "Mind Ward against Witches"
+  },
+  "Groll gegen Hexen": {
+   "name": "Grudge against Witches"
+  },
+  "Urteil vollstrecken": {
+   "name": "Carry Out the Sentence"
+  },
+  "Fürchte dich nicht": {
+   "name": "Be Not Afraid"
+  },
+  "Wurzelbruch": {
+   "name": "Root Break"
+  },
+  "Resistenz gegen Hexenwerk": {
+   "name": "Resilience against Witchcraft"
+  },
+  "Arkanes Band lösen": {
+   "name": "Sever the Arcane Bond"
+  },
+  "Resistenz des Bannbrechers": {
+   "name": "Spellbreaker's Resilience"
+  },
+  "Schuldig!": {
+   "name": "Guilty!"
+  },
+  "Schuld": {
+   "name": "Guilt"
+  },
+  "Adelige Ambitionen": {
+   "name": "Noble Ambitions"
+  },
+  "Adelige Ambition": {
+   "name": "Noble Ambition"
+  },
+  "Habsburger Vermögen": {
+   "name": "Habsburg Fortune"
+  },
+  "Habsburger Einfluss": {
+   "name": "Habsburg Influence"
+  },
+  "Politisches Geschick": {
+   "name": "Political Skill"
+  },
+  "Drahtzieher": {
+   "name": "String-Puller"
+  },
+  "Elitäre Ausbildung": {
+   "name": "Elite Training"
+  },
+  "Tausendsassa": {
+   "name": "Jack of All Trades"
+  },
+  "Kenne deinen Feind": {
+   "name": "Know Your Enemy"
+  },
+  "Auf Wiederschauen": {
+   "name": "Until We Meet Again"
+  },
+  "Resistenz des Vigilanten": {
+   "name": "Vigilant's Resilience"
+  },
+  "Schnelligkeit des Vigilanten": {
+   "name": "Vigilant's Quickness"
+  },
+  "Hexengesicht": {
+   "name": "Witch's Face"
+  },
+  "Arkanes Leuchtfeuer": {
+   "name": "Arcane Beacon"
+  },
+  "Den Tod besiegen": {
+   "name": "Conquer Death"
+  },
+  "Geweihte Natur": {
+   "name": "Hallowed Nature"
+  },
+  "Kraft der Erde": {
+   "name": "Strength of the Earth"
+  },
+  "Vertrauter": {
+   "name": "Familiar"
+  },
+  "Mächtige Heilung": {
+   "name": "Mighty Healing"
+  },
+  "Wurzelranken": {
+   "name": "Root Tendrils"
+  },
+  "Tiere beschwören": {
+   "name": "Summon Animals"
+  },
+  "Schutzamulett": {
+   "name": "Protective Amulet"
+  },
+  "Schutzamulett (Hexen)": {
+   "name": "Protective Amulet (Witches)"
+  },
+  "De Occulta Philosophia": {
+   "name": "De Occulta Philosophia"
+  },
+  "Malleus Maleficarum": {
+   "name": "Malleus Maleficarum"
+  },
+  "Hexenhammer": {
+   "name": "Hammer of Witches"
   }
  }
 }

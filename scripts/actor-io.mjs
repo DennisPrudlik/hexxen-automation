@@ -6,6 +6,7 @@ import {MODULE_ID, DE, CONDITION_PACKS, setting, warn} from './const.mjs';
 import {INFLUENCES, healNpc} from './rules.mjs';
 import {parseNpcNotes} from './syntax.mjs';
 import {displayName} from './translate.mjs';
+import {hasEffect} from './effects.mjs';
 
 const num = (v, fallback = 0) => {
   const n = Number(v);
@@ -113,7 +114,8 @@ export function readTarget(actor, {ranged = null, weapon = false} = {}) {
     influences,
     resources: {},
     reduction,
-    immunities
+    // bewitched water lifts immunities for a while
+    immunities: hasEffect(actor, '§Verhextes Wasser') ? [] : immunities
   };
 }
 

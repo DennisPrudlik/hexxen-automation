@@ -11,7 +11,7 @@ import * as rules from './rules.mjs';
 import * as syntax from './syntax.mjs';
 import * as actorIO from './actor-io.mjs';
 import * as dice from './dice.mjs';
-import {buildContext, currentTargets, handleCreated, resolve, reresolve, engage, payDialogCosts, registerEnricherTracking, clickedActor} from './workflow.mjs';
+import {buildContext, currentTargets, handleCreated, resolve, reresolve, engage, payDialogCosts, registerEnricherTracking, clickedActor, hexSpent} from './workflow.mjs';
 import {beforeDefeat, afterDefeat, defeatMob} from './defeat.mjs';
 import {registerDialogHooks} from './dialog.mjs';
 import {registerCorePowers} from './powers/core.mjs';
@@ -19,6 +19,7 @@ import {registerNpcCorePowers} from './powers/npc-core.mjs';
 import {registerCorePowers2} from './powers/core2.mjs';
 import {registerCoreGear} from './powers/gear-core.mjs';
 import {registerFibel} from './powers/fibel.mjs';
+import {registerHexenjagd} from './powers/hexenjagd.mjs';
 import {openActionPanel, listActions, registerActionHooks} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -116,7 +117,10 @@ async function spendHex(actor, amount) {
   const have = num(actor?.system?.hex);
   const cost = Math.max(0, num(amount));
   if (!actor || have < cost) return false;
-  if (cost > 0) await actor.update({'system.hex': have - cost});
+  if (cost > 0) {
+    await actor.update({'system.hex': have - cost});
+    await hexSpent(actor);
+  }
   return true;
 }
 
@@ -276,6 +280,7 @@ export async function onReady() {
   registerCorePowers2(game.modules.get(MODULE_ID).api);
   registerCoreGear(game.modules.get(MODULE_ID).api);
   registerFibel(game.modules.get(MODULE_ID).api);
+  registerHexenjagd(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

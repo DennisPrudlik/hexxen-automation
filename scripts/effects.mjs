@@ -34,12 +34,15 @@ async function restore(actor, {path, delta, value}) {
   await actor.update({[path]: current + (Number(delta) || 0)});
 }
 
-/** End of the fight: everything goes, numbers an effect changed are put back. */
+/** End of the fight: everything goes (unless marked `keep`), numbers an effect changed are put back. */
 export async function clearEffects(actor) {
   const list = effectsOf(actor);
   if (!list.length) return;
-  for (const entry of list) if (entry.restore) await restore(actor, entry.restore);
-  await actor.unsetFlag(MODULE_ID, 'effects');
+  for (const entry of list) if (entry.restore && !entry.keep) await restore(actor, entry.restore);
+  const kept = list.filter((e) => e.keep);
+  if (kept.length === list.length) return;
+  if (kept.length) await actor.setFlag(MODULE_ID, 'effects', kept);
+  else await actor.unsetFlag(MODULE_ID, 'effects');
 }
 
 /** Effects on everyone on the hunters' side, kept on the fight itself. `round` limits them to one round. */

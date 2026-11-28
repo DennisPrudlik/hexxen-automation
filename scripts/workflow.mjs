@@ -437,6 +437,7 @@ export async function engage(message, ctx, attacker, targetUuids) {
     if (cost > 0) {
       if (hex < cost) await noteCard(t('note.notEnoughHex', {name: actorLabel(attacker), cost, hex}), {gmOnly: true});
       await attacker.update({'system.hex': Math.max(0, hex - cost)});
+      if (hex > 0) await hexSpent(attacker);
     }
   }
 
@@ -492,7 +493,9 @@ async function answerPrompt(message, ctx, actor) {
     await noteCard(t('note.noParryRanged', {name: actorLabel(actor)}), {gmOnly: false});
     return;
   }
-  await closePrompt(promptMessage, {defense: ctx.successes, defenseName: ctx.name, defenseCtx: ctx});
+  // some powers win a comparative test by one success whatever the enemy rolled
+  const defense = kind === 'opposed' && ctx.extra?.winOpposed ? Math.max(Number(ctx.successes) || 0, (Number(prompt.ctx.successes) || 0) + 1) : ctx.successes;
+  await closePrompt(promptMessage, {defense, defenseName: ctx.name, defenseCtx: ctx});
 }
 
 async function closePrompt(promptMessage, {defense = 0, defenseName = null, defenseCtx = null} = {}) {
@@ -630,6 +633,13 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   return result;
 }
 
+/** An enemy paid Hex: powers of the hunters may answer (trigger `hexSpent`, the spender is `args.spender`). */
+export async function hexSpent(spender) {
+  const notes = [];
+  await callTrigger('hexSpent', standingBy(null, null).map((actor) => ({actor, side: 'ally'})), {spender, notes});
+  if (notes.length) await noteCard(notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join(''));
+}
+
 /** Hunters in the fight (or on the scene) who neither attack nor are attacked. */
 function standingBy(attacker, targetActor) {
   const out = [];
@@ -738,6 +748,7 @@ export async function handleAction(action, data, userId) {
         else update[`system.resources.${key}`] = (Number(res[key]) || 0) - n;
       }
       if (Object.keys(update).length) await actor.update(update);
+      if (Number(reaction.cost?.hex) > 0) await hexSpent(actor);
       const reactions = foundry.utils.deepClone(result.reactions);
       reactions[data.index].used = (reactions[data.index].used ?? 0) + 1;
       await message.update({[`flags.${MODULE_ID}.result.reactions`]: reactions});
