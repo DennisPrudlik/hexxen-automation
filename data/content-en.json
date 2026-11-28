@@ -3243,6 +3243,114 @@
   },
   "Heroen": {
    "name": "Heroes"
+  },
+  "Ätherschritt": {
+   "name": "Ether Step"
+  },
+  "Aura des Wahnsinns": {
+   "name": "Aura of Madness"
+  },
+  "Blutwachstum": {
+   "name": "Blood Growth"
+  },
+  "Blutmarker": {
+   "name": "Blood Markers"
+  },
+  "Geschossabwehr": {
+   "name": "Missile Ward"
+  },
+  "Sirenenaura": {
+   "name": "Siren's Aura"
+  },
+  "Versteckte Klinge": {
+   "name": "Hidden Blade"
+  },
+  "Unzerstörbare Panzerung": {
+   "name": "Indestructible Armour"
+  },
+  "Waffenaufwertung": {
+   "name": "Weapon Upgrade"
+  },
+  "Waffenmarker": {
+   "name": "Weapon Markers"
+  },
+  "Panzerverbesserung": {
+   "name": "Armour Upgrade"
+  },
+  "Droge der Assassinen": {
+   "name": "Assassins' Drug"
+  },
+  "Glutofen": {
+   "name": "Furnace"
+  },
+  "Glutstufe": {
+   "name": "Glow Level"
+  },
+  "Wüstenwind beschwören": {
+   "name": "Summon the Desert Wind"
+  },
+  "Sturmmarker": {
+   "name": "Storm Markers"
+  },
+  "Atlantische Relikte": {
+   "name": "Atlantean Relics"
+  },
+  "Gesicht des Satyrs": {
+   "name": "Face of the Satyr"
+  },
+  "Lähmungsaura": {
+   "name": "Aura of Paralysis"
+  },
+  "Meeresstrudel": {
+   "name": "Maelstrom"
+  },
+  "Nachfolger": {
+   "name": "Successor"
+  },
+  "Schiffswürger": {
+   "name": "Ship Strangler"
+  },
+  "Unter Wasser": {
+   "name": "Under Water"
+  },
+  "Wellen": {
+   "name": "Waves"
+  },
+  "Albenblut": {
+   "name": "Alben Blood"
+  },
+  "Brecher der Ketten": {
+   "name": "Breaker of Chains"
+  },
+  "Donnerkeil": {
+   "name": "Thunderbolt"
+  },
+  "Flinkheit der Artemis": {
+   "name": "Swiftness of Artemis"
+  },
+  "Flügel des Hermes": {
+   "name": "Wings of Hermes"
+  },
+  "Göttliche Wiederherstellung": {
+   "name": "Divine Restoration"
+  },
+  "Günstling der Elemente": {
+   "name": "Favourite of the Elements"
+  },
+  "Helm des Hades": {
+   "name": "Helm of Hades"
+  },
+  "Nektar und Ambrosia": {
+   "name": "Nectar and Ambrosia"
+  },
+  "Poseidons Atem": {
+   "name": "Poseidon's Breath"
+  },
+  "Sturheit der Götter": {
+   "name": "Stubbornness of the Gods"
+  },
+  "Erfülltes Schicksal": {
+   "name": "Destiny Fulfilled"
   }
  }
 }
