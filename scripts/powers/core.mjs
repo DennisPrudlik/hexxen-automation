@@ -485,8 +485,8 @@ export function registerCorePowers(api) {
         } else {
           await api.note(`<div class="hxa-line">${name('Riposte')} (${rolled}): ${L('no effect', 'keine Wirkung')}</div>`);
         }
-      } else if (rolled > 0) {
-        await api.damage(attackerActor, rolled, {type: 'pain'});
+      } else {
+        if (rolled > 0) await api.damage(attackerActor, rolled, {type: 'pain'});
         await api.note(`<div class="hxa-line">${name('Riposte')}: ${rolled} ${L('pain damage to', 'Schmerzschaden bei')} ${api.actor.actorLabel(attackerActor)}</div>`);
       }
     }

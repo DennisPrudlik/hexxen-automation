@@ -146,7 +146,7 @@ export function resultCard({ctx, attacker, targetActor, target, result, defenseN
   }
   lines.push(...noteLines(result, notes));
   const reactionButtons = reactions.map((r, i) => {
-    const cost = Object.entries(r.cost ?? {}).filter(([, n]) => n).map(([k, n]) => `${n} ${k === 'ap' ? 'AP' : t(`resource.${k}`)}`).join(', ');
+    const cost = Object.entries(r.cost ?? {}).filter(([, n]) => n).map(([k, n]) => `${k === 'ap' ? 'AP' : t(`resource.${k}`)} ${n}`).join(', ');
     return `<button type="button" data-hxa="react" data-index="${i}"><i class="fas fa-bolt"></i> ${esc(displayName(r.label))}${cost ? ` (${esc(cost)})` : ''}</button>`;
   }).join('');
   if (reactionButtons) lines.push(`<div class="hxa-buttons hxa-reactions">${reactionButtons}</div>`);

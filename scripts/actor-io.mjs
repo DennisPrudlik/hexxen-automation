@@ -172,8 +172,8 @@ export async function applyResult(actor, result, {conditionData = {}} = {}) {
       if (!data) continue;
       delete data._id;
       try {
-        const created = await actor.createEmbeddedDocuments('Item', [data]);
-        undo.items.push(...created.map((i) => i.id));
+        const created = await Item.create(data, {parent: actor});
+        if (created?.id) undo.items.push(created.id);
       } catch (e) {
         warn('could not add condition', cond.name, e);
       }

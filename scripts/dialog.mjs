@@ -80,7 +80,7 @@ function costText(cost) {
   const parts = [];
   for (const [key, n] of Object.entries(cost ?? {})) {
     if (!n) continue;
-    parts.push(`${n} ${key === 'ap' ? 'AP' : t(`resource.${key}`)}`);
+    parts.push(`${key === 'ap' ? 'AP' : t(`resource.${key}`)} ${n}`);
   }
   return parts.join(', ');
 }
