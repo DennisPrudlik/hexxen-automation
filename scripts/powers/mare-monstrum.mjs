@@ -3,15 +3,18 @@
  *
  * Powers are matched by their German names. Only mechanics are encoded here; the rule texts stay in the book.
  *
- * The book was written for the first edition and names some skills differently; where a roll is asked for, the
- * old and the new name are both accepted (Erkennen / Aufmerksamkeit, Wissensgebiete / Akademisches Wissen,
- * Land und Leute / Praktisches Wissen, Schleudern / Wurfwaffen, Messer und Dolche / Dolche).
+ * The book was written for the first edition. Skills follow the publisher's conversion rules for the second
+ * edition (Erkennen → Recherche, Wissensgebiete → Akademisches Wissen, Land und Leute → Praktisches Wissen,
+ * Schiffsnavigation → Seefahrt, Schleuder → Wurfwaffen, Säbel → Schwerter, Lanzen → Stangenwaffen); a roll with the
+ * old name is accepted as well, for sheets that still carry it. The effect keywords (Gestik, Sicht …) are ignored,
+ * as those rules say.
  *
  * Whether a fight takes place on a ship or in the water is ticked in the roll dialog. Göttliche Essenz,
  * Waffenöl and Assassinendroge are items with a quantity on the sheet.
  */
 const MELEE = ['Dolche', 'Messer und Dolche', 'Fausthieb', 'Fechtwaffen', 'Schlagwaffen', 'Schwerter', 'Stangenwaffen'];
-const NOTICE = ['Aufmerksamkeit', 'Erkennen'];
+const SEARCH = ['Recherche', 'Erkennen'];
+const HELM = ['Seefahrt', 'Schiffsnavigation'];
 const LORE = ['Akademisches Wissen', 'Wissensgebiete'];
 const PHYSICAL = ['KKR', 'ATH', 'GES'];
 
@@ -97,7 +100,7 @@ export function registerMareMonstrum(api) {
     fits: ({mode, skillName}) => mode === 'attack' && MELEE.includes(skillName), bonus: ({focused}) => (focused ? 2 : 0)});
   paid('In die Takelage!', {coups: 1}, L('With at least as many successes as enemies bound to you, you break away from all of them. For the rest of the round you can only make ranged attacks.', 'Mit mindestens so vielen Erfolgen wie an dich gebundenen Gegnern löst du dich von allen. Für den Rest der Runde sind nur noch Fernkampfangriffe möglich.'), {when: (a, c) => fight(c), roll: 'Akrobatik'});
   P('Seilschutz', {
-    actions: ({actor, combat}) => (fight(combat) && res(actor, 'coups') > 0 && !api.isUsed(actor, 'Seilschutz', 'combat') ? {cost: {coups: 1}, roll: NOTICE, hint: L('once per fight: buffer LP equal to your successes', 'einmal pro Kampf: Puffer-Lep in Höhe deiner Erfolge')} : null),
+    actions: ({actor, combat}) => (fight(combat) && res(actor, 'coups') > 0 && !api.isUsed(actor, 'Seilschutz', 'combat') ? {cost: {coups: 1}, roll: SEARCH, hint: L('once per fight: buffer LP equal to your successes', 'einmal pro Kampf: Puffer-Lep in Höhe deiner Erfolge')} : null),
     async act({actor, successes, notes}) {
       await api.once(actor, 'Seilschutz', 'combat');
       notes.push(`+${await api.addBuffer(actor, successes)} ${L('buffer LP', 'Puffer-Lep')}`);
@@ -148,7 +151,7 @@ export function registerMareMonstrum(api) {
   const markers = () => num(E.combatEffects().find((e) => e.name === '§Navigationsmarker')?.value);
   const setMarkers = (n) => E.updateCombatEffects((list) => [...list.filter((e) => e.name !== '§Navigationsmarker'), ...(n > 0 ? [{name: '§Navigationsmarker', value: n}] : [])]);
   P('Steuermann', {
-    actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Steuermann', 'combat') ? {cost: {ap: 2}, roll: 'Schiffsnavigation', hint: L('once per fight, free-standing at the helm: navigation markers equal to your successes, for the whole group', 'einmal pro Kampf, freistehend am Steuerrad: Navigationsmarker in Höhe deiner Erfolge, für die ganze Gruppe')} : null),
+    actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Steuermann', 'combat') ? {cost: {ap: 2}, roll: HELM, hint: L('once per fight, free-standing at the helm: navigation markers equal to your successes, for the whole group', 'einmal pro Kampf, freistehend am Steuerrad: Navigationsmarker in Höhe deiner Erfolge, für die ganze Gruppe')} : null),
     async act({actor, successes, notes}) {
       await api.once(actor, 'Steuermann', 'combat');
       await setMarkers(markers() + successes);
@@ -183,7 +186,7 @@ export function registerMareMonstrum(api) {
   /* ------------------------------------------------------------------ */
 
   P('Instinkt des Schatzjägers', {
-    rollBonus: ({mode, skillName}) => (mode === 'skill' && NOTICE.includes(skillName) ? 2 : 0),
+    rollBonus: ({mode, skillName}) => (mode === 'skill' && skillName === 'Aufmerksamkeit' ? 2 : 0),
     actions: () => ({cost: {}, hint: L('a discovery nearby: 1 Coup and 1 Idea, for the first two finds per site', 'eine Entdeckung in der Nähe: 1 Coup und 1 Idee, für die ersten zwei Funde pro Ort')}),
     async act({actor, notes}) {
       notes.push(`+${await api.gainResource(actor, 'coups', 1)} ${resource('coups')}, +${await api.gainResource(actor, 'ideen', 1)} ${resource('ideen')}`);

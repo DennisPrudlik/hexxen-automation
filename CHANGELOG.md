@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1
+- Mare Monstrum follows the publisher's conversion rules for the second edition: Steuermann rolls Seefahrt (it asked
+  for Schiffsnavigation), Seilschutz rolls Recherche (it asked for Aufmerksamkeit).
+
 ## 0.10.0
 Mare Monstrum.
 

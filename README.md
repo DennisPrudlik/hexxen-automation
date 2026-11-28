@@ -202,9 +202,10 @@ The book has no hunter powers; this is the demons' side.
   leader every two successes ignore one armour; Skrupellosigkeit adds your corruption once per fight), Seeräuber,
   Johanneus-Bruder (Mystik des Teufels, Waffenöl, Göttliche Essenz).
 - Items with a quantity on the sheet: "Waffenöl", "Göttliche Essenz", "Assassinendroge".
-- The book is written for the first edition. Rolls accept the old and the new skill names (Erkennen or
-  Aufmerksamkeit, Wissensgebiete or Akademisches Wissen, Land und Leute or Praktisches Wissen, Schleudern or
-  Wurfwaffen). Steuermann needs a skill called "Schiffsnavigation" on the sheet.
+- The book is written for the first edition. Skills follow Ulisses' conversion rules for the second edition:
+  Erkennen → Recherche, Wissensgebiete → Akademisches Wissen, Land und Leute → Praktisches Wissen,
+  Schiffsnavigation → Seefahrt, Schleuder → Wurfwaffen. A roll with the old name is accepted too. The effect
+  keywords (Gestik, Sicht …) are ignored, as those rules say.
 - Not automated: sea travel and ship battles, Beute verprassen, the people of the Heroen, and the enemy powers of
   Mare Monstrum Obscura (next).
 
