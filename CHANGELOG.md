@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0
+Hexenjagd.
+
+- The roles Hexenmystiker and Hexenfeind, the ten professions for witch hunters, the herbal remedies, a few items
+  and the witch powers of white witches (about 100 powers and items).
+- New trigger `hexSpent`: powers of the hunters can answer whenever an enemy pays Hex.
+- A hunter's power can win a comparative test outright (`ctx.extra.winOpposed`).
+- Lasting effects can outlast a fight (`keep`), for downtime effects such as Erleuchtung.
+- Damage bonuses and armour changes from several buttons on one result card add up. Before, the later one replaced
+  the earlier one (a poison bonus after an apparatus bonus, for example).
+- `api.gear` lets other packs and world scripts add elixirs, poisons and projectiles with the core helpers.
+- English names for the Hexenjagd content (names only).
+
 ## 0.5.0
 Gear of the core rules and the Fibel des Jägerhandwerks.
 

@@ -109,6 +109,28 @@ roll dialog: Silberkugel, Geweihte Kugel, Teufelsbolzen, Feenbolzen, Erlöserbol
 Explosionskugel), Waffenerfinder and a dozen combination weapons. Spells of the Mystische Tradition, horses as
 fighters of their own and the powers built on them are not automated.
 
+**Hexenjagd**
+
+- Hexenmystiker: Hand auflegen, Mystizismus, the blood rituals, and the folk curses. Mystik der Flüche curses a
+  leader (with a roll) or the targeted mobs; the curse effects (Fluch des Unglücks, der Schmerzen, der Zwietracht,
+  des Chaos, des Scheiterns) then work on cursed enemies only.
+- Herbal remedies are used from the action panel or after an attack and counted down: Bannpulver, Glitzerpulver (a
+  button on every ranged attack or power against the protected hunter until the Janus head falls), Heilungssalbe,
+  Notfallabsud, Irrwischkraut, Zauberkraut, Wundtrank, Hexengift, Warzengift, Verhextes Wasser (lifts an enemy's
+  immunities until the next round). Kräuteressenzen burns one for an Idea.
+- Hexenfeind: Erzfeind Hexen at the start of a fight, Hexenjäger adds the weapon's AP cost as damage against
+  witches, Geistiger Schutz and Verhör win a comparative test outright at five successes, Hexenwerk durchkreuzen and
+  Fluch des Scheiterns answer whenever an enemy pays Hex.
+- The professions Purgator, Okuluth, Investigator, Feuerprediger, Mariannen-Streiterin and -Seelsorgerin,
+  Freischaffender Hexenjäger, Hexenrichter and Vigilant: Flammenexplosion, Heiliger Zorn and Schuldig! as attacks
+  from the panel, Absichten durchschauen and Das Gezücht herausfordern as buttons on the result card, guilt points
+  for the Hexenrichter, resources when a comrade falls, and reminders where the table has to rule.
+- White witches: put a state item called "Weiße Hexe" on the sheet and two esprit stars count as one success. The
+  witch powers (Arkanes Leuchtfeuer, Den Tod besiegen, Wurzelranken, Mächtige Heilung, Tiere beschwören, …) are in
+  the action panel.
+- "Witch" is read from an enemy's name and notes (Hexe, Hexen…, Zauber…). Status (hunted/in hiding), corruption,
+  downtime actions and EH/MH boxes stay with the table; the cards say when to cross one off.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -174,7 +196,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`) and the Fibel (`fibel.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`) and Hexenjagd (`hexenjagd.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
