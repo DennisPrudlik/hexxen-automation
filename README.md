@@ -250,6 +250,30 @@ The book has no hunter powers; this is the demons' side.
 - Not automated: building machinae and their components, upkeep, the vehicle and its extensions outside of a fight,
   Taureau and Andromechanikum (they fight as extra combatants), mounted combat with the Sorbonnisches Ross.
 
+**Geheimnisse der Sorbonnik**
+
+- Charges (Ladungs-Punkte) of constructs: Start-Ladung and Aufladung fill them, Überladung burns the creature above
+  five, and the Ini 0 card says how many it holds. A charge serves one effect per round and is not used up.
+  Ladungszauberei puts the charges that are still free into the creature's Hex, so every Hex button works with
+  them; what was not spent is taken out again at Ini 0. Pay such Hex through the buttons, not on the sheet.
+- Spending charges: Selbstreparatur and Ladungsbogen (GM cards with one button per number of charges; the arc asks
+  the hunter for an Ausweichen roll that takes the damage down point by point), the rider "+ Ladungsmacht", and
+  Ladungsexplosion when the creature falls.
+- Other traits and powers: Schmerzimmunität (pain damage and its side effects do nothing, also from powers and
+  machinae), "+ Flächentreffer" (the reaction card offers no parry), Massenaura, Verankern, Vorteilhafte Position
+  and Ziel markieren (their bonus is rolled as extra dice on the creature's attack).
+- Sabotierbar: every hunter's action panel offers "sabotage with <weapon>" – the melee attack is rolled with
+  Handwerken, and each esprit star takes 1 off the construct's armour for the rest of the fight.
+- Environment effects Seelenlichtfänger, Seelenfallenbetrieb and Sorbonnik-Werkstatt: a creature that names one
+  under "Typischer Umgebungseffekt" brings up a GM card at the start of the fight to switch it on. The hunters
+  work against it with a group test from their action panel. While a Seelenlichtfänger runs, every use of CP
+  costs 1 more (taken automatically; the buttons still show the normal price). The hunters' own Seelenlichtfänger
+  from the Handbuch switches the same effect.
+- Faust-Laudanum and Muscarit as items with a quantity; the card counts the doses for the addiction test.
+- Not automated: the creatures themselves (write their stat block into the notes of a creature as the bestiaries
+  do), Beritten, Stationär and Langsam (bonds and movement), addiction points, soul-light expeditions and their
+  income, the 10-CP limit under a Seelenlichtfänger.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -315,7 +339,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch der Sorbonnik (`sorbonnik.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

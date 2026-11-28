@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.13.0
+Geheimnisse der Sorbonnik.
+
+- Charges of constructs with everything that feeds on them: Start-Ladung, Aufladung, Überladung, Ladungszauberei,
+  Selbstreparatur, Ladungsbogen, Ladungsmacht, Ladungsexplosion.
+- Schmerzimmunität, Flächentreffer, Massenaura, Verankern, Vorteilhafte Position, Ziel markieren, Sabotierbar.
+- The environment effects Seelenlichtfänger, Seelenfallenbetrieb and Sorbonnik-Werkstatt with their group tests.
+- Faust-Laudanum and Muscarit.
+- For script authors: a trigger `hexPaid` for the creature that paid Hex through a button (`args.amount`), and
+  button handlers of GM cards get the card as `message`.
+- English names for the book's traits and powers (names only).
+
 ## 0.12.0
 Handbuch der Sorbonnik.
 
