@@ -528,7 +528,8 @@
   "Bonus/Malus": "Bonus/Penalty",
   "Bande": "Mob",
   "Anführer": "Leader",
-  "Dämon": "Demon"
+  "Dämon": "Demon",
+  "Kampf beendet!": "Fight over!"
  },
  "patterns": [
   [

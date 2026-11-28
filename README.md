@@ -4,8 +4,8 @@ Add-on module for the official **hexxen-1733** system on Foundry VTT (system 3.0
 It leaves the system, your world and the rulebook modules as they are and adds the part the system does not do:
 resolving attacks.
 
-> **Status: 0.1.1, early version.** Checked with unit tests and one live test on system 3.0.6 (attacks, dodge, parry,
-> comparative powers, Ini 0, undo, scripts; GM and player seat). Not yet played through a real session.
+> **Status: 0.2.0, early version.** The attack workflow was tested live on system 3.0.6 (GM and player seat). The
+> power framework and the first hunter powers are new in this version and still need play-testing.
 
 ## What it does
 
@@ -97,7 +97,9 @@ A GM must be connected: all changes to actors are made by the GM's client.
 
 ## What it does not do yet
 
-- Individual hunter powers are not automated out of the box. The hooks are there; power scripts follow book by book.
+- About 50 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`). The rest of
+  the core rules and the other books follow pack by pack. Powers that depend on bonds or positioning are left to the table.
+- Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are still entered on the sheet by hand.
 - Bonds (free-standing/bound), movement and the three-attacks limit are not enforced. The GM is told when a hunter
   makes a fourth attack.
 - Hex costs of powers that are not comparative tests, summoning, transformations.

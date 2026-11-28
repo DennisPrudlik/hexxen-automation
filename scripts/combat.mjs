@@ -37,7 +37,10 @@ export async function processIni0(combat, round = combat.round) {
   // 1) damage from outer and inner damage levels (pain damage)
   for (const {actor} of hunters) {
     const lv = influenceLevels(actor);
-    const amount = ini0Damage(lv.outerDamage, lv.innerDamage);
+    const dmg = {amount: ini0Damage(lv.outerDamage, lv.innerDamage), levels: lv, notes: []};
+    if (dmg.amount > 0) await callTrigger('ini0Damage', [{actor, side: 'self'}], {combat, dmg, notes: dmg.notes});
+    const amount = Math.max(0, Math.trunc(Number(dmg.amount) || 0));
+    for (const n of dmg.notes) lines.push(`<div class="hxa-line hxa-note"><i class="fas fa-circle-info"></i> <strong>${esc(actorLabel(actor))}</strong>: ${esc(n)}</div>`);
     if (amount > 0) {
       const lep = num(actor.system.health?.value);
       const buffer = num(actor.system.power?.value);
@@ -164,7 +167,9 @@ async function onCombatStart(combat) {
     }
     if (lines.length) await noteCard(`<header><i class="fas fa-hat-wizard"></i> ${t('combat.hexTitle')}</header>${lines.join('')}`, {gmOnly: true});
   }
-  await callTrigger('combatStart', [...hunters, ...npcs].map(({actor}) => ({actor, side: 'self'})), {combat, notes: []});
+  const notes = [];
+  await callTrigger('combatStart', [...hunters, ...npcs].map(({actor}) => ({actor, side: 'self'})), {combat, notes});
+  if (notes.length) await noteCard(`<header><i class="fas fa-flag"></i> ${t('combat.startTitle')}</header>${notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}`);
 }
 
 async function onTurnChange(combat, prior, current) {
@@ -175,7 +180,9 @@ async function onTurnChange(combat, prior, current) {
       // Ini 0 of the round that just ended, in case the tracker never stopped on it
       await processIni0(combat, prior.round);
       const {hunters, npcs} = fighters(combat);
-      await callTrigger('roundStart', [...hunters, ...npcs].map(({actor}) => ({actor, side: 'self'})), {combat, notes: []});
+      const notes = [];
+      await callTrigger('roundStart', [...hunters, ...npcs].map(({actor}) => ({actor, side: 'self'})), {combat, notes});
+      if (notes.length) await noteCard(`<header><i class="fas fa-rotate"></i> ${t('combat.roundTitle', {round: current.round})}</header>${notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}`);
       return;
     }
     if (isIni0(combat.combatant)) await processIni0(combat, combat.round);

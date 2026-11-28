@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+Power framework and a first batch of hunter powers from the core rules.
+
+- Roll dialog: powers add automatic bonus dice and offer options to tick before rolling ("sacrifice 1 Coup before
+  the attack"); the cost is paid when the roll is made.
+- Esprit powers: esprit stars count as successes where the power says so, "5 or more successes" extras are applied.
+- Reactions: buttons on the result card for the hunter who was hit (Göttliche Intervention, Schmerzen ignorieren, …).
+- Start-of-fight, round-start and Ini 0 powers (buffer LP, Blessings, Panzermeister, Glorreicher Sieg, …).
+- About 50 powers and upgrade effects are wired up; see `scripts/powers/core.mjs`.
+- `api.once`, `api.gainResource`, `api.hasPower` for scripts.
+
 ## 0.1.1
 After the first live test (system 3.0.6, Foundry 14, GM and player seat).
 

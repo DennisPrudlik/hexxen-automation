@@ -75,7 +75,9 @@
     },
     "combat": {
       "hexTitle": "Hex at the start of the fight",
-      "hexStart": "{value} Hex"
+      "hexStart": "{value} Hex",
+      "startTitle": "Start of the fight",
+      "roundTitle": "Start of round {round}"
     },
     "note": {
       "tooManyAttacks": "{name} has made {count} attacks this round. The limit is {max}.",
@@ -85,7 +87,8 @@
       "shove": "The target loses all its bonds.",
       "cooldown": "Waiting time: {value} round(s) before this attack can be used again.",
       "multiHits": "Hits up to {value} hunters with one roll.",
-      "mobEnemy": "+1 damage for every {value} mob allies of the hunter (max. 5): add by hand."
+      "mobEnemy": "+1 damage for every {value} mob allies of the hunter (max. 5): add by hand.",
+      "cannotPay": "{name} cannot pay for {power}."
     },
     "warn": {
       "noGM": "No game master is connected. The automation needs an active GM.",
@@ -157,6 +160,10 @@
         "on": "Always",
         "off": "Never"
       }
+    },
+    "dialog": {
+      "legend": "Powers",
+      "auto": "Automatic"
     }
   }
 }

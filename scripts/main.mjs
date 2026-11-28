@@ -11,10 +11,12 @@ import * as rules from './rules.mjs';
 import * as syntax from './syntax.mjs';
 import * as actorIO from './actor-io.mjs';
 import * as dice from './dice.mjs';
-import {buildContext, currentTargets, handleCreated, resolve, engage} from './workflow.mjs';
+import {buildContext, currentTargets, handleCreated, resolve, engage, payDialogCosts} from './workflow.mjs';
+import {registerDialogHooks} from './dialog.mjs';
+import {registerCorePowers} from './powers/core.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
 import {registerCombatHooks, processIni0} from './combat.mjs';
-import {registerPower, registerPowers, callTrigger, openScriptEditor, hasScripts, TRIGGERS} from './scripting.mjs';
+import {registerPower, registerPowers, callTrigger, openScriptEditor, hasScripts, hasPower, actorPowers, TRIGGERS} from './scripting.mjs';
 import {initTranslation, registerDictionary, registerPatterns, registerItems, displayName, translateElement, itemEntry} from './translate.mjs';
 
 function registerSettings() {
@@ -105,6 +107,33 @@ async function changeResource(actor, key, delta) {
 }
 
 /**
+ * "Once per round" / "once per fight" bookkeeping. Returns true the first time and false afterwards.
+ * Outside of a fight it always returns true.
+ */
+async function once(actor, key, scope = 'round') {
+  const combat = game.combat;
+  const combatant = combat?.combatants.find((c) => c.actor?.uuid === actor?.uuid);
+  if (!combatant) return true;
+  const used = combatant.getFlag(MODULE_ID, 'used') ?? {};
+  const stamp = scope === 'combat' ? 'combat' : combat.round;
+  if (used[key] === stamp) return false;
+  await combatant.setFlag(MODULE_ID, 'used', {...used, [key]: stamp});
+  return true;
+}
+
+/** Give a hunter a resource, respecting its maximum unless `overMax` is set. Returns what was actually gained. */
+async function gainResource(actor, key, amount, {overMax = false} = {}) {
+  if (!actorIO.isHunter(actor)) return 0;
+  const current = num(actor.system.resources?.[key]);
+  let max = 5;
+  if (key === 'coups') max = num(actor.maxCoupsTotal) || 5;
+  else if (key === 'ideen') max = num(actor.maxIdeasTotal) || 5;
+  const to = overMax ? current + num(amount) : Math.max(current, Math.min(max, current + num(amount)));
+  if (to !== current) await actor.update({[`system.resources.${key}`]: to});
+  return to - current;
+}
+
+/**
  * Turn the attacks written in an NPC's notes into the system's structured attacks, so that its sheet offers them
  * as buttons and counts the actions. Existing structured attacks with the same name are kept.
  */
@@ -144,7 +173,7 @@ export function onInit() {
   registerSettings();
   const api = {
     rules, syntax, dice, actor: actorIO,
-    registerPower, registerPowers, callTrigger, openScriptEditor, TRIGGERS,
+    registerPower, registerPowers, callTrigger, openScriptEditor, TRIGGERS, hasPower, actorPowers, gainResource, once,
     registerDictionary, registerPatterns, registerItems, displayName, translateElement, itemEntry,
     resolve, engage, processIni0, request, note: noteCard,
     damage, heal, addInfluence, addBuffer, changeResource, importAttacks,
@@ -162,6 +191,8 @@ export async function onReady() {
   }
   registerSocket();
   registerCombatHooks();
+  registerDialogHooks();
+  registerCorePowers(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);
@@ -178,6 +209,7 @@ Hooks.on('preCreateChatMessage', (message) => {
     const data = {ctx};
     if (ctx.kind === 'attack' || ctx.kind === 'opposed') data.targets = currentTargets();
     message.updateSource({[`flags.${MODULE_ID}`]: data});
+    payDialogCosts(ctx);
   } catch (e) {
     warn('could not read message', e);
   }

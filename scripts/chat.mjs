@@ -84,7 +84,7 @@ function noteLines(result, notes) {
   return out.map((s) => `<div class="hxa-line hxa-note"><i class="fas fa-circle-info"></i> ${s}</div>`);
 }
 
-export function resultCard({ctx, attacker, targetActor, target, result, defenseName, noAp, notes, isOpposed}) {
+export function resultCard({ctx, attacker, targetActor, target, result, defenseName, noAp, notes, isOpposed, reactions = []}) {
   const lines = [];
   const head = `<header><i class="fas fa-burst"></i> ${esc(actorLabel(attacker))}: ${esc(displayName(ctx.name))} <i class="fas fa-arrow-right"></i> ${esc(actorLabel(targetActor))}</header>`;
   if (ctx.penalty?.lost) {
@@ -145,6 +145,11 @@ export function resultCard({ctx, attacker, targetActor, target, result, defenseN
     }
   }
   lines.push(...noteLines(result, notes));
+  const reactionButtons = reactions.map((r, i) => {
+    const cost = Object.entries(r.cost ?? {}).filter(([, n]) => n).map(([k, n]) => `${n} ${k === 'ap' ? 'AP' : t(`resource.${k}`)}`).join(', ');
+    return `<button type="button" data-hxa="react" data-index="${i}"><i class="fas fa-bolt"></i> ${esc(displayName(r.label))}${cost ? ` (${esc(cost)})` : ''}</button>`;
+  }).join('');
+  if (reactionButtons) lines.push(`<div class="hxa-buttons hxa-reactions">${reactionButtons}</div>`);
   return `<div class="hxa-card hxa-result">${head}${lines.join('')}
     <div class="hxa-buttons hxa-gm"><button type="button" data-hxa="undo"><i class="fas fa-rotate-left"></i> ${t('button.undo')}</button></div>
     <div class="hxa-undone">${t('card.undone')}</div></div>`;
@@ -248,6 +253,19 @@ export function onRenderChatMessage(message, html) {
     root.querySelector('.hxa-result button[data-hxa="undo"]')?.addEventListener('click', (event) => {
       event.preventDefault();
       request('undo', {messageId: message.id});
+    });
+    let owner = game.user.isGM;
+    try {
+      owner ||= !!fromUuidSync(f.result.summary?.targetUuid)?.isOwner;
+    } catch (e) { /* ignore */ }
+    root.querySelectorAll('.hxa-result button[data-hxa="react"]').forEach((b) => {
+      const reaction = f.result.reactions?.[Number(b.dataset.index)];
+      if (!owner || !reaction) return b.remove();
+      if (f.result.undone || (reaction.used ?? 0) >= (reaction.max ?? 1)) b.disabled = true;
+      b.addEventListener('click', (event) => {
+        event.preventDefault();
+        request('react', {messageId: message.id, index: Number(b.dataset.index)});
+      });
     });
   }
   if (f.ini0) {

@@ -33,7 +33,7 @@ export async function janusPenalty(count = 1) {
 }
 
 /** Successes from the faces, for rolls the system has not prepared yet. Half the esprit stars count. */
-function successesFromFaces(roll) {
+function successesFromFaces(roll, factor = 0.5) {
   let success = 0;
   let esprit = 0;
   for (const die of roll.dice ?? []) {
@@ -54,18 +54,34 @@ function successesFromFaces(roll) {
       }
     }
   }
-  return success + Math.floor(esprit * 0.5);
+  return success + Math.floor(esprit * factor);
 }
 
-/** Successes as shown on the system's roll card. */
-export function successesOf(roll) {
+/** Esprit stars shown by the roll. */
+export function espritOf(roll) {
+  let esprit = 0;
+  for (const die of roll?.dice ?? []) {
+    const denomination = die.constructor?.DENOMINATION;
+    for (const r of die.results ?? []) {
+      if (denomination === 'hh' && r.result === 1) esprit++;
+      else if (denomination === 'hs' && r.result <= 2) esprit++;
+    }
+  }
+  return esprit;
+}
+
+/**
+ * Successes of a roll. Normally two esprit stars make one success (factor 0.5, as on the system's roll card);
+ * esprit powers let every star count (factor 1).
+ */
+export function successesOf(roll, factor = 0.5) {
   if (!roll) return 0;
   let value = null;
   try {
-    if (typeof roll.getSuccess === 'function') value = roll.getSuccess(0.5);
+    if (typeof roll.getSuccess === 'function') value = roll.getSuccess(factor);
   } catch (e) {
     value = null;
   }
-  if (!Number.isFinite(value)) value = successesFromFaces(roll);
+  if (!Number.isFinite(value)) value = successesFromFaces(roll, factor);
   return Math.max(0, Math.trunc(value) || 0);
 }

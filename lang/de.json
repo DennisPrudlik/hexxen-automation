@@ -75,7 +75,9 @@
     },
     "combat": {
       "hexTitle": "Hex zu Kampfbeginn",
-      "hexStart": "{value} Hex"
+      "hexStart": "{value} Hex",
+      "startTitle": "Kampfbeginn",
+      "roundTitle": "Beginn von Runde {round}"
     },
     "note": {
       "tooManyAttacks": "{name} hat in dieser Runde {count} Angriffe ausgeführt. Erlaubt sind {max}.",
@@ -85,7 +87,8 @@
       "shove": "Das Ziel verliert alle Bindungen.",
       "cooldown": "Wartezeit: {value} Runde(n), bis der Angriff wieder möglich ist.",
       "multiHits": "Trifft bis zu {value} Jäger mit einem Wurf.",
-      "mobEnemy": "+1 Schaden für je {value} Bandenfreunde des Jägers (max. 5): von Hand addieren."
+      "mobEnemy": "+1 Schaden für je {value} Bandenfreunde des Jägers (max. 5): von Hand addieren.",
+      "cannotPay": "{name} kann {power} nicht bezahlen."
     },
     "warn": {
       "noGM": "Keine Spielleitung verbunden. Die Automatik braucht eine aktive SL.",
@@ -157,6 +160,10 @@
         "on": "Immer",
         "off": "Nie"
       }
+    },
+    "dialog": {
+      "legend": "Kräfte",
+      "auto": "Automatisch"
     }
   }
 }

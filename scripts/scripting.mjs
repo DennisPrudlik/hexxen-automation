@@ -21,6 +21,7 @@ import {MODULE_ID, setting, warn, log} from './const.mjs';
 import {isHunter, npcProfile} from './actor-io.mjs';
 
 export const TRIGGERS = ['preAttack', 'preDamage', 'postDamage', 'ini0', 'roundStart', 'combatStart', 'combatEnd', 'manual'];
+/** Code-only, synchronous: rollBonus, options, postRoll, reactions (+ react, asynchronous, run by the GM). */
 
 const registry = new Map();
 const compiled = new Map();
@@ -97,6 +98,48 @@ function handlersFor(name, trigger) {
     if (fn) out.push(fn);
   }
   return out;
+}
+
+/** Names of everything that counts as a power of this actor. */
+export function actorPowers(actor) {
+  const names = new Set();
+  if (!actor) return names;
+  for (const item of powerItems(actor)) names.add(item.name);
+  return names;
+}
+
+export function hasPower(actor, name) {
+  return actorPowers(actor).has(name);
+}
+
+/**
+ * Synchronous collectors (rollBonus, options, postRoll, reactions): call the code-registered handler of every
+ * power the actor has and gather what they return. GM-editor scripts are asynchronous and not used here.
+ */
+export function collect(trigger, actor, args = {}) {
+  const out = [];
+  if (!actor) return out;
+  const seen = new Set();
+  for (const item of powerItems(actor)) {
+    if (seen.has(item.name)) continue;
+    const handlers = (registry.get(item.name) ?? []).filter((h) => typeof h[trigger] === 'function');
+    if (!handlers.length) continue;
+    seen.add(item.name);
+    for (const h of handlers) {
+      try {
+        const value = h[trigger]({...args, actor, item, power: item.name, api: game.modules.get(MODULE_ID)?.api});
+        if (value !== undefined && value !== null && value !== false) out.push({power: item.name, item, value});
+      } catch (e) {
+        warn(`power "${item.name}" (${trigger}) failed`, e);
+      }
+    }
+  }
+  return out;
+}
+
+/** The handler object(s) registered for a power name. */
+export function powerHandlers(name) {
+  return registry.get(name) ?? [];
 }
 
 export function hasScripts(name) {

@@ -5,12 +5,14 @@
  * Contexts are built on the client that creates the message (so that this user's targets are captured) and stored
  * in the message flags. Everything that changes actors runs on the active GM's client.
  */
-import {MODULE_ID, DE, setting, t, warn, isActiveGM} from './const.mjs';
+import {MODULE_ID, DE, setting, t, esc, warn, isActiveGM} from './const.mjs';
+import {displayName} from './translate.mjs';
 import {normalizeDamageType, mobSuccesses, resolveAttack, resolveOpposed, MAX_ATTACKS_PER_ROUND} from './rules.mjs';
 import {parseAttack, parseOpposed, parseCost, plain} from './syntax.mjs';
 import {isHunter, isNpc, isMob, readTarget, applyResult, applyAttackerEffects, revert, influenceLevels, npcProfile, actorLabel, markDefeated} from './actor-io.mjs';
-import {bloodDice, elixirDice, janusPenalty, successesOf} from './dice.mjs';
-import {callTrigger} from './scripting.mjs';
+import {bloodDice, elixirDice, janusPenalty, successesOf, espritOf} from './dice.mjs';
+import {callTrigger, collect, powerHandlers} from './scripting.mjs';
+import {takePending} from './dialog.mjs';
 import {promptCard, resultCard, noteCard} from './chat.mjs';
 
 const flag = (message) => message?.flags?.[MODULE_ID] ?? {};
@@ -172,22 +174,78 @@ export function buildContext(message) {
   if (data.type === 'combatSkill' && data.skillId) {
     const skill = actor.getSkillById?.(data.skillId) ?? actor.items?.get(data.skillId);
     if (!skill) return null;
-    if (data.isDefense) {
-      return baseContext(actor, {kind: 'defense', name: skill.name, successes, dodge: skill.name === DE.dodge});
-    }
-    return baseContext(actor, {
-      kind: 'attack', name: skill.name, auto: false, successes, baseDamage: Number(skill.system?.schaden) || 0,
-      damageType: 'normal', ranged: rangedFromSkill(skill.name), effects: [], skillId: skill.id
-    });
+    const ctx = data.isDefense
+      ? baseContext(actor, {kind: 'defense', name: skill.name, successes, dodge: skill.name === DE.dodge})
+      : baseContext(actor, {
+        kind: 'attack', name: skill.name, auto: false, successes, baseDamage: Number(skill.system?.schaden) || 0,
+        damageType: 'normal', ranged: rangedFromSkill(skill.name), effects: [], skillId: skill.id
+      });
+    return enrichHunterRoll(ctx, actor, roll, skill);
   }
   if (data.type === 'skill' && data.skillId) {
     const skill = actor.getSkillById?.(data.skillId) ?? actor.items?.get(data.skillId);
-    return baseContext(actor, {kind: 'skill', name: skill?.name ?? '', successes});
+    return enrichHunterRoll(baseContext(actor, {kind: 'skill', name: skill?.name ?? '', successes}), actor, roll, skill);
   }
   if (data.type === 'attribute') {
     return baseContext(actor, {kind: 'skill', name: data.attribute ?? '', successes, attribute: true});
   }
   return null;
+}
+
+/**
+ * Add what only the rolling client knows: the choices made in the roll dialog and the esprit stars. Then let the
+ * hunter's powers look at the roll (postRoll) – they may raise the successes or attach riders and notes.
+ */
+function enrichHunterRoll(ctx, actor, roll, skill) {
+  if (!isHunter(actor)) return ctx;
+  ctx.esprit = espritOf(roll);
+  ctx.apCost = Number(skill?.system?.ap) || 0;
+  ctx.notes = [];
+  ctx.extra = {};
+  const dialog = takePending(actor.uuid, skill?.id);
+  if (dialog) {
+    ctx.dialog = {mode: dialog.mode, focused: dialog.focused, insidious: dialog.insidious, options: dialog.options, costs: dialog.costs};
+    if (dialog.mode === 'parry') ctx.apCost = 1;
+  } else {
+    ctx.dialog = {mode: ctx.kind === 'defense' ? (ctx.dodge ? 'dodge' : 'parry') : ctx.kind, focused: false, insidious: false, options: {}, costs: {}};
+  }
+  const full = successesOf(roll, 1);
+  collect('rollSetup', actor, {ctx, roll, skill, skillName: skill?.name ?? '', dialog: ctx.dialog});
+  collect('postRoll', actor, {
+    ctx, roll, skill, skillName: skill?.name ?? '', esprit: ctx.esprit, dialog: ctx.dialog, chosen: ctx.dialog.options,
+    /** every esprit star counts as a success (esprit powers) */
+    useEsprit: (label) => {
+      if (ctx.espritUsed || ctx.esprit < 1 || full <= ctx.successes) return false;
+      ctx.notes.push(`${displayName(label)}: ${ctx.esprit} esprit, +${full - ctx.successes}`);
+      ctx.successes = full;
+      ctx.espritUsed = true;
+      return true;
+    }
+  });
+  return ctx;
+}
+
+/** Pay what the chosen dialog options cost (runs on the rolling client, which owns the actor). */
+export function payDialogCosts(ctx) {
+  const costs = ctx?.dialog?.costs;
+  if (!costs || !Object.keys(costs).length) return;
+  let actor = null;
+  try {
+    actor = fromUuidSync(ctx.attackerUuid);
+  } catch (e) { /* ignore */ }
+  if (!actor?.isOwner) return;
+  const update = {};
+  for (const [key, n] of Object.entries(costs)) {
+    if (!n) continue;
+    if (key === 'ap') {
+      const ap = Number(actor.system.encounter?.ap?.remaining) || 0;
+      update['system.encounter.ap.remaining'] = Math.max(0, ap - n);
+    } else {
+      const have = Number(actor.system.resources?.[key]) || 0;
+      update[`system.resources.${key}`] = Math.max(0, have - n);
+    }
+  }
+  if (Object.keys(update).length) actor.update(update);
 }
 
 /** Tokens the current user has targeted. */
@@ -264,6 +322,8 @@ export async function handleCreated(message) {
   if (ctx.kind !== 'attack' && ctx.kind !== 'opposed') return;
 
   await adjustForPenalty(ctx, attacker);
+  ctx.notes ??= [];
+  ctx.extra ??= {};
   await callTrigger('preAttack', [{actor: attacker, side: 'attacker'}], {ctx, attackerActor: attacker, notes: []});
   await message.update({[`flags.${MODULE_ID}.ctx`]: ctx});
   if (ctx.kind === 'attack' && attacker && isHunter(attacker)) await countAttack(attacker);
@@ -342,10 +402,10 @@ async function answerPrompt(message, ctx, actor) {
     await noteCard(t('note.noParryRanged', {name: actorLabel(actor)}), {gmOnly: false});
     return;
   }
-  await closePrompt(promptMessage, {defense: ctx.successes, defenseName: ctx.name});
+  await closePrompt(promptMessage, {defense: ctx.successes, defenseName: ctx.name, defenseCtx: ctx});
 }
 
-async function closePrompt(promptMessage, {defense = 0, defenseName = null} = {}) {
+async function closePrompt(promptMessage, {defense = 0, defenseName = null, defenseCtx = null} = {}) {
   const prompt = flag(promptMessage).prompt;
   if (!prompt || prompt.state !== 'pending') return;
   await promptMessage.update({[`flags.${MODULE_ID}.prompt.state`]: 'resolved', [`flags.${MODULE_ID}.prompt.defense`]: defense});
@@ -353,20 +413,21 @@ async function closePrompt(promptMessage, {defense = 0, defenseName = null} = {}
   const attacker = await resolveActor(prompt.ctx.attackerUuid);
   const targetActor = await resolveActor(prompt.targetActorUuid);
   if (!targetActor) return;
-  await resolve(source, prompt.ctx, attacker, targetActor, {defense, defenseName});
+  await resolve(source, prompt.ctx, attacker, targetActor, {defense, defenseName, defenseCtx});
 }
 
 /** Work out and apply one attack or power against one target, then report it. */
-export async function resolve(message, ctx, attacker, targetActor, {defense = 0, defenseName = null, noAp = false} = {}) {
+export async function resolve(message, ctx, attacker, targetActor, {defense = 0, defenseName = null, defenseCtx = null, noAp = false} = {}) {
   const target = readTarget(targetActor, {ranged: ctx.ranged});
-  const notes = [];
+  const notes = [...(ctx.notes ?? [])];
   const attack = {
     successes: ctx.successes, baseDamage: ctx.baseDamage ?? 0, damageType: ctx.damageType ?? 'normal', ranged: ctx.ranged,
     effects: foundry.utils.deepClone(ctx.effects ?? []),
     attackerHex: Number(attacker?.system?.hex) || 0,
     mobCount: game.combat?.combatants.filter((c) => isMob(c.actor) && !c.defeated).length ?? 0
   };
-  const opts = {defense, bonusDamage: 0, extraDice: {}};
+  const opts = {defense, defenseName, defenseCtx, bonusDamage: 0, extraDice: {}};
+  for (const n of defenseCtx?.notes ?? []) notes.push(n);
   const parties = [{actor: attacker, side: 'attacker'}, {actor: targetActor, side: 'target'}];
   const shared = {ctx, attack, target, opts, notes, attackerActor: attacker, targetActor};
   await callTrigger('preDamage', parties, shared);
@@ -407,11 +468,26 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   shared.result = result;
   await callTrigger('postDamage', parties, shared);
 
+  // reactions the target may still use (buttons on the result card)
+  const summary = {
+    total: result.total ?? 0, lepLost: result.target?.lepLost ?? 0, bufferLost: result.target?.bufferLost ?? 0,
+    influences: Object.fromEntries(Object.entries(result.influences ?? {}).map(([k, v]) => [k, v.gained])),
+    hit: result.hit, net: result.net, ranged: ctx.ranged ?? null, opposed: ctx.kind === 'opposed', defended: !!defenseName,
+    attackerUuid: attacker?.uuid ?? null, targetUuid: targetActor.uuid, attackerIsMob: isMob(attacker)
+  };
+  const reactions = [];
+  if (isHunter(targetActor)) {
+    for (const {power, value} of collect('reactions', targetActor, {ctx, result, summary, attackerActor: attacker, targetActor})) {
+      for (const r of Array.isArray(value) ? value : [value]) {
+        reactions.push({power, id: r.id ?? power, label: r.label ?? power, cost: r.cost ?? {}, max: r.max ?? 1, used: 0});
+      }
+    }
+  }
   await ChatMessage.create({
-    content: resultCard({ctx, attacker, targetActor, target, result, defenseName, noAp, notes, isOpposed: ctx.kind === 'opposed'}),
+    content: resultCard({ctx, attacker, targetActor, target, result, defenseName, noAp, notes, isOpposed: ctx.kind === 'opposed', reactions}),
     speaker: {alias: t('card.title')},
     whisper: whisperFor([targetActor, attacker]),
-    flags: {[MODULE_ID]: {result: {undo, undone: false, sourceMessageId: message?.id ?? null}}}
+    flags: {[MODULE_ID]: {result: {undo, undone: false, sourceMessageId: message?.id ?? null, summary, reactions}}}
   });
   return result;
 }
@@ -458,6 +534,44 @@ export async function handleAction(action, data, userId) {
       if (!result || result.undone) return;
       for (const u of [...(result.undo ?? [])].reverse()) await revert(u);
       await message.update({[`flags.${MODULE_ID}.result.undone`]: true});
+      break;
+    }
+    case 'react': {
+      const message = game.messages.get(data.messageId);
+      const result = flag(message).result;
+      const reaction = result?.reactions?.[data.index];
+      if (!reaction || result.undone) return;
+      const targetActor = await resolveActor(result.summary?.targetUuid);
+      if (!targetActor || !allowed(targetActor)) return;
+      if (reaction.used >= (reaction.max ?? 1)) return;
+      const res = targetActor.system.resources ?? {};
+      for (const [key, n] of Object.entries(reaction.cost ?? {})) {
+        const have = key === 'ap' ? Number(targetActor.availableAp) || 0 : Number(res[key]) || 0;
+        if (have < n) {
+          await noteCard(t('note.cannotPay', {name: actorLabel(targetActor), power: displayName(reaction.power)}), {gmOnly: false});
+          return;
+        }
+      }
+      const update = {};
+      for (const [key, n] of Object.entries(reaction.cost ?? {})) {
+        if (key === 'ap') update['system.encounter.ap.remaining'] = Math.max(0, (Number(targetActor.system.encounter?.ap?.remaining) || 0) - n);
+        else update[`system.resources.${key}`] = (Number(res[key]) || 0) - n;
+      }
+      if (Object.keys(update).length) await targetActor.update(update);
+      const reactions = foundry.utils.deepClone(result.reactions);
+      reactions[data.index].used = (reactions[data.index].used ?? 0) + 1;
+      await message.update({[`flags.${MODULE_ID}.result.reactions`]: reactions});
+      const notes = [];
+      const attackerActor = await resolveActor(result.summary?.attackerUuid);
+      for (const h of powerHandlers(reaction.power)) {
+        if (typeof h.react !== 'function') continue;
+        try {
+          await h.react({id: reaction.id, actor: targetActor, targetActor, attackerActor, summary: result.summary, notes, api: game.modules.get(MODULE_ID).api, used: reactions[data.index].used});
+        } catch (e) {
+          warn(`reaction "${reaction.power}" failed`, e);
+        }
+      }
+      await noteCard(`<header><i class="fas fa-bolt"></i> ${esc(actorLabel(targetActor))}: ${esc(displayName(reaction.label))}</header>${notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}`);
       break;
     }
     default:
