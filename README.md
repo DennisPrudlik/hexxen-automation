@@ -192,6 +192,22 @@ The book has no hunter powers; this is the demons' side.
   purchase, the remaining mutations (Schwanz, Dornenhaut, Schleimige Haut, Schwarzes Blut, Ledrige Schwingen),
   Tätowierung der Schnelligkeit, initiative changes in general, Homunkuli and Dz as stock you count yourself.
 
+**Mare Monstrum**
+
+- Seefahrer: boxes in the roll dialog for "on a ship or in the water" (Meine Heimat ist das Meer, Enterspezialist,
+  Seemannswaffen, Seilschwinger, Nautik), Seilschutz, Netzangriff, Seile durchschlagen and Löse die Taue against
+  the targeted mobs, Kanonier as an attack with base damage 10, Harpunier, and Steuermann: its navigation markers
+  belong to the group and every hunter spends them from the action panel.
+- Schatzjäger, Assassine (Todeshieb is a box on a punch: a mob dies when the successes reach its level, against a
+  leader every two successes ignore one armour; Skrupellosigkeit adds your corruption once per fight), Seeräuber,
+  Johanneus-Bruder (Mystik des Teufels, Waffenöl, Göttliche Essenz).
+- Items with a quantity on the sheet: "Waffenöl", "Göttliche Essenz", "Assassinendroge".
+- The book is written for the first edition. Rolls accept the old and the new skill names (Erkennen or
+  Aufmerksamkeit, Wissensgebiete or Akademisches Wissen, Land und Leute or Praktisches Wissen, Schleudern or
+  Wurfwaffen). Steuermann needs a skill called "Schiffsnavigation" on the sheet.
+- Not automated: sea travel and ship battles, Beute verprassen, the people of the Heroen, and the enemy powers of
+  Mare Monstrum Obscura (next).
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -257,7 +273,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`) and Teufelsbann (`teufelsbann.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`) and Mare Monstrum (`mare-monstrum.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

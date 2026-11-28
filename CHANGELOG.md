@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0
+Mare Monstrum.
+
+- The role Seefahrer and the professions Schatzjäger, Assassine, Seeräuber and Johanneus-Bruder (about 40 powers
+  and effects).
+- English names for the Mare Monstrum content (names only).
+
 ## 0.9.0
 Teufelsbann.
 
