@@ -3816,6 +3816,258 @@
   },
   "§Dosen Muscarit": {
    "name": "Doses of Muscarite"
+  },
+  "Feenzauberer": {
+   "name": "Fey Sorcerer"
+  },
+  "Druide": {
+   "name": "Druid"
+  },
+  "Hexenkommissar": {
+   "name": "Witch Commissioner"
+  },
+  "Artusritter": {
+   "name": "Arthurian Knight"
+  },
+  "Albanitschürfer": {
+   "name": "Albanite Prospector"
+  },
+  "Highwayman": {
+   "name": "Highwayman"
+  },
+  "Geisterspürer": {
+   "name": "Ghost Tracker"
+  },
+  "Feenkrieger": {
+   "name": "Fey Warrior"
+  },
+  "Quintessenz-Entladung": {
+   "name": "Quintessence Discharge"
+  },
+  "Keim des Lebens": {
+   "name": "Seed of Life"
+  },
+  "Naturkraft anrufen": {
+   "name": "Call on Nature's Power"
+  },
+  "Keim des Opfers": {
+   "name": "Seed of Sacrifice"
+  },
+  "Keim der Entschlossenheit": {
+   "name": "Seed of Resolve"
+  },
+  "Ernte des Schutzes": {
+   "name": "Harvest of Protection"
+  },
+  "Frucht der Sporen": {
+   "name": "Fruit of the Spores"
+  },
+  "Keim der Wut": {
+   "name": "Seed of Wrath"
+  },
+  "Keim der Trauer": {
+   "name": "Seed of Grief"
+  },
+  "Keim der Magie": {
+   "name": "Seed of Magic"
+  },
+  "Ernte der Vernichtung": {
+   "name": "Harvest of Destruction"
+  },
+  "Ernte der Wiederbelebung": {
+   "name": "Harvest of Revival"
+  },
+  "Albenzauberei": {
+   "name": "Alben Sorcery"
+  },
+  "Albenmagie": {
+   "name": "Alben Magic"
+  },
+  "Illusionsgeräusche": {
+   "name": "Illusory Noises"
+  },
+  "Bedrohliche Illusion": {
+   "name": "Menacing Illusion"
+  },
+  "Schnelligkeit der Albenzauberei": {
+   "name": "Speed of Alben Sorcery"
+  },
+  "An deine Seite rufen": {
+   "name": "Call to Your Side"
+  },
+  "Feenglanz": {
+   "name": "Fey Glamour"
+  },
+  "Albenmacht I": {
+   "name": "Alben Might I"
+  },
+  "Albenmacht II": {
+   "name": "Alben Might II"
+  },
+  "Elementarmeister": {
+   "name": "Master of Elements"
+  },
+  "Waffenbann": {
+   "name": "Weapon Ban"
+  },
+  "Albentiere": {
+   "name": "Alben Beasts"
+  },
+  "Eins mit der Natur": {
+   "name": "One with Nature"
+  },
+  "Ruf der Wildnis": {
+   "name": "Call of the Wild"
+  },
+  "Freund der Tiere": {
+   "name": "Friend of Beasts"
+  },
+  "Balgender Hund und Katz": {
+   "name": "Scuffling Dog and Cat"
+  },
+  "Rasender Stier": {
+   "name": "Raging Bull"
+  },
+  "Biss der Natter": {
+   "name": "Bite of the Adder"
+  },
+  "Zorn des Bären": {
+   "name": "Wrath of the Bear"
+  },
+  "Menagerie": {
+   "name": "Menagerie"
+  },
+  "Schutz der Tiere": {
+   "name": "Protection of the Beasts"
+  },
+  "Mächtige Tiere": {
+   "name": "Mighty Beasts"
+  },
+  "Schnelle Tiere": {
+   "name": "Swift Beasts"
+  },
+  "Treuer Freund": {
+   "name": "Faithful Friend"
+  },
+  "Heilige Druidenwut": {
+   "name": "Holy Druid's Wrath"
+  },
+  "Schmerzhaftes Austreiben": {
+   "name": "Painful Exorcism"
+  },
+  "Autorität des Kommissars": {
+   "name": "Authority of the Commissioner"
+  },
+  "Eifer der Republik": {
+   "name": "Zeal of the Republic"
+  },
+  "Ritterliche Tugend": {
+   "name": "Knightly Virtue"
+  },
+  "Verteidiger des Reiches": {
+   "name": "Defender of the Realm"
+  },
+  "Ritterlicher Schildschlag": {
+   "name": "Knightly Shield Bash"
+  },
+  "Alchemie des Feenbluts": {
+   "name": "Alchemy of Fey Blood"
+  },
+  "Albanitwaffen": {
+   "name": "Albanite Weapons"
+  },
+  "Albanit-Unikate": {
+   "name": "Albanite Unique Items"
+  },
+  "Albanit-Sirene": {
+   "name": "Albanite Siren"
+  },
+  "Albanit-Waffe": {
+   "name": "Albanite Weapon"
+  },
+  "Albanit-Zügel": {
+   "name": "Albanite Reins"
+  },
+  "Albanit-Kürass": {
+   "name": "Albanite Cuirass"
+  },
+  "Zuschlagen und verschwinden": {
+   "name": "Strike and Vanish"
+  },
+  "Stich und Schuss": {
+   "name": "Thrust and Shot"
+  },
+  "Rächer der Armen": {
+   "name": "Avenger of the Poor"
+  },
+  "Geistertechnik": {
+   "name": "Ghost Technology"
+  },
+  "Geistervertreibung": {
+   "name": "Ghost Banishing"
+  },
+  "Geisterbann": {
+   "name": "Ghost Ban"
+  },
+  "Geisterbrille": {
+   "name": "Ghost Goggles"
+  },
+  "Elektrumnetz": {
+   "name": "Electrum Mesh"
+  },
+  "Geisterverzögerer": {
+   "name": "Ghost Delayer"
+  },
+  "Geisterfänger": {
+   "name": "Ghost Catcher"
+  },
+  "Blutkrieger": {
+   "name": "Blood Warrior"
+  },
+  "Magischer Schutz": {
+   "name": "Magical Ward"
+  },
+  "Magische Waffe": {
+   "name": "Magic Weapon"
+  },
+  "§Naturkraft": {
+   "name": "Nature markers"
+  },
+  "§Albentiere": {
+   "name": "Alben beasts"
+  },
+  "§Tiere aktiviert": {
+   "name": "Beasts sent"
+  },
+  "§Anfällig": {
+   "name": "Vulnerable (lent)"
+  },
+  "§Waffenbann": {
+   "name": "Weapon ban"
+  },
+  "§Illusion durchschaut": {
+   "name": "Saw through the illusion"
+  },
+  "§Eifer der Republik": {
+   "name": "Zeal of the Republic"
+  },
+  "§Geisterverzögerer": {
+   "name": "Ghost delayer"
+  },
+  "§Geisterfänger": {
+   "name": "Ghost catcher"
+  },
+  "§Geisterbann": {
+   "name": "Ghost ban"
+  },
+  "§Gebannt": {
+   "name": "Banned"
+  },
+  "§Blutkrieger": {
+   "name": "Blood warrior"
+  },
+  "§Magische Waffe": {
+   "name": "Magic weapon"
   }
  }
 }

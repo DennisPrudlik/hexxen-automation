@@ -27,6 +27,7 @@ import {registerMareMonstrum} from './powers/mare-monstrum.mjs';
 import {registerMareMonstrumObscura} from './powers/mare-monstrum-obscura.mjs';
 import {registerSorbonnik} from './powers/sorbonnik.mjs';
 import {registerGeheimnisseSorbonnik} from './powers/geheimnisse-sorbonnik.mjs';
+import {registerBritischeInseln} from './powers/britische-inseln.mjs';
 import {openActionPanel, listActions, registerActionHooks} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -303,6 +304,7 @@ export async function onReady() {
   registerMareMonstrumObscura(game.modules.get(MODULE_ID).api);
   registerSorbonnik(game.modules.get(MODULE_ID).api);
   registerGeheimnisseSorbonnik(game.modules.get(MODULE_ID).api);
+  registerBritischeInseln(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

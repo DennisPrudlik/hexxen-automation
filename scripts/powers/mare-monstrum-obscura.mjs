@@ -236,7 +236,9 @@ export function registerMareMonstrumObscura(api) {
     options: (args) => (fits(args) ? {id: power, label: text ?? power, cost: {}, max: 1, hint} : null),
     rollBonus: (args) => (fits(args) && num(args.chosen?.[power]) ? bonus : 0)
   });
-  tick('Albenblut', {text: L('Against Alben and their creatures', 'Gegen Alben und ihre Kreaturen'), hint: '+2', fits: ({mode}) => ['attack', 'parry', 'dodge'].includes(mode), bonus: 2});
+  // the Feenzauberer of the British Isles has a power of the same name: this box is for the Heroen only
+  const fey = (actor) => ['Quintessenz-Entladung', 'Keim des Lebens', 'Naturkraft anrufen', 'Albenzauberei', 'Albenmagie', 'Albentiere'].some((p) => api.hasPower(actor, p));
+  tick('Albenblut', {text: L('Against Alben and their creatures', 'Gegen Alben und ihre Kreaturen'), hint: '+2', fits: ({actor, mode}) => !fey(actor) && ['attack', 'parry', 'dodge'].includes(mode), bonus: 2});
   tick('Poseidons Atem', {text: L('Against a swimming or diving enemy not at home in water', 'Gegen einen schwimmenden oder tauchenden Gegner, der im Wasser nicht heimisch ist'), hint: '+3', fits: ({mode}) => mode === 'attack', bonus: 3});
   tick('Flügel des Hermes', {text: L('Climbing or balancing', 'Klettern oder Balancieren'), hint: '+5', fits: ({mode, skillName}) => mode === 'skill' && skillName === 'Akrobatik', bonus: 5});
   tick('Helm des Hades', {text: L('Sneaking or hiding', 'Schleichen oder Verstecken'), hint: '+5', fits: ({mode, skillName}) => mode === 'skill' && skillName === 'Heimlichkeit', bonus: 5});

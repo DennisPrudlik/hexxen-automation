@@ -14,7 +14,7 @@ import {bloodDice, elixirDice, janusPenalty, successesOf, espritOf} from './dice
 import {callTrigger, collect, powerHandlers, baseName} from './scripting.mjs';
 import {beforeDefeat, afterDefeat} from './defeat.mjs';
 import {consumeRoll, handleAct} from './actions.mjs';
-import {hasEffect, kpSurcharge} from './effects.mjs';
+import {hasEffect, kpSurcharge, effectsOf, addEffect, removeEffect} from './effects.mjs';
 import {takePending} from './dialog.mjs';
 import {promptCard, resultCard, powerCard, noteCard} from './chat.mjs';
 
@@ -511,6 +511,18 @@ async function closePrompt(promptMessage, {defense = 0, defenseName = null, defe
 
 /** Work out and apply one attack or power against one target, then report it. */
 export async function resolve(message, ctx, attacker, targetActor, {defense = 0, defenseName = null, defenseCtx = null, noAp = false} = {}) {
+  // a vulnerability lent for one attack (effect "§Anfällig"): it belongs to the first attack that meets it and is
+  // still there when that attack is worked out again, but gone for the next one
+  const lent = ctx.kind === 'attack' ? effectsOf(targetActor).find((e) => e.name === '§Anfällig') : null;
+  if (lent) {
+    ctx.extra ??= {};
+    if (!lent.lentId) {
+      ctx.extra.lentId = foundry.utils.randomID();
+      await addEffect(targetActor, '§Anfällig', {text: lent.text, lentId: ctx.extra.lentId});
+    } else if (ctx.extra.lentId !== lent.lentId) {
+      await removeEffect(targetActor, '§Anfällig');
+    }
+  }
   const target = readTarget(targetActor, {ranged: ctx.ranged, weapon: ctx.kind === 'attack'});
   const notes = [...(ctx.notes ?? [])];
   const attack = {
@@ -554,7 +566,7 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   // pain damage turned into ordinary damage: the target's armour counts after all
   if (mods.painToNormal) {
     if (attack.damageType === 'pain') attack.damageType = 'normal';
-    target.painArmor = Number(target.armor) || 0;
+    target.painArmor = (Number(target.painArmor) || 0) + (Number(target.armor) || 0);
   }
   const allies = standingBy(attacker, targetActor);
 

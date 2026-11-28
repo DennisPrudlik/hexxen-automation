@@ -18,7 +18,9 @@ const INI = ['Schnelligkeit des Jägers', 'Schnelligkeit des Duellanten I', 'Sch
   'Schnelligkeit des Kräuterkundlers', 'Schnelligkeit des Verfluchers', 'Schnelligkeit des Hexenjägers', 'Schnelligkeit des Ermittlers',
   'Schnelligkeit der Seelsorgerin', 'Schnelligkeit des Vigilanten',
   // Teufelsbann
-  'Schnelligkeit des Dämons'];
+  'Schnelligkeit des Dämons',
+  // Jäger der Britischen Inseln
+  'Schnelligkeit der Albenzauberei'];
 const IDEAS = ['Armbrustkunde I', 'Armbrustkunde II', 'Elixierkunde I', 'Elixierkunde II', 'Kriegskunde I', 'Schmähungen I', 'Schmähungen II',
   'Musketenkunde I', 'Musketenkunde II', 'Pistolenkunde I', 'Pistolenkunde II', 'Bibelkunde I', 'Bibelkunde II', 'Rüstkunde I', 'Rüstkunde II',
   'Geschosskunde I', 'Geschosskunde II', 'Taktikkunde I', 'Taktikkunde II', 'Munitionskunde I', 'Munitionskunde II',

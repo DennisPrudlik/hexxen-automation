@@ -66,13 +66,20 @@ export function npcProfile(actor) {
   const notes = actor?.system?.notes ?? '';
   const key = actor?.uuid;
   const cached = notesCache.get(key);
-  if (cached && cached.notes === notes) return cached.profile;
+  if (cached && cached.notes === notes) return withLentTraits(actor, cached.profile);
   const profile = parseNpcNotes(notes);
   // Traits can also be stored by the module itself (flag), e.g. set by a content pack.
   const extra = actor?.getFlag?.(MODULE_ID, 'traits');
   if (Array.isArray(extra)) profile.traits.push(...extra);
   notesCache.set(key, {notes, profile});
-  return profile;
+  return withLentTraits(actor, profile);
+}
+
+/** A hunter power can make a creature vulnerable for a while: the effect "§Anfällig" reads as a trait. */
+function withLentTraits(actor, profile) {
+  const lent = effectsOf(actor).filter((e) => e.name === '§Anfällig' && e.text);
+  if (!lent.length) return profile;
+  return {...profile, traits: [...profile.traits, ...lent.map((e) => ({name: `Anfällig: ${e.text}`, text: String(e.text), type: 'text'}))]};
 }
 
 /**
@@ -109,7 +116,7 @@ export function readTarget(actor, {ranged = null, weapon = false} = {}) {
       if (applies) reduction += num(trait.value);
     } else if (trait.type === 'immunity') {
       immunities.push(...(trait.influences ?? []));
-    } else if (trait.type === 'ethereal') {
+    } else if (trait.type === 'ethereal' && !hasEffect(actor, '§Geisterbann')) {
       // half in this world: weapons do less, lasting influences do nothing
       if (weapon) reduction += num(trait.value);
       immunities.push('outerDamage', 'innerDamage', 'penaltyLevel', 'impediment');

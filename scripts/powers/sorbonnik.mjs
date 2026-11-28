@@ -91,7 +91,8 @@ export function registerSorbonnik(api) {
   G.gainKp = gainKp;
 
   // making Kp in a leisure action: offered once, under the first Kp power on the sheet
-  for (const power of KP_POWERS) {
+  const kpPower = (power) => {
+    if (!KP_POWERS.includes(power)) KP_POWERS.push(power);
     P(power, {
       actions: ({actor, combat}) => (!fight(combat) && KP_POWERS.find((p) => api.hasPower(actor, p)) === power
         ? {id: 'kp', label: L('make CP', 'Kp erzeugen'), cost: {}, roll: 'Handwerken',
@@ -112,9 +113,15 @@ export function registerSorbonnik(api) {
           notes.push(`${name('Wundersame Werkbank')}: +${rolled}`);
         }
         await gainKp(actor, made, notes);
+        if (api.hasPower(actor, 'Alchemie des Feenbluts')) {
+          notes.push(`${name('Alchemie des Feenbluts')}: ${L('this also counts as earning money with the same successes', 'das gilt zugleich als Geld verdienen mit denselben Erfolgen')}${made >= 5 ? L('; five successes or more: 1 Idea or 1 Coup (up to 3 above the maximum) or heal 3 LP without an EH or MH box', '; ab fünf Erfolgen: 1 Idee oder 1 Coup (bis 3 über dem Maximum) oder 3 Lep heilen ohne EH- oder MH-Kästchen') : ''}.`);
+        }
       }
     });
-  }
+  };
+  for (const power of [...KP_POWERS]) kpPower(power);
+  // other packs add their own powers that collect Kp
+  G.kpPower = kpPower;
 
   P('§Kp-Speicher', {
     actions: ({actor, combat}) => (!fight(combat) && stored(actor) > 0
