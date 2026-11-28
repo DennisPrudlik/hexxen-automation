@@ -131,6 +131,25 @@ fighters of their own and the powers built on them are not automated.
 - "Witch" is read from an enemy's name and notes (Hexe, Hexen…, Zauber…). Status (hunted/in hiding), corruption,
   downtime actions and EH/MH boxes stay with the table; the cards say when to cross one off.
 
+**Hexenzorn**
+
+- The new enemy powers of the appendix. Without a roll, as a GM card with buttons that take the Hex and apply the
+  effect: Den Götzen beschwören (every totem is −1 on all hunter tests), Opfer für den Meister, Feuer verschlingen,
+  Fleisches Untertan, Freiwillige Explosion, Körper aus Eis, Macht der Kelten (heals at Ini 0), Magischer Pfeil,
+  Schrei der Sirene, Schutzzauber (a real immunity until the fight ends), Sphäre des Blutes (pays its Hex and adds
+  the impediment level every round), Tausend Taranteln, Unbezwingbare Diener. Powers that last "until the enemy's
+  next Ini phase" have a second button to end them.
+- The comparative powers of the book are read from the creature's notes like any other. Herz aus Eis gives its five
+  levels on the first success of difference; Sündige Gedanken lowers the maximum of Blessings on the sheet.
+- In die Schatten is a button on a ranged hit against the mob; Tanzplatzresistenz lowers the damage of weapons
+  under 3 base damage.
+- Witches' magic items in the hands of hunters: Alraunenelixier, Libellentrank, Trank der Hekate, Topf der
+  Finsternis, Miniaturhelfer, Flugsalbe, Nachtmahrgift (weapon poison), Trank der schönen Maid, Hexenpuppe (+2 in
+  the roll dialog when working a curse). A witch drinks Alraunenelixier or Trank der Hekate from a GM card.
+- Not automated: the book's optional conditions (Entrückung, Schlechtes Gewissen, Spinnenfluch, Tollwut,
+  Verschmutzung), environment effects, rituals, witch signs and the slow-acting items (Bilsenrauschpulver,
+  Geistesparasit, Gift des ewigen Schlummers, Hörigkeits- and Liebestrank).
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -196,7 +215,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`) and Hexenjagd (`hexenjagd.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`) and Hexenzorn (`hexenzorn.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

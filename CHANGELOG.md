@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0
+Hexenzorn.
+
+- The new enemy traits and action powers of the book, Tanzplatzresistenz, and the witches' magic items that hunters
+  can use (about 35 powers and items).
+- An enemy's power is found by its name during a resolution even when the creature's notes do not list it (a power
+  the GM typed into chat, for example).
+- Fixed: the last lasting effect on an unlinked token (a mob, most leaders) was not removed, neither by a power nor
+  at the end of the fight. The same held for the Raserei thresholds of such a token.
+- Fixed: Wurzelranken subtracted the leader's armour instead of its leader level.
+- Resource maximums follow the sheet's own adjustment fields, so a lowered maximum of Blessings is respected.
+- "Blut-Beschwörung" is recognised with the hyphen as well.
+- English names for the Hexenzorn content (names only).
+
 ## 0.6.0
 Hexenjagd.
 
