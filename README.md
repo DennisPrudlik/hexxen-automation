@@ -224,6 +224,32 @@ The book has no hunter powers; this is the demons' side.
 - Not automated: Meeresstrudel and Schiffswürger (they act on ships), the three Verwandlung powers, Atlantische
   Relikte, Wellen, Nachfolger, Abtauchen. They show as text with a Hex button where a cost is named.
 
+**Handbuch der Sorbonnik**
+
+- Construction points (Kp, shown as CP in English): the maximum is 15, 20 with Effizientes Arbeiten, one less per
+  prosthesis. "Make CP" in the action panel outside of a fight asks for a Handwerken roll (Effizientes Arbeiten and a
+  Wundersame Werkbank are counted in). CP above the maximum go into a Sorbonnische Verarbeitungsanlage (15) or the
+  chest's Seelenkraftspeicher (5) and are taken out from the panel between fights.
+- Konstrukteur, added to the core pack: Schredderwaffen (a button after a gun or crossbow attack with five
+  successes, for the shooter and for the Konstrukteur standing by) and Praktische Helfer (a box on skill tests).
+- Sorbonniker (Plündern und lernen pays out when the fight ends, three times for constructs), Gliedmaßenkünstler
+  (Organisches Mechanikum, the five implants, prostheses), Äthermystiker (the six ether devices, Seelenfressen,
+  Ätherverbindung), Apparitor (Seelenlichtparade, Seelenlichtwerfer, four Unikate), Seelenritter (Schutz und Wissen,
+  Feindmagnet, four Unikate), Abgrundmechaniker (Abgrundwissen, Explodierende Unikate, three Unikate that roll a
+  HeXXen die), Äthermeister (Wissensvorrat, Technische Erleuchtung).
+- Machinae with rules for a fight: Blitzfänger (the die picks the victim), Seelentrichter, Abwehrvorrichtung,
+  Adaptive Barrikaden, Seelenlicht-Geschütz „Inferno“, Seelenlichtfänger, Seelenlichtlampe, the Geisterdestille and
+  its Seelenschnaps (−1 on every test per point of Quintessence until it is used up).
+- Items the pack looks for on the sheet, under these names: the implants, ether devices, Unikate and machinae as
+  the book calls them; "Armprothese" and "Beinprothese" (quantity 1–2); and for the extensions of the Sorbonnisches
+  Ross and the Wundersame Truhe "Ross-Feueratem", "Ross-Klinge", "Eingelassener Sitz", "Selbstschusspistole",
+  "Schutzfunktion", "Seelenkraftspeicher".
+- By hand: a prosthesis lets a hunter fight on below −11 LP, but the sheet stops at −11 (the card says where the
+  hunter really drops out). Initiative from the Schnelligkeitsschub, the shared resources of an Ätherverbindung,
+  MH boxes and bonds are announced, not tracked.
+- Not automated: building machinae and their components, upkeep, the vehicle and its extensions outside of a fight,
+  Taureau and Andromechanikum (they fight as extra combatants), mounted combat with the Sorbonnisches Ross.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -289,7 +315,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch der Sorbonnik (`sorbonnik.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.12.0
+Handbuch der Sorbonnik.
+
+- Construction points: until now the module only spent them. Now they are made with a Handwerken roll from the
+  action panel, up to a maximum of 15 (20 with Effizientes Arbeiten), with stores for what does not fit.
+- The professions Sorbonniker, Gliedmaßenkünstler, Äthermystiker, Apparitor, Seelenritter, Abgrundmechaniker and
+  Äthermeister: their powers, implants, prostheses, ether devices and Unikate.
+- Machinae that act in a fight, the Seelenschnaps, and the Konstrukteur's Schredderwaffen and Praktische Helfer.
+- Notes of powers that act when a fight ends are now shown on a card.
+- For script authors: a trigger `enemyFallen` for every hunter when an enemy goes down, `api.hexxenDie()`,
+  `api.hexxenPool(n)`, and the mod `painToNormal` when a result is worked out again.
+- English names for the book (names only).
+
 ## 0.11.0
 Mare Monstrum Obscura and the Heroen.
 
