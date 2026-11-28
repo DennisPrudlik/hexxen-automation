@@ -523,7 +523,12 @@
   "Attacken": "Attacks",
   "Kräfte": "Powers",
   "Sc": "Pain",
-  "Ge": "Mind"
+  "Ge": "Mind",
+  "Wurf": "Roll",
+  "Bonus/Malus": "Bonus/Penalty",
+  "Bande": "Mob",
+  "Anführer": "Leader",
+  "Dämon": "Demon"
  },
  "patterns": [
   [
@@ -609,6 +614,42 @@
   [
    "^Jz x (\\d+)$",
    "Hc x $1"
+  ],
+  [
+   "^Fokussieren \\(1 Coup\\)$",
+   "Focus (1 Coup)"
+  ],
+  [
+   "^Fokussieren \\(1 Idee\\)$",
+   "Focus (1 Idea)"
+  ],
+  [
+   "^\\+KKR$",
+   "+STR"
+  ],
+  [
+   "^\\+GES$",
+   "+DEX"
+  ],
+  [
+   "^\\+SIN$",
+   "+PER"
+  ],
+  [
+   "^\\+WIS$",
+   "+KNO"
+  ],
+  [
+   "^Rolle №\\s?(\\d+)$",
+   "Role no. $1"
+  ],
+  [
+   "^Jägerstufe (\\d+)$",
+   "Hunter level $1"
+  ],
+  [
+   "^Malusstufe (\\d+)$",
+   "Penalty level $1"
   ]
  ]
 }

@@ -112,7 +112,15 @@ export async function processIni0(combat, round = combat.round) {
     const profile = npcProfile(actor);
     for (const trait of profile.traits) {
       if (trait.type === 'hexGrowth' && trait.ini0 && actor.type === 'npcLeader' && setting('autoHex')) {
-        const gain = evalHunterFormula(trait.formula, jz);
+        if (trait.conditional) {
+          lines.push(`<div class="hxa-line hxa-gm hxa-note"><i class="fas fa-hat-wizard"></i> <strong>${esc(actorLabel(actor))}</strong>: ${esc(trait.text)}</div>`);
+          continue;
+        }
+        let gain = evalHunterFormula(trait.formula, jz);
+        if (trait.perHunterWith) {
+          const count = hunters.filter((h) => influenceLevels(h.actor)[trait.perHunterWith] > 0).length;
+          gain = (gain ?? 1) * count;
+        }
         if (gain > 0) {
           await actor.update({'system.hex': num(actor.system.hex) + gain});
           lines.push(`<div class="hxa-line hxa-gm"><i class="fas fa-hat-wizard"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.hex', {value: gain, total: num(actor.system.hex)})}</div>`);

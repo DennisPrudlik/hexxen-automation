@@ -101,6 +101,7 @@ function contextFromText(actor, text, successes, hasRoll) {
   if (opposed) {
     return baseContext(actor, {
       kind: 'opposed', name: opposed.name ?? opposed.skill, successes, skill: opposed.skill, effect: opposed.effect,
+      opposedEffects: opposed.effects ?? [opposed.effect],
       hexCost: opposed.hexCost, perTarget: opposed.perTarget, scope: opposed.scope
     });
   }
@@ -372,7 +373,7 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
 
   let result;
   if (ctx.kind === 'opposed') {
-    result = resolveOpposed({successes: attack.successes, effect: ctx.effect}, target, opts.defense);
+    result = resolveOpposed({successes: attack.successes, effects: ctx.opposedEffects ?? [ctx.effect]}, target, opts.defense);
   } else {
     if (Math.max(0, attack.successes - opts.defense) > 0) {
       for (const [i, e] of attack.effects.entries()) {

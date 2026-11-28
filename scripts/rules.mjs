@@ -314,7 +314,7 @@ export function resolveAttack(attack, target, opts = {}) {
       const before = int(result.influences[e.type]?.to ?? target.influences?.[e.type]);
       const to = influenceLevel({type: e.type, current: before, delta: amount, maxAp: target.maxAp, isHunter: target.isHunter});
       result.influences[e.type] = {from: int(target.influences?.[e.type]), to, gained: to - int(target.influences?.[e.type])};
-      if (e.condition) result.conditions.push({name: e.condition, influence: e.type});
+      for (const name of conditionNames(e.condition)) result.conditions.push({name, influence: e.type});
     } else if (RESOURCE_THEFT[e.type]) {
       if (!target.isHunter) return;
       const amount = effectAmount(e, net, result.lepLoss);
@@ -344,58 +344,77 @@ export function resolveAttack(attack, target, opts = {}) {
 }
 
 /**
- * Resolve a comparative power (NPC dice against a hunter skill): every success of difference triggers the effect.
- * @param {object} power  {successes, effect:{type, value, per, condition}}
+ * Resolve a comparative power (NPC dice against a hunter skill): every success of difference triggers the effects.
+ * @param {object} power  {successes, effects:[{type, value, per, condition}]} (a single `effect` is accepted too)
  * @param {object} target same shape as in resolveAttack
  * @param {number} defense successes of the hunter's skill roll
  */
 export function resolveOpposed(power, target, defense = 0) {
   const net = netSuccesses(power.successes, defense);
-  const effect = power.effect ?? {};
-  const attack = {successes: net, baseDamage: 0, damageType: 'pain', effects: []};
-  if (net < 1) return resolveAttack(attack, target, {defense: 0});
-  if (effect.type === 'pain' || effect.type === 'mind') {
-    const amount = effectAmount({value: effect.value, per: effect.per}, net, true);
-    // direct damage: one point per difference success, no base damage and no extra "+net"
-    const dmgType = effect.type;
-    const out = {
-      net, attackSuccesses: int(power.successes), defenseSuccesses: int(defense), hit: true,
-      damage: {hit: true, gross: amount, armorUsed: 0, reduced: 0, final: amount}, influences: {}, resources: {},
-      attacker: {heal: 0, hex: 0}, conditions: [], notes: [], lepLoss: amount > 0, extraDamage: 0, total: amount
-    };
-    out.target = target.isHunter
-      ? damageHunter({lep: target.lep, buffer: target.buffer, amount, damageType: dmgType})
-      : damageNpc({wound: target.wound, max: target.maxLep, amount});
-    return out;
-  }
-  // influence or theft riders, no weapon damage
-  const base = {
-    net, attackSuccesses: int(power.successes), defenseSuccesses: int(defense), hit: true,
-    damage: {hit: true, gross: 0, armorUsed: 0, reduced: 0, final: 0}, influences: {}, resources: {},
-    attacker: {heal: 0, hex: 0}, conditions: [], notes: [], lepLoss: true, extraDamage: 0, total: 0,
-    target: target.isHunter
-      ? damageHunter({lep: target.lep, buffer: target.buffer, amount: 0})
-      : damageNpc({wound: target.wound, max: target.maxLep, amount: 0})
+  const effects = power.effects?.length ? power.effects : (power.effect ? [power.effect] : []);
+  const out = {
+    net, attackSuccesses: int(power.successes), defenseSuccesses: Math.max(0, int(defense)), hit: net > 0,
+    damage: {hit: net > 0, gross: 0, armorUsed: 0, reduced: 0, final: 0}, target: null, influences: {}, resources: {},
+    attacker: {heal: 0, hex: 0}, conditions: [], notes: [], lepLoss: false, extraDamage: 0, total: 0, damageType: null
   };
+  if (!out.hit) return out;
   const immune = new Set(target.immunities ?? []);
-  if (INFLUENCES[effect.type]) {
-    const amount = effectAmount({...effect, successBased: true}, net, true);
-    if (immune.has(effect.type)) base.notes.push({key: 'immune', type: effect.type});
-    else if (amount > 0 && !(effect.type === 'impediment' && !target.isHunter)) {
+  let lep = target.lep;
+  let buffer = target.buffer;
+  let wound = target.wound;
+  let bufferLost = 0;
+  for (const effect of effects) {
+    const amount = effectAmount({value: effect.value, per: effect.per, successBased: true}, net, true);
+    if (effect.type === 'pain' || effect.type === 'mind') {
+      // direct damage: armour does not apply, no base damage and no extra "+ successes"
+      if (amount < 1) continue;
+      out.total += amount;
+      out.damageType = effect.type;
+      if (target.isHunter) {
+        const r = damageHunter({lep, buffer, amount, damageType: effect.type});
+        bufferLost += r.bufferLost;
+        lep = r.lep;
+        buffer = r.buffer;
+      } else {
+        wound = damageNpc({wound, max: target.maxLep, amount}).wound;
+      }
+    } else if (INFLUENCES[effect.type]) {
+      if (amount < 1) continue;
+      if (immune.has(effect.type)) {
+        out.notes.push({key: 'immune', type: effect.type});
+        continue;
+      }
+      if (effect.type === 'impediment' && !target.isHunter) continue;
       const from = int(target.influences?.[effect.type]);
-      const to = influenceLevel({type: effect.type, current: from, delta: amount, maxAp: target.maxAp, isHunter: target.isHunter});
-      base.influences[effect.type] = {from, to, gained: to - from};
-      if (effect.condition) base.conditions.push({name: effect.condition, influence: effect.type});
+      const current = int(out.influences[effect.type]?.to ?? from);
+      const to = influenceLevel({type: effect.type, current, delta: amount, maxAp: target.maxAp, isHunter: target.isHunter});
+      out.influences[effect.type] = {from, to, gained: to - from};
+      for (const name of conditionNames(effect.condition)) out.conditions.push({name, influence: effect.type});
+    } else if (RESOURCE_THEFT[effect.type]) {
+      if (!target.isHunter || amount < 1) continue;
+      for (const key of RESOURCE_THEFT[effect.type]) {
+        const from = int(target.resources?.[key]);
+        const current = int(out.resources[key]?.to ?? from);
+        const to = Math.max(0, current - amount);
+        out.resources[key] = {from, to, lost: from - to};
+      }
+    } else if (effect.text) {
+      out.notes.push({key: 'text', text: effect.text});
     }
-  } else if (RESOURCE_THEFT[effect.type] && target.isHunter) {
-    const amount = effectAmount({...effect, successBased: true}, net, true);
-    for (const key of RESOURCE_THEFT[effect.type]) {
-      const from = int(target.resources?.[key]);
-      const to = Math.max(0, from - amount);
-      base.resources[key] = {from, to, lost: from - to};
-    }
-  } else {
-    base.notes.push({key: 'text', text: effect.text ?? ''});
   }
-  return base;
+  out.damage.gross = out.total;
+  out.damage.final = out.total;
+  out.lepLoss = out.total > 0;
+  if (target.isHunter) {
+    out.target = {lep, buffer, lepLost: int(target.lep) - lep, bufferLost, absorbed: bufferLost, status: hunterStatus(lep)};
+  } else {
+    const max = Math.max(0, int(target.maxLep));
+    out.target = {wound, value: max - wound, lepLost: wound - Math.max(0, int(target.wound)), defeated: max > 0 && wound >= max};
+  }
+  return out;
+}
+
+/** "Furcht, Verzauberung" → ['Furcht', 'Verzauberung'] */
+export function conditionNames(text) {
+  return String(text ?? '').split(',').map((c) => c.trim()).filter(Boolean);
 }

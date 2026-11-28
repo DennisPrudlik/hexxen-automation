@@ -105,7 +105,7 @@ export function resultCard({ctx, attacker, targetActor, target, result, defenseN
     if (!isOpposed || d.final > 0) {
       let dmg;
       if (isOpposed) {
-        dmg = `${t('card.damage')}: <strong>${d.final}</strong>${damageTypeLabel(ctx.effect?.type)}`;
+        dmg = `${t('card.damage')}: <strong>${d.final}</strong>${damageTypeLabel(result.damageType ?? ctx.effect?.type)}`;
       } else {
         dmg = `${t('card.damage')}: ${ctx.baseDamage ?? 0} + ${result.net}`;
         const bonus = d.gross - (Number(ctx.baseDamage) || 0) - result.net;
@@ -140,7 +140,7 @@ export function resultCard({ctx, attacker, targetActor, target, result, defenseN
     }
     if (result.attacker?.heal > 0) lines.push(`<div class="hxa-line"><i class="fas fa-droplet"></i> ${t('card.attackerHeals', {name: esc(actorLabel(attacker)), value: result.attacker.heal})}</div>`);
     if (result.attacker?.hex > 0) lines.push(`<div class="hxa-line"><i class="fas fa-hat-wizard"></i> ${t('card.attackerHex', {name: esc(actorLabel(attacker)), value: result.attacker.hex})}</div>`);
-    for (const c of result.conditions ?? []) {
+    for (const c of (setting('applyConditions') && target.isHunter ? result.conditions ?? [] : [])) {
       if (result.influences?.[c.influence]?.gained) lines.push(`<div class="hxa-line hxa-dim">${t('card.condition', {name: esc(displayName(c.name))})}</div>`);
     }
   }

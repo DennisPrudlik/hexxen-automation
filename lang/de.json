@@ -3,8 +3,8 @@
     "card": {
       "title": "HeXXen-Automatik",
       "attack": "Angriff",
-      "attackIntro": "{successes} Erfolge, Grundschaden {damage}",
-      "opposedIntro": "{successes} Erfolge gegen {skill}",
+      "attackIntro": "Erfolge {successes}, Grundschaden {damage}",
+      "opposedIntro": "Erfolge {successes} gegen {skill}",
       "reactionHint": "Eine defensive Reaktion kostet 1 Ap. Pro Angriff nur eine Reaktion.",
       "melee": "Nahkampf",
       "ranged": "Fernkampf",
@@ -42,9 +42,26 @@
       "applyToTargets": "Auf Ziele anwenden",
       "useOnTargets": "Gegen Ziele einsetzen"
     },
-    "damage": {"normal": "normal", "pain": "Schmerzschaden", "mind": "Geistschaden"},
-    "influence": {"outerDamage": "Äußerer Schaden", "innerDamage": "Innerer Schaden", "penaltyLevel": "Malus", "impediment": "Lähmung"},
-    "resource": {"coups": "Coups", "ideen": "Ideen", "ambition": "Ambition", "segnungen": "Segnungen", "quintessenz": "Quintessenz", "rage": "Rage", "other": "Ressource"},
+    "damage": {
+      "normal": "normal",
+      "pain": "Schmerzschaden",
+      "mind": "Geistschaden"
+    },
+    "influence": {
+      "outerDamage": "Äußerer Schaden",
+      "innerDamage": "Innerer Schaden",
+      "penaltyLevel": "Malus",
+      "impediment": "Lähmung"
+    },
+    "resource": {
+      "coups": "Coups",
+      "ideen": "Ideen",
+      "ambition": "Ambition",
+      "segnungen": "Segnungen",
+      "quintessenz": "Quintessenz",
+      "rage": "Rage",
+      "other": "Ressource"
+    },
     "ini0": {
       "title": "Ini 0 – Ende von Runde {round}",
       "damage": "{value} Schmerzschaden durch anhaltende Einflüsse",
@@ -56,7 +73,10 @@
       "nothing": "Nichts passiert.",
       "reduceHint": "Freie Reduzierungsprobe: Jeder Jäger darf einen Einfluss abbauen."
     },
-    "combat": {"hexTitle": "Hex zu Kampfbeginn", "hexStart": "{value} Hex"},
+    "combat": {
+      "hexTitle": "Hex zu Kampfbeginn",
+      "hexStart": "{value} Hex"
+    },
     "note": {
       "tooManyAttacks": "{name} hat in dieser Runde {count} Angriffe ausgeführt. Erlaubt sind {max}.",
       "notEnoughHex": "{name} braucht {cost} Hex, hat aber nur {hex}.",
@@ -84,18 +104,59 @@
       "save": "Speichern"
     },
     "settings": {
-      "enabled": {"name": "Automatik aktiv", "hint": "Hauptschalter für Angriffe, Reaktionen, Schaden und Rundenablauf."},
-      "autoApplyHunterAttacks": {"name": "Jägerangriffe sofort abhandeln", "hint": "Der Angriff eines Jägers wirkt auf die Token, die beim Wurf als Ziel markiert waren. Aus: Knopf auf der Würfelkarte benutzen."},
-      "promptDefense": {"name": "Jäger nach ihrer Reaktion fragen", "hint": "Angegriffene Jäger bekommen eine Karte für Ausweichen, Parade oder Hinnehmen. Aus: Angriffe gegen Jäger wirken ohne Reaktion."},
-      "autoIni0": {"name": "Ini 0 abhandeln", "hint": "Schaden durch äußere und innere Schadensstufen, Abbau bei Gegnern, Hex-Wachstum und Regeneration, sobald der Tracker Ini 0 erreicht."},
-      "npcBloodDie": {"name": "Blutwürfel für Einflüsse bei Gegnern", "hint": "In Ini 0 würfelt jeder Gegner mit Einflussstufen einen Blutwürfel und baut so viele Stufen ab."},
-      "autoHex": {"name": "Hex-Punkte verwalten", "hint": "Hex zu Kampfbeginn, Hex-Wachstum in Ini 0 und Hex-Kosten vergleichender Handlungskräfte."},
-      "applyConditions": {"name": "Zustände vergeben (optionale Regel)", "hint": "Nennt ein Schadenszusatz einen Zustand in eckigen Klammern, bekommt der Jäger diesen Zustand."},
-      "markDefeated": {"name": "Besiegte Gegner markieren", "hint": "Gegner mit 0 Lep bekommen die Markierung „besiegt“ am Token und im Tracker."},
-      "mobDefeatAtThree": {"name": "Bandengegner fallen bei drei Einflussstufen (optionale Regel)", "hint": "Ein Bandengegner mit drei oder mehr Einflussstufen gleich welcher Art gilt als besiegt."},
-      "trackAttacks": {"name": "Angriffslimit im Blick behalten", "hint": "Meldet der SL, wenn ein Jäger mehr als drei Angriffe in einer Runde ausführt."},
-      "resultVisibility": {"name": "Wer Reaktions- und Ergebniskarten sieht", "hint": "Lep von Gegnern sieht immer nur die SL.", "public": "Alle", "gm": "SL und beteiligte Spieler"},
-      "translate": {"name": "Englische Anzeige", "hint": "Zeigt das deutsche System und seine Inhalte auf Englisch, ohne Daten zu ändern.", "auto": "Wenn Foundry auf Englisch steht", "on": "Immer", "off": "Nie"}
+      "enabled": {
+        "name": "Automatik aktiv",
+        "hint": "Hauptschalter für Angriffe, Reaktionen, Schaden und Rundenablauf."
+      },
+      "autoApplyHunterAttacks": {
+        "name": "Jägerangriffe sofort abhandeln",
+        "hint": "Der Angriff eines Jägers wirkt auf die Token, die beim Wurf als Ziel markiert waren. Aus: Knopf auf der Würfelkarte benutzen."
+      },
+      "promptDefense": {
+        "name": "Jäger nach ihrer Reaktion fragen",
+        "hint": "Angegriffene Jäger bekommen eine Karte für Ausweichen, Parade oder Hinnehmen. Aus: Angriffe gegen Jäger wirken ohne Reaktion."
+      },
+      "autoIni0": {
+        "name": "Ini 0 abhandeln",
+        "hint": "Schaden durch äußere und innere Schadensstufen, Abbau bei Gegnern, Hex-Wachstum und Regeneration, sobald der Tracker Ini 0 erreicht."
+      },
+      "npcBloodDie": {
+        "name": "Blutwürfel für Einflüsse bei Gegnern",
+        "hint": "In Ini 0 würfelt jeder Gegner mit Einflussstufen einen Blutwürfel und baut so viele Stufen ab."
+      },
+      "autoHex": {
+        "name": "Hex-Punkte verwalten",
+        "hint": "Hex zu Kampfbeginn, Hex-Wachstum in Ini 0 und Hex-Kosten vergleichender Handlungskräfte."
+      },
+      "applyConditions": {
+        "name": "Zustände vergeben (optionale Regel)",
+        "hint": "Nennt ein Schadenszusatz einen Zustand in eckigen Klammern, bekommt der Jäger diesen Zustand."
+      },
+      "markDefeated": {
+        "name": "Besiegte Gegner markieren",
+        "hint": "Gegner mit 0 Lep bekommen die Markierung „besiegt“ am Token und im Tracker."
+      },
+      "mobDefeatAtThree": {
+        "name": "Bandengegner fallen bei drei Einflussstufen (optionale Regel)",
+        "hint": "Ein Bandengegner mit drei oder mehr Einflussstufen gleich welcher Art gilt als besiegt."
+      },
+      "trackAttacks": {
+        "name": "Angriffslimit im Blick behalten",
+        "hint": "Meldet der SL, wenn ein Jäger mehr als drei Angriffe in einer Runde ausführt."
+      },
+      "resultVisibility": {
+        "name": "Wer Reaktions- und Ergebniskarten sieht",
+        "hint": "Lep von Gegnern sieht immer nur die SL.",
+        "public": "Alle",
+        "gm": "SL und beteiligte Spieler"
+      },
+      "translate": {
+        "name": "Englische Anzeige",
+        "hint": "Zeigt das deutsche System und seine Inhalte auf Englisch, ohne Daten zu ändern.",
+        "auto": "Wenn Foundry auf Englisch steht",
+        "on": "Immer",
+        "off": "Nie"
+      }
     }
   }
 }

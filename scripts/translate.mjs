@@ -72,6 +72,16 @@ export function displayName(name) {
   return dict.get(norm(name)) ?? name;
 }
 
+/** Exact match or pattern match for one fragment; the fragment itself when nothing fits. */
+function lookup(fragment) {
+  const hit = dict.get(fragment);
+  if (hit !== undefined) return hit;
+  for (const [re, replacement] of patterns) {
+    if (re.test(fragment)) return fragment.replace(re, (...m) => replacement.replace(/\$(\d)/g, (x, i) => displayName(m[Number(i)] ?? '')));
+  }
+  return fragment;
+}
+
 export function translateText(text) {
   if (!active || !text) return text;
   const key = norm(text);
@@ -82,6 +92,15 @@ export function translateText(text) {
   if (key.endsWith(':')) {
     const inner = dict.get(key.slice(0, -1).trim());
     if (inner !== undefined) return `${inner}:`;
+  }
+  // "Rolle: Alchemist", "Waffe: Degen" – translate both sides of a label
+  const colon = key.indexOf(': ');
+  if (colon > 0 && colon < 40 && key.length <= 120) {
+    const left = key.slice(0, colon);
+    const right = key.slice(colon + 2);
+    const l = lookup(left);
+    const r = lookup(right);
+    if (l !== left || r !== right) return `${l}: ${r}`;
   }
   if (key.length <= 160) {
     for (const [re, replacement] of patterns) {

@@ -194,3 +194,34 @@ test('damage type abbreviations and action costs', () => {
   assert.equal(S.parseCost('N|F').either, true);
   assert.equal(S.parseAttack('Nur Text ohne Werte'), null);
 });
+
+test('a comparative power can carry several effects and conditions', () => {
+  const p = S.parseOpposed('Blick des Verderbens: 13 gegen Geistesstärke, 1 Malusstufe + 1 Lähmungsstufe pro Differenzerfolg [Furcht, Verzauberung], 3 Hex (Einzeln)');
+  assert.deepEqual(p.effects.map((e) => [e.type, e.value, e.condition]), [['penaltyLevel', 1, 'Furcht'], ['impediment', 1, 'Verzauberung']]);
+  assert.equal(p.hexCost, 3);
+  assert.equal(p.scope, 'single');
+  const r = R.resolveOpposed({successes: 9, effects: p.effects}, hunter({maxAp: 4}), 4);
+  assert.equal(r.influences.penaltyLevel.to, 5);
+  assert.equal(r.influences.impediment.to, 4);
+  assert.deepEqual(r.conditions.map((c) => c.name), ['Furcht', 'Verzauberung']);
+  // enemies never take paralysis
+  const n = R.resolveOpposed({successes: 5, effects: p.effects}, npc(), 0);
+  assert.deepEqual(Object.keys(n.influences), ['penaltyLevel']);
+});
+
+test('one rider can name two conditions', () => {
+  const a = S.parseAttack('Biss: Angriff 9, Schaden 2 + innerer Schaden (1 pro Angriffserfolg [Vergiftung, Krankheit])');
+  const r = R.resolveAttack({...a, successes: 2}, hunter({armor: 0}));
+  assert.deepEqual(r.conditions.map((c) => c.name), ['Vergiftung', 'Krankheit']);
+});
+
+test('hex growth per hunter with an influence is recognised as such', () => {
+  const tr = S.parseTrait('Hex-Wachstum', '1 Hex in Ini 0 für jeden Jäger mit äußeren Schadensstufen');
+  assert.equal(tr.perHunterWith, 'outerDamage');
+  assert.equal(R.evalHunterFormula(tr.formula, 4), 1);
+  const plain = S.parseTrait('Hex-Wachstum', 'Jz – 2 Hex in Ini 0');
+  assert.equal(plain.perHunterWith, null);
+  assert.equal(plain.conditional, false);
+  assert.equal(R.evalHunterFormula(plain.formula, 5), 3);
+  assert.equal(S.parseTrait('Hex-Wachstum', '2 Hex in Ini 0, wenn ein Jäger besiegt wurde').conditional, true);
+});

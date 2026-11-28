@@ -228,26 +228,39 @@ export function parseOpposed(text) {
   };
   const eff = tail.match(/(\d+)\s+([^;]*?)\s+(?:pro|per|für je|for every)\s+(\d+\s+)?(?:Differenzerfolg\w*|difference success\w*|net success\w*)/i);
   if (eff) {
-    const what = eff[2].trim();
-    out.effect.value = Number(eff[1]);
-    out.effect.per = eff[3] ? Number(eff[3]) : 1;
-    if (/^sc\b|schmerz|pain/i.test(what)) out.effect.type = 'pain';
-    else if (/^ge\b|geist|mind/i.test(what)) out.effect.type = 'mind';
-    else {
-      const inf = influenceFromText(what);
-      if (inf) out.effect.type = inf;
-      else if (/coup/i.test(what) && /idee|idea/i.test(what)) out.effect.type = 'lifeTheft';
-      else if (/coup/i.test(what)) out.effect.type = 'weakness';
-      else if (/idee|idea/i.test(what)) out.effect.type = 'soulTheft';
-      else if (/segnung|blessing/i.test(what)) out.effect.type = 'blessingsTheft';
-      else if (/quintessenz|quintessence/i.test(what)) out.effect.type = 'essenceTheft';
-      else if (/ambition/i.test(what)) out.effect.type = 'ambitionTheft';
-      else if (/rage/i.test(what)) out.effect.type = 'rageTheft';
+    const per = eff[3] ? Number(eff[3]) : 1;
+    // conditions: "[Furcht, Verzauberung]" (second edition) or "(Furcht, 5: MFD)" (first edition)
+    const seg = tail.slice(eff.index, eff.index + eff[0].length + 60);
+    const bracket = seg.match(/\[([^\]]+)\]/);
+    const paren = eff[2].match(/\(([^,)]+)[,)]/);
+    const conditions = bracket ? bracket[1].split(',').map((c) => c.trim()).filter(Boolean) : (paren ? [paren[1].trim()] : []);
+    // "1 Malusstufe + 1 Lähmungsstufe pro Differenzerfolg": one entry per part
+    const parts = splitTopLevel(`${eff[1]} ${eff[2]}`, '+');
+    const list = [];
+    parts.forEach((part, i) => {
+      const m = part.match(/^(\d+)?\s*(.*)$/);
+      const what = (m?.[2] ?? part).trim();
+      const entry = {type: 'custom', value: m?.[1] ? Number(m[1]) : 1, per, condition: null, text: tail};
+      if (/^sc\b|schmerz|pain/i.test(what)) entry.type = 'pain';
+      else if (/^ge\b|geist|mind/i.test(what)) entry.type = 'mind';
+      else {
+        const inf = influenceFromText(what);
+        if (inf) entry.type = inf;
+        else if (/coup/i.test(what) && /idee|idea/i.test(what)) entry.type = 'lifeTheft';
+        else if (/coup/i.test(what)) entry.type = 'weakness';
+        else if (/idee|idea/i.test(what)) entry.type = 'soulTheft';
+        else if (/segnung|blessing/i.test(what)) entry.type = 'blessingsTheft';
+        else if (/quintessenz|quintessence/i.test(what)) entry.type = 'essenceTheft';
+        else if (/ambition/i.test(what)) entry.type = 'ambitionTheft';
+        else if (/rage/i.test(what)) entry.type = 'rageTheft';
+      }
+      entry.condition = conditions.length === parts.length ? conditions[i] : (i === 0 ? (conditions.join(', ') || null) : null);
+      list.push(entry);
+    });
+    if (list.length) {
+      out.effect = list[0];
+      out.effects = list;
     }
-    // condition: "[Furcht]" (second edition) or "(Furcht, 5: MFD)" (first edition)
-    const seg = tail.slice(eff.index, eff.index + eff[0].length + 40);
-    const cond = seg.match(/\[([^\]]+)\]/) ?? what.match(/\(([^,)]+)[,)]/);
-    if (cond) out.effect.condition = cond[1].trim();
   }
   const hex = tail.match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*Hex(?:\s+(pro Ziel|per target))?/i);
   if (hex) {
@@ -273,7 +286,11 @@ export function parseTrait(name, text) {
     return {type: 'hexStart', formula: t.replace(/hex.*$/i, '').trim(), name: n, text: t};
   }
   if (/^hex-?wachstum|^hex growth/.test(lower)) {
-    return {type: 'hexGrowth', formula: t.replace(/hex.*$/i, '').trim(), ini0: /ini\s*0/i.test(t), name: n, text: t};
+    // "1 Hex in Ini 0 für jeden Jäger mit äußeren Schadensstufen": grows per hunter who carries that influence
+    const per = t.match(/(?:für|for)\s+(?:jeden|every|each)\s+(?:Jäger|hunter)\s+(?:mit|with)\s+(.+)$/i);
+    const conditional = !per && /(?:für jeden|for every|for each|wenn|falls|\bif\b|sobald)/i.test(t);
+    return {type: 'hexGrowth', formula: t.replace(/hex.*$/i, '').trim(), ini0: /ini\s*0/i.test(t),
+      perHunterWith: per ? influenceFromText(per[1]) : null, conditional, name: n, text: t};
   }
   if (/^immunität|^immunity/.test(lower) || /^resistenz|^resistance/.test(lower)) {
     const list = [];

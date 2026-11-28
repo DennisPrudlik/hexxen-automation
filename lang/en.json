@@ -3,8 +3,8 @@
     "card": {
       "title": "HeXXen Automation",
       "attack": "Attack",
-      "attackIntro": "{successes} successes, base damage {damage}",
-      "opposedIntro": "{successes} successes against {skill}",
+      "attackIntro": "Successes {successes}, base damage {damage}",
+      "opposedIntro": "Successes {successes} against {skill}",
       "reactionHint": "A defensive reaction costs 1 AP. One reaction per attack.",
       "melee": "melee",
       "ranged": "ranged",
@@ -104,18 +104,59 @@
       "save": "Save"
     },
     "settings": {
-      "enabled": {"name": "Automation active", "hint": "Master switch for attacks, reactions, damage and round handling."},
-      "autoApplyHunterAttacks": {"name": "Resolve hunter attacks at once", "hint": "A hunter's attack is applied to the tokens targeted when the roll was made. Off: use the button on the roll card."},
-      "promptDefense": {"name": "Ask hunters for their reaction", "hint": "Attacked hunters get a card to dodge, parry or take the hit. Off: attacks against hunters are applied without a reaction."},
-      "autoIni0": {"name": "Run the Ini 0 phase", "hint": "Damage from outer and inner damage, enemy reductions, Hex growth and regeneration when the tracker reaches Ini 0."},
-      "npcBloodDie": {"name": "Blood die for enemy influences", "hint": "In Ini 0 every enemy with influence levels rolls a blood die and removes that many levels."},
-      "autoHex": {"name": "Manage Hex points", "hint": "Hex at the start of a fight, Hex growth in Ini 0 and the Hex cost of comparative powers."},
-      "applyConditions": {"name": "Add conditions (optional rule)", "hint": "When a rider names a condition in square brackets, add that condition item to the hunter."},
-      "markDefeated": {"name": "Mark defeated enemies", "hint": "Enemies at 0 life points get the defeated marker on their token and in the tracker."},
-      "mobDefeatAtThree": {"name": "Mobs fall at three influence levels (optional rule)", "hint": "A mob enemy with three or more influence levels of any kind counts as defeated."},
-      "trackAttacks": {"name": "Watch the attack limit", "hint": "Tell the GM when a hunter makes more than three attacks in a round."},
-      "resultVisibility": {"name": "Who sees reaction and result cards", "hint": "Enemy life totals are always shown to the GM only.", "public": "Everyone", "gm": "GM and the players involved"},
-      "translate": {"name": "English display", "hint": "Shows the German system and its content in English without changing any data.", "auto": "When Foundry is set to English", "on": "Always", "off": "Never"}
+      "enabled": {
+        "name": "Automation active",
+        "hint": "Master switch for attacks, reactions, damage and round handling."
+      },
+      "autoApplyHunterAttacks": {
+        "name": "Resolve hunter attacks at once",
+        "hint": "A hunter's attack is applied to the tokens targeted when the roll was made. Off: use the button on the roll card."
+      },
+      "promptDefense": {
+        "name": "Ask hunters for their reaction",
+        "hint": "Attacked hunters get a card to dodge, parry or take the hit. Off: attacks against hunters are applied without a reaction."
+      },
+      "autoIni0": {
+        "name": "Run the Ini 0 phase",
+        "hint": "Damage from outer and inner damage, enemy reductions, Hex growth and regeneration when the tracker reaches Ini 0."
+      },
+      "npcBloodDie": {
+        "name": "Blood die for enemy influences",
+        "hint": "In Ini 0 every enemy with influence levels rolls a blood die and removes that many levels."
+      },
+      "autoHex": {
+        "name": "Manage Hex points",
+        "hint": "Hex at the start of a fight, Hex growth in Ini 0 and the Hex cost of comparative powers."
+      },
+      "applyConditions": {
+        "name": "Add conditions (optional rule)",
+        "hint": "When a rider names a condition in square brackets, add that condition item to the hunter."
+      },
+      "markDefeated": {
+        "name": "Mark defeated enemies",
+        "hint": "Enemies at 0 life points get the defeated marker on their token and in the tracker."
+      },
+      "mobDefeatAtThree": {
+        "name": "Mobs fall at three influence levels (optional rule)",
+        "hint": "A mob enemy with three or more influence levels of any kind counts as defeated."
+      },
+      "trackAttacks": {
+        "name": "Watch the attack limit",
+        "hint": "Tell the GM when a hunter makes more than three attacks in a round."
+      },
+      "resultVisibility": {
+        "name": "Who sees reaction and result cards",
+        "hint": "Enemy life totals are always shown to the GM only.",
+        "public": "Everyone",
+        "gm": "GM and the players involved"
+      },
+      "translate": {
+        "name": "English display",
+        "hint": "Shows the German system and its content in English without changing any data.",
+        "auto": "When Foundry is set to English",
+        "on": "Always",
+        "off": "Never"
+      }
     }
   }
 }
