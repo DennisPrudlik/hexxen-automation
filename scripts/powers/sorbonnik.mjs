@@ -94,8 +94,8 @@ export function registerSorbonnik(api) {
   for (const power of KP_POWERS) {
     P(power, {
       actions: ({actor, combat}) => (!fight(combat) && KP_POWERS.find((p) => api.hasPower(actor, p)) === power
-        ? {id: 'kp', label: L('make Kp', 'Kp erzeugen'), cost: {}, roll: 'Handwerken',
-          hint: L('one leisure action and a tool chest or workshop: 1 Kp per success', 'eine Freizeitaktion und Werkzeugkiste oder Werkstatt: 1 Kp pro Erfolg')} : null),
+        ? {id: 'kp', label: L('make CP', 'Kp erzeugen'), cost: {}, roll: 'Handwerken',
+          hint: L('one leisure action and a tool chest or workshop: 1 CP per success', 'eine Freizeitaktion und Werkzeugkiste oder Werkstatt: 1 Kp pro Erfolg')} : null),
       async act({id, actor, successes, esprit, ctx, notes}) {
         if (id !== 'kp') return;
         let made = Math.max(0, num(successes));
@@ -118,8 +118,8 @@ export function registerSorbonnik(api) {
 
   P('§Kp-Speicher', {
     actions: ({actor, combat}) => (!fight(combat) && stored(actor) > 0
-      ? {id: 'take', label: L('take Kp out', 'Kp entnehmen'), cost: {}, input: {min: 1, max: stored(actor)},
-        hint: L(`${stored(actor)} Kp in the store; not during a fight`, `${stored(actor)} Kp im Zwischenspeicher; nicht während eines Kampfes`)} : null),
+      ? {id: 'take', label: L('take CP out', 'Kp entnehmen'), cost: {}, input: {min: 1, max: stored(actor)},
+        hint: L(`${stored(actor)} CP in the store; not during a fight`, `${stored(actor)} Kp im Zwischenspeicher; nicht während eines Kampfes`)} : null),
     async act({id, actor, value, notes}) {
       if (id !== 'take') return;
       const got = await api.gainResource(actor, 'kp', Math.min(num(value), stored(actor)));
@@ -183,27 +183,17 @@ export function registerSorbonnik(api) {
       const gained = await api.gainResource(actor, 'rage', rolled || 3);
       let text = `${label(actor)} – ${name('Adrenalindrüse')}: +${gained} ${resource('rage')}`;
       if (!rolled) {
-        await E.addEffect(actor, '§Adrenalinschock', {value: 2});
-        text += L(' (blank face: 2 AP less in the first round)', ' (leere Seite: 2 Ap weniger in der ersten Runde)');
+        const taken = Math.min(2, ap(actor));
+        if (taken > 0) await actor.update({'system.encounter.ap.remaining': ap(actor) - taken});
+        text += L(` (blank face: 2 AP less in the first round${taken < 2 ? ' – take them off by hand' : ''})`, ` (leere Seite: 2 Ap weniger in der ersten Runde${taken < 2 ? ' – von Hand abziehen' : ''})`);
       }
       notes.push(text);
-    }
-  });
-  P('§Adrenalinschock', {
-    // the tracker hands out the AP of the first round after the start of the fight
-    async ini0({actor}) {
-      await E.removeEffect(actor, '§Adrenalinschock');
-    },
-    actions: ({actor, combat}) => (fight(combat) && E.effectValue(actor, '§Adrenalinschock') > 0
-      ? {id: 'shock', label: L('pay the 2 AP', 'die 2 Ap abziehen'), cost: {ap: Math.min(2, ap(actor))}, hint: L('first round only', 'nur in der ersten Runde')} : null),
-    async act({id, actor}) {
-      if (id === 'shock') await E.removeEffect(actor, '§Adrenalinschock');
     }
   });
 
   P('Schnelligkeitsschub', {
     actions: ({actor, combat}) => (fight(combat) && res(actor, 'kp') > 0 && !api.isUsed(actor, 'Schnelligkeitsschub')
-      ? {costPer: {kp: 1}, input: {min: 1, max: Math.min(3, res(actor, 'kp'))}, hint: L('at the start of a round: initiative +2 per Kp until the round ends', 'zu Beginn einer Runde: Ini +2 pro Kp bis zum Ende der Runde')} : null),
+      ? {costPer: {kp: 1}, input: {min: 1, max: Math.min(3, res(actor, 'kp'))}, hint: L('at the start of a round: initiative +2 per CP until the round ends', 'zu Beginn einer Runde: Ini +2 pro Kp bis zum Ende der Runde')} : null),
     async act({actor, value, notes}) {
       await api.once(actor, 'Schnelligkeitsschub', 'round');
       notes.push(`${label(actor)}: ${L('initiative', 'Ini')} +${num(value) * 2} ${L('for this round – set it in the tracker.', 'für diese Runde – im Tracker eintragen.')}`);
@@ -238,7 +228,7 @@ export function registerSorbonnik(api) {
     actions: ({actor}) => {
       const inner = num(A.influenceLevels(actor).innerDamage);
       return inner > 0 && res(actor, 'kp') > 0
-        ? {costPer: {kp: 1}, input: {min: 1, max: Math.min(3, inner, res(actor, 'kp'))}, hint: L('one level of inner damage less per Kp; no free reduction test at this Ini 0', 'eine innere Schadensstufe weniger pro Kp; keine freie Reduzierungsprobe in dieser Ini-0-Phase')} : null;
+        ? {costPer: {kp: 1}, input: {min: 1, max: Math.min(3, inner, res(actor, 'kp'))}, hint: L('one level of inner damage less per CP; no free reduction test at this Ini 0', 'eine innere Schadensstufe weniger pro Kp; keine freie Reduzierungsprobe in dieser Ini-0-Phase')} : null;
     },
     async act({actor, value, notes}) {
       const to = await api.addInfluence(actor, 'innerDamage', -num(value));
@@ -246,11 +236,17 @@ export function registerSorbonnik(api) {
     }
   });
 
-  // prostheses: items "Armprothese" and "Beinprothese"; the Kp maximum and the point of dropping out follow them
+  // prostheses: items "Armprothese" and "Beinprothese"; the Kp maximum follows them
   const limb = (item, bonus) => P(item, {
     rollBonus: ({actor, mode, skillName}) => {
       const n = A.prostheses(actor, item);
       return n > 0 && bonus({mode, skillName}) ? n : 0;
+    },
+    // the sheet does not go below -11 life points, so the deeper floor of a prosthesis is kept by hand
+    postDamage({side, actor, result, notes, first}) {
+      if (side !== 'target' || !A.isHunter(actor) || result.target?.status !== 'critical' || !first('Prothesen')) return;
+      const floor = 11 + 2 * A.prostheses(actor);
+      notes.push(`${label(actor)}: ${L(`with ${A.prostheses(actor)} prostheses out of the fight only at −${floor} LP – the sheet stops at −11, count the rest by hand.`, `mit ${A.prostheses(actor)} Prothesen erst bei −${floor} Lep kampfunfähig – der Bogen endet bei −11, den Rest von Hand zählen.`)}`);
     }
   });
   limb('Armprothese', ({mode, skillName}) => mode === 'parry' || (mode === 'skill' && ['Muskelspiel', 'Unempfindlichkeit'].includes(skillName)));
@@ -366,7 +362,7 @@ export function registerSorbonnik(api) {
 
   P('Seelenlicht-Schlagwaffe', {
     options: (args) => (maceAttack(args) && ap(args.actor) > 0
-      ? {id: 'Seelenlicht-Schlagwaffe', label: 'Seelenlicht-Schlagwaffe', cost: {ap: 1}, max: 1, hint: L('3 AP instead of 2: +2 on the attack, 2 Kp afterwards', '3 statt 2 Ap: +2 auf den Angriff, danach 2 Kp')} : null),
+      ? {id: 'Seelenlicht-Schlagwaffe', label: 'Seelenlicht-Schlagwaffe', cost: {ap: 1}, max: 1, hint: L('3 AP instead of 2: +2 on the attack, 2 CP afterwards', '3 statt 2 Ap: +2 auf den Angriff, danach 2 Kp')} : null),
     rollBonus: ({chosen}) => (chosen?.['Seelenlicht-Schlagwaffe'] ? 2 : 0),
     async preAttack({ctx, actor}) {
       if (!picked(ctx, 'Seelenlicht-Schlagwaffe')) return;
@@ -407,7 +403,7 @@ export function registerSorbonnik(api) {
 
   P('Seelenlichtparade', {
     options: ({actor, mode}) => (mode === 'parry' && res(actor, 'kp') > 0
-      ? {id: 'Seelenlichtparade', label: 'Seelenlichtparade', cost: {kp: 1}, max: 1, hint: L('this parry also works against a ranged attack; with 5 successes the Kp comes back', 'diese Parade gelingt auch gegen einen Fernkampfangriff; bei 5 Erfolgen kommt der Kp zurück')} : null),
+      ? {id: 'Seelenlichtparade', label: 'Seelenlichtparade', cost: {kp: 1}, max: 1, hint: L('this parry also works against a ranged attack; with 5 successes the CP comes back', 'diese Parade gelingt auch gegen einen Fernkampfangriff; bei 5 Erfolgen kommt der Kp zurück')} : null),
     postRoll({ctx, actor, chosen}) {
       if (!chosen?.Seelenlichtparade || num(ctx.successes) < 5) return;
       api.gainResource(actor, 'kp', 1);
@@ -483,7 +479,7 @@ export function registerSorbonnik(api) {
 
   P('Schutz und Wissen', {
     actions: ({actor}) => (num(actor.system?.power?.value) >= 5 ? [
-      {id: 'kp', label: L('5 buffer LP for 2 Kp', '5 Puffer-Lep für 2 Kp'), cost: {}},
+      {id: 'kp', label: L('5 buffer LP for 2 CP', '5 Puffer-Lep für 2 Kp'), cost: {}},
       ...['blitz', 'licht', 'kälte'].map((key) => ({id: key, label: L(`5 buffer LP: ${ELEMENTS[key].en} damage`, `5 Puffer-Lep: ${ELEMENTS[key].de}schaden`), cost: {},
         hint: L('for you or the targeted hunter until Ini 0: weapon attacks do +3 base damage against enemies vulnerable to it', 'für dich oder den markierten Jäger bis Ini 0: Waffenangriffe richten +3 Grundschaden gegen dafür anfällige Gegner an')}))
     ] : null),
@@ -589,7 +585,7 @@ export function registerSorbonnik(api) {
 
   P('Abgrundwissen', {
     actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Abgrundwissen', 'combat') && num(actor.system?.vitiation?.value) > 0
-      ? {cost: {ap: 1}, hint: L('cross off an MH box: Kp equal to twice your corruption; once per fight', 'ein MH-Kästchen durchstreichen: Kp in Höhe deiner doppelten Verderbnis; einmal pro Kampf')} : null),
+      ? {cost: {ap: 1}, hint: L('cross off an MH box: CP equal to twice your corruption; once per fight', 'ein MH-Kästchen durchstreichen: Kp in Höhe deiner doppelten Verderbnis; einmal pro Kampf')} : null),
     async act({actor, notes}) {
       await api.once(actor, 'Abgrundwissen', 'combat');
       await gainKp(actor, num(actor.system?.vitiation?.value) * 2, notes);
@@ -611,7 +607,7 @@ export function registerSorbonnik(api) {
         await api.damage(foe, rolled, {type: 'pain', source: actor});
         notes.push(`${label(foe)}: ${pain(rolled)}`);
       }
-      notes.push(L('The Unikat is out of action until the fight ends and counts as used (1 Kp of upkeep afterwards).', 'Das Unikat wirkt bis zum Ende des Kampfes nicht mehr und gilt als eingesetzt (danach 1 Kp Wartung).'));
+      notes.push(L('The Unikat is out of action until the fight ends and counts as used (1 CP of upkeep afterwards).', 'Das Unikat wirkt bis zum Ende des Kampfes nicht mehr und gilt als eingesetzt (danach 1 Kp Wartung).'));
     }
   });
 
@@ -626,11 +622,11 @@ export function registerSorbonnik(api) {
       const kept = reserve(actor);
       if (fight(combat)) {
         return kept > 0 ? {id: 'back', label: L('take from the reserve', 'aus dem Zusatzvorrat holen'), cost: {ap: 1}, input: {min: 1, max: Math.min(3, kept)},
-          hint: L(`${kept} Kp in the reserve`, `${kept} Kp im Zusatzvorrat`)} : null;
+          hint: L(`${kept} CP in the reserve`, `${kept} Kp im Zusatzvorrat`)} : null;
       }
       const room = Math.min(10 - kept, res(actor, 'kp'));
       return room > 0 ? {id: 'store', label: L('put into the reserve', 'in den Zusatzvorrat legen'), costPer: {kp: 1}, input: {min: 1, max: room},
-        hint: L(`${kept} of 10 Kp in the reserve; they only come back in a fight`, `${kept} von 10 Kp im Zusatzvorrat; zurück kommen sie nur im Kampf`)} : null;
+        hint: L(`${kept} of 10 CP in the reserve; they only come back in a fight`, `${kept} von 10 Kp im Zusatzvorrat; zurück kommen sie nur im Kampf`)} : null;
     },
     async act({id, actor, value, notes}) {
       const kept = reserve(actor);
@@ -648,7 +644,7 @@ export function registerSorbonnik(api) {
   P('Technische Erleuchtung', {
     actions: ({actor, combat}) => (!fight(combat) && res(actor, 'kp') > 0 ? ['coups', 'ideen'].map((key) => ({
       id: key, label: `${resource('kp')} → ${resource(key)}`, costPer: {kp: 1}, input: {min: 1, max: Math.min(3, res(actor, 'kp'))},
-      hint: L('with a leisure action: up to 3 Kp in all, also above the maximum (never more than 3 above it)', 'zu einer Freizeitaktion: insgesamt bis zu 3 Kp, auch über das Maximum hinaus (nie mehr als 3 darüber)')
+      hint: L('with a leisure action: up to 3 CP in all, also above the maximum (never more than 3 above it)', 'zu einer Freizeitaktion: insgesamt bis zu 3 Kp, auch über das Maximum hinaus (nie mehr als 3 darüber)')
     })) : null),
     async act({id, actor, value, notes}) {
       if (!['coups', 'ideen'].includes(id)) return;
@@ -656,7 +652,7 @@ export function registerSorbonnik(api) {
       const gain = Math.max(0, Math.min(num(value), max + 3 - res(actor, id)));
       if (gain > 0) await api.gainResource(actor, id, gain, {overMax: true});
       if (gain < num(value)) await api.changeResource(actor, 'kp', num(value) - gain);
-      notes.push(`+${gain} ${resource(id)}${gain < num(value) ? L(' (limit reached, the other Kp are back)', ' (Grenze erreicht, die übrigen Kp sind zurück)') : ''}`);
+      notes.push(`+${gain} ${resource(id)}${gain < num(value) ? L(' (limit reached, the other CP are back)', ' (Grenze erreicht, die übrigen Kp sind zurück)') : ''}`);
     }
   });
 
@@ -734,12 +730,12 @@ export function registerSorbonnik(api) {
 
   P('Seelenlichtfänger', {
     actions: ({combat}) => (fight(combat) ? [
-      {id: 'on', label: L('switch on', 'einschalten'), cost: {ap: 1}, hint: L('every device that costs Kp costs 1 Kp more; sorbonnic weapons and constructs act at −1, one more each round', 'jedes Gerät, das Kp kostet, kostet 1 Kp mehr; sorbonnische Waffen und Konstrukte handeln mit −1, jede Runde um 1 mehr')},
+      {id: 'on', label: L('switch on', 'einschalten'), cost: {ap: 1}, hint: L('every device that costs CP costs 1 CP more; sorbonnic weapons and constructs act at −1, one more each round', 'jedes Gerät, das Kp kostet, kostet 1 Kp mehr; sorbonnische Waffen und Konstrukte handeln mit −1, jede Runde um 1 mehr')},
       {id: 'off', label: L('switch off', 'ausschalten'), cost: {ap: 1}, hint: L('the limits end at the next Ini 0', 'die Einschränkungen enden in der nächsten Ini-0-Phase')}
     ] : null),
     act({id, notes}) {
       notes.push(id === 'on'
-        ? L('Environment effect Seelenlichtfänger: Kp costs +1; sorbonnic weapons and constructs −1, growing by 1 from each Ini 0 on.', 'Umgebungseffekt Seelenlichtfänger: Kp-Kosten +1; sorbonnische Waffen und Konstrukte −1, ab jeder Ini 0 um 1 mehr.')
+        ? L('Environment effect Seelenlichtfänger: CP costs +1; sorbonnic weapons and constructs −1, growing by 1 from each Ini 0 on.', 'Umgebungseffekt Seelenlichtfänger: Kp-Kosten +1; sorbonnische Waffen und Konstrukte −1, ab jeder Ini 0 um 1 mehr.')
         : L('The Seelenlichtfänger is off: its limits end at the next Ini 0.', 'Der Seelenlichtfänger ist aus: seine Einschränkungen enden in der nächsten Ini-0-Phase.'));
     }
   });

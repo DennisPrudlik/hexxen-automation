@@ -119,17 +119,19 @@ export function resultCard({ctx, attacker, targetActor, target, result, defenseN
     lines.push(`<div class="hxa-line hxa-miss"><i class="fas fa-shield"></i> ${t(isOpposed ? 'card.resisted' : 'card.miss')}</div>`);
   } else {
     const d = result.damage;
+    // a reaction may have turned pain damage into ordinary damage
+    const shown = (type) => (ctx.extra?.mods?.painToNormal && type === 'pain' ? 'normal' : type);
     if (!isOpposed || d.final > 0) {
       let dmg;
       if (isOpposed) {
-        dmg = `${t('card.damage')}: <strong>${d.final}</strong>${damageTypeLabel(result.damageType ?? ctx.effect?.type)}`;
+        dmg = `${t('card.damage')}: <strong>${d.final}</strong>${damageTypeLabel(shown(result.damageType ?? ctx.effect?.type))}`;
       } else {
         dmg = `${t('card.damage')}: ${ctx.baseDamage ?? 0} + ${result.net}`;
         const bonus = d.gross - (Number(ctx.baseDamage) || 0) - result.net;
         if (bonus) dmg += ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}`;
         if (d.armorUsed) dmg += ` − ${t('card.armor')} ${d.armorUsed}`;
         if (d.reduced) dmg += ` − ${t('card.reduction')} ${d.reduced}`;
-        dmg += ` = <strong>${d.final}</strong>${damageTypeLabel(ctx.damageType)}`;
+        dmg += ` = <strong>${d.final}</strong>${damageTypeLabel(shown(ctx.damageType))}`;
         if (result.extraDamage) dmg += ` + ${result.extraDamage} <span class="hxa-dim">(${t('card.extraDice')})</span>`;
       }
       lines.push(`<div class="hxa-line">${dmg}</div>`);

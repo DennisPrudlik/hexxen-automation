@@ -3,7 +3,7 @@
  * Everything that touches the system's data paths lives here.
  */
 import {MODULE_ID, DE, CONDITION_PACKS, setting, warn} from './const.mjs';
-import {INFLUENCES, HUNTER_LEP_MIN, healNpc} from './rules.mjs';
+import {INFLUENCES, healNpc} from './rules.mjs';
 import {parseNpcNotes} from './syntax.mjs';
 import {displayName} from './translate.mjs';
 import {hasEffect, effectsOf} from './effects.mjs';
@@ -27,8 +27,6 @@ export function prostheses(actor, name = null) {
   }
   return Math.min(name ? 2 : 4, total);
 }
-/** Where a hunter drops out: two points lower for every prosthesis. */
-export const hunterLepMin = (actor) => HUNTER_LEP_MIN - 2 * prostheses(actor);
 
 /** The system's influence descriptor, needed for actor.updateInfluence(). */
 export function influenceConfig(type) {
@@ -90,7 +88,6 @@ export function readTarget(actor, {ranged = null, weapon = false} = {}) {
       isHunter: true,
       armor: num(actor.protectionTotal ?? (num(actor.system.temp?.pw) + num(actor.system.temp?.protectionMod))),
       lep: num(actor.system.health?.value),
-      lepMin: hunterLepMin(actor),
       buffer: num(actor.system.power?.value),
       availableAp: num(actor.availableAp ?? actor.system.encounter?.ap?.remaining),
       maxAp: num(actor.maxAp, 5),

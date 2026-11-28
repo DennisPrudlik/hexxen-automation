@@ -1,7 +1,7 @@
 /** Round structure: Ini 0 processing, hex at the start of a fight and in Ini 0, timing triggers for scripts. */
 import {MODULE_ID, DE, setting, t, esc, isActiveGM, warn} from './const.mjs';
 import {ini0Damage, damageHunter, damageNpc, healNpc, reduceNpcInfluences, evalHunterFormula, INFLUENCES} from './rules.mjs';
-import {isHunter, isNpc, isMob, influenceLevels, npcProfile, npcMaxLep, setInfluence, markDefeated, actorLabel, hunterLepMin} from './actor-io.mjs';
+import {isHunter, isNpc, isMob, influenceLevels, npcProfile, npcMaxLep, setInfluence, markDefeated, actorLabel} from './actor-io.mjs';
 import {bloodDice, elixirDice} from './dice.mjs';
 import {afterDefeat} from './defeat.mjs';
 import {clearEffects, hasEffect} from './effects.mjs';
@@ -46,7 +46,7 @@ export async function processIni0(combat, round = combat.round) {
     if (amount > 0) {
       const lep = num(actor.system.health?.value);
       const buffer = num(actor.system.power?.value);
-      const r = damageHunter({lep, buffer, amount, damageType: 'pain', lepMin: hunterLepMin(actor)});
+      const r = damageHunter({lep, buffer, amount, damageType: 'pain'});
       await actor.update({'system.health.value': r.lep, 'system.power.value': r.buffer});
       const parts = [];
       if (r.bufferLost) parts.push(`${t('card.buffer')} −${r.bufferLost}`);

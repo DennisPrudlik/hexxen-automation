@@ -71,7 +71,7 @@ async function damage(actor, amount, {type = 'pain', ignoreArmor = false, source
   let points = Math.max(0, num(amount));
   if (kind === 'normal' && !ignoreArmor) points = Math.max(0, points - target.armor);
   if (target.isHunter) {
-    const r = rules.damageHunter({lep: target.lep, buffer: target.buffer, amount: points, damageType: kind, lepMin: target.lepMin});
+    const r = rules.damageHunter({lep: target.lep, buffer: target.buffer, amount: points, damageType: kind});
     await actor.update({'system.health.value': r.lep, 'system.power.value': r.buffer});
     return r;
   }
