@@ -225,3 +225,52 @@ test('hex growth per hunter with an influence is recognised as such', () => {
   assert.equal(R.evalHunterFormula(plain.formula, 5), 3);
   assert.equal(S.parseTrait('Hex-Wachstum', '2 Hex in Ini 0, wenn ein Jäger besiegt wurde').conditional, true);
 });
+
+test('comparative powers can take action points', () => {
+  const shot = S.parseOpposed('Hexenschuss: 9 gegen Akrobatik, pro Differenzerfolg −1 Ap, 2 Hex (Einzeln)');
+  assert.deepEqual(shot.effects.map((e) => [e.type, e.value, e.per]), [['ap', 1, 1]]);
+  assert.equal(R.resolveOpposed({successes: 5, effects: shot.effects}, hunter(), 2).apLost, 3);
+  const jet = S.parseOpposed('Wasserfontäne: 9 gegen Akrobatik, 1 Sc pro Differenzerfolg, –1 Ap für je 2 Differenzerfolge, 1 Hex pro Ziel (Gruppe)');
+  const r = R.resolveOpposed({successes: 5, effects: jet.effects}, hunter({lep: 20, buffer: 0}), 0);
+  assert.equal(r.total, 5);
+  assert.equal(r.apLost, 2);
+  // enemies have no action points to lose
+  assert.equal(R.resolveOpposed({successes: 5, effects: shot.effects}, npc(), 0).apLost, undefined);
+});
+
+test('damage per resource point, damage dice and losses per life point', () => {
+  const inferno = S.parseOpposed('Arkanes Inferno: 12 gegen Mystisches Wissen, bei Erfolg: 2 Ge pro Quintessenz des Jägers, 1 Hex pro Ziel (Gruppe)');
+  assert.equal(inferno.effects[0].perResource, 'quintessenz');
+  const burned = R.resolveOpposed({successes: 4, effects: inferno.effects}, hunter({lep: 20, buffer: 5, resources: {quintessenz: 3}}), 1);
+  assert.equal(burned.total, 6);
+  assert.equal(burned.target.lep, 14);
+  assert.equal(burned.target.bufferLost, 0);
+  assert.equal(R.resolveOpposed({successes: 4, effects: inferno.effects}, hunter({resources: {quintessenz: 0}}), 1).total, 0);
+
+  const wave = S.parseOpposed('Wasserwelle: 10 gegen Akrobatik, 1 Malusstufe pro Differenzerfolg [Taumeln], 1 Blutwürfel Sc pro 2 Differenzerfolge, 3 Hex');
+  assert.deepEqual(wave.effects.map((e) => [e.type, e.dice ?? null, e.per]), [['penaltyLevel', null, 1], ['pain', 'blood', 2]]);
+
+  const scream = S.parseOpposed('Schrei der Sirene: 9 gegen Aufmerksamkeit, 1 Sc pro Differenzerfolg; –1 Ambition für je 2 verlorene Lep, 1 Hex pro Ziel (Gruppe)');
+  const s = R.resolveOpposed({successes: 5, effects: scream.effects}, hunter({lep: 20, buffer: 0, resources: {ambition: 4}}), 0);
+  assert.equal(s.total, 5);
+  assert.equal(s.resources.ambition.to, 2);
+});
+
+test('what a power says beyond its numbers is kept as a reminder', () => {
+  const blood = S.parseOpposed('Kochendes Blut: 9 gegen Unempfindlichkeit, 1 Sc pro Differenzerfolg, bei mindestens 1 Lep-Verlust: Jäger verliert 1 Blutwürfel Coups oder Ideen nach eigener Wahl, 1 Hex pro Ziel (Gruppe)');
+  assert.match(blood.rider, /Coups oder Ideen/);
+  assert.equal(S.parseOpposed('Blitz: 9 gegen Unempfindlichkeit, 1 Sc pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)').rider, undefined);
+});
+
+test('traits: ethereal body, dice regeneration, old-style notes', () => {
+  const eth = S.parseTrait('Ätherischer Körper (-3)', '-3 Schaden durch Waffen; immun gegen alle anhaltenden Einflüsse');
+  assert.deepEqual([eth.type, eth.value], ['ethereal', 3]);
+  assert.equal(S.parseTrait('Regeneration', 'Ini 0: 1 Elixierwürfel Lep').dice, 'elixir');
+  assert.equal(S.parseTrait('Regeneration', 'Ini 0: Jz x 2 Lep').conditional, false);
+  assert.equal(S.parseTrait('Regeneration', 'Ini 0: +5 Lep für 1 Hex im Vorrat (max. 15 Lep), Hex wird dadurch nicht verbraucht').conditional, true);
+  const notes = S.parseNpcNotes('<p><b>@Compendium[hexxen-1733-bdr.npc-ability.abc]{ }  Teufelsterror:</b> +1 Lep pro Malusstufe aller Jäger</p>'
+    + '<p><strong>@UUID[Compendium.x.y.Item.z]{ }  Explosiv</strong>: Lep 0: 3 Blutwürfel Schmerzschaden gegen gebundene Jäger</p>'
+    + '<p>@UUID[Compendium.x.y.Item.q]{ }  N|F: [[/hc &lt;b&gt;Blutmagie:&lt;/b&gt; Lep - (Jz x 2), erhalte Jz Hex]]</p>');
+  assert.deepEqual(notes.traits.map((tr) => tr.name), ['Teufelsterror', 'Explosiv']);
+  assert.deepEqual(notes.powers.map((p) => p.name), ['Blutmagie']);
+});

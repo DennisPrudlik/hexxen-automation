@@ -32,6 +32,11 @@ export async function janusPenalty(count = 1) {
   return (await d6(count)).reduce((sum, f) => sum + (f >= 4 ? 1 : 0), 0);
 }
 
+/** Janus dice rolled as a bonus: three of six faces add one success each. */
+export async function janusBonus(count = 1) {
+  return (await d6(count)).reduce((sum, f) => sum + (f >= 4 ? 1 : 0), 0);
+}
+
 /** Successes from the faces, for rolls the system has not prepared yet. Half the esprit stars count. */
 function successesFromFaces(roll, factor = 0.5) {
   let success = 0;

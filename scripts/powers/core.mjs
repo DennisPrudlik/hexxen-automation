@@ -262,10 +262,10 @@ export function registerCorePowers(api) {
   });
 
   P('Feuer und Stahl', {
-    async postDamage({side, ctx, result, targetActor}) {
+    async postDamage({side, ctx, result, targetActor, attackerActor}) {
       if (side !== 'attacker' || ctx.kind !== 'attack' || num(ctx.apCost) < 2 || !isMob(targetActor)) return;
       if (!(result.total > 0) || result.target?.defeated) return;
-      await api.actor.markDefeated(targetActor, true);
+      if (!(await api.defeatMob(targetActor, {source: 'Feuer und Stahl', attackerActor}))) return;
       await api.note(`<div class="hxa-line"><i class="fas fa-skull"></i> ${name('Feuer und Stahl')}: ${api.actor.actorLabel(targetActor)} ${L('is defeated', 'ist besiegt')}</div>`);
     }
   });
@@ -480,7 +480,7 @@ export function registerCorePowers(api) {
       const rolled = await api.bloodDice(1);
       if (isMob(attackerActor)) {
         if (rolled >= mobLevel(attackerActor)) {
-          await api.actor.markDefeated(attackerActor, true);
+          if (!(await api.defeatMob(attackerActor, {source: 'Riposte'}))) return;
           await api.note(`<div class="hxa-line"><i class="fas fa-skull"></i> ${name('Riposte')} (${rolled}): ${api.actor.actorLabel(attackerActor)} ${L('is defeated', 'ist besiegt')}</div>`);
         } else {
           await api.note(`<div class="hxa-line">${name('Riposte')} (${rolled}): ${L('no effect', 'keine Wirkung')}</div>`);

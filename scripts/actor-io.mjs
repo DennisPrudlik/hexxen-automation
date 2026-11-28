@@ -68,7 +68,7 @@ export function npcProfile(actor) {
  * @param {Actor} actor
  * @param {{ranged?: boolean|null}} options
  */
-export function readTarget(actor, {ranged = null} = {}) {
+export function readTarget(actor, {ranged = null, weapon = false} = {}) {
   const influences = influenceLevels(actor);
   if (isHunter(actor)) {
     const res = actor.system.resources ?? {};
@@ -97,6 +97,10 @@ export function readTarget(actor, {ranged = null} = {}) {
       if (applies) reduction += num(trait.value);
     } else if (trait.type === 'immunity') {
       immunities.push(...(trait.influences ?? []));
+    } else if (trait.type === 'ethereal') {
+      // half in this world: weapons do less, lasting influences do nothing
+      if (weapon) reduction += num(trait.value);
+      immunities.push('outerDamage', 'innerDamage', 'penaltyLevel', 'impediment');
     }
   }
   return {
@@ -141,6 +145,11 @@ export async function applyResult(actor, result, {conditionData = {}} = {}) {
     if (result.target.buffer !== buffer) {
       undo.update['system.power.value'] = buffer;
       update['system.power.value'] = result.target.buffer;
+    }
+    if (result.apLost > 0) {
+      const ap = num(actor.system.encounter?.ap?.remaining);
+      undo.update['system.encounter.ap.remaining'] = ap;
+      update['system.encounter.ap.remaining'] = Math.max(0, ap - result.apLost);
     }
     for (const [key, change] of Object.entries(result.resources ?? {})) {
       if (change.to === change.from) continue;

@@ -11,9 +11,11 @@ import * as rules from './rules.mjs';
 import * as syntax from './syntax.mjs';
 import * as actorIO from './actor-io.mjs';
 import * as dice from './dice.mjs';
-import {buildContext, currentTargets, handleCreated, resolve, engage, payDialogCosts} from './workflow.mjs';
+import {buildContext, currentTargets, handleCreated, resolve, reresolve, engage, payDialogCosts} from './workflow.mjs';
+import {beforeDefeat, afterDefeat, defeatMob} from './defeat.mjs';
 import {registerDialogHooks} from './dialog.mjs';
 import {registerCorePowers} from './powers/core.mjs';
+import {registerNpcCorePowers} from './powers/npc-core.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
 import {registerCombatHooks, processIni0} from './combat.mjs';
 import {registerPower, registerPowers, callTrigger, openScriptEditor, hasScripts, hasPower, actorPowers, TRIGGERS} from './scripting.mjs';
@@ -51,7 +53,7 @@ function registerSettings() {
 const num = (v) => Math.trunc(Number(v) || 0);
 
 /** Deal damage outside of an attack (traps, powers, scripts). type: 'normal' | 'pain' | 'mind'. */
-async function damage(actor, amount, {type = 'pain', ignoreArmor = false} = {}) {
+async function damage(actor, amount, {type = 'pain', ignoreArmor = false, source = null} = {}) {
   const target = actorIO.readTarget(actor);
   const kind = rules.normalizeDamageType(type);
   let points = Math.max(0, num(amount));
@@ -63,7 +65,10 @@ async function damage(actor, amount, {type = 'pain', ignoreArmor = false} = {}) 
   }
   const r = rules.damageNpc({wound: target.wound, max: target.maxLep, amount: points});
   await actor.update({'system.health.wound': r.wound, 'system.health.value': r.value});
-  if (r.defeated && setting('markDefeated')) await actorIO.markDefeated(actor, true);
+  if (r.defeated) {
+    if (setting('markDefeated')) await actorIO.markDefeated(actor, true);
+    if (target.wound < target.maxLep) await afterDefeat(actor, {byDamage: true, attackerActor: source});
+  }
   return r;
 }
 
@@ -84,6 +89,7 @@ async function heal(actor, amount) {
 
 async function addInfluence(actor, type, delta) {
   const current = actorIO.influenceLevels(actor)[type] ?? 0;
+  if (delta > 0 && actorIO.isNpc(actor) && actorIO.readTarget(actor).immunities.includes(type)) return current;
   const to = rules.influenceLevel({type, current, delta, maxAp: num(actor.maxAp) || 5, isHunter: actorIO.isHunter(actor)});
   if (to !== current) await actorIO.setInfluence(actor, type, to);
   return to;
@@ -96,6 +102,34 @@ async function addBuffer(actor, amount) {
   const to = Math.max(0, Math.min(max, current + num(amount)));
   await actor.update({'system.power.value': to});
   return to - current;
+}
+
+/** Take Hex from an enemy. Returns false (and takes nothing) when it does not have enough. */
+async function spendHex(actor, amount) {
+  const have = num(actor?.system?.hex);
+  const cost = Math.max(0, num(amount));
+  if (!actor || have < cost) return false;
+  if (cost > 0) await actor.update({'system.hex': have - cost});
+  return true;
+}
+
+async function gainHex(actor, amount) {
+  if (!actor || num(amount) === 0) return num(actor?.system?.hex);
+  const to = Math.max(0, num(actor.system.hex) + num(amount));
+  await actor.update({'system.hex': to});
+  return to;
+}
+
+/** The hunters and the enemies still standing in the running fight. */
+function combatants() {
+  const hunters = [];
+  const npcs = [];
+  for (const c of game.combat?.combatants ?? []) {
+    if (!c.actor) continue;
+    if (actorIO.isHunter(c.actor)) hunters.push(c.actor);
+    else if (actorIO.isNpc(c.actor) && !c.defeated) npcs.push(c.actor);
+  }
+  return {hunters, npcs, mobs: npcs.filter((a) => actorIO.isMob(a)), leaders: npcs.filter((a) => !actorIO.isMob(a))};
 }
 
 async function changeResource(actor, key, delta) {
@@ -175,9 +209,10 @@ export function onInit() {
     rules, syntax, dice, actor: actorIO,
     registerPower, registerPowers, callTrigger, openScriptEditor, TRIGGERS, hasPower, actorPowers, gainResource, once,
     registerDictionary, registerPatterns, registerItems, displayName, translateElement, itemEntry,
-    resolve, engage, processIni0, request, note: noteCard,
-    damage, heal, addInfluence, addBuffer, changeResource, importAttacks,
-    bloodDice: dice.bloodDice, elixirDice: dice.elixirDice
+    resolve, reresolve, engage, processIni0, request, note: noteCard,
+    damage, heal, addInfluence, addBuffer, changeResource, importAttacks, spendHex, gainHex, combatants,
+    beforeDefeat, afterDefeat, defeatMob,
+    bloodDice: dice.bloodDice, elixirDice: dice.elixirDice, janusBonus: dice.janusBonus
   };
   game.modules.get(MODULE_ID).api = api;
   globalThis.hexxenAutomation = api;
@@ -193,6 +228,7 @@ export async function onReady() {
   registerCombatHooks();
   registerDialogHooks();
   registerCorePowers(game.modules.get(MODULE_ID).api);
+  registerNpcCorePowers(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

@@ -11,9 +11,10 @@ import {normalizeDamageType, mobSuccesses, resolveAttack, resolveOpposed, MAX_AT
 import {parseAttack, parseOpposed, parseCost, plain} from './syntax.mjs';
 import {isHunter, isNpc, isMob, readTarget, applyResult, applyAttackerEffects, revert, influenceLevels, npcProfile, actorLabel, markDefeated} from './actor-io.mjs';
 import {bloodDice, elixirDice, janusPenalty, successesOf, espritOf} from './dice.mjs';
-import {callTrigger, collect, powerHandlers} from './scripting.mjs';
+import {callTrigger, collect, powerHandlers, baseName} from './scripting.mjs';
+import {beforeDefeat, afterDefeat} from './defeat.mjs';
 import {takePending} from './dialog.mjs';
-import {promptCard, resultCard, noteCard} from './chat.mjs';
+import {promptCard, resultCard, powerCard, noteCard} from './chat.mjs';
 
 const flag = (message) => message?.flags?.[MODULE_ID] ?? {};
 
@@ -103,11 +104,23 @@ function contextFromText(actor, text, successes, hasRoll) {
   if (opposed) {
     return baseContext(actor, {
       kind: 'opposed', name: opposed.name ?? opposed.skill, successes, skill: opposed.skill, effect: opposed.effect,
-      opposedEffects: opposed.effects ?? [opposed.effect],
+      opposedEffects: opposed.effects ?? [opposed.effect], rider: opposed.rider ?? null,
       hexCost: opposed.hexCost, perTarget: opposed.perTarget, scope: opposed.scope
     });
   }
   return null;
+}
+
+/** An action power without a roll ("Blutmagie: Lep − (Jz x 2), erhalte Jz Hex"), posted from an NPC's notes. */
+function contextFromPower(actor, content) {
+  const text = plain(content);
+  const m = text.match(/^([^:]{2,60}):\s*(.+)$/s);
+  if (!m) return null;
+  const name = m[1].trim();
+  const profile = npcProfile(actor);
+  const known = profile.powers.some((p) => p.name === name) || powerHandlers(name).length || powerHandlers(baseName(name)).length;
+  if (!known) return null;
+  return baseContext(actor, {kind: 'power', name, text: m[2].trim()});
 }
 
 /** The system posts mob attacks with fixed successes as a card without a roll. Read it back from its markup. */
@@ -146,7 +159,7 @@ export function buildContext(message) {
     const auto = contextFromAutoCard(message);
     if (auto) return auto;
     const actor = speakerActor(message);
-    if (actor && isNpc(actor)) return contextFromText(actor, message.content, 0, false);
+    if (actor && isNpc(actor)) return contextFromText(actor, message.content, 0, false) ?? contextFromPower(actor, message.content);
     return null;
   }
   const data = roll.data ?? {};
@@ -319,6 +332,10 @@ export async function handleCreated(message) {
     await answerPrompt(message, ctx, attacker);
     return;
   }
+  if (ctx.kind === 'power') {
+    await offerPower(message, ctx, attacker);
+    return;
+  }
   if (ctx.kind !== 'attack' && ctx.kind !== 'opposed') return;
 
   await adjustForPenalty(ctx, attacker);
@@ -332,6 +349,42 @@ export async function handleCreated(message) {
   if (!targets.length) return;
   if (isHunter(attacker) && !setting('autoApplyHunterAttacks')) return;
   await engage(message, ctx, attacker, targets);
+}
+
+/** A card with what the GM can do with an action power that needs no roll: pay its Hex, apply its effect. */
+async function offerPower(message, ctx, actor) {
+  if (!actor) return;
+  const reactions = [];
+  const names = [...new Set([ctx.name, baseName(ctx.name)])];
+  for (const power of names) {
+    for (const h of powerHandlers(power)) {
+      if (typeof h.uses !== 'function') continue;
+      let value = null;
+      try {
+        value = h.uses({actor, name: ctx.name, text: ctx.text, ctx, api: game.modules.get(MODULE_ID).api});
+      } catch (e) {
+        warn(`power "${power}" (uses) failed`, e);
+      }
+      for (const r of (Array.isArray(value) ? value : [value]).filter(Boolean)) {
+        reactions.push({power, id: r.id ?? power, label: r.label ?? power, cost: r.cost ?? {}, max: r.max ?? 1, used: 0, side: 'attacker', hint: r.hint ?? '', keep: true});
+      }
+    }
+    if (reactions.length) break;
+  }
+  if (!reactions.length) {
+    // nothing scripted: at least take the Hex the text asks for
+    const hex = String(ctx.text).match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*Hex(?:\s+(pro Ziel|per target|pro Schadensstufe|pro Runde))?/i);
+    if (!hex || actor.type !== 'npcLeader') return;
+    reactions.push({power: '*', id: 'pay', label: t('button.payHex', {value: Number(hex[1])}), cost: {hex: Number(hex[1])},
+      max: hex[2] ? Math.max(1, Math.floor(Number(hex[2]) / Number(hex[1]))) : (hex[3] ? 6 : 1), used: 0, side: 'attacker', hint: '', keep: true});
+  }
+  await ChatMessage.create({
+    content: powerCard({ctx, actor, reactions}),
+    speaker: {alias: t('card.title')},
+    whisper: game.users.filter((u) => u.isGM).map((u) => u.id),
+    flags: {[MODULE_ID]: {result: {undo: [], undone: false, sourceMessageId: message?.id ?? null, isPower: true,
+      summary: {attackerUuid: actor.uuid, targetUuid: null, power: ctx.name, text: ctx.text}, reactions}}}
+  });
 }
 
 /** Start the resolution of an attack or power against a list of token UUIDs. */
@@ -418,7 +471,7 @@ async function closePrompt(promptMessage, {defense = 0, defenseName = null, defe
 
 /** Work out and apply one attack or power against one target, then report it. */
 export async function resolve(message, ctx, attacker, targetActor, {defense = 0, defenseName = null, defenseCtx = null, noAp = false} = {}) {
-  const target = readTarget(targetActor, {ranged: ctx.ranged});
+  const target = readTarget(targetActor, {ranged: ctx.ranged, weapon: ctx.kind === 'attack'});
   const notes = [...(ctx.notes ?? [])];
   const attack = {
     successes: ctx.successes, baseDamage: ctx.baseDamage ?? 0, damageType: ctx.damageType ?? 'normal', ranged: ctx.ranged,
@@ -434,7 +487,21 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
 
   let result;
   if (ctx.kind === 'opposed') {
-    result = resolveOpposed({successes: attack.successes, effects: ctx.opposedEffects ?? [ctx.effect]}, target, opts.defense);
+    // damage dice of a power ("1 blood die of pain damage for every 2 successes") are rolled here
+    const net = Math.max(0, attack.successes - opts.defense);
+    const effects = [];
+    for (const e of ctx.opposedEffects ?? [ctx.effect]) {
+      if (!e?.dice) {
+        effects.push(e);
+        continue;
+      }
+      const count = Math.floor(net / Math.max(1, Number(e.per) || 1)) * Math.max(1, Number(e.value) || 1);
+      if (count < 1) continue;
+      const rolled = e.dice === 'elixir' ? await elixirDice(count) : await bloodDice(count);
+      effects.push({...e, dice: null, value: rolled, per: 1, successBased: false});
+    }
+    result = resolveOpposed({successes: attack.successes, effects}, target, opts.defense);
+    if (result.hit && ctx.rider) notes.push(ctx.rider);
   } else {
     if (Math.max(0, attack.successes - opts.defense) > 0) {
       for (const [i, e] of attack.effects.entries()) {
@@ -468,28 +535,76 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   shared.result = result;
   await callTrigger('postDamage', parties, shared);
 
-  // reactions the target may still use (buttons on the result card)
+  // the enemy is down: a trait may still save it; otherwise the powers that answer a defeat run
+  let fizzled = null;
+  const defeated = !isHunter(targetActor) && (!!result.target?.defeated || !!undo[0]?.defeated);
+  if (defeated) {
+    const info = {ctx, byDamage: !!result.target?.defeated, attackerActor: attacker, result};
+    fizzled = await beforeDefeat(targetActor, info);
+    if (fizzled) {
+      for (const u of [...undo].reverse()) await revert(u);
+      if (typeof fizzled === 'string') notes.push(fizzled);
+    } else {
+      await afterDefeat(targetActor, {...info, notes});
+    }
+  }
+
+  // reactions both sides may still use (buttons on the result card)
   const summary = {
     total: result.total ?? 0, lepLost: result.target?.lepLost ?? 0, bufferLost: result.target?.bufferLost ?? 0,
     influences: Object.fromEntries(Object.entries(result.influences ?? {}).map(([k, v]) => [k, v.gained])),
-    hit: result.hit, net: result.net, ranged: ctx.ranged ?? null, opposed: ctx.kind === 'opposed', defended: !!defenseName,
+    hit: result.hit, net: result.net, attack: result.attackSuccesses, defense: result.defenseSuccesses,
+    ranged: ctx.ranged ?? null, opposed: ctx.kind === 'opposed', defended: !!defenseName,
+    damageType: ctx.kind === 'opposed' ? (result.damageType ?? 'pain') : (ctx.damageType ?? 'normal'),
+    defeated: defeated && !fizzled,
     attackerUuid: attacker?.uuid ?? null, targetUuid: targetActor.uuid, attackerIsMob: isMob(attacker)
   };
   const reactions = [];
-  if (isHunter(targetActor)) {
-    for (const {power, value} of collect('reactions', targetActor, {ctx, result, summary, attackerActor: attacker, targetActor})) {
+  const spent = new Set(ctx.extra?.spent ?? []);
+  const gather = (actor, side, trigger) => {
+    if (!actor || fizzled) return;
+    for (const {power, value} of collect(trigger, actor, {side, ctx, result, summary, attackerActor: attacker, targetActor})) {
       for (const r of Array.isArray(value) ? value : [value]) {
-        reactions.push({power, id: r.id ?? power, label: r.label ?? power, cost: r.cost ?? {}, max: r.max ?? 1, used: 0});
+        if (!r || spent.has(r.id ?? power)) continue;
+        reactions.push({power, id: r.id ?? power, label: r.label ?? power, cost: r.cost ?? {}, max: r.max ?? 1, used: 0, side, hint: r.hint ?? '', gm: !isHunter(actor)});
       }
     }
-  }
+  };
+  gather(targetActor, 'target', 'reactions');
+  gather(attacker, 'attacker', 'attackerReactions');
   await ChatMessage.create({
     content: resultCard({ctx, attacker, targetActor, target, result, defenseName, noAp, notes, isOpposed: ctx.kind === 'opposed', reactions}),
     speaker: {alias: t('card.title')},
     whisper: whisperFor([targetActor, attacker]),
-    flags: {[MODULE_ID]: {result: {undo, undone: false, sourceMessageId: message?.id ?? null, summary, reactions}}}
+    flags: {[MODULE_ID]: {result: {undo: fizzled ? [] : undo, undone: !!fizzled, sourceMessageId: message?.id ?? null, summary, reactions,
+      ctx, defense: opts.defense, defenseName, defenseCtx, noAp}}}
   });
   return result;
+}
+
+/**
+ * Take a result back and resolve the same attack again with changed numbers (a trait that adds a success after the
+ * fact, an enemy that buys a success with Hex). The defence that was rolled is kept.
+ */
+export async function reresolve(message, mods = {}) {
+  const stored = flag(message).result;
+  if (!stored?.ctx) return null;
+  if (!stored.undone) {
+    for (const u of [...(stored.undo ?? [])].reverse()) await revert(u);
+    await message.update({[`flags.${MODULE_ID}.result.undone`]: true});
+  }
+  const ctx = foundry.utils.deepClone(stored.ctx);
+  ctx.extra ??= {};
+  ctx.extra.spent = [...(ctx.extra.spent ?? []), ...(mods.spent ?? [])];
+  if (mods.successes !== undefined && mods.successes !== null) ctx.successes = Number(mods.successes) || 0;
+  if (mods.successesDelta) ctx.successes = (Number(ctx.successes) || 0) + Number(mods.successesDelta);
+  if (mods.baseDamageDelta) ctx.baseDamage = (Number(ctx.baseDamage) || 0) + Number(mods.baseDamageDelta);
+  if (mods.note) ctx.notes = [...(ctx.notes ?? []), mods.note];
+  const attacker = await resolveActor(stored.summary?.attackerUuid);
+  const targetActor = await resolveActor(stored.summary?.targetUuid);
+  if (!targetActor) return null;
+  return resolve(game.messages.get(stored.sourceMessageId) ?? null, ctx, attacker, targetActor,
+    {defense: stored.defense ?? 0, defenseName: stored.defenseName ?? null, defenseCtx: stored.defenseCtx ?? null, noAp: !!stored.noAp});
 }
 
 /* -------------------------------------------- */
@@ -540,38 +655,52 @@ export async function handleAction(action, data, userId) {
       const message = game.messages.get(data.messageId);
       const result = flag(message).result;
       const reaction = result?.reactions?.[data.index];
-      if (!reaction || result.undone) return;
+      if (!reaction || (result.undone && !reaction.keep)) return;
+      const side = reaction.side ?? 'target';
       const targetActor = await resolveActor(result.summary?.targetUuid);
-      if (!targetActor || !allowed(targetActor)) return;
+      const attackerActor = await resolveActor(result.summary?.attackerUuid);
+      const actor = side === 'attacker' ? attackerActor : targetActor;
+      if (!actor || !allowed(actor)) return;
       if (reaction.used >= (reaction.max ?? 1)) return;
-      const res = targetActor.system.resources ?? {};
+      const res = actor.system.resources ?? {};
+      const have = (key) => (key === 'hex' ? Number(actor.system.hex) || 0 : (key === 'ap' ? Number(actor.availableAp) || 0 : Number(res[key]) || 0));
       for (const [key, n] of Object.entries(reaction.cost ?? {})) {
-        const have = key === 'ap' ? Number(targetActor.availableAp) || 0 : Number(res[key]) || 0;
-        if (have < n) {
-          await noteCard(t('note.cannotPay', {name: actorLabel(targetActor), power: displayName(reaction.power)}), {gmOnly: false});
+        if (have(key) < n) {
+          await noteCard(t('note.cannotPay', {name: actorLabel(actor), power: displayName(reaction.power === '*' ? reaction.label : reaction.power)}), {gmOnly: !isHunter(actor)});
           return;
         }
       }
       const update = {};
       for (const [key, n] of Object.entries(reaction.cost ?? {})) {
-        if (key === 'ap') update['system.encounter.ap.remaining'] = Math.max(0, (Number(targetActor.system.encounter?.ap?.remaining) || 0) - n);
+        if (key === 'hex') update['system.hex'] = have('hex') - n;
+        else if (key === 'ap') update['system.encounter.ap.remaining'] = Math.max(0, (Number(actor.system.encounter?.ap?.remaining) || 0) - n);
         else update[`system.resources.${key}`] = (Number(res[key]) || 0) - n;
       }
-      if (Object.keys(update).length) await targetActor.update(update);
+      if (Object.keys(update).length) await actor.update(update);
       const reactions = foundry.utils.deepClone(result.reactions);
       reactions[data.index].used = (reactions[data.index].used ?? 0) + 1;
       await message.update({[`flags.${MODULE_ID}.result.reactions`]: reactions});
       const notes = [];
-      const attackerActor = await resolveActor(result.summary?.attackerUuid);
+      const targets = [];
+      for (const uuid of data.targets ?? []) {
+        const a = await resolveActor(uuid);
+        if (a) targets.push(a);
+      }
       for (const h of powerHandlers(reaction.power)) {
         if (typeof h.react !== 'function') continue;
         try {
-          await h.react({id: reaction.id, actor: targetActor, targetActor, attackerActor, summary: result.summary, notes, api: game.modules.get(MODULE_ID).api, used: reactions[data.index].used});
+          await h.react({
+            id: reaction.id, actor, side, targetActor, attackerActor, targets, summary: result.summary, ctx: result.ctx ?? null,
+            text: result.summary?.text ?? '', name: result.summary?.power ?? reaction.power, notes,
+            api: game.modules.get(MODULE_ID).api, used: reactions[data.index].used, reresolve: (mods) => reresolve(message, mods)
+          });
         } catch (e) {
           warn(`reaction "${reaction.power}" failed`, e);
         }
       }
-      await noteCard(`<header><i class="fas fa-bolt"></i> ${esc(actorLabel(targetActor))}: ${esc(displayName(reaction.label))}</header>${notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}`);
+      const title = reaction.power === '*' ? `${result.summary?.power ?? ''}: ${reaction.label}` : displayName(reaction.label);
+      await noteCard(`<header><i class="fas fa-bolt"></i> ${esc(actorLabel(actor))}: ${esc(title)}</header>${notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}`,
+        {gmOnly: !isHunter(actor) && !notes.length});
       break;
     }
     default:

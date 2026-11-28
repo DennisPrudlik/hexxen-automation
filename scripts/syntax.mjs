@@ -208,6 +208,8 @@ const OPPOSED_RE = /(\d+|[A-Za-zÄÖÜäöüß]{2,4}(?:\s*\+\s*[A-Za-zÄÖÜäö
  * Parse a comparative power line ("12 gegen Geistesstärke, 1 Sc pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)").
  * @returns {null|{name,dice,pool,skill,effect,hexCost,perTarget,scope,text}}
  */
+const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export function parseOpposed(text) {
   const raw = plain(text);
   const m = raw.match(OPPOSED_RE);
@@ -262,6 +264,54 @@ export function parseOpposed(text) {
       out.effects = list;
     }
   }
+  // "pro Differenzerfolg −1 Ap" / "–1 Ap für je 2 Differenzerfolge"
+  const apEach = tail.match(/(?:pro|per)\s+(?:Differenzerfolg|difference success)\s*[−–-]\s*(\d+)\s*Ap\b/i);
+  const apPer = tail.match(/[−–-]\s*(\d+)\s*Ap\s+(?:für je|for every)\s+(\d+)\s+(?:Differenzerfolg|difference success)/i);
+  if (apEach || apPer) {
+    const entry = {type: 'ap', value: Number((apEach ?? apPer)[1]), per: apPer ? Number(apPer[2]) : 1, condition: null, text: tail};
+    out.effects = [...(out.effects ?? []), entry];
+    if (out.effect.type === 'custom') out.effect = entry;
+  }
+  const more = [];
+  // "1 Blutwürfel Sc pro 2 Differenzerfolge": damage dice, rolled when the power is resolved
+  const diceRe = /(\d+)\s+(Blutw\S*|Elixierw\S*|blood di\w+|elixir di\w+)\s+(Sc|Ge)\w*\s+(?:pro|per|für je|for every)\s+(\d+\s+)?(?:Differenzerfolg|difference success)\w*/i;
+  const diceEff = tail.match(diceRe);
+  if (diceEff) {
+    more.push({type: /^ge/i.test(diceEff[3]) ? 'mind' : 'pain', value: Number(diceEff[1]), per: diceEff[4] ? Number(diceEff[4]) : 1,
+      dice: /^e/i.test(diceEff[2]) ? 'elixir' : 'blood', condition: null, text: tail});
+  }
+  // "bei Erfolg: 2 Ge pro Quintessenz des Jägers": damage for every point of a resource the target holds
+  const perRes = tail.match(/(\d+)\s+(Sc|Ge)\w*\s+(?:pro|per)\s+(Quintessenz|Coup|Idee|Segnung|Ambition|Rage|quintessence|idea|blessing)/i);
+  if (perRes) {
+    const key = /^q/i.test(perRes[3]) ? 'quintessenz' : (/^c/i.test(perRes[3]) ? 'coups' : (/^i/i.test(perRes[3]) ? 'ideen'
+      : (/^(s|b)/i.test(perRes[3]) ? 'segnungen' : (/^a/i.test(perRes[3]) ? 'ambition' : 'rage'))));
+    more.push({type: /^ge/i.test(perRes[2]) ? 'mind' : 'pain', value: Number(perRes[1]), per: 1, perResource: key, successBased: false, condition: null, text: tail});
+  }
+  // "–1 Ambition für je 2 verlorene Lep": a resource lost for the life points this power took
+  const perLep = tail.match(/[−–-]\s*(\d+)\s+(Ambition|Coups?|Ideen?|Segnung\w*|Quintessenz|Rage)\s+(?:für je|for every)\s+(\d+)\s+(?:verlorene\s+Lep|LP lost|lost LP)/i);
+  if (perLep) {
+    const w = perLep[2];
+    const type = /^a/i.test(w) ? 'ambitionTheft' : (/^c/i.test(w) ? 'weakness' : (/^i/i.test(w) ? 'soulTheft' : (/^s/i.test(w) ? 'blessingsTheft' : (/^q/i.test(w) ? 'essenceTheft' : 'rageTheft'))));
+    more.push({type, value: Number(perLep[1]), perLepLost: Number(perLep[3]), per: 1, condition: null, text: tail});
+  }
+  if (more.length) {
+    out.effects = [...(out.effects ?? []), ...more];
+    if (out.effect.type === 'custom') out.effect = more[0];
+  }
+  // what is left of the text once everything understood is taken out: shown as a reminder when the power works
+  if (out.effects?.length) {
+    let left = tail;
+    for (const re of [eff && new RegExp(escapeRe(eff[0])), diceRe, perRes && new RegExp(escapeRe(perRes[0])), perLep && new RegExp(escapeRe(perLep[0])),
+      apEach && new RegExp(escapeRe(apEach[0])), apPer && new RegExp(escapeRe(apPer[0]))]) {
+      if (re) left = left.replace(re, ' ');
+    }
+    left = left.replace(/\[[^\]]*\]/g, ' ')
+      .replace(/\d+(?:\s*[–-]\s*\d+)?\s*Hex(?:\s+(?:pro Ziel|per target))?/gi, ' ')
+      .replace(/\((?:gruppe|group|einzeln|single|\d+\s+Ziele?)\)/gi, ' ')
+      .replace(/(?:bei Erfolg|on success)\s*:/gi, ' ')
+      .replace(/\s+/g, ' ').replace(/^[\s,;:.)]+|[\s,;:(]+$/g, '').replace(/(?:\s*[,;]\s*){2,}/g, '; ');
+    if (left.replace(/[^\p{L}]/gu, '').length >= 10) out.rider = left;
+  }
   const hex = tail.match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*Hex(?:\s+(pro Ziel|per target))?/i);
   if (hex) {
     out.hexCost = Number(hex[1]);
@@ -281,6 +331,10 @@ export function parseTrait(name, text) {
     const melee = /nahkampf|melee/i.test(n + ' ' + t);
     const m = t.match(/[−–-]\s*(\d+)/) ?? t.match(/(\d+)/);
     return {type: 'defenseAdvantage', mode: ranged && !melee ? 'ranged' : (melee && !ranged ? 'melee' : 'all'), value: m ? Number(m[1]) : 0, name: n, text: t};
+  }
+  if (/^ätherischer körper|^ethereal body/.test(lower)) {
+    const m = `${n} ${t}`.match(/(\d+)/);
+    return {type: 'ethereal', value: m ? Number(m[1]) : 0, name: n, text: t};
   }
   if (/^hex-?macht|^hex power/.test(lower)) {
     return {type: 'hexStart', formula: t.replace(/hex.*$/i, '').trim(), name: n, text: t};
@@ -302,7 +356,9 @@ export function parseTrait(name, text) {
   }
   if (/^regeneration/.test(lower)) {
     const m = t.match(/(\d+|Jz[^,;]*?)\s*Lep/i);
-    return {type: 'regeneration', formula: m ? m[1].trim() : null, ini0: /ini\s*0/i.test(t), name: n, text: t};
+    const dice = /elixierw|elixir di/i.test(t) ? 'elixir' : (/blutw|blood di/i.test(t) ? 'blood' : null);
+    const conditional = /(?:für|for)\s+\d+\s+Hex|\bmax\b|wenn|falls|solange|\bif\b|while/i.test(t);
+    return {type: 'regeneration', formula: m ? m[1].trim() : null, dice, conditional, ini0: /ini\s*0/i.test(t), name: n, text: t};
   }
   return {type: 'text', name: n, text: t};
 }
@@ -311,12 +367,14 @@ export function parseTrait(name, text) {
  * Parse the notes of an NPC from the official compendia into attacks, comparative powers, other powers and traits.
  * Lines look like  "<p>N: [[/hex 9g # <b>Fechtwaffe:</b> Angriff 9, Schaden 2]]</p>"  (entity-encoded inside).
  */
+const LINK_RE = /@(?:UUID|Compendium)\[[^\]]*\](?:\{[^}]*\})?/g;
+
 export function parseNpcNotes(html) {
   const out = {attacks: [], opposed: [], powers: [], traits: []};
   if (!html) return out;
   const blocks = String(html).split(/<\/p>|<\/li>|<br\s*\/?>|<\/h\d>/i);
   for (const block of blocks) {
-    const text = plain(block.replace(/@UUID\[[^\]]*\](?:\{[^}]*\})?/g, ' '));
+    const text = plain(block.replace(LINK_RE, ' '));
     if (!text) continue;
     const cmd = text.match(/\[\[\/(hex|hc|hp)\s+(.*?)\]\]/i);
     const costMatch = text.match(/^\s*((?:[NF]+\s*(?:[|/]\s*[NF]+)?))\s*:/);
@@ -347,10 +405,10 @@ export function parseNpcNotes(html) {
       continue;
     }
     // trait lines: "<strong>Name</strong>: text"
-    const strong = block.match(/<strong>(.*?)<\/strong>\s*:?\s*(.*)$/is);
+    const strong = block.match(/<(strong|b)>(.*?)<\/\1>\s*:?\s*(.*)$/is);
     if (strong) {
-      const name = plain(strong[1].replace(/@UUID\[[^\]]*\](?:\{[^}]*\})?/g, ' '));
-      const rest = plain(strong[2]);
+      const name = plain(strong[2].replace(LINK_RE, ' ')).replace(/\s*:\s*$/, '').replace(/\s+\)/g, ')');
+      const rest = plain(strong[3].replace(LINK_RE, ' '));
       if (name && rest && !/^(eigenschaften|handlungskräfte|beutegut|traits|action powers|loot)$/i.test(name)) {
         out.traits.push(parseTrait(name, rest));
       }

@@ -30,7 +30,9 @@
       "attackerHeals": "{name} heals {value} LP",
       "attackerHex": "{name} gains {value} Hex",
       "condition": "Condition: {name}",
-      "undone": "Undone"
+      "undone": "Undone",
+      "apLost": "loses {value} AP",
+      "powerHint": "target tokens first where a power needs targets"
     },
     "button": {
       "dodge": "Dodge (1 AP)",
@@ -40,7 +42,8 @@
       "noRoll": "Do not roll (0 successes)",
       "undo": "Undo",
       "applyToTargets": "Apply to targets",
-      "useOnTargets": "Use on targets"
+      "useOnTargets": "Use on targets",
+      "payHex": "Pay {value} Hex"
     },
     "damage": {
       "normal": "normal",

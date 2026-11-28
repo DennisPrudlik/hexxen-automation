@@ -9,6 +9,8 @@
  *   preAttack    after an attack or power roll, before targets are handled           args: {ctx, actor, item}
  *   preDamage    before damage is worked out; attack / target / opts may be changed   args: {ctx, attack, target, opts, …}
  *   postDamage   after a result has been applied                                      args: {ctx, result, …}
+ *   beforeDefeat an enemy is about to go down; args.prevent(reason) stops it          args: {byDamage, attackerActor, …}
+ *   defeated     an enemy went down                                                   args: {byDamage, attackerActor, …}
  *   ini0         in the Ini 0 phase, once per actor                                   args: {combat, actor, item}
  *   roundStart   at the start of each round, once per actor
  *   combatStart / combatEnd
@@ -20,8 +22,12 @@
 import {MODULE_ID, setting, warn, log} from './const.mjs';
 import {isHunter, npcProfile} from './actor-io.mjs';
 
-export const TRIGGERS = ['preAttack', 'preDamage', 'postDamage', 'ini0', 'roundStart', 'combatStart', 'combatEnd', 'manual'];
-/** Code-only, synchronous: rollBonus, options, postRoll, reactions (+ react, asynchronous, run by the GM). */
+export const TRIGGERS = ['preAttack', 'preDamage', 'postDamage', 'beforeDefeat', 'defeated', 'ini0', 'roundStart', 'combatStart', 'combatEnd', 'manual'];
+/**
+ * Code-only, synchronous: rollBonus, options, postRoll, reactions (the side that was hit), attackerReactions (the
+ * side that attacked), uses (an NPC action power without a roll). Their buttons call the asynchronous `react`
+ * handler on the GM's client.
+ */
 
 const registry = new Map();
 const compiled = new Map();
@@ -52,7 +58,7 @@ function compile(name, trigger, code) {
   if (compiled.has(key)) return compiled.get(key);
   let fn = null;
   try {
-    fn = new AsyncFunction('args', `const {actor, item, ctx, attack, target, opts, result, notes, api, side, combat, attackerActor, targetActor} = args;\n${code}`);
+    fn = new AsyncFunction('args', `const {actor, item, ctx, attack, target, opts, result, notes, api, side, combat, attackerActor, targetActor, byDamage, prevent} = args;\n${code}`);
   } catch (e) {
     warn(`script for "${name}" (${trigger}) does not compile`, e);
     ui.notifications?.error(`HeXXen Automation: script for "${name}" (${trigger}) does not compile – ${e.message}`);
@@ -83,10 +89,21 @@ function powerItems(actor) {
   }
   if (!isHunter(actor)) {
     const profile = npcProfile(actor);
-    for (const trait of profile.traits) list.push({name: trait.name, trait, virtual: true});
-    for (const power of profile.powers) list.push({name: power.name, power, virtual: true});
+    const add = (name, extra) => {
+      list.push({name, ...extra, virtual: true});
+      const base = baseName(name);
+      if (base !== name) list.push({name: base, ...extra, virtual: true});
+    };
+    for (const trait of profile.traits) add(trait.name, {trait});
+    for (const power of profile.powers) add(power.name, {power});
+    for (const power of profile.opposed) if (power.name) add(power.name, {power});
   }
   return list;
+}
+
+/** "Ätherischer Körper (5)" → "Ätherischer Körper", "Abwehrvorteil: Nahkampf" stays (it is registered in full). */
+export function baseName(name) {
+  return String(name ?? '').replace(/\s*\([^)]*\)\s*$/, '').trim();
 }
 
 function handlersFor(name, trigger) {

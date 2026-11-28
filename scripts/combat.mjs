@@ -2,7 +2,8 @@
 import {MODULE_ID, DE, setting, t, esc, isActiveGM, warn} from './const.mjs';
 import {ini0Damage, damageHunter, damageNpc, healNpc, reduceNpcInfluences, evalHunterFormula, INFLUENCES} from './rules.mjs';
 import {isHunter, isNpc, isMob, influenceLevels, npcProfile, npcMaxLep, setInfluence, markDefeated, actorLabel} from './actor-io.mjs';
-import {bloodDice} from './dice.mjs';
+import {bloodDice, elixirDice} from './dice.mjs';
+import {afterDefeat} from './defeat.mjs';
 import {callTrigger} from './scripting.mjs';
 import {noteCard} from './chat.mjs';
 
@@ -65,6 +66,9 @@ export async function processIni0(combat, round = combat.round) {
       defeated = r.defeated;
       lines.push(`<div class="hxa-line"><i class="fas fa-fire"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.damage', {value: amount})}${defeated ? ` · <i class="fas fa-skull"></i> ${t('card.defeated')}` : ''}</div>`);
       if (defeated && setting('markDefeated')) await markDefeated(actor, true);
+      if (defeated) {
+        for (const n of await afterDefeat(actor, {byDamage: true, notes: []})) lines.push(`<div class="hxa-line hxa-gm hxa-note"><i class="fas fa-circle-info"></i> <strong>${esc(actorLabel(actor))}</strong>: ${esc(n)}</div>`);
+      }
     }
     if (!defeated) alive.push(entry);
   }
@@ -106,6 +110,7 @@ export async function processIni0(combat, round = combat.round) {
       if (now.outerDamage + now.innerDamage + now.penaltyLevel >= 3) {
         await markDefeated(actor, true);
         lines.push(`<div class="hxa-line"><i class="fas fa-skull"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.mobOverwhelmed')}</div>`);
+        for (const n of await afterDefeat(actor, {byDamage: false, notes: []})) lines.push(`<div class="hxa-line hxa-gm hxa-note"><i class="fas fa-circle-info"></i> <strong>${esc(actorLabel(actor))}</strong>: ${esc(n)}</div>`);
       }
     }
   }
@@ -128,8 +133,10 @@ export async function processIni0(combat, round = combat.round) {
           await actor.update({'system.hex': num(actor.system.hex) + gain});
           lines.push(`<div class="hxa-line hxa-gm"><i class="fas fa-hat-wizard"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.hex', {value: gain, total: num(actor.system.hex)})}</div>`);
         }
+      } else if (trait.type === 'regeneration' && trait.ini0 && trait.conditional) {
+        lines.push(`<div class="hxa-line hxa-gm hxa-note"><i class="fas fa-heart-pulse"></i> <strong>${esc(actorLabel(actor))}</strong>: ${esc(trait.text)}</div>`);
       } else if (trait.type === 'regeneration' && trait.ini0) {
-        const amount = evalHunterFormula(trait.formula, jz);
+        const amount = trait.dice ? (trait.dice === 'elixir' ? await elixirDice(1) : await bloodDice(1)) : evalHunterFormula(trait.formula, jz);
         const wound = num(actor.system.health?.wound);
         if (amount > 0 && wound > 0) {
           const healed = healNpc({wound, amount});

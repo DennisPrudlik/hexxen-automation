@@ -363,8 +363,14 @@ export function resolveOpposed(power, target, defense = 0) {
   let buffer = target.buffer;
   let wound = target.wound;
   let bufferLost = 0;
+  const late = [];
   for (const effect of effects) {
-    const amount = effectAmount({value: effect.value, per: effect.per, successBased: true}, net, true);
+    if (effect.perLepLost) {
+      late.push(effect);
+      continue;
+    }
+    let amount = effectAmount({value: effect.value, per: effect.per, successBased: effect.successBased !== false}, net, true);
+    if (effect.perResource) amount = Math.max(0, int(effect.value, 1)) * Math.max(0, int(target.resources?.[effect.perResource]));
     if (effect.type === 'pain' || effect.type === 'mind') {
       // direct damage: armour does not apply, no base damage and no extra "+ successes"
       if (amount < 1) continue;
@@ -390,6 +396,8 @@ export function resolveOpposed(power, target, defense = 0) {
       const to = influenceLevel({type: effect.type, current, delta: amount, maxAp: target.maxAp, isHunter: target.isHunter});
       out.influences[effect.type] = {from, to, gained: to - from};
       for (const name of conditionNames(effect.condition)) out.conditions.push({name, influence: effect.type});
+    } else if (effect.type === 'ap') {
+      if (target.isHunter && amount > 0) out.apLost = (out.apLost ?? 0) + amount;
     } else if (RESOURCE_THEFT[effect.type]) {
       if (!target.isHunter || amount < 1) continue;
       for (const key of RESOURCE_THEFT[effect.type]) {
@@ -400,6 +408,19 @@ export function resolveOpposed(power, target, defense = 0) {
       }
     } else if (effect.text) {
       out.notes.push({key: 'text', text: effect.text});
+    }
+  }
+  // "−1 Ambition for every 2 life points lost": counted once all damage of the power is known
+  for (const effect of late) {
+    if (!target.isHunter || !RESOURCE_THEFT[effect.type]) continue;
+    const lost = (int(target.lep) - int(lep)) + bufferLost;
+    const amount = Math.floor(lost / Math.max(1, int(effect.perLepLost, 1))) * Math.max(0, int(effect.value, 1));
+    if (amount < 1) continue;
+    for (const key of RESOURCE_THEFT[effect.type]) {
+      const from = int(target.resources?.[key]);
+      const current = int(out.resources[key]?.to ?? from);
+      const to = Math.max(0, current - amount);
+      out.resources[key] = {from, to, lost: from - to};
     }
   }
   out.damage.gross = out.total;

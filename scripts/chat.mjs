@@ -84,6 +84,23 @@ function noteLines(result, notes) {
   return out.map((s) => `<div class="hxa-line hxa-note"><i class="fas fa-circle-info"></i> ${s}</div>`);
 }
 
+function reactionButtons(entries) {
+  return entries.map(([r, i]) => {
+    const cost = Object.entries(r.cost ?? {}).filter(([, n]) => n).map(([k, n]) => `${k === 'ap' ? 'AP' : (k === 'hex' ? 'Hex' : t(`resource.${k}`))} ${n}`).join(', ');
+    const label = r.power === '*' ? r.label : displayName(r.label);
+    return `<button type="button" data-hxa="react" data-index="${i}"${r.hint ? ` data-tooltip="${esc(r.hint)}"` : ''}><i class="fas fa-bolt"></i> ${esc(label)}${cost ? ` (${esc(cost)})` : ''}</button>`;
+  }).join('');
+}
+
+/** An action power that needs no roll: what it says and what the GM can do with it. */
+export function powerCard({ctx, actor, reactions = []}) {
+  const buttons = reactionButtons(reactions.map((r, i) => [r, i]));
+  return `<div class="hxa-card hxa-result hxa-power"><header><i class="fas fa-hat-wizard"></i> ${esc(actorLabel(actor))}: ${esc(displayName(ctx.name))}</header>
+    <div class="hxa-line hxa-dim">${esc(ctx.text)}</div>
+    <div class="hxa-line hxa-dim">Hex: ${Number(actor.system?.hex) || 0} · ${t('card.powerHint')}</div>
+    <div class="hxa-buttons hxa-reactions">${buttons}</div></div>`;
+}
+
 export function resultCard({ctx, attacker, targetActor, target, result, defenseName, noAp, notes, isOpposed, reactions = []}) {
   const lines = [];
   const head = `<header><i class="fas fa-burst"></i> ${esc(actorLabel(attacker))}: ${esc(displayName(ctx.name))} <i class="fas fa-arrow-right"></i> ${esc(actorLabel(targetActor))}</header>`;
@@ -135,6 +152,7 @@ export function resultCard({ctx, attacker, targetActor, target, result, defenseN
       if (tr.defeated) lines.push(`<div class="hxa-line hxa-status"><i class="fas fa-skull"></i> ${t('card.defeated')}</div>`);
     }
     lines.push(...influenceLines(result));
+    if (result.apLost > 0 && target.isHunter) lines.push(`<div class="hxa-line"><i class="fas fa-person-running"></i> ${t('card.apLost', {value: result.apLost})}</div>`);
     for (const [key, c] of Object.entries(result.resources ?? {})) {
       if (c.lost > 0) lines.push(`<div class="hxa-line"><i class="fas fa-arrow-trend-down"></i> ${t(RESOURCE_KEYS[key] ?? 'resource.other')} −${c.lost} <span class="hxa-dim">(${t('card.now', {value: c.to})})</span></div>`);
     }
@@ -145,11 +163,10 @@ export function resultCard({ctx, attacker, targetActor, target, result, defenseN
     }
   }
   lines.push(...noteLines(result, notes));
-  const reactionButtons = reactions.map((r, i) => {
-    const cost = Object.entries(r.cost ?? {}).filter(([, n]) => n).map(([k, n]) => `${k === 'ap' ? 'AP' : t(`resource.${k}`)} ${n}`).join(', ');
-    return `<button type="button" data-hxa="react" data-index="${i}"><i class="fas fa-bolt"></i> ${esc(displayName(r.label))}${cost ? ` (${esc(cost)})` : ''}</button>`;
-  }).join('');
-  if (reactionButtons) lines.push(`<div class="hxa-buttons hxa-reactions">${reactionButtons}</div>`);
+  const mine = reactionButtons(reactions.map((r, i) => [r, i]).filter(([r]) => !r.gm));
+  if (mine) lines.push(`<div class="hxa-buttons hxa-reactions">${mine}</div>`);
+  const theirs = reactionButtons(reactions.map((r, i) => [r, i]).filter(([r]) => r.gm));
+  if (theirs) lines.push(`<div class="hxa-buttons hxa-reactions hxa-gm">${theirs}</div>`);
   return `<div class="hxa-card hxa-result">${head}${lines.join('')}
     <div class="hxa-buttons hxa-gm"><button type="button" data-hxa="undo"><i class="fas fa-rotate-left"></i> ${t('button.undo')}</button></div>
     <div class="hxa-undone">${t('card.undone')}</div></div>`;
@@ -254,17 +271,25 @@ export function onRenderChatMessage(message, html) {
       event.preventDefault();
       request('undo', {messageId: message.id});
     });
-    let owner = game.user.isGM;
-    try {
-      owner ||= !!fromUuidSync(f.result.summary?.targetUuid)?.isOwner;
-    } catch (e) { /* ignore */ }
+    const owns = (uuid) => {
+      if (game.user.isGM) return true;
+      try {
+        const doc = uuid ? fromUuidSync(uuid) : null;
+        return !!(doc?.actor ?? doc)?.isOwner;
+      } catch (e) {
+        return false;
+      }
+    };
     root.querySelectorAll('.hxa-result button[data-hxa="react"]').forEach((b) => {
       const reaction = f.result.reactions?.[Number(b.dataset.index)];
-      if (!owner || !reaction) return b.remove();
-      if (f.result.undone || (reaction.used ?? 0) >= (reaction.max ?? 1)) b.disabled = true;
+      if (!reaction) return b.remove();
+      const uuid = reaction.side === 'attacker' ? f.result.summary?.attackerUuid : f.result.summary?.targetUuid;
+      if (!owns(uuid)) return b.remove();
+      b.disabled = (f.result.undone && !reaction.keep) || (reaction.used ?? 0) >= (reaction.max ?? 1);
+      if ((reaction.max ?? 1) > 1) b.append(` ${reaction.used ?? 0}/${reaction.max}`);
       b.addEventListener('click', (event) => {
         event.preventDefault();
-        request('react', {messageId: message.id, index: Number(b.dataset.index)});
+        request('react', {messageId: message.id, index: Number(b.dataset.index), targets: currentTargets()});
       });
     });
   }

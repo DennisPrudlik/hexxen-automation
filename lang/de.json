@@ -30,7 +30,9 @@
       "attackerHeals": "{name} heilt {value} Lep",
       "attackerHex": "{name} erhält {value} Hex",
       "condition": "Zustand: {name}",
-      "undone": "Rückgängig gemacht"
+      "undone": "Rückgängig gemacht",
+      "apLost": "verliert {value} Ap",
+      "powerHint": "wo eine Kraft Ziele braucht, erst die Token markieren"
     },
     "button": {
       "dodge": "Ausweichen (1 Ap)",
@@ -40,7 +42,8 @@
       "noRoll": "Nicht würfeln (0 Erfolge)",
       "undo": "Rückgängig",
       "applyToTargets": "Auf Ziele anwenden",
-      "useOnTargets": "Gegen Ziele einsetzen"
+      "useOnTargets": "Gegen Ziele einsetzen",
+      "payHex": "{value} Hex bezahlen"
     },
     "damage": {
       "normal": "normal",
