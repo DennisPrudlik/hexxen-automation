@@ -359,7 +359,7 @@
       "duties": "Pflicht: {list}.",
       "grantTitle": "Freizeit: {n} ({kind})",
       "travelTitle": "Reise: {n} Etappe(n)",
-      "travelUpkeep": "{done}× Unterhalt fällig; {carried} Etappe(n) übertragen (alle {every})",
+      "travelUpkeep": "Unterhalt fällig: {done}× · {carried} Etappe(n) übertragen (Unterhalt alle {every})",
       "healed": "Alle sind vollständig geheilt.",
       "newDay": "Ein neuer Tag: die Zauber sind frisch, die Wirkung eines Lasters ist verflogen.",
       "upkeepRest": "Unterhalt für die Ruhephase",

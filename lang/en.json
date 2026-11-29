@@ -359,7 +359,7 @@
       "duties": "Duty: {list}.",
       "grantTitle": "Downtime: {n} ({kind})",
       "travelTitle": "Journey: {n} stage(s)",
-      "travelUpkeep": "{done} upkeep due; {carried} stage(s) carried over (every {every})",
+      "travelUpkeep": "Upkeep due: {done}× · {carried} stage(s) carried over (upkeep every {every})",
       "healed": "Everyone is fully healed.",
       "newDay": "A new day: spells are fresh, an indulged vice has worn off.",
       "upkeepRest": "Upkeep for the rest phase",

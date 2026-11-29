@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.46.0
+Downtime actions and travel, in the manner of WFRP4e's endeavours and /travel.
+
+- `/downtime [day|dayoff|rest|long|N]` (GM): hands out downtime actions; rest and long phases bring the upkeep card
+  (double for a long phase) and heal everyone fully; unused actions of the last handout are lost.
+- `/travel <N|die|avg> [pack|riding]` (GM): one action per stage, upkeep every 3/4/5 stages, healed on arrival.
+- A downtime window per hunter (card button, sheet menu, `/downtime` for players): earning money, mass questioning,
+  recovery, a day of recovery, market day, big purchase, work with a power, scraping by, anything else; with
+  hexxen-fibel also scouting (terrain points), indulging a vice (buffer LP in the next fight), hunting, tending
+  horses, practice, caring for weapons, and the duties of the factions in the hunter file.
+- MH boxes: Wunden heilen and Blut reinigen cross one off and are refused (costs back) when none is free; Kraft aus
+  Zauberei gives one back.
+- Spells tab: a button adds the spells written in the hexxen-fibel hunter file.
+- A market day covers every sale in town (shown in the market's sell tab and on the sale).
+
 ## 0.45.0
 Money, loot, upkeep and the market, in the manner of WFRP4e.
 

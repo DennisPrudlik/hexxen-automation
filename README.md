@@ -963,7 +963,36 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - The market (sheet menu "Market" or `/market`): buy everything with a price from the item compendia and the world;
   sell what has a price. Haggling is a Redekunst test with the merchant's cunning as a penalty (the GM picks it in
   the window, or an elixir die is rolled); each success moves the price by 5 %, 50 % at most. The deal is carried
-  out on the GM's client and posted. Selling reminds that it takes a downtime action.
+  out on the GM's client and posted. Selling reminds that it takes a downtime action (or that a market day covers it).
+
+**Downtime actions and travel** (`scripts/downtime.mjs`), in the manner of WFRP4e's endeavours and /travel
+
+- `/downtime [day|dayoff|rest|long|N] [reason]` (GM) hands out downtime actions to the group: 1 for a day, 2 for a
+  day off, 5 for a rest phase (with an upkeep card, everyone fully healed), 8 for a long phase (double upkeep, fully
+  healed), or any number. Unused actions from the last handout are lost and shown on the card. Every handout except
+  a bare number starts a new day: the mystic's day (spells cast, the one given up) and an indulged vice end.
+- `/travel <N|die|avg> [pack|riding]` (GM): a journey of 1–5 stages (an elixir die, or 3 on average), one action per
+  stage, upkeep every 3 stages (4 when all have pack animals, 5 when all ride; stages carry over to the next
+  journey), everyone fully healed on arrival.
+- The card has a "Spend downtime" button for each hunter's owner; players can also type `/downtime` or use the sheet
+  menu "Downtime". The window lists what the hunter can do and rolls the test where there is one; the GM's client
+  carries it out and posts it:
+  - earn money (a skill of the hunter's choice, Gulden per success by the size of the place: 1, 2, 5 or 10),
+    mass questioning (Praktisches Wissen, information per success), recovery (every EH and MH box), a whole day of
+    recovery (2 actions: LP, boxes, Coups and Ideas), market day (covers every sale in town; opens the market), a
+    big purchase, work with a power (opens the action panel), scraping by, or anything else with a note.
+  - With hexxen-fibel: scouting (Recherche; terrain points, +1 on a later Akrobatik, Heimlichkeit or Praktisches
+    Wissen test, ticked in the roll dialog), indulging a vice (elixir die × 10 Gulden and an EH box; elixir die × 2
+    buffer LP at the start of the next fight), hunting (Heimlichkeit, 3 Gulden per success), tending the horses
+    (+1 on Akrobatik in the next fight while mounted), practice (1 Coup or 1 Idea above the maximum, once per
+    handout), caring for weapons (Handwerken; +1 on attacks in the next fight).
+  - Faction duty: a hunter whose hunter file (hexxen-fibel) lists faction memberships owes one action to each of them
+    when three or more come at once; the window shows the faction's duty and offers a test.
+- EH and MH boxes use the system's own counters (2 first-aid boxes, 4 magical-healing boxes). Wunden heilen and Blut
+  reinigen cross off an MH box of the patient and are not cast when none is left (the costs come back); Kraft aus
+  Zauberei gives one back.
+- By hand: what a mass questioning reveals, producing things with powers, which weapons were cared for, a hunting
+  companion's bonus (entered in the roll dialog), whether a big purchase needs an action.
 
 **Spell items** (`scripts/spells.mjs`), in the manner of the WFRP4e system
 
@@ -979,6 +1008,8 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
   with several ways to cast them, or an amount to enter, ask in a small dialog.
 - Every cast posts a spell card in the caster's name: the spell, how it was cast and paid, the successes, what the
   automation did, and the description to unfold.
+- With hexxen-fibel, spells written in the hunter file (Jägerakte) get a button in the Spells tab that adds them as
+  items (from the world compendium where it has them).
 - Spells are dragged onto the sheet like other items (the sheet's edit mode). A GM gets a button in an empty Spells
   tab, or calls `hexxenAutomation.spells.createCompendium()`, to create the world compendium "Spells (HeXXen
   Automation)" with the 30 spells of the Fibel (fields filled in; the description is the module's own short note).
@@ -1078,8 +1109,8 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`), Condemnatio and Schaurige Stätten (`condemnatio-staetten.mjs`), Finstere Herzen (`finstere-herzen.mjs`), Unter Wölfen (`unter-woelfen.mjs`), Das Geheimnis der Inseln and Geisterhafter Rhein (`geheimnis-der-inseln.mjs`), Havelland (`havelland.mjs`), Reiseführer der Deutschen Lande (`reisefuehrer.mjs`), Terra Italica (`terra-italica.mjs`), the spells of the Fibel (`zauber.mjs`). Left to the table: movement, horses as fighters, crafting and downtime
-  powers, sea travel and ship battles.
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`), Condemnatio and Schaurige Stätten (`condemnatio-staetten.mjs`), Finstere Herzen (`finstere-herzen.mjs`), Unter Wölfen (`unter-woelfen.mjs`), Das Geheimnis der Inseln and Geisterhafter Rhein (`geheimnis-der-inseln.mjs`), Havelland (`havelland.mjs`), Reiseführer der Deutschen Lande (`reisefuehrer.mjs`), Terra Italica (`terra-italica.mjs`), the spells of the Fibel (`zauber.mjs`). Left to the table: movement, horses as fighters, crafting powers, sea
+  travel and ship battles.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
 - Skills rated 0 produce no roll in the system, so nothing happens after the roll dialog.
