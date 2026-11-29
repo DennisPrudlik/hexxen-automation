@@ -94,17 +94,20 @@ async function run(entry, actor, {value, targets, cost, ctx = null}) {
   }
   await pay(actor, cost);
   const notes = [];
+  // a handler returns false when the action could not take hold and gave back what it cost
+  let refused = false;
   for (const h of powerHandlers(entry.power)) {
     if (typeof h.act !== 'function') continue;
     try {
-      await h.act({id: entry.id, actor, value, targets, notes, api: game.modules.get(MODULE_ID).api, ctx,
+      const r = await h.act({id: entry.id, actor, value, targets, notes, api: game.modules.get(MODULE_ID).api, ctx,
         successes: num(ctx?.successes), esprit: num(ctx?.esprit), combat: game.combat ?? null});
+      if (r === false) refused = true;
     } catch (e) {
       warn(`action "${entry.power}" failed`, e);
     }
   }
-  const paid = costLabel(cost);
-  if (entry.spell) {
+  const paid = refused ? '' : costLabel(cost);
+  if (entry.spell && !refused) {
     // a spell posts its own card in the caster's name
     const {postSpellCard} = await import('./spells.mjs');
     if (await postSpellCard(entry, actor, {paid, notes, ctx})) return;

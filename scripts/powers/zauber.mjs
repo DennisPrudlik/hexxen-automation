@@ -159,7 +159,7 @@ export function registerZauber(api) {
         if (m[1] === 'cast' && quint > 0) await api.gainResource(actor, 'quintessenz', quint, {overMax: true});
         if (fight(combat) && apNow > 0) await actor.update({'system.encounter.ap.remaining': num(actor.system.encounter?.ap?.remaining) + apNow});
         notes.push(why);
-        return;
+        return false;
       }
       await remember(actor, spellName, m[1] === 'free');
       await run({actor, key: m[2], targets: targets ?? [], value, successes: Math.max(0, num(successes)), combat, notes});

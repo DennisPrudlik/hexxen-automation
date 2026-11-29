@@ -515,7 +515,7 @@ function marketClass() {
           ${game.user.isGM ? `<label class="hxa-market-malus">${esc(t('money.merchant'))} <select data-market="malus">${[-1, 0, 1, 2, 3, 4, 5].map((v) => `<option value="${v}"${v === num(malus) ? ' selected' : ''}>${v < 0 ? esc(t('money.elixirDie')) : `−${v}`}</option>`).join('')}</select></label>` : ''}
         </div>
         <nav class="hxa-market-nav"><a data-pane="buy" class="${this.pane === 'buy' ? 'active' : ''}">${esc(t('money.buyTab'))}</a><a data-pane="sell" class="${this.pane === 'sell' ? 'active' : ''}">${esc(t('money.sellTab'))}</a></nav>
-        ${this.pane === 'buy' ? `<input type="search" class="hxa-market-search" placeholder="${esc(t('money.search'))}" value="${esc(this.query)}">` : `<p class="hxa-dim">${esc(t('money.sellRule'))}</p>`}
+        ${this.pane === 'buy' ? `<input type="search" class="hxa-market-search" placeholder="${esc(t('money.search'))}" value="${esc(this.query)}">` : `<p class="hxa-dim">${esc(t(effectsOf(actor).find((e) => e.name === '§Freizeit')?.market ? 'money.marketDay' : 'money.sellRule'))}</p>`}
         <div class="hxa-market-list">${list || `<p class="hxa-dim">${esc(t(this.pane === 'buy' ? 'money.noGoods' : 'money.nothingToSell'))}</p>`}</div>
         <p class="hxa-dim">${esc(t('money.haggleRule'))}</p>`;
       return root;
