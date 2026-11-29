@@ -75,6 +75,16 @@ function successesFromFaces(roll, factor = 0.5) {
   return success + Math.floor(esprit * factor);
 }
 
+/** The HeXXen dice of a roll by what they show (for rerolls): ravens, esprit stars, blank faces. */
+export function facesOf(roll) {
+  const faces = {raven: 0, esprit: 0, blank: 0};
+  for (const die of roll?.dice ?? []) {
+    if (die.constructor?.DENOMINATION !== 'hh') continue;
+    for (const r of die.results ?? []) faces[r.result >= 5 ? 'raven' : (r.result === 1 ? 'esprit' : 'blank')] += 1;
+  }
+  return faces;
+}
+
 /** Esprit stars shown by the roll. */
 export function espritOf(roll) {
   let esprit = 0;

@@ -10,7 +10,7 @@ import {displayName} from './translate.mjs';
 import {normalizeDamageType, mobSuccesses, resolveAttack, resolveOpposed, MAX_ATTACKS_PER_ROUND} from './rules.mjs';
 import {parseAttack, parseOpposed, parseCost, plain} from './syntax.mjs';
 import {isHunter, isNpc, isMob, readTarget, applyResult, applyAttackerEffects, revert, influenceLevels, npcProfile, actorLabel, markDefeated} from './actor-io.mjs';
-import {bloodDice, elixirDice, janusPenalty, successesOf, espritOf} from './dice.mjs';
+import {bloodDice, elixirDice, janusPenalty, successesOf, espritOf, facesOf} from './dice.mjs';
 import {callTrigger, collect, powerHandlers, baseName} from './scripting.mjs';
 import {beforeDefeat, afterDefeat} from './defeat.mjs';
 import {consumeRoll, handleAct} from './actions.mjs';
@@ -185,6 +185,17 @@ function contextFromAutoCard(message) {
  * Runs in preCreateChatMessage on the creating client.
  */
 export function buildContext(message) {
+  const ctx = contextOf(message);
+  const roll = message.rolls?.[0];
+  // what the HeXXen dice showed, for powers that roll some of them again
+  if (ctx && roll) {
+    ctx.faces = facesOf(roll);
+    ctx.pool = ctx.faces.raven + ctx.faces.esprit + ctx.faces.blank;
+  }
+  return ctx;
+}
+
+function contextOf(message) {
   const roll = message.rolls?.[0];
   if (!roll) {
     const auto = contextFromAutoCard(message);
@@ -680,7 +691,7 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   const spent = new Set(ctx.extra?.spent ?? []);
   const gather = (actor, side, trigger) => {
     if (!actor || fizzled) return;
-    for (const {power, value} of collect(trigger, actor, {side, ctx, result, summary, attackerActor: attacker, targetActor})) {
+    for (const {power, value} of collect(trigger, actor, {side, ctx, result, summary, attackerActor: attacker, targetActor, defenseCtx})) {
       for (const r of Array.isArray(value) ? value : [value]) {
         if (!r || spent.has(r.id ?? power)) continue;
         reactions.push({power, id: r.id ?? power, label: r.label ?? power, cost: r.cost ?? {}, max: r.max ?? 1, used: 0, side, hint: r.hint ?? '', gm: !isHunter(actor),
@@ -761,6 +772,12 @@ export async function reresolve(message, mods = {}) {
     else delete ctx.extra.failed;
   }
   if (mods.successesDelta) ctx.successes = (Number(ctx.successes) || 0) + Number(mods.successesDelta);
+  // rerolled dice: the new faces replace the old ones, on the attacker's side or the defender's
+  if (mods.faces) ctx.faces = mods.faces;
+  if (mods.extra) Object.assign(ctx.extra, mods.extra);
+  const defenseCtx = stored.defenseCtx ? foundry.utils.deepClone(stored.defenseCtx) : null;
+  if (defenseCtx && mods.defenseFaces) defenseCtx.faces = mods.defenseFaces;
+  const defense = Math.max(0, (Number(stored.defense) || 0) + (Number(mods.defenseDelta) || 0));
   if (mods.baseDamageDelta) ctx.baseDamage = (Number(ctx.baseDamage) || 0) + Number(mods.baseDamageDelta);
   if (mods.note) ctx.notes = [...(ctx.notes ?? []), mods.note];
   if (mods.mods) {
@@ -775,7 +792,7 @@ export async function reresolve(message, mods = {}) {
   const targetActor = await resolveActor(stored.summary?.targetUuid);
   if (!targetActor) return null;
   return resolve(game.messages.get(stored.sourceMessageId) ?? null, ctx, attacker, targetActor,
-    {defense: stored.defense ?? 0, defenseName: stored.defenseName ?? null, defenseCtx: stored.defenseCtx ?? null, noAp: !!stored.noAp});
+    {defense, defenseName: stored.defenseName ?? null, defenseCtx, noAp: !!stored.noAp});
 }
 
 /* -------------------------------------------- */
@@ -864,7 +881,7 @@ export async function handleAction(action, data, userId) {
         if (typeof h.react !== 'function') continue;
         try {
           await h.react({
-            id: reaction.id, actor, side, targetActor, attackerActor, targets, summary: result.summary, ctx: result.ctx ?? null,
+            id: reaction.id, actor, side, targetActor, attackerActor, targets, summary: result.summary, ctx: result.ctx ?? null, defenseCtx: result.defenseCtx ?? null,
             text: result.summary?.text ?? '', name: result.summary?.power ?? reaction.power, notes,
             api: game.modules.get(MODULE_ID).api, used: reactions[data.index].used, message, reresolve: (mods) => reresolve(message, mods)
           });
