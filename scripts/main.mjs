@@ -44,6 +44,7 @@ import {registerRegionaliaWien} from './powers/regionalia-wien.mjs';
 import {registerRegionaliaVenedig} from './powers/regionalia-venedig.mjs';
 import {registerRegionaliaRom} from './powers/regionalia-rom.mjs';
 import {registerRegionaliaSueditalien} from './powers/regionalia-sueditalien.mjs';
+import {registerRegionaliaAlpen} from './powers/regionalia-alpen.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -90,7 +91,7 @@ async function damage(actor, amount, {type = 'pain', ignoreArmor = false, source
   if (kind === 'normal' && !ignoreArmor) points = Math.max(0, points - target.armor);
   if (kind === 'pain' && target.painImmune) points = 0;
   if (target.isHunter) {
-    const r = rules.damageHunter({lep: target.lep, buffer: target.buffer, amount: points, damageType: kind});
+    const r = rules.damageHunter({lep: target.lep, buffer: target.buffer, amount: points, damageType: kind, deepBuffer: !!target.deepBuffer});
     await actor.update({'system.health.value': r.lep, 'system.power.value': r.buffer});
     return r;
   }
@@ -129,7 +130,7 @@ async function addInfluence(actor, type, delta) {
 }
 
 async function addBuffer(actor, amount) {
-  if (!actorIO.isHunter(actor) || num(actor.system.health?.value) < 0) return 0;
+  if (!actorIO.isHunter(actor) || (num(actor.system.health?.value) < 0 && !effects.hasEffect(actor, '§Letztes Aufbäumen'))) return 0;
   const current = num(actor.system.power?.value);
   const max = num(actor.bufferHpMaxTotal) || rules.BUFFER_MAX;
   const to = Math.max(0, Math.min(max, current + num(amount)));
@@ -345,6 +346,7 @@ export async function onReady() {
   registerRegionaliaVenedig(game.modules.get(MODULE_ID).api);
   registerRegionaliaRom(game.modules.get(MODULE_ID).api);
   registerRegionaliaSueditalien(game.modules.get(MODULE_ID).api);
+  registerRegionaliaAlpen(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

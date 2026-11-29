@@ -91,21 +91,22 @@ export function computeDamage({net, baseDamage = 0, damageType = 'normal', armor
 
 /**
  * Apply damage points to a hunter. Buffer life points soak normal and pain damage first; mind damage ignores them.
- * Life points cannot drop below -11 (critically wounded). Dropping below 0 wipes the buffer.
+ * Life points cannot drop below -11 (critically wounded). Dropping below 0 wipes the buffer – unless `deepBuffer`
+ * is set (Letztes Aufbäumen): then the buffer keeps soaking below 0 and stays.
  */
-export function damageHunter({lep, buffer = 0, amount, damageType = 'normal', useBuffer = true}) {
+export function damageHunter({lep, buffer = 0, amount, damageType = 'normal', useBuffer = true, deepBuffer = false}) {
   lep = int(lep);
   buffer = Math.max(0, int(buffer));
   amount = Math.max(0, int(amount));
   const type = DAMAGE[normalizeDamageType(damageType)];
   let bufferLost = 0;
-  if (useBuffer && type.buffer && lep >= 0 && buffer > 0) {
+  if (useBuffer && type.buffer && (lep >= 0 || deepBuffer) && buffer > 0) {
     bufferLost = Math.min(buffer, amount);
   }
   const lepLost = amount - bufferLost;
   let newLep = Math.max(HUNTER_LEP_MIN, lep - lepLost);
   let newBuffer = buffer - bufferLost;
-  if (newLep < 0) newBuffer = 0;
+  if (newLep < 0 && !deepBuffer) newBuffer = 0;
   return {
     lep: newLep,
     buffer: newBuffer,
@@ -298,7 +299,7 @@ export function resolveAttack(attack, target, opts = {}) {
 
   // --- life points
   if (target.isHunter) {
-    result.target = damageHunter({lep: target.lep, buffer: target.buffer, amount: total, damageType: attack.damageType});
+    result.target = damageHunter({lep: target.lep, buffer: target.buffer, amount: total, damageType: attack.damageType, deepBuffer: !!target.deepBuffer});
   } else {
     result.target = damageNpc({wound: target.wound, max: target.maxLep, amount: total});
   }
@@ -387,7 +388,7 @@ export function resolveOpposed(power, target, defense = 0) {
       out.total += amount;
       out.damageType = effect.type;
       if (target.isHunter) {
-        const r = damageHunter({lep, buffer, amount, damageType: effect.type});
+        const r = damageHunter({lep, buffer, amount, damageType: effect.type, deepBuffer: !!target.deepBuffer});
         bufferLost += r.bufferLost;
         lep = r.lep;
         buffer = r.buffer;

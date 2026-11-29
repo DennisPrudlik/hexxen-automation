@@ -6240,6 +6240,129 @@
   },
   "Albengesang": {
    "name": "Alben Chant"
+  },
+  "Stangen-Klingen-Kombination": {
+   "name": "Pole and Blade Combination"
+  },
+  "Bestechung": {
+   "name": "Bribery"
+  },
+  "Reisläufer": {
+   "name": "Reisläufer"
+  },
+  "Patrizier": {
+   "name": "Patrician"
+  },
+  "Bergschütze": {
+   "name": "Mountain Marksman"
+  },
+  "Schuss aus der Deckung": {
+   "name": "Shot from Cover"
+  },
+  "Widerstand gegen die Umwelt": {
+   "name": "Resistance to the Elements"
+  },
+  "Robuster Schütze": {
+   "name": "Hardy Marksman"
+  },
+  "Robust": {
+   "name": "Hardy"
+  },
+  "Armbrustparade": {
+   "name": "Crossbow Parry"
+  },
+  "Konzentrierter Schuss": {
+   "name": "Focused Shot"
+  },
+  "Siegestreffer": {
+   "name": "Winning Hit"
+  },
+  "Robuste Schnelligkeit": {
+   "name": "Hardy Swiftness"
+  },
+  "Letztes Aufbäumen": {
+   "name": "Last Stand"
+  },
+  "Verzweifelte Standhaftigkeit": {
+   "name": "Desperate Steadfastness"
+  },
+  "Robuste Intuition": {
+   "name": "Hardy Intuition"
+  },
+  "Robuste Erinnerung": {
+   "name": "Hardy Memory"
+  },
+  "Robuster Schuss": {
+   "name": "Hardy Shot"
+  },
+  "Kurzgewehr": {
+   "name": "Kurzgewehr"
+  },
+  "Grubenlampe": {
+   "name": "Miner's Lamp"
+  },
+  "Saumtier": {
+   "name": "Pack Animal"
+  },
+  "Tarnkappe": {
+   "name": "Cloak of Concealment"
+  },
+  "Chamäleon": {
+   "name": "Chameleon"
+  },
+  "Fluch der Blitze": {
+   "name": "Curse of Lightning"
+  },
+  "Hagel": {
+   "name": "Hail"
+  },
+  "Totem des Zorns": {
+   "name": "Totem of Wrath"
+  },
+  "Blick des Basilisken": {
+   "name": "Basilisk's Gaze"
+  },
+  "Steingefängnis": {
+   "name": "Stone Prison"
+  },
+  "Nest": {
+   "name": "Nest"
+  },
+  "Gestank": {
+   "name": "Stench"
+  },
+  "Gewitter": {
+   "name": "Thunderstorm"
+  },
+  "Höhlensystem": {
+   "name": "Cave System"
+  },
+  "Gefangener Riese": {
+   "name": "Captive Giant"
+  },
+  "Georg in Gefahr": {
+   "name": "Georg in Danger"
+  },
+  "Ein Messer an der Kehle": {
+   "name": "A Knife at the Throat"
+  },
+  "Die Lieferung schützen": {
+   "name": "Protect the Delivery"
+  },
+  "Aufbäumen möglich": {
+   "name": "Last Stand on Offer"
+  },
+  "Im Tunnel": {
+   "name": "In the Tunnel"
+  },
+  "Aus dem Tunnel": {
+   "name": "Out of the Tunnel"
+  },
+  "Gestank ertragen": {
+   "name": "Braving the Stench"
+  },
+  "Stangen-Klingen": {
+   "name": "Pole and Blade"
   }
  }
 }

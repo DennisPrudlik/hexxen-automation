@@ -324,3 +324,13 @@ test('creature notes: a linked environment effect keeps its name', () => {
   assert.equal(profile.traits.find((tr) => tr.name === 'Typische Umgebungseffekte').text, 'Horde (Jz Schwarzalben-Späher) + Miasma');
   assert.equal(profile.traits[0].name, 'Hex-Macht');
 });
+
+test('with a deep buffer the buffer soaks below zero and is kept', () => {
+  const r = R.damageHunter({lep: -2, buffer: 6, amount: 4, damageType: 'pain', deepBuffer: true});
+  assert.equal(r.lep, -2);
+  assert.equal(r.buffer, 2);
+  const s = R.damageHunter({lep: 1, buffer: 3, amount: 6, deepBuffer: true});
+  assert.equal(s.lep, -2);
+  assert.equal(s.buffer, 0);
+  assert.equal(R.damageHunter({lep: -2, buffer: 6, amount: 4, damageType: 'mind', deepBuffer: true}).buffer, 6);
+});

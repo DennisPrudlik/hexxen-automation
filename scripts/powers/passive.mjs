@@ -11,7 +11,9 @@ const LEP = ['Resistenz des Jägers', 'Resistenz des Eiferers', 'Resistenz des G
   // Teufelsbann
   'Resistenz des Beschwörers', 'Resistenz des Glyphenmeisters', 'Resistenz des Dämons',
   // Jäger des Ewigen Eises
-  'Zähigkeit des Frostes', 'Resistenz des Runenmeisters'];
+  'Zähigkeit des Frostes', 'Resistenz des Runenmeisters',
+  // Regionalia Alpen
+  'Robuste Schnelligkeit'];
 const INI = ['Schnelligkeit des Jägers', 'Schnelligkeit des Duellanten I', 'Schnelligkeit des Duellanten II', 'Schnelligkeit des Strategen',
   'Schnelligkeit des Eiferers', 'Schnelligkeit der Auren', 'Schnelligkeit des Musketiers I', 'Schnelligkeit des Musketiers II',
   'Schnelligkeit des Pistoleros I', 'Schnelligkeit des Pistoleros II', 'Göttliche Schnelligkeit', 'Schnelligkeit des Schattenkämpfers I',
@@ -24,7 +26,9 @@ const INI = ['Schnelligkeit des Jägers', 'Schnelligkeit des Duellanten I', 'Sch
   // Jäger der Britischen Inseln
   'Schnelligkeit der Albenzauberei',
   // Jäger des Ewigen Eises
-  'Schnelligkeit des Sturms'];
+  'Schnelligkeit des Sturms',
+  // Regionalia Alpen
+  'Robuste Schnelligkeit'];
 const IDEAS = ['Armbrustkunde I', 'Armbrustkunde II', 'Elixierkunde I', 'Elixierkunde II', 'Kriegskunde I', 'Schmähungen I', 'Schmähungen II',
   'Musketenkunde I', 'Musketenkunde II', 'Pistolenkunde I', 'Pistolenkunde II', 'Bibelkunde I', 'Bibelkunde II', 'Rüstkunde I', 'Rüstkunde II',
   'Geschosskunde I', 'Geschosskunde II', 'Taktikkunde I', 'Taktikkunde II', 'Munitionskunde I', 'Munitionskunde II',
@@ -36,7 +40,9 @@ const COUPS = ['Fechtkunde I', 'Fechtkunde II', 'Giftkunde I', 'Giftkunde II', '
   // Mare Monstrum
   'Seilkunde I', 'Seilkunde II', 'Seekampfkunde I', 'Seekampfkunde II',
   // Jäger des Ewigen Eises
-  'Runenkunde I', 'Runenkunde II'];
+  'Runenkunde I', 'Runenkunde II',
+  // Regionalia Alpen
+  'Robuste Intuition'];
 const EITHER = ['Unikatkunde I', 'Unikatkunde II'];
 const SKILLS = {
   'Grundwissen der Alchemie': 'Mystisches Wissen', Fingerspitzengefühl: 'Fingerfertigkeit', Hammerschmied: 'Muskelspiel', Seelsorger: 'Redekunst',

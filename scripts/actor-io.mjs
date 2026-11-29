@@ -99,6 +99,8 @@ export function readTarget(actor, {ranged = null, weapon = false} = {}) {
       armor: num(actor.protectionTotal ?? (num(actor.system.temp?.pw) + num(actor.system.temp?.protectionMod))),
       lep: num(actor.system.health?.value),
       buffer: num(actor.system.power?.value),
+      // Letztes Aufbäumen: buffer life points keep working below 0
+      deepBuffer: hasEffect(actor, '§Letztes Aufbäumen'),
       availableAp: num(actor.availableAp ?? actor.system.encounter?.ap?.remaining),
       maxAp: num(actor.maxAp, 5),
       influences,

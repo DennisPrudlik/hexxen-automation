@@ -46,7 +46,7 @@ export async function processIni0(combat, round = combat.round) {
     if (amount > 0) {
       const lep = num(actor.system.health?.value);
       const buffer = num(actor.system.power?.value);
-      const r = damageHunter({lep, buffer, amount, damageType: 'pain'});
+      const r = damageHunter({lep, buffer, amount, damageType: 'pain', deepBuffer: hasEffect(actor, '§Letztes Aufbäumen')});
       await actor.update({'system.health.value': r.lep, 'system.power.value': r.buffer});
       const parts = [];
       if (r.bufferLost) parts.push(`${t('card.buffer')} −${r.bufferLost}`);

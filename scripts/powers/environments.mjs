@@ -398,7 +398,8 @@ export function registerEnvironments(api) {
   P('§Nachtkampf', {
     options: ({mode, skillName}) => (mode === 'attack' && RANGED.includes(skillName)
       ? {id: '§Nachtkampf', label: L('The target is bound to me (no night penalty)', 'Das Ziel ist an mich gebunden (kein Nacht-Malus)'), cost: {}, max: 1} : null),
-    rollBonus: ({mode, skillName, chosen}) => (mode === 'attack' && RANGED.includes(skillName) && !num(chosen?.['§Nachtkampf']) ? -3 : 0)
+    // a Grubenlampe (Regionalia Alpen) leaves −2
+    rollBonus: ({actor, mode, skillName, chosen}) => (mode === 'attack' && RANGED.includes(skillName) && !num(chosen?.['§Nachtkampf']) ? (api.countItem(actor, 'Grubenlampe') > 0 ? -2 : -3) : 0)
   });
 
   P('§Nebelbank', {
