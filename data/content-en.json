@@ -6006,6 +6006,105 @@
   },
   "§Tanzend": {
    "name": "Dancing"
+  },
+  "Paduanischer Tüftler": {
+   "name": "Paduan Tinkerer"
+  },
+  "Kunstfertiges Handwerk": {
+   "name": "Artful Craft"
+  },
+  "Paduanik-Unikate": {
+   "name": "Paduanic One-Offs"
+  },
+  "Paduanik-Waffe": {
+   "name": "Paduanic Weapon"
+  },
+  "Paduanik-Panzerung": {
+   "name": "Paduanic Armour"
+  },
+  "Seelenglaskolben": {
+   "name": "Soul-Glass Flask"
+  },
+  "Seelenglasprisma": {
+   "name": "Soul-Glass Prism"
+  },
+  "La Lucciola": {
+   "name": "La Lucciola"
+  },
+  "Seelenglaslaterne": {
+   "name": "Soul-Glass Lantern"
+  },
+  "Leuchtspiegel": {
+   "name": "Shining Mirror"
+  },
+  "Seelenglaslupe": {
+   "name": "Soul-Glass Loupe"
+  },
+  "Begabungsspiegel": {
+   "name": "Mirror of Talent"
+  },
+  "Erkenntnisspiegel": {
+   "name": "Mirror of Insight"
+  },
+  "Tresorspiegel": {
+   "name": "Vault Mirror"
+  },
+  "Zwillingsspiegel": {
+   "name": "Twin Mirror"
+  },
+  "Seelenheliograph": {
+   "name": "Soul Heliograph"
+  },
+  "Fernglas Patent 453": {
+   "name": "Spyglass Patent 453"
+  },
+  "Gleißender Spiegel": {
+   "name": "Glaring Mirror"
+  },
+  "Gleissender Spiegel": {
+   "name": "Glaring Mirror"
+  },
+  "Spiegelwelt": {
+   "name": "Mirror World"
+  },
+  "Glassplitterregen": {
+   "name": "Rain of Glass Shards"
+  },
+  "Opfer retten": {
+   "name": "Save the Victim"
+  },
+  "Flammende Kerzen": {
+   "name": "Flaring Candles"
+  },
+  "Spiegel im Raum": {
+   "name": "Mirrors in the Room"
+  },
+  "In einen Spiegel": {
+   "name": "Into a Mirror"
+  },
+  "Caterin Corner": {
+   "name": "Caterin Corner"
+  },
+  "Heimtückische Angreifer": {
+   "name": "Treacherous Attackers"
+  },
+  "Angelo Barovier greift ein": {
+   "name": "Angelo Barovier Steps In"
+  },
+  "Das Opfer stirbt": {
+   "name": "The Victim Dies"
+  },
+  "§Lichtanfällig": {
+   "name": "Vulnerable to Light"
+  },
+  "§Gleißendes Licht": {
+   "name": "Glaring Light"
+  },
+  "§Erkenntnisspiegel": {
+   "name": "Mirror of Insight"
+  },
+  "§Spiegelwelt": {
+   "name": "Mirror World"
   }
  }
 }

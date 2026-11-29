@@ -100,6 +100,12 @@ export function registerSorbonnik(api) {
       async act({id, actor, successes, esprit, ctx, notes}) {
         if (id !== 'kp') return;
         let made = Math.max(0, num(successes));
+        if (api.hasPower(actor, 'Kunstfertiges Handwerk')) {
+          // Regionalia Venedig: the rating in Fingerfertigkeit counts as further successes
+          const deft = num([...actor.items].find((i) => i.type === 'skill' && i.name === 'Fingerfertigkeit')?.system?.value);
+          made += deft;
+          if (deft) notes.push(`${name('Kunstfertiges Handwerk')}: +${deft}`);
+        }
         const efficient = api.hasPower(actor, 'Effizientes Arbeiten') || api.combatants().hunters.some((h) => api.hasPower(h, 'Effizientes Arbeiten'));
         if (efficient) {
           // every esprit star counts; the roll already took two stars for one success

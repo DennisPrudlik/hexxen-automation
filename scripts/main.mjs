@@ -41,6 +41,7 @@ import {registerBannreiterei} from './powers/bannreiterei.mjs';
 import {registerRegionaliaMarschen} from './powers/regionalia-marschen.mjs';
 import {registerRegionaliaKoblenz} from './powers/regionalia-koblenz.mjs';
 import {registerRegionaliaWien} from './powers/regionalia-wien.mjs';
+import {registerRegionaliaVenedig} from './powers/regionalia-venedig.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -339,6 +340,7 @@ export async function onReady() {
   registerRegionaliaMarschen(game.modules.get(MODULE_ID).api);
   registerRegionaliaKoblenz(game.modules.get(MODULE_ID).api);
   registerRegionaliaWien(game.modules.get(MODULE_ID).api);
+  registerRegionaliaVenedig(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);
