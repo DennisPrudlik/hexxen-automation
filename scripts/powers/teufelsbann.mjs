@@ -61,11 +61,12 @@ export function registerTeufelsbann(api) {
     }
   });
   /** pay, and the card says what happens */
-  const paid = (power, cost, text, {when = () => true, oncePer = null, roll = null} = {}) => P(power, {
+  const paid = (power, cost, text, {when = () => true, oncePer = null, roll = null, friends: friendLevel = 0} = {}) => P(power, {
     actions: ({actor, combat}) => (when(actor, combat) && Object.entries(cost).every(([k, v]) => k === 'ap' || res(actor, k) >= v) && !(oncePer && api.isUsed(actor, power, oncePer))
       ? {cost: inFight(combat, cost), hint: text, ...(roll ? {roll} : {})} : null),
     async act({actor, successes, notes}) {
       if (oncePer) await api.once(actor, power, oncePer);
+      if (friendLevel) await api.gear.friends?.add(actor, {source: power, name: power, level: friendLevel, count: num(successes), until: 'fight'});
       notes.push(roll ? `${successes} ${L('successes', 'Erfolge')}. ${text}` : text);
     }
   });
@@ -195,9 +196,9 @@ export function registerTeufelsbann(api) {
     }
   });
   const friends = (lvl) => L(`mob friends of level ${lvl}, one per success. For every third the GM places one enemy of that kind. They leave when the fight ends.`, `Bandenfreunde der Stufe ${lvl}, einer pro Erfolg. Für jeden dritten stellt die HeXXenmeisterin einen Gegner dieser Art auf. Sie verschwinden am Ende des Kampfes.`);
-  paid('Flatterwürmer beschwören', {ap: 3, quintessenz: 1}, friends(1), {when: (a, c) => fight(c), roll: 'Mystisches Wissen'});
-  paid('Flatterschrecken beschwören', {ap: 3, quintessenz: 2}, friends(2), {when: (a, c) => fight(c), roll: 'Mystisches Wissen'});
-  paid('Verzweifelter Pakt', {}, friends(2), {when: (a, c) => fight(c) && wounded(a), oncePer: 'combat', roll: 'Mystisches Wissen'});
+  paid('Flatterwürmer beschwören', {ap: 3, quintessenz: 1}, friends(1), {when: (a, c) => fight(c), roll: 'Mystisches Wissen', friends: 1});
+  paid('Flatterschrecken beschwören', {ap: 3, quintessenz: 2}, friends(2), {when: (a, c) => fight(c), roll: 'Mystisches Wissen', friends: 2});
+  paid('Verzweifelter Pakt', {}, friends(2), {when: (a, c) => fight(c) && wounded(a), oncePer: 'combat', roll: 'Mystisches Wissen', friends: 2});
   paid('Macht des Windes', {quintessenz: 1}, L('wind points. Any hunter may take up to 3 a round, each raising their initiative next round by 2.', 'Windpunkte. Jeder Jäger darf bis zu 3 pro Runde nehmen; jeder erhöht seine Initiative in der nächsten Runde um 2.'), {when: (a, c) => fight(c), roll: 'Mystisches Wissen'});
   blast('Macht der Sturmgeister', {cost: {ap: 3, quintessenz: 1}, skill: 'Mystisches Wissen', per: (target) => (unnatural(target) ? 1 : 3),
     hint: L('1 pain damage per success against unnatural enemies, 3 against others', '1 Schmerzschaden pro Erfolg gegen widernatürliche Gegner, 3 gegen andere')});
@@ -444,6 +445,7 @@ export function registerTeufelsbann(api) {
       await api.once(actor, 'Pulsierender Buckel', 'combat');
       const rolled = await api.elixirDice(1);
       await actor.update({'system.health.value': lep(actor) - rolled});
+      await api.gear.friends?.add(actor, {source: 'Pulsierender Buckel', name: 'Pulsierender Buckel', level: 1, count: rolled, until: 'fight'});
       notes.push(`−${rolled} ${L('LP', 'Lep')}: ${rolled} ${L('demon creatures (mob friends, level 1) until the fight ends.', 'Dämonenkreaturen (Bandenfreunde der Stufe 1) bis zum Ende des Kampfes.')}`);
     }
   });
@@ -631,6 +633,7 @@ export function registerTeufelsbann(api) {
     async effect({actor, targets, notes}) {
       const mob = targets.find((m) => isMob(m) && alive(m));
       const ok = mob && await api.defeatMob(mob, {source: 'Macht des Erzdämons', attackerActor: actor});
+      if (ok) await api.gear.friends?.add(actor, {source: 'Macht des Erzdämons', name: 'Macht des Erzdämons', level: 1, count: level(mob), until: 'fight'});
       notes.push(`${label(mob)}: ${ok ? L(`now a mob friend of level ${level(mob)} until the fight ends.`, `jetzt ein Bandenfreund der Stufe ${level(mob)} bis zum Ende des Kampfes.`) : L('not affected', 'nicht betroffen')}`);
     }});
   course('Waffe des Dämons', {hint: L('until the fight ends your punches ignore armour up to your corruption', 'bis zum Ende des Kampfes ignorieren deine Fausthiebe Pw bis zur Höhe deiner Verderbnis'),

@@ -430,6 +430,7 @@ export function registerKaribik(api) {
       ? {cost: {ap: 3, quintessenz: 1}, roll: MYSTIK, hint: L('once per fight; the GM sets the modifier (battlefield +5, graveyard +3, village −3, town −5): one level-1 mob friend per success', 'einmal pro Kampf; der HeXXenmeister legt den Modifikator fest (Schlachtfeld +5, Friedhof +3, Dorf −3, Stadt −5): ein Bandenfreund der Stufe 1 pro Erfolg')} : null),
     async act({actor, successes, notes}) {
       await api.once(actor, 'Beschwörung der Ahnen', 'combat');
+      await api.gear.friends?.add(actor, {source: 'Beschwörung der Ahnen', name: 'Beschwörung der Ahnen', level: 1, count: num(successes), until: 'fight'});
       notes.push(`${label(actor)}: ${num(successes)} ${L('ancestor spirits fight for you as mob friends of level 1. Before the next summoning they are owed offerings worth an elixir die × 5 Gulden.', 'Ahnengeister kämpfen als Bandenfreunde der Stufe 1 für dich. Vor der nächsten Beschwörung stehen ihnen Opfergaben im Wert von Elixierwürfel × 5 Gulden zu.')}`);
     }
   });
@@ -532,6 +533,7 @@ export function registerKaribik(api) {
       const dead = mobs.filter((m) => undead(m) && !halfDead(m));
       if (half.length) {
         const {down, unused} = await clearMobs(half, num(successes), 'Rache der Halbtoten', actor);
+        await api.gear.friends?.add(actor, {source: 'Rache der Halbtoten', name: 'Rache der Halbtoten', level: 1, count: num(successes) - unused, until: 'fight'});
         notes.push(`${L('They remember who they were and fight for you as mob friends of their level until the fight ends', 'Sie erinnern sich, wer sie waren, und kämpfen bis zum Ende des Kampfes als Bandenfreunde ihrer Stufe für dich')}: ${down.join(', ') || '–'}${unused > 0 ? ` (${L('levels unused', 'Stufen ungenutzt')}: ${unused})` : ''}`);
       } else if (dead.length) {
         const {down, unused} = await clearMobs(dead, Math.ceil(num(successes) / 2), 'Rache der Halbtoten', actor);
@@ -886,7 +888,8 @@ export function registerKaribik(api) {
     ({actor, targets}) => !!otherHunter(actor, targets));
   head('Schrumpfkopfbeißer',
     ({actor, combat}) => (fight(combat) ? {cost: {ap: 1}, hint: `${L('a mob friend of level 2 until the fight ends', 'ein Bandenfreund der Stufe 2 bis zum Ende des Kampfes')} (${headsText(actor)})`} : null),
-    ({actor, notes}) => {
+    async ({actor, notes}) => {
+      await api.gear.friends?.add(actor, {source: 'Schrumpfkopfbeißer', name: 'Schrumpfkopfbeißer', level: 2, count: 1, until: 'fight'});
       notes.push(`${label(actor)}: ${L('the head rolls at the enemy, teeth bared – a mob friend of level 2 until the fight ends.', 'Der Kopf rollt mit gebleckten Zähnen auf die Gegner zu – ein Bandenfreund der Stufe 2 bis zum Ende des Kampfes.')}`);
     });
   head('Schrumpfkopffalle',
@@ -1102,6 +1105,7 @@ export function registerKaribik(api) {
         return;
       }
       if (alive(targetActor)) await api.defeatMob(targetActor, {source: 'Gift der Todesstarre', attackerActor: actor});
+      await api.gear.friends?.add(actor, {source: 'Gift der Todesstarre', name: 'Gift der Todesstarre', level: 1, count: level(targetActor), until: 'fight'});
       notes.push(`${L('Blood die', 'Blutwürfel')}: ${rolled}. ${label(targetActor)} ${L(`stiffens, dies and rises under your command: a mob friend of level ${level(targetActor)} until the fight ends.`, `erstarrt, stirbt und erhebt sich unter deinem Kommando: ein Bandenfreund der Stufe ${level(targetActor)} bis zum Ende des Kampfes.`)}`);
     }
   });

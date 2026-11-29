@@ -36,11 +36,13 @@ import {registerEnvironments} from './powers/environments.mjs';
 import {registerGeheimnisseEwigesEis} from './powers/geheimnisse-ewiges-eis.mjs';
 import {registerAberglaubeAlchemie} from './powers/aberglaube-alchemie.mjs';
 import {registerWunderDerWelt} from './powers/wunder-der-welt.mjs';
+import {registerMobFriends} from './powers/mob-friends.mjs';
+import {registerBannreiterei} from './powers/bannreiterei.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
 import {registerCombatHooks, processIni0} from './combat.mjs';
-import {registerPower, registerPowers, callTrigger, openScriptEditor, hasScripts, hasPower, actorPowers, TRIGGERS} from './scripting.mjs';
+import {registerPower, registerPowers, callTrigger, openScriptEditor, hasScripts, registerVirtualPowers, hasPower, actorPowers, TRIGGERS} from './scripting.mjs';
 import {initTranslation, registerDictionary, registerPatterns, registerItems, displayName, translateElement, itemEntry} from './translate.mjs';
 
 function registerSettings() {
@@ -284,7 +286,7 @@ export function onInit() {
   registerSettings();
   const api = {
     rules, syntax, dice, actor: actorIO,
-    registerPower, registerPowers, callTrigger, openScriptEditor, TRIGGERS, hasPower, actorPowers, gainResource, once,
+    registerPower, registerPowers, registerVirtualPowers, callTrigger, openScriptEditor, TRIGGERS, hasPower, actorPowers, gainResource, once,
     registerDictionary, registerPatterns, registerItems, displayName, translateElement, itemEntry,
     resolve, reresolve, engage, processIni0, request, note: noteCard,
     damage, heal, addInfluence, addBuffer, changeResource, importAttacks, spendHex, gainHex, combatants,
@@ -329,6 +331,8 @@ export async function onReady() {
   registerGeheimnisseEwigesEis(game.modules.get(MODULE_ID).api);
   registerAberglaubeAlchemie(game.modules.get(MODULE_ID).api);
   registerWunderDerWelt(game.modules.get(MODULE_ID).api);
+  registerMobFriends(game.modules.get(MODULE_ID).api);
+  registerBannreiterei(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

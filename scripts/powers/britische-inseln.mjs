@@ -7,9 +7,8 @@
  *
  * How the pack keeps things:
  * - Naturkraft-Marker lie on the table for the whole group: combat effect "§Naturkraft" (value, at most 10).
- * - Albentiere are counted in the effect "§Albentiere" on the caster. Sending them out the risky way takes out the
- *   targeted mobs up to the animals' levels; how many the safe way removes and whether the animals survive is the
- *   core rule for mob friends and stays with the table.
+ * - Albentiere are counted in the effect "§Albentiere" on the caster. Sending them out takes out the targeted mobs
+ *   up to the animals' levels (the safe way: half of them), as the core rule for mob friends says.
  * - Unikate of the book are items on the sheet under the book's names.
  *
  * Simplifications:
@@ -371,7 +370,10 @@ export function registerBritischeInseln(api) {
       }
       if (fight(combat) && pack(actor) > 0) {
         const have = packLine(actor);
-        out.push({id: 'safe', label: L('send all, the safe way', 'alle einsetzen, sichere Variante'), cost: {}, hint: have});
+        if (packLevels(actor) >= 2) {
+          out.push({id: 'safe', label: L('send all, the safe way', 'alle einsetzen, sichere Variante'), cost: {}, needs: 'mob',
+            hint: `${have}; ${L(`their levels count half (${Math.floor(packLevels(actor) / 2)}): the targeted mobs fall up to that many levels`, `ihre Stufen zählen halb (${Math.floor(packLevels(actor) / 2)}): die markierten Bandengegner fallen bis zu so vielen Stufen`)}`});
+        }
         out.push({id: 'risky', label: L('send all, the risky way', 'alle einsetzen, riskante Variante'), cost: {}, needs: 'mob',
           hint: `${have}; ${L('the targeted mobs fall up to that many levels, and you cannot summon again in this fight', 'die markierten Bandengegner fallen bis zu so vielen Stufen, und du kannst in diesem Kampf nicht erneut beschwören')}`});
         if (api.hasPower(actor, 'Mächtige Tiere') && res(actor, 'quintessenz') > 0) {
@@ -400,22 +402,21 @@ export function registerBritischeInseln(api) {
         notes.push(`${label(foe)}: ${pain(amount)}`);
         return undefined;
       }
-      if (id === 'safe') {
-        const have = packLine(actor);
-        await sent(actor);
-        notes.push(`${have}: ${L('take out mobs as the core rule for the safe use of mob friends says. The animals are spent for this fight.', 'Bandengegner nach der Grundregel für den sicheren Einsatz von Bandenfreunden ausschalten. Die Tiere sind für diesen Kampf verbraucht.')}`);
-        return undefined;
-      }
-      let budget = packLevels(actor);
-      await sent(actor, {risky: id === 'risky'});
+      let budget = id === 'safe' ? Math.floor(packLevels(actor) / 2) : packLevels(actor);
+      if (id === 'safe') await sent(actor);
+      else await sent(actor, {risky: id === 'risky'});
       const down = [];
-      for (const mob of (targets ?? []).filter((m) => isMob(m) && alive(m))) {
+      let removed = 0;
+      for (const mob of (targets ?? []).filter((m) => isMob(m) && alive(m)).sort((a, b) => level(b) - level(a))) {
         if (level(mob) > budget) continue;
+        if (!(await api.defeatMob(mob, {source: 'Albentiere', attackerActor: actor}))) continue;
         budget -= level(mob);
-        if (await api.defeatMob(mob, {source: 'Albentiere', attackerActor: actor})) down.push(label(mob));
+        removed += level(mob);
+        down.push(label(mob));
       }
       notes.push(`${L('Defeated', 'Besiegt')}: ${down.join(', ') || '–'}${budget > 0 ? ` (${L('levels unused', 'Stufen ungenutzt')}: ${budget})` : ''}. ${id === 'risky'
-        ? L('No further summoning in this fight.', 'Keine weitere Beschwörung in diesem Kampf.') : ''}`);
+        ? L('No further summoning in this fight.', 'Keine weitere Beschwörung in diesem Kampf.') : (id === 'safe' ? L('The animals are spent for this fight.', 'Die Tiere sind für diesen Kampf verbraucht.') : '')}`);
+      await api.gear.friends?.sent(actor, removed, notes);
       return undefined;
     }
   });
@@ -517,7 +518,8 @@ export function registerBritischeInseln(api) {
 
   P('Autorität des Kommissars', {
     actions: ({actor, combat}) => (!fight(combat) ? {cost: {}, hint: L('with a leisure action spent on earning money or questioning a crowd; once a day', 'zu einer Freizeitaktion Geld verdienen oder Massenbefragung; einmal pro Tag')} : null),
-    act({actor, notes}) {
+    async act({actor, notes}) {
+      await api.gear.friends?.add(actor, {source: 'Autorität des Kommissars', name: 'Autorität des Kommissars', level: 1, count: skillRating(actor, 'Redekunst'), max: skillRating(actor, 'Redekunst')});
       notes.push(`${label(actor)}: ${skillRating(actor, 'Redekunst')} ${L('mob friends of level 1 until the end of the day.', 'Bandenfreunde der Stufe 1 bis zum Ende des Tages.')}`);
     }
   });
@@ -651,6 +653,7 @@ export function registerBritischeInseln(api) {
         return;
       }
       const ok = await api.defeatMob(mob, {source: 'Albanit-Zügel', attackerActor: actor});
+      if (ok) await api.gear.friends?.add(actor, {source: 'Albanit-Zügel', name: 'Albanit-Zügel', level: 1, count: level(mob), until: 'fight'});
       notes.push(`${label(mob)}: ${ok ? L(`defeated – now your mob friend of level ${level(mob)} until the fight ends.`, `besiegt – jetzt dein Bandenfreund der Stufe ${level(mob)} bis zum Ende des Kampfes.`) : L('it resists.', 'er widersteht.')}`);
     }
   });

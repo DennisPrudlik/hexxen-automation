@@ -833,6 +833,7 @@ export function registerHexenjagd(api) {
       ? {cost: {ap: 2, rage: 1}, roll: 'Mystisches Wissen', hint: L('one level of mob friends per success; once per conflict', 'pro Erfolg eine Stufe Bandenfreunde; einmal pro Konflikt')} : null),
     async act({actor, successes, notes}) {
       await api.once(actor, 'Tiere beschwören', 'combat');
+      await api.gear.friends?.add(actor, {source: 'Tiere beschwören', name: 'Tiere beschwören', level: 1, count: successes, until: 'fight'});
       notes.push(`${successes} ${L('levels of mob friends (animals of your choice) until the fight ends.', 'Stufen Bandenfreunde (Tiere deiner Wahl) bis zum Ende des Kampfes.')} ${witchRoll}`);
     },
     async postDamage({side, actor, target, result, notes}) {

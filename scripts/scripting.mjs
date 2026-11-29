@@ -71,6 +71,16 @@ function compile(name, trigger, code) {
 }
 
 /** Items that count as "this actor has the power": own items plus the powers embedded in roles and professions. */
+const virtualSources = [];
+
+/**
+ * Powers that come from somewhere else than an item, an effect or a creature's notes: `fn(actor)` returns their
+ * names (mob friends a hunter always has, for instance). The function must not ask for the actor's powers itself.
+ */
+export function registerVirtualPowers(fn) {
+  if (typeof fn === 'function') virtualSources.push(fn);
+}
+
 function powerItems(actor) {
   const list = [];
   const push = (item) => {
@@ -104,6 +114,13 @@ function powerItems(actor) {
     for (const trait of profile.traits) if (!driven || /^(anfällig|vulnerable)/i.test(trait.name)) add(trait.name, {trait});
     for (const power of profile.powers) add(power.name, {power});
     for (const power of profile.opposed) if (power.name) add(power.name, {power});
+  }
+  for (const fn of virtualSources) {
+    try {
+      for (const name of fn(actor, list) ?? []) if (!list.some((i) => i.name === name)) list.push({name, virtual: true});
+    } catch (e) {
+      warn('virtual powers failed', e);
+    }
   }
   return list;
 }

@@ -5553,6 +5553,69 @@
   },
   "§Wetter verzogen": {
    "name": "Weather Passed"
+  },
+  "Hundeführer": {
+   "name": "Dog Handler"
+  },
+  "Hundestaffel": {
+   "name": "Dog Squad"
+  },
+  "Meute": {
+   "name": "Pack of Hounds"
+  },
+  "Spürhund": {
+   "name": "Tracking Hound"
+  },
+  "Kampfhund": {
+   "name": "Fighting Hound"
+  },
+  "Helferhund": {
+   "name": "Helper Hound"
+  },
+  "Hundestaffel I": {
+   "name": "Dog Squad I"
+  },
+  "Hundestaffel II": {
+   "name": "Dog Squad II"
+  },
+  "Verbeißen": {
+   "name": "Lock Jaws"
+  },
+  "Hundeheilung": {
+   "name": "Hound Healing"
+  },
+  "Hundemacht": {
+   "name": "Hound Might"
+  },
+  "Angriff der Meute": {
+   "name": "Attack of the Pack"
+  },
+  "Bannketten": {
+   "name": "Ban Chains"
+  },
+  "Jagdeifer": {
+   "name": "Hunting Zeal"
+  },
+  "§Helferhund": {
+   "name": "Helper Hound"
+  },
+  "§Meute abgewehrt": {
+   "name": "Pack Fended Off"
+  },
+  "§Bannketten": {
+   "name": "Ban Chains"
+  },
+  "§Jagdeifer": {
+   "name": "Hunting Zeal"
+  },
+  "Bandenfreunde": {
+   "name": "Mob Friends"
+  },
+  "§Bandenfreunde": {
+   "name": "Mob Friends"
+  },
+  "§Schlachtgetümmel": {
+   "name": "Thick of Battle"
   }
  }
 }
