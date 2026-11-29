@@ -344,8 +344,38 @@ export async function postSpellCard(entry, actor, {paid = '', notes = [], ctx = 
 /*  The Spells tab of the hunter sheet          */
 /* -------------------------------------------- */
 
+/** Spells the hunter file of hexxen-fibel lists (`akte.zauber`) that the hunter has no spell item for yet. */
+export function akteSpells(actor) {
+  if (!game.modules.get('hexxen-fibel')?.active) return [];
+  const list = actor?.flags?.['hexxen-fibel']?.akte?.zauber ?? [];
+  const have = new Set(spellItems(actor).map((i) => spellKey(i)));
+  return [...new Set((Array.isArray(list) ? list : Object.values(list)).map((z) => String(z?.name ?? z ?? '').trim()).filter(Boolean))].filter((n) => !have.has(n));
+}
+
+/** Adds an item for each of those spells: the one of the world compendium if it has it, else a fresh one. */
+export async function addAkteSpells(actor) {
+  const missing = akteSpells(actor);
+  if (!missing.length || !actor.isOwner) return [];
+  const pack = game.packs.get('world.hxa-zauber');
+  const index = pack ? await pack.getIndex({fields: ['system.key']}) : [];
+  const docs = [];
+  for (const key of missing) {
+    const hit = index.find((e) => (e.system?.key || e.name) === key);
+    const doc = hit ? await pack.getDocument(hit._id) : null;
+    if (doc) {
+      docs.push(foundry.utils.mergeObject(doc.toObject(), {'_stats.compendiumSource': doc.uuid}));
+      continue;
+    }
+    const meta = catalogue.get(key) ?? {};
+    docs.push({name: key, type: SPELL_TYPE, img: meta.img ?? DEFAULT_IMG, system: {key, teachings: meta.teachings ?? '', time: meta.time ?? 'fight', ap: num(meta.ap ?? 3),
+      cost: num(meta.cost ?? 1), skill: meta.skill ?? 'Mystisches Wissen', modifier: 0, corruption: !!meta.corruption, source: meta.source ?? '', description: ''}});
+  }
+  for (const d of docs) delete d._id;
+  return actor.createEmbeddedDocuments('Item', docs, {addV2: true});
+}
+
 function showsSpells(actor) {
-  if (spellItems(actor).length) return true;
+  if (spellItems(actor).length || akteSpells(actor).length) return true;
   const powers = actorPowers(actor);
   return CASTER_POWERS.some((p) => powers.has(p));
 }
@@ -396,6 +426,9 @@ function fillTab(actor, pane) {
     day.locked ? `<span class="hxa-spell-chip"><i class="fas fa-lock"></i> ${esc(t('spell.lockedNote', {name: displayName(day.locked)}))}</span>` : '',
     day.started && actor.isOwner && !inFightNow(actor) ? `<button type="button" class="hxa-spell-rest" data-hxa-spell="rest"><i class="fas fa-bed"></i> ${esc(t('spell.rest'))}</button>` : ''
   ].join('');
+  const fromAkte = actor.isOwner ? akteSpells(actor) : [];
+  const akteButton = fromAkte.length
+    ? `<button type="button" class="hxa-spell-pack" data-hxa-spell="akte" data-tooltip="${esc(fromAkte.map(displayName).join(', '))}"><i class="fas fa-file-signature"></i> ${esc(t('spell.fromAkte', {n: fromAkte.length}))}</button>` : '';
   const packButton = game.user?.isGM && !game.packs.get('world.hxa-zauber')
     ? `<button type="button" class="hxa-spell-pack" data-hxa-spell="pack"><i class="fas fa-book-open"></i> ${esc(t('spell.createPack'))}</button>` : '';
   pane.innerHTML = `<div class="hxa-spellbook hxa-notranslate">
@@ -404,7 +437,7 @@ function fillTab(actor, pane) {
       ${group(t('spell.calmGroup'), calmItems)}
       ${items.length ? '' : `<p class="hxa-spell-empty">${esc(t('spell.empty'))}</p>`}
       <p class="hxa-dim hxa-spell-hint">${esc(t('spell.dropHint'))}</p>
-      ${packButton}
+      ${akteButton}${packButton}
     </div>`;
   for (const id of open) toggleDescription(actor, pane, id, true);
 }
@@ -443,6 +476,11 @@ async function onTabClick(event, app) {
       return;
     }
     case 'rest': return useAction(actor, {power: '§Zaubertag', id: 'newday'});
+    case 'akte': {
+      const made = await addAkteSpells(actor);
+      if (made?.length) ui.notifications.info(t('spell.addedFromAkte', {n: made.length}));
+      return;
+    }
     case 'pack': {
       const pack = await createSpellCompendium();
       pack?.render(true);
@@ -547,7 +585,7 @@ export function registerSpellType(api) {
   } catch (e) {
     warn('could not register the spell sheet', e);
   }
-  if (api) api.spells = {type: SPELL_TYPE, define: defineSpell, catalogue, automated, spellKey, spellItems, spellData, isSpellItem,
+  if (api) api.spells = {type: SPELL_TYPE, define: defineSpell, catalogue, automated, spellKey, spellItems, spellData, isSpellItem, akteSpells, addAkteSpells,
     cast: castSpell, castEntries, createCompendium: createSpellCompendium, dayOf: null};
 }
 

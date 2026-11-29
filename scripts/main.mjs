@@ -62,6 +62,7 @@ import {registerZauber} from './powers/zauber.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import {registerSpellType, registerSpellHooks} from './spells.mjs';
 import {registerMoney, registerMoneySettings, openMarket} from './money.mjs';
+import {registerDowntime, registerDowntimeSettings, openDowntime} from './downtime.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
 import {registerCombatHooks, processIni0} from './combat.mjs';
@@ -92,6 +93,7 @@ function registerSettings() {
   });
   game.settings.register(MODULE_ID, 'scripts', {scope: 'world', config: false, type: Object, default: {}});
   registerMoneySettings();
+  registerDowntimeSettings();
 }
 
 /* -------------------------------------------- */
@@ -347,6 +349,7 @@ export async function onReady() {
   registerSpellHooks();
   registerActionTest(game.modules.get(MODULE_ID).api);
   registerMoney(game.modules.get(MODULE_ID).api);
+  registerDowntime(game.modules.get(MODULE_ID).api);
   registerBonds(game.modules.get(MODULE_ID).api);
   registerRerolls(game.modules.get(MODULE_ID).api);
   registerCorePowers(game.modules.get(MODULE_ID).api);
@@ -441,6 +444,7 @@ Hooks.on('getHeaderControlsApplicationV2', (app, controls) => {
   if (doc.documentName === 'Actor' && actorIO.isHunter(doc) && doc.isOwner) {
     controls.push({action: 'hxaActions', icon: 'fa-solid fa-bolt', label: 'HXA.actions.title', onClick: () => openActionPanel(doc)});
     controls.push({action: 'hxaMarket', icon: 'fa-solid fa-scale-balanced', label: 'HXA.money.marketTitle', onClick: () => openMarket(doc)});
+    controls.push({action: 'hxaDowntime', icon: 'fa-solid fa-mug-hot', label: 'HXA.downtime.title', onClick: () => openDowntime(doc)});
   }
   if (!game.user.isGM) return;
   if (doc.documentName === 'Item') {

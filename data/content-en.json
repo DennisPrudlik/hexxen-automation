@@ -8379,6 +8379,21 @@
   },
   "Handel": {
    "name": "Trade"
+  },
+  "Freizeit": {
+   "name": "Downtime"
+  },
+  "Umgebungspunkte": {
+   "name": "Terrain points"
+  },
+  "Laster": {
+   "name": "Indulged vice"
+  },
+  "Pferde gepflegt": {
+   "name": "Tended horses"
+  },
+  "Waffen gepflegt": {
+   "name": "Cared-for weapons"
   }
  }
 }

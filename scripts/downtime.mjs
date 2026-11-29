@@ -1,0 +1,506 @@
+/**
+ * Downtime actions (Freizeitaktionen, Fza) and travel, in the manner of WFRP4e's endeavours and /travel.
+ *
+ * Rules (Buch der Regeln 1 and 2, Ausbauregeln / Sonstige Regeln): the GM hands out downtime actions – one a day, two
+ * on a day off, one per travel stage, five in a rest phase, eight in a long phase (double upkeep). They are spent at
+ * once and never saved. Uses: earning money (a skill test, 5 Gulden per success, 1–10 by the size of the place), mass
+ * questioning (Praktisches Wissen, one piece of information per success), recovery (all EH and MH boxes; a whole day
+ * off spent on it: everything), the market, producing with a power. Travel: 1–5 stages (an elixir die, or 3 on
+ * average), upkeep every 3 stages (4 when all have pack animals, 5 when all ride), fully healed on arrival; a rest or
+ * long phase also ends fully healed. The Fibel's appendix adds scouting, indulging a vice, hunting, tending horses,
+ * practice and caring for weapons; its factions claim one action each when three or more come at once.
+ *
+ * EH and MH boxes: the system counts the used ones (`system.resources.eh`, 2 boxes; `mh`, 4 boxes).
+ *
+ * Chat commands: /downtime [day|dayoff|rest|long|N] (GM; a player opens their window), /travel <N|die|avg> [pack|riding].
+ */
+import {MODULE_ID, t, esc, warn} from './const.mjs';
+import {isHunter, actorLabel} from './actor-io.mjs';
+import {useAction, openActionPanel} from './actions.mjs';
+import {displayName} from './translate.mjs';
+import {addEffect, removeEffect, effectsOf} from './effects.mjs';
+import {party, assets, addAssets, openMarket, upkeepCard} from './money.mjs';
+
+const num = (v) => Math.trunc(Number(v) || 0);
+const FZA = '§Freizeit';
+const CHOICE = '§Freizeitwahl';
+const flagOf = (message) => message?.flags?.[MODULE_ID]?.downtime ?? null;
+const fibel = () => !!game.modules.get('hexxen-fibel')?.active;
+
+/* -------------------------------------------- */
+/*  EH and MH boxes                             */
+/* -------------------------------------------- */
+
+export const BOXES = {eh: 2, mh: 4};
+export const boxesUsed = (actor, key) => num(actor?.system?.resources?.[key]);
+export const boxesFree = (actor, key) => Math.max(0, BOXES[key] - boxesUsed(actor, key));
+
+export async function crossBox(actor, key, n = 1) {
+  const value = Math.min(BOXES[key], boxesUsed(actor, key) + num(n));
+  await actor.update({[`system.resources.${key}`]: value});
+  return value;
+}
+
+export async function restoreBox(actor, key, n = 1) {
+  const value = Math.max(0, boxesUsed(actor, key) - num(n));
+  await actor.update({[`system.resources.${key}`]: value});
+  return value;
+}
+
+/** Fully healed: all LP and every EH and MH box. */
+export async function fullHeal(actor) {
+  const max = num(actor?.system?.health?.max);
+  await actor.update({...(max ? {'system.health.value': max} : {}), 'system.resources.eh': 0, 'system.resources.mh': 0});
+}
+
+/* -------------------------------------------- */
+/*  The hunter's downtime                       */
+/* -------------------------------------------- */
+
+const state = (actor) => effectsOf(actor).find((e) => e.name === FZA) ?? null;
+export const fzaLeft = (actor) => num(state(actor)?.value);
+const choiceOf = (actor) => effectsOf(actor).find((e) => e.name === CHOICE) ?? null;
+const skill = (actor, name) => num(actor?.items?.find?.((i) => i.type === 'skill' && i.name === name)?.system?.value);
+const inFight = (actor) => !!game.combat?.started && game.combat.combatants.some((c) => c.actor?.uuid === actor?.uuid || c.actorId === actor?.id);
+const elixirDie = () => {
+  const api = game.modules.get(MODULE_ID)?.api;
+  return api.elixirDice(1);
+};
+
+/** Factions the hunter is a member of (hexxen-fibel's Jägerakte). */
+function factionsOf(actor) {
+  const list = actor?.flags?.['hexxen-fibel']?.akte?.fraktionen ?? {};
+  return Object.entries(list).filter(([, v]) => v?.status === 'mitglied').map(([id]) => id);
+}
+
+/** What each use needs; `roll` is the skill of its test. */
+const USES = {
+  earn: {cost: 1, roll: 'chosen'},
+  ask: {cost: 1, roll: 'Praktisches Wissen'},
+  recover: {cost: 1},
+  fullrecover: {cost: 2},
+  market: {cost: 1},
+  buy: {cost: 1},
+  power: {cost: 1},
+  scrape: {cost: 1},
+  other: {cost: 1},
+  duty: {cost: 1},
+  scout: {cost: 1, roll: 'Recherche', fibel: true},
+  indulge: {cost: 1, fibel: true},
+  hunt: {cost: 1, roll: 'Heimlichkeit', fibel: true},
+  horses: {cost: 1, fibel: true},
+  practice: {cost: 1, fibel: true},
+  weapons: {cost: 1, roll: 'Handwerken', fibel: true}
+};
+
+function useLabel(c) {
+  const what = t(`downtime.use.${c.kind}`);
+  if (c.kind === 'earn') return `${what}: ${displayName(c.skill)}`;
+  if (c.kind === 'duty') return `${what}: ${c.note}`;
+  if (c.kind === 'practice') return `${what}: ${t(`resource.${c.note === 'ideen' ? 'ideen' : 'coups'}`)}`;
+  return c.note ? `${what}: ${c.note}` : what;
+}
+
+/** Carries out a use on the GM's client. */
+async function spend(actor, c, successes, notes) {
+  const api = game.modules.get(MODULE_ID).api;
+  const s = state(actor) ?? {};
+  const cost = USES[c.kind]?.cost ?? 1;
+  const left = num(s.value);
+  if (left < cost) {
+    notes.push(t('downtime.noneLeft', {name: actorLabel(actor)}));
+    return;
+  }
+  if (c.kind !== 'duty' && left - (s.duty ?? []).length < cost) {
+    notes.push(t('downtime.dutyFirst'));
+    return;
+  }
+  if (c.kind === 'duty' && !(s.duty ?? []).includes(c.note)) return;
+  const next = {...s, value: left - cost};
+  const name = actorLabel(actor);
+  switch (c.kind) {
+    case 'earn': {
+      const n = Math.max(0, num(successes)) * Math.max(1, num(c.rate));
+      if (n) await addAssets(actor, n);
+      notes.push(t('downtime.earned', {name, n, skill: displayName(c.skill), rate: num(c.rate)}));
+      break;
+    }
+    case 'ask':
+      notes.push(t('downtime.asked', {name, n: Math.max(0, num(successes))}));
+      break;
+    case 'recover':
+      await actor.update({'system.resources.eh': 0, 'system.resources.mh': 0});
+      if (effectsOf(actor).some((e) => e.name === '§Laster')) await removeEffect(actor, '§Laster');
+      notes.push(t('downtime.recovered', {name}));
+      break;
+    case 'fullrecover':
+      await fullHeal(actor);
+      await actor.update({'system.resources.coups': num(actor.maxCoupsTotal ?? actor.system?.resources?.coups), 'system.resources.ideen': num(actor.maxIdeasTotal ?? actor.system?.resources?.ideen)});
+      if (effectsOf(actor).some((e) => e.name === '§Laster')) await removeEffect(actor, '§Laster');
+      notes.push(t('downtime.fullyRecovered', {name}));
+      break;
+    case 'market':
+      next.market = true;
+      notes.push(t('downtime.marketDay', {name}));
+      break;
+    case 'buy':
+      notes.push(t('downtime.bigPurchase', {name}));
+      break;
+    case 'duty': {
+      next.duty = (s.duty ?? []).filter((d, i) => i !== (s.duty ?? []).indexOf(c.note));
+      notes.push(t('downtime.dutyDone', {name, faction: c.note}));
+      break;
+    }
+    case 'scout': {
+      const n = Math.max(0, num(successes));
+      if (n) await addEffect(actor, '§Umgebungspunkte', {value: num(effectsOf(actor).find((e) => e.name === '§Umgebungspunkte')?.value) + n, keep: true});
+      notes.push(t('downtime.scouted', {name, n}));
+      break;
+    }
+    case 'indulge': {
+      const cost$ = (await elixirDie()) * 10;
+      if (assets(actor) < cost$) {
+        notes.push(t('downtime.tooPoorVice', {name, n: cost$}));
+        return;
+      }
+      await addAssets(actor, -cost$);
+      await crossBox(actor, 'eh', 1);
+      const buffer = (await elixirDie()) * 2;
+      await addEffect(actor, '§Laster', {value: buffer, keep: true});
+      notes.push(t('downtime.indulged', {name, n: cost$, buffer}));
+      break;
+    }
+    case 'hunt': {
+      const n = Math.max(0, num(successes)) * 3;
+      if (n) await addAssets(actor, n);
+      notes.push(t('downtime.hunted', {name, n}));
+      break;
+    }
+    case 'horses':
+      await addEffect(actor, '§Pferde gepflegt', {});
+      notes.push(t('downtime.horses', {name}));
+      break;
+    case 'practice': {
+      if (s.practised) {
+        notes.push(t('downtime.practisedAlready', {name}));
+        return;
+      }
+      const key = c.note === 'ideen' ? 'ideen' : 'coups';
+      await api.gainResource(actor, key, 1, {overMax: true});
+      next.practised = true;
+      notes.push(t('downtime.practised', {name, what: t(`resource.${key}`)}));
+      break;
+    }
+    case 'weapons': {
+      const n = Math.max(0, num(successes));
+      if (n) await addEffect(actor, '§Waffen gepflegt', {value: n});
+      notes.push(t('downtime.weapons', {name, n}));
+      break;
+    }
+    case 'power':
+    case 'scrape':
+    case 'other':
+    default:
+      notes.push(`${name}: ${useLabel(c)}`);
+  }
+  if (next.value > 0 || next.duty?.length) await addEffect(actor, FZA, next);
+  else await removeEffect(actor, FZA);
+  notes.push(t('downtime.left', {n: Math.max(0, next.value)}));
+}
+
+/* -------------------------------------------- */
+/*  Handing out downtime (GM)                   */
+/* -------------------------------------------- */
+
+const GRANTS = {day: 1, dayoff: 2, rest: 5, long: 8};
+
+/** What a night's rest ends: the buffer of an indulged vice, the mystic's day (spells cast, the one given up). */
+async function newDay(actor) {
+  for (const name of ['§Laster', '§Zaubertag', '§Glückswürfel']) if (effectsOf(actor).some((e) => e.name === name)) await removeEffect(actor, name);
+}
+
+/** Gives every hunter of the group `n` downtime actions; unused ones from before are lost. */
+export async function grant(n, {kind = 'custom', reason = '', group = party(), heal = false, upkeep = 0, travel = null} = {}) {
+  n = Math.max(0, num(n));
+  const rows = [];
+  for (const h of group) {
+    const before = state(h);
+    const lost = num(before?.value);
+    const duty = n >= 3 ? factionsOf(h) : [];
+    if (n > 0) await addEffect(h, FZA, {value: n, from: kind, duty, keep: true});
+    else if (before) await removeEffect(h, FZA);
+    // a new day: at least one night has passed (an indulged vice wears off, spells are fresh)
+    if (kind !== 'custom') await newDay(h);
+    if (heal) await fullHeal(h);
+    rows.push({uuid: h.uuid, name: h.name, n, lost, duty});
+  }
+  const downtime = {kind, n, reason, heal, travel, rows};
+  await ChatMessage.create({content: grantHTML(downtime), speaker: {alias: t('card.title')}, flags: {[MODULE_ID]: {downtime}}});
+  if (upkeep > 0) await upkeepCard(group, upkeep, t(kind === 'travel' ? 'downtime.upkeepTravel' : kind === 'long' ? 'downtime.upkeepLong' : 'downtime.upkeepRest'));
+  return downtime;
+}
+
+function grantHTML(d) {
+  const title = d.kind === 'travel'
+    ? t('downtime.travelTitle', {n: num(d.travel?.stages)})
+    : t('downtime.grantTitle', {n: d.n, kind: t(`downtime.kind.${d.kind}`)});
+  const sub = [
+    d.reason ? esc(d.reason) : '',
+    d.kind === 'travel' ? esc(t('downtime.travelUpkeep', {done: num(d.travel?.due), carried: num(d.travel?.carried), every: num(d.travel?.every)})) : '',
+    d.heal ? esc(t('downtime.healed')) : '',
+    d.kind !== 'custom' ? esc(t('downtime.newDay')) : ''
+  ].filter(Boolean).join(' · ');
+  const rows = (d.rows ?? []).map((r) => `<div class="hxa-money-row"><div class="hxa-money-line"><span class="hxa-money-name">${esc(r.name)}</span><strong>${esc(t('downtime.actions', {n: r.n}))}</strong></div>
+      <div class="hxa-money-line hxa-money-sub"><span>${r.lost ? esc(t('downtime.lost', {n: r.lost})) : ''}${r.duty?.length ? ` ${esc(t('downtime.duties', {list: r.duty.join(', ')}))}` : ''}</span>
+      ${d.n > 0 ? `<button type="button" data-hxa-downtime="${esc(r.uuid)}">${esc(t('downtime.spend'))}</button>` : ''}</div></div>`).join('');
+  return `<div class="hxa-card hxa-money hxa-downtime-card hxa-notranslate"><header><i class="fas ${d.kind === 'travel' ? 'fa-route' : 'fa-mug-hot'}"></i> ${esc(title)}</header>
+    ${sub ? `<div class="hxa-dim">${sub}</div>` : ''}<div class="hxa-money-rows">${rows}</div><p class="hxa-dim">${esc(t('downtime.spendNow'))}</p></div>`;
+}
+
+/** The "Spend downtime" buttons open the window of that hunter for its owner. */
+export function decorateDowntimeCard(message, root) {
+  if (!flagOf(message)) return;
+  root.querySelectorAll('[data-hxa-downtime]').forEach((b) => {
+    let actor = null;
+    try {
+      actor = fromUuidSync(b.dataset.hxaDowntime);
+    } catch (e) {
+      actor = null;
+    }
+    if (!actor?.isOwner) return b.remove();
+    b.addEventListener('click', (event) => {
+      event.preventDefault();
+      openDowntime(actor);
+    });
+  });
+}
+
+/** A journey: stages, one downtime action each, upkeep every 3 (4 with pack animals, 5 riding), healed on arrival. */
+export async function travel(stagesArg, mount = '') {
+  let stages = num(stagesArg);
+  if (/^(die|würfel|w|elixir)/i.test(String(stagesArg))) stages = await elixirDie();
+  else if (/^(avg|schnitt|average)/i.test(String(stagesArg))) stages = 3;
+  stages = Math.max(1, Math.min(5, stages || 3));
+  const every = /^(riding|reit|horses|pferde)/i.test(mount) ? 5 : /^(pack|last)/i.test(mount) ? 4 : 3;
+  const carried = num(game.settings.get(MODULE_ID, 'travelStages'));
+  const total = carried + stages;
+  const due = Math.floor(total / every);
+  await game.settings.set(MODULE_ID, 'travelStages', total % every);
+  return grant(stages, {kind: 'travel', heal: true, upkeep: due, travel: {stages, every, due, carried: total % every}});
+}
+
+/* -------------------------------------------- */
+/*  The downtime window                         */
+/* -------------------------------------------- */
+
+let Window = null;
+function windowClass() {
+  if (Window) return Window;
+  const {ApplicationV2} = foundry.applications.api;
+  Window = class DowntimeWindow extends ApplicationV2 {
+    static DEFAULT_OPTIONS = {
+      classes: ['hxa-downtime'], tag: 'section',
+      window: {icon: 'fa-solid fa-mug-hot', resizable: true},
+      position: {width: 520, height: 680}
+    };
+
+    constructor(actor, options = {}) {
+      super({...options, id: `hxa-downtime-${actor.id}`});
+      this.actor = actor;
+    }
+
+    get title() {
+      return `${t('downtime.title')}: ${this.actor.name}`;
+    }
+
+    async _renderHTML() {
+      const actor = this.actor;
+      const s = state(actor) ?? {};
+      const left = num(s.value);
+      const duty = s.duty ?? [];
+      const free = left - duty.length;
+      const skills = actor.items.filter((i) => i.type === 'skill' && num(i.system?.value) > 0).sort((a, b) => displayName(a.name).localeCompare(displayName(b.name)));
+      const root = document.createElement('div');
+      root.className = 'hxa-downtime-body hxa-notranslate';
+      const needs = (kind) => {
+        const u = USES[kind];
+        if (inFight(actor)) return t('downtime.notInFight');
+        if (kind !== 'duty' && free < u.cost) return duty.length && left >= u.cost ? t('downtime.dutyFirst') : t('downtime.notEnough');
+        if (u.roll && u.roll !== 'chosen' && skill(actor, u.roll) < 1) return t('downtime.needsSkill', {skill: displayName(u.roll)});
+        if (kind === 'practice' && s.practised) return t('downtime.practisedAlready', {name: actor.name});
+        return '';
+      };
+      const row = (kind, extra = '', label = null) => {
+        const why = needs(kind);
+        return `<div class="hxa-downtime-row" data-kind="${kind}">
+          <div class="hxa-downtime-text"><strong>${esc(label ?? t(`downtime.use.${kind}`))}</strong>${USES[kind].roll && USES[kind].roll !== 'chosen' ? ` <span class="hxa-dim">(${esc(displayName(USES[kind].roll))})</span>` : ''}
+            <div class="hxa-dim">${esc(t(`downtime.rule.${kind}`))}</div>${extra}</div>
+          <button type="button" data-spend="${kind}"${why ? ` disabled data-tooltip="${esc(why)}"` : ''}>${esc(t(USES[kind].cost > 1 ? 'downtime.spendN' : 'downtime.spendOne', {n: USES[kind].cost}))}</button></div>`;
+      };
+      const places = [[1, 'hamlet'], [2, 'village'], [5, 'town'], [10, 'metropolis']];
+      const html = [];
+      html.push(`<div class="hxa-downtime-head"><span class="hxa-downtime-count">${esc(t('downtime.leftNow', {n: left}))}</span>
+        ${s.from ? `<span class="hxa-dim">${esc(t(`downtime.kind.${s.from}`))}</span>` : ''}
+        <span class="hxa-dim">${esc(t('money.assets'))}: ${assets(actor)} · EH ${boxesFree(actor, 'eh')}/${BOXES.eh} · MH ${boxesFree(actor, 'mh')}/${BOXES.mh}</span></div>`);
+      if (!left) html.push(`<p class="hxa-dim">${esc(t('downtime.none'))}</p>`);
+      for (const f of duty) html.push(row('duty', `<input type="hidden" data-note value="${esc(f)}">`, `${t('downtime.use.duty')}: ${f}`));
+      html.push(`<h3>${esc(t('downtime.core'))}</h3>`);
+      html.push(row('earn', `<div class="hxa-downtime-fields"><select data-skill>${skills.map((i) => `<option value="${esc(i.name)}">${esc(displayName(i.name))} (${num(i.system.value)})</option>`).join('')}</select>
+        <select data-rate>${places.map(([v, k]) => `<option value="${v}"${v === 5 ? ' selected' : ''}>${esc(t(`downtime.place.${k}`))} (${v})</option>`).join('')}</select></div>`));
+      html.push(row('ask'));
+      html.push(row('recover'));
+      html.push(row('fullrecover'));
+      html.push(row('market'));
+      html.push(row('buy'));
+      html.push(row('power', `<input type="text" data-note placeholder="${esc(t('downtime.whichPower'))}">`));
+      html.push(row('scrape'));
+      html.push(row('other', `<input type="text" data-note placeholder="${esc(t('downtime.what'))}">`));
+      if (fibel()) {
+        html.push(`<h3>${esc(t('downtime.fibel'))}</h3>`);
+        html.push(row('scout'));
+        html.push(row('indulge'));
+        html.push(row('hunt'));
+        html.push(row('horses'));
+        html.push(row('practice', `<div class="hxa-downtime-fields"><select data-note><option value="coups">${esc(t('resource.coups'))}</option><option value="ideen">${esc(t('resource.ideen'))}</option></select></div>`));
+        html.push(row('weapons'));
+      }
+      root.innerHTML = html.join('');
+      return root;
+    }
+
+    _replaceHTML(result, content) {
+      content.replaceChildren(result);
+      result.querySelectorAll('button[data-spend]').forEach((b) => b.addEventListener('click', (event) => {
+        event.preventDefault();
+        const r = b.closest('.hxa-downtime-row');
+        this.#use(b.dataset.spend, {
+          skill: r.querySelector('[data-skill]')?.value ?? '',
+          rate: num(r.querySelector('[data-rate]')?.value) || 5,
+          note: String(r.querySelector('[data-note]')?.value ?? '').trim()
+        });
+      }));
+    }
+
+    async #use(kind, {skill: chosen, rate, note}) {
+      const actor = this.actor;
+      const u = USES[kind];
+      const roll = u.roll === 'chosen' ? chosen : u.roll ?? '';
+      if (u.roll === 'chosen' && !roll) return ui.notifications.warn(t('downtime.pickSkill'));
+      await addEffect(actor, CHOICE, {kind, skill: roll, rate, note});
+      await new Promise((r) => setTimeout(r, 250));
+      await useAction(actor, {power: FZA, id: 'spend', ...(roll ? {roll} : {})});
+      if (kind === 'market') openMarket(actor);
+      if (kind === 'buy') openMarket(actor);
+      if (kind === 'power') openActionPanel(actor);
+      setTimeout(() => this.rendered && this.render(), 1500);
+    }
+  };
+  return Window;
+}
+
+export function openDowntime(actor) {
+  if (!actor || !isHunter(actor)) return null;
+  const Cls = windowClass();
+  const app = foundry.applications.instances.get(`hxa-downtime-${actor.id}`) ?? new Cls(actor);
+  app.render(true);
+  return app;
+}
+
+/* -------------------------------------------- */
+/*  Powers: the pending use and its after-effects */
+/* -------------------------------------------- */
+
+function registerDowntimePowers(api) {
+  api.registerPower(FZA, {
+    actions: ({actor}) => {
+      const c = choiceOf(actor);
+      if (!c || inFight(actor) || fzaLeft(actor) < 1) return null;
+      return {id: 'spend', label: useLabel(c), cost: {}, ...(c.skill ? {roll: c.skill} : {})};
+    },
+    async act({id, actor, successes, notes}) {
+      if (id !== 'spend') return;
+      const c = choiceOf(actor);
+      if (!c) return;
+      await removeEffect(actor, CHOICE);
+      await spend(actor, c, USES[c.kind]?.roll ? num(successes) : null, notes);
+    }
+  });
+
+  // Scouting: a terrain point gives +1 on a later test of Akrobatik, Heimlichkeit or Praktisches Wissen (one per test)
+  const TERRAIN = ['Akrobatik', 'Heimlichkeit', 'Praktisches Wissen'];
+  api.registerPower('§Umgebungspunkte', {
+    options: ({actor, mode, skillName}) => (mode === 'skill' && TERRAIN.includes(skillName) && num(effectsOf(actor).find((e) => e.name === '§Umgebungspunkte')?.value) > 0
+      ? {id: 'Umgebungspunkt', label: t('downtime.terrainBox', {n: num(effectsOf(actor).find((e) => e.name === '§Umgebungspunkte')?.value)}), cost: {}, max: 1, hint: '+1'} : null),
+    rollBonus: ({chosen}) => (num(chosen?.Umgebungspunkt) ? 1 : 0),
+    async rolled({actor, ctx}) {
+      if (num(ctx?.dialog?.options?.Umgebungspunkt) < 1) return;
+      const left = num(effectsOf(actor).find((e) => e.name === '§Umgebungspunkte')?.value) - 1;
+      if (left > 0) await addEffect(actor, '§Umgebungspunkte', {value: left, keep: true});
+      else await removeEffect(actor, '§Umgebungspunkte');
+    }
+  });
+
+  // Indulging a vice: buffer LP at the start of the next fight (unless a night or recovery comes first)
+  api.registerPower('§Laster', {
+    async combatStart({actor, notes}) {
+      const n = num(effectsOf(actor).find((e) => e.name === '§Laster')?.value);
+      await removeEffect(actor, '§Laster');
+      if (n > 0) notes.push(`${actorLabel(actor)} – ${t('downtime.use.indulge')}: +${await api.addBuffer(actor, n)} ${t('downtime.bufferLp')}`);
+    }
+  });
+
+  // Tended horses: +1 on riding tests (Akrobatik) in the next fight while mounted; gone when that fight ends
+  api.registerPower('§Pferde gepflegt', {
+    rollBonus: ({actor, mode, skillName}) => (mode === 'skill' && skillName === 'Akrobatik' && inFight(actor) && effectsOf(actor).some((e) => e.name === '§Beritten') ? 1 : 0)
+  });
+
+  // Cared-for weapons: +1 on attacks in the next fight; gone when it ends
+  api.registerPower('§Waffen gepflegt', {
+    rollBonus: ({actor, mode}) => (mode === 'attack' && inFight(actor) ? 1 : 0)
+  });
+}
+
+/* -------------------------------------------- */
+/*  Commands and registration                   */
+/* -------------------------------------------- */
+
+export async function runDowntimeCommand(cmd, text) {
+  const words = String(text ?? '').trim().split(/\s+/).filter(Boolean);
+  if (cmd === 'travel') {
+    if (!game.user.isGM) return ui.notifications.warn(t('money.gmOnly'));
+    if (!party().length) return ui.notifications.warn(t('money.noParty'));
+    return travel(words[0] ?? 'avg', words[1] ?? '');
+  }
+  // /downtime: the GM hands out, a player opens their window
+  if (!game.user.isGM) {
+    const me = game.user.character && isHunter(game.user.character) ? game.user.character
+      : (canvas?.tokens?.controlled ?? []).map((tk) => tk.actor).find((a) => a && isHunter(a) && a.isOwner);
+    if (!me) return ui.notifications.warn(t('money.noCharacter'));
+    return openDowntime(me);
+  }
+  if (!party().length) return ui.notifications.warn(t('money.noParty'));
+  const first = String(words[0] ?? 'day').toLowerCase();
+  const reason = words.slice(1).join(' ');
+  if (/^\d+$/.test(first)) return grant(num(first), {kind: 'custom', reason});
+  const kind = {day: 'day', tag: 'day', dayoff: 'dayoff', freizeittag: 'dayoff', rest: 'rest', ruhe: 'rest', ruhephase: 'rest', long: 'long', lang: 'long'}[first] ?? 'day';
+  return grant(GRANTS[kind], {kind, reason, heal: kind === 'rest' || kind === 'long', upkeep: kind === 'rest' ? 1 : kind === 'long' ? 2 : 0});
+}
+
+function onDowntimeChat(log, text) {
+  const m = String(text ?? '').trim().match(/^\/(downtime|fza|travel|reise)(?:\s+(.*))?$/i);
+  if (!m) return true;
+  const cmd = /^(travel|reise)$/i.test(m[1]) ? 'travel' : 'downtime';
+  runDowntimeCommand(cmd, m[2] ?? '').catch((e) => warn(`/${m[1]} failed`, e));
+  return false;
+}
+
+export function registerDowntimeSettings() {
+  game.settings.register(MODULE_ID, 'travelStages', {scope: 'world', config: false, type: Number, default: 0});
+}
+
+export function registerDowntime(api) {
+  registerDowntimePowers(api);
+  Hooks.on('chatMessage', onDowntimeChat);
+  api.downtime = {grant, travel, openDowntime, fzaLeft, run: runDowntimeCommand};
+  api.boxes = {max: BOXES, used: boxesUsed, free: boxesFree, cross: crossBox, restore: restoreBox, fullHeal};
+}

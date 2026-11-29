@@ -15,7 +15,8 @@
  * Only mechanics are encoded here; the rule texts stay in the book.
  *
  * Simplifications:
- * - EH and MH boxes are not tracked: a spell that crosses one off or gives one back says so.
+ * - MH boxes (magical healing) are tracked for Wunden heilen and Blut reinigen (each healing crosses one off; with
+ *   none left the spell is not cast and its costs come back) and Kraft aus Zauberei (one comes back).
  * - Focus objects, ingredients and the conditions of a place (open sky, natural ground) are the table's business.
  * - Extra dice a spell grants (Glückszauber, Schutz vor Bösem) are counted here and added in the roll dialog by hand.
  */
@@ -120,7 +121,7 @@ export function registerZauber(api) {
    * as a free cast of the day.
    */
   const freeWord = () => L('free cast of the day', 'freier Zauber des Tages');
-  const spell = (spellName, {when = 'fight', ap = 3, roll = true, hint = null, forms = null, run}) => {
+  const spell = (spellName, {when = 'fight', ap = 3, roll = true, hint = null, forms = null, check = null, run}) => {
     // spells the automation casts without a test show no test on their item
     api.spells?.define?.(spellName, {hint: hint ?? (() => ''), skill: roll ? MW : ''});
     return P(`${PREFIX}${spellName}`, {
@@ -149,6 +150,17 @@ export function registerZauber(api) {
       const m = String(id).match(/^(cast|free):(.*)$/);
       if (!m || givenUp(actor, spellName)) return;
       if (m[1] === 'free' && freeLeft(actor) < 1) return;
+      // a spell that cannot take hold (no MH box left): nothing is cast, and what was paid comes back
+      const why = check ? check({actor, targets: targets ?? [], combat}) : '';
+      if (why) {
+        const mine = own(spellItem(actor, spellName));
+        const quint = mine ? num(mine.cost) : 1;
+        const apNow = mine && ap > 0 ? num(mine.ap) : ap;
+        if (m[1] === 'cast' && quint > 0) await api.gainResource(actor, 'quintessenz', quint, {overMax: true});
+        if (fight(combat) && apNow > 0) await actor.update({'system.encounter.ap.remaining': num(actor.system.encounter?.ap?.remaining) + apNow});
+        notes.push(why);
+        return;
+      }
       await remember(actor, spellName, m[1] === 'free');
       await run({actor, key: m[2], targets: targets ?? [], value, successes: Math.max(0, num(successes)), combat, notes});
     }
@@ -231,7 +243,11 @@ export function registerZauber(api) {
       const s = String(id).match(/^giveup:(.+)$/)?.[1];
       if (!s || day(actor).locked || castToday(actor, s)) return;
       await E.addEffect(actor, '§Zaubertag', {...day(actor), name: '§Zaubertag', locked: s, keep: true});
-      notes.push(`${label(actor)} – ${name('Kraft aus Zauberei')}: ${name(`${PREFIX}${s}`)} ${L('rests until after the next night – restore one MH box.', 'ruht bis nach der nächsten Nachtruhe – reaktiviere ein Mh-Kästchen.')}`);
+      const back = api.boxes ? api.boxes.used(actor, 'mh') > 0 : false;
+      if (back) await api.boxes.restore(actor, 'mh', 1);
+      notes.push(`${label(actor)} – ${name('Kraft aus Zauberei')}: ${name(`${PREFIX}${s}`)} ${L('rests until after the next night', 'ruht bis nach der nächsten Nachtruhe')} – ${back
+        ? L(`one MH box comes back (${api.boxes.free(actor, 'mh')} of 4 free).`, `ein Mh-Kästchen ist wieder frei (${api.boxes.free(actor, 'mh')} von 4).`)
+        : L('no MH box was crossed off.', 'es war kein Mh-Kästchen gestrichen.')}`);
     }
   });
 
@@ -311,13 +327,22 @@ export function registerZauber(api) {
   };
 
   // --- Blut reinigen, Fesseln lösen, Wunden heilen: a touch that takes something away
+  // magical healing needs a free MH box of the patient and crosses it off
+  const noBox = (who, spellName) => (A.isHunter(who) && api.boxes && api.boxes.free(who, 'mh') < 1
+    ? `${label(who)} – ${name(`${PREFIX}${spellName}`)}: ${L('no MH box left – magical healing finds no hold; nothing was cast or paid.', 'kein Mh-Kästchen mehr frei – magische Heilung greift nicht; nichts wurde gewirkt oder bezahlt.')}` : '');
+  const crossMh = async (who) => {
+    if (!A.isHunter(who) || !api.boxes) return L(' (cross off an MH box)', ' (streiche ein Mh-Kästchen)');
+    await api.boxes.cross(who, 'mh', 1);
+    return L(` (MH box crossed off: ${api.boxes.free(who, 'mh')} of 4 free)`, ` (Mh-Kästchen gestrichen: ${api.boxes.free(who, 'mh')} von 4 frei)`);
+  };
   spell('Blut reinigen', {
     hint: () => L('you, or the targeted hunter: a level of inner damage less per success; magical healing (an MH box)', 'du oder der markierte Jäger: je Erfolg eine innere Schadensstufe weniger; magische Heilung (ein Mh-Kästchen)'),
+    check: ({actor, targets}) => noBox(patient(actor, targets), 'Blut reinigen'),
     async run({actor, targets, successes, notes}) {
       const who = patient(actor, targets);
       const n = Math.min(num(levels(who).innerDamage), successes);
       if (n > 0) await A.setInfluence(who, 'innerDamage', num(levels(who).innerDamage) - n);
-      notes.push(`${label(who)} – ${name(`${PREFIX}Blut reinigen`)}: ${influence('innerDamage')} −${n}${n > 0 ? L(' (cross off an MH box)', ' (streiche ein Mh-Kästchen)') : ''}`);
+      notes.push(`${label(who)} – ${name(`${PREFIX}Blut reinigen`)}: ${influence('innerDamage')} −${n}${n > 0 ? await crossMh(who) : ''}`);
     }
   });
   spell('Fesseln lösen', {
@@ -333,10 +358,11 @@ export function registerZauber(api) {
   spell('Wunden heilen', {
     when: 'any',
     hint: () => L('you, or the targeted hunter: 1 LP per success; magical healing (an MH box)', 'du oder der markierte Jäger: 1 Lep pro Erfolg; magische Heilung (ein Mh-Kästchen)'),
+    check: ({actor, targets}) => noBox(patient(actor, targets), 'Wunden heilen'),
     async run({actor, targets, successes, notes}) {
       const who = patient(actor, targets);
       const healed = successes > 0 ? await api.heal(who, successes) : 0;
-      notes.push(`${label(who)} – ${name(`${PREFIX}Wunden heilen`)}: +${healed} ${L('LP', 'Lep')}${healed > 0 ? L(' (cross off an MH box)', ' (streiche ein Mh-Kästchen)') : ''}`);
+      notes.push(`${label(who)} – ${name(`${PREFIX}Wunden heilen`)}: +${healed} ${L('LP', 'Lep')}${healed > 0 ? await crossMh(who) : ''}`);
     }
   });
 

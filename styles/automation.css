@@ -108,3 +108,19 @@
 .hxa-market .hxa-market-row input[type="number"] { width: 3.2rem; text-align: center; }
 .hxa-market .hxa-market-row button { width: auto; flex: 0 0 auto; height: 1.7rem; padding: 0 0.5rem; line-height: 1; }
 .hxa-market .hxa-market-name .hxa-dim { font-size: 0.8em; }
+
+/* Downtime */
+.hxa-downtime .window-content { overflow-y: auto; }
+.hxa-downtime .hxa-downtime-body { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.5rem 0.75rem; }
+.hxa-downtime .hxa-downtime-head { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; align-items: baseline; border-bottom: 1px solid var(--color-border-light-tertiary, #999); padding-bottom: 0.3rem; }
+.hxa-downtime .hxa-downtime-count { font-weight: bold; font-size: 1.1em; }
+.hxa-downtime h3 { margin: 0.4rem 0 0.1rem; font-size: 1em; border-bottom: none; }
+.hxa-downtime .hxa-downtime-row { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.25rem 0; border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+.hxa-downtime .hxa-downtime-text { flex: 1; min-width: 0; }
+.hxa-downtime .hxa-downtime-text .hxa-dim { font-size: 0.85em; }
+.hxa-downtime .hxa-downtime-fields { display: flex; gap: 0.3rem; margin-top: 0.2rem; }
+.hxa-downtime .hxa-downtime-fields select { flex: 1; min-width: 0; }
+.hxa-downtime .hxa-downtime-text input[type="text"] { margin-top: 0.2rem; width: 100%; }
+.hxa-downtime .hxa-downtime-row button { width: auto; flex: 0 0 auto; height: 1.7rem; padding: 0 0.6rem; line-height: 1; white-space: nowrap; }
+.hxa-downtime .hxa-downtime-row button:disabled { opacity: 0.45; }
+.hxa-downtime-card .hxa-money-sub button { width: auto; height: 1.5rem; padding: 0 0.5rem; line-height: 1; margin-left: auto; }

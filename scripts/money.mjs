@@ -314,8 +314,7 @@ export async function runCommand(cmd, text) {
       const group = party();
       if (!group.length) return warnUser('money.noParty');
       const factor = Math.max(1, ...[...flags].filter((f) => /^x\d+$/.test(f)).map((f) => num(f.slice(1))));
-      const rows = group.map((h) => ({uuid: h.uuid, name: h.name, amount: upkeepOf(h) * factor, assets: assets(h)}));
-      return postCard({kind: 'upkeep', total: rows.reduce((s, r) => s + r.amount, 0), reason, factor, rows});
+      return upkeepCard(group, factor, reason);
     }
     case 'loot': {
       if (!game.user.isGM) return warnUser('money.gmOnly');
@@ -331,7 +330,7 @@ export async function runCommand(cmd, text) {
     case 'hxa':
     default:
       return ChatMessage.create({whisper: [game.user.id], speaker: {alias: t('card.title')},
-        content: `<div class="hxa-card hxa-info"><header><i class="fas fa-terminal"></i> ${esc(t('money.helpTitle'))}</header>${['credit', 'pay', 'give', 'upkeep', 'loot', 'market']
+        content: `<div class="hxa-card hxa-info"><header><i class="fas fa-terminal"></i> ${esc(t('money.helpTitle'))}</header>${['credit', 'pay', 'give', 'upkeep', 'loot', 'market', 'downtime', 'travel']
           .map((c) => `<div class="hxa-line"><code>/${c}</code> – ${esc(t(`money.help.${c}`))}</div>`).join('')}</div>`});
   }
 }
@@ -341,6 +340,12 @@ function onChatMessage(log, text) {
   if (!m) return true;
   runCommand(m[1].toLowerCase(), m[2] ?? '').catch((e) => warn(`/${m[1]} failed`, e));
   return false;
+}
+
+/** An upkeep card for these hunters (GM only); `factor` for a long phase or several travel stretches. */
+export async function upkeepCard(group, factor = 1, reason = '') {
+  const rows = group.map((h) => ({uuid: h.uuid, name: h.name, amount: upkeepOf(h) * Math.max(1, num(factor)), assets: assets(h)}));
+  return postCard({kind: 'upkeep', total: rows.reduce((s, r) => s + r.amount, 0), reason, factor: Math.max(1, num(factor)), rows});
 }
 
 /** The loot card of a fight (GM only). */
@@ -415,7 +420,8 @@ async function closeDeal(actor, deal, successes, notes) {
   else await item.update({'system.quantity': have - qty});
   await addAssets(actor, price);
   notes.push(t('money.sold', {name: actorLabel(actor), qty, item: displayName(deal.item), n: price}) + haggled);
-  notes.push(t('money.sellTime'));
+  // a market day bought with a downtime action covers every sale of that day
+  notes.push(effectsOf(actor).find((e) => e.name === '§Freizeit')?.market ? t('money.marketDay') : t('money.sellTime'));
 }
 
 /** The pending deal is a power of the hunter: one action at the list price, one that haggles with Redekunst. */
