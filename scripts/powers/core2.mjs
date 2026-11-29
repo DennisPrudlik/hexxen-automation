@@ -285,11 +285,16 @@ export function registerCorePowers2(api) {
   });
 
   P('Worte des Herrn', {
-    actions: () => ({cost: {ap: 2}, roll: 'Redekunst', needs: 'mob', hint: L('targeted mobs cannot act in their next Ini phase: one success per level, one more if not unnatural', 'markierte Bandengegner können in ihrer nächsten Ini-Phase nicht handeln: ein Erfolg pro Stufe, einer mehr, wenn nicht widernatürlich')}),
+    actions: ({actor}) => ({cost: {ap: 2}, roll: 'Redekunst', needs: api.hasPower(actor, 'Schmetternder Gesang') ? 'npc' : 'mob', hint: L('targeted mobs cannot act in their next Ini phase: one success per level, one more if not unnatural', 'markierte Bandengegner können in ihrer nächsten Ini-Phase nicht handeln: ein Erfolg pro Stufe, einer mehr, wenn nicht widernatürlich')}),
     async act({actor, targets, successes, notes}) {
       notes.push(`${successes} ${L('successes', 'Erfolge')}`);
+      // Regionalia Rom: with Das Ewige Gebet the mobs fall outright, with Schmetternder Gesang a leader is hurt too
+      const prayer = api.hasPower(actor, 'Das Ewige Gebet');
+      const before = (targets ?? []).filter((m) => isMob(m) && alive(m));
       await clearMobs(targets, successes, {notes, source: 'Worte des Herrn', actor, cost: (level, mob) => level + (mob.system?.isUnnatural ? 0 : 1),
-        verb: L('Cannot act in their next Ini phase', 'Können in ihrer nächsten Ini-Phase nicht handeln')});
+        verb: prayer ? null : L('Cannot act in their next Ini phase', 'Können in ihrer nächsten Ini-Phase nicht handeln')});
+      if (prayer) await api.gear?.prayerPool?.(actor, before.filter((m) => !alive(m)).length, notes);
+      await api.gear?.shatteringSong?.(actor, targets, successes, notes);
     }
   });
 
