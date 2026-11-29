@@ -72,7 +72,7 @@ export function spellData(item) {
   const key = spellKey(item);
   const meta = catalogue.get(key) ?? {};
   const base = {key, teachings: (meta.teachings ?? ''), time: meta.time ?? 'fight', ap: meta.ap ?? 3, cost: meta.cost ?? 1,
-    skill: 'Mystisches Wissen', modifier: 0, corruption: !!meta.corruption, source: meta.source ?? '', description: ''};
+    skill: meta.skill ?? 'Mystisches Wissen', modifier: 0, corruption: !!meta.corruption, source: meta.source ?? '', description: ''};
   if (item?.type === SPELL_TYPE) {
     const own = typeof item.system?.toObject === 'function' ? item.system.toObject() : {...item.system};
     return {...base, ...own, key, automated: automated(key)};
@@ -212,7 +212,7 @@ function sheetClass() {
             ${group(t('spell.teachings'), `<input type="text" name="system.teachings" value="${esc(d.teachings)}"${dis}>`, t('spell.teachingsHint'))}
             ${group(t('spell.time'), `<select name="system.time"${dis}>${SPELL_TIMES.map((x) => option(x, t(`spell.times.${x}`), d.time)).join('')}</select>`)}
             ${group(t('spell.ap'), `<input type="number" name="system.ap" value="${num(d.ap)}" min="0" step="1"${dis}>`, t('spell.apHint'))}
-            ${group(t('spell.cost'), `<input type="number" name="system.cost" value="${num(d.cost)}" min="0" step="1"${dis}>`)}
+            ${group(`${t('spell.cost')} (${t('resource.quintessenz')})`, `<input type="number" name="system.cost" value="${num(d.cost)}" min="0" step="1"${dis}>`)}
             ${group(t('spell.test'), `<select name="system.skill"${dis}>${option('', t('spell.noTest'), d.skill)}${SKILLS.map((s) => option(s, displayName(s), d.skill)).join('')}</select>`)}
             ${group(t('spell.modifier'), `<input type="number" name="system.modifier" value="${num(d.modifier)}" min="-5" max="5" step="1"${dis}>`)}
             ${group(t('spell.corruption'), `<input type="checkbox" name="system.corruption"${d.corruption ? ' checked' : ''}${dis}>`, t('spell.corruptionHint'))}
@@ -321,7 +321,8 @@ export async function postSpellCard(entry, actor, {paid = '', notes = [], ctx = 
   const desc = String(d.description ?? '').trim() ? await TextEditor().enrichHTML(d.description, {relativeTo: item}) : '';
   const sub = [d.teachings, timeLabel(d), d.skill ? testLabel(d) : ''].filter(Boolean).join(' · ');
   const form = [entry.form, paid].filter(Boolean);
-  const tested = ctx ? `<div class="hxa-line hxa-spell-result"><i class="fas fa-dice-d6"></i> ${esc(t('spell.successes', {n: num(ctx.successes)}))}</div>` : '';
+  const hits = num(ctx?.successes);
+  const tested = ctx ? `<div class="hxa-line hxa-spell-result"><i class="fas fa-dice-d6"></i> ${esc(hits === 1 ? t('spell.success') : t('spell.successes', {n: hits}))}</div>` : '';
   const content = `<div class="hxa-card hxa-spell-card">
     <header class="hxa-spell-card-head"><img src="${esc(item.img)}" alt="">
       <div><div class="hxa-spell-card-title">${esc(spellTitle(item))}</div><div class="hxa-dim">${esc(sub)}</div></div></header>

@@ -121,7 +121,8 @@ export function registerZauber(api) {
    */
   const freeWord = () => L('free cast of the day', 'freier Zauber des Tages');
   const spell = (spellName, {when = 'fight', ap = 3, roll = true, hint = null, forms = null, run}) => {
-    api.spells?.define?.(spellName, {hint: hint ?? (() => '')});
+    // spells the automation casts without a test show no test on their item
+    api.spells?.define?.(spellName, {hint: hint ?? (() => ''), skill: roll ? MW : ''});
     return P(`${PREFIX}${spellName}`, {
     actions: ({actor, combat}) => {
       const inFight = fight(combat);
@@ -385,7 +386,7 @@ export function registerZauber(api) {
   });
 
   // --- Lebensraub: a touch that drinks
-  api.spells?.define?.('Lebensraub', {hint: () => L('cast with a Fausthieb attack: tick its box in the roll dialog. 2 buffer LP for every LP the touch takes', 'mit einem Fausthieb-Angriff gewirkt: setze das Kästchen im Würfeldialog. 2 Puffer-Lep für jeden Lep, den die Berührung raubt')});
+  api.spells?.define?.('Lebensraub', {skill: 'Fausthieb', hint: () => L('cast with a Fausthieb attack: tick its box in the roll dialog. 2 buffer LP for every LP the touch takes', 'mit einem Fausthieb-Angriff gewirkt: setze das Kästchen im Würfeldialog. 2 Puffer-Lep für jeden Lep, den die Berührung raubt')});
   P(`${PREFIX}Lebensraub`, {
     options: ({actor, mode, skillName}) => {
       if (mode !== 'attack' || skillName !== 'Fausthieb' || givenUp(actor, 'Lebensraub')) return null;

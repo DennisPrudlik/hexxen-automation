@@ -244,7 +244,8 @@
         "quint": "not enough Quintessence.",
         "now": "cannot be cast right now (some spells only work in a fight or outside one, some once a day).",
         "attack": "is cast as part of an attack: tick its box in the roll dialog."
-      }
+      },
+      "success": "1 success"
     }
   }
 }

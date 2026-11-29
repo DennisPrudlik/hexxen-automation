@@ -244,7 +244,8 @@
         "quint": "nicht genug Quintessenz.",
         "now": "gerade nicht wirkbar (manche Zauber gehen nur im Kampf oder nur außerhalb, manche einmal am Tag).",
         "attack": "wird mit einem Angriff gewirkt: setze sein Kästchen im Würfeldialog."
-      }
+      },
+      "success": "1 Erfolg"
     }
   }
 }
