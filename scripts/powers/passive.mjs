@@ -13,7 +13,9 @@ const LEP = ['Resistenz des Jägers', 'Resistenz des Eiferers', 'Resistenz des G
   // Jäger des Ewigen Eises
   'Zähigkeit des Frostes', 'Resistenz des Runenmeisters',
   // Regionalia Alpen
-  'Robuste Schnelligkeit'];
+  'Robuste Schnelligkeit',
+  // Reiseführer der Deutschen Lande
+  'Resistenz des Infanteristen'];
 const INI = ['Schnelligkeit des Jägers', 'Schnelligkeit des Duellanten I', 'Schnelligkeit des Duellanten II', 'Schnelligkeit des Strategen',
   'Schnelligkeit des Eiferers', 'Schnelligkeit der Auren', 'Schnelligkeit des Musketiers I', 'Schnelligkeit des Musketiers II',
   'Schnelligkeit des Pistoleros I', 'Schnelligkeit des Pistoleros II', 'Göttliche Schnelligkeit', 'Schnelligkeit des Schattenkämpfers I',
@@ -28,14 +30,18 @@ const INI = ['Schnelligkeit des Jägers', 'Schnelligkeit des Duellanten I', 'Sch
   // Jäger des Ewigen Eises
   'Schnelligkeit des Sturms',
   // Regionalia Alpen
-  'Robuste Schnelligkeit'];
+  'Robuste Schnelligkeit',
+  // Reiseführer der Deutschen Lande
+  'Schnelligkeit des Infanteristen'];
 const IDEAS = ['Armbrustkunde I', 'Armbrustkunde II', 'Elixierkunde I', 'Elixierkunde II', 'Kriegskunde I', 'Schmähungen I', 'Schmähungen II',
   'Musketenkunde I', 'Musketenkunde II', 'Pistolenkunde I', 'Pistolenkunde II', 'Bibelkunde I', 'Bibelkunde II', 'Rüstkunde I', 'Rüstkunde II',
   'Geschosskunde I', 'Geschosskunde II', 'Taktikkunde I', 'Taktikkunde II', 'Munitionskunde I', 'Munitionskunde II',
   // Hexenjagd
   'Pflanzenkunde I', 'Pflanzenkunde II', 'Visionskunde I', 'Visionskunde II',
   // Archiv des Wächterbundes II
-  'Ingredienzenkunde I', 'Ingredienzenkunde II', 'Flüsterkunde I', 'Flüsterkunde II'];
+  'Ingredienzenkunde I', 'Ingredienzenkunde II', 'Flüsterkunde I', 'Flüsterkunde II',
+  // Reiseführer der Deutschen Lande
+  'Infanteriekunde'];
 const COUPS = ['Fechtkunde I', 'Fechtkunde II', 'Giftkunde I', 'Giftkunde II', 'Hammerkunde I', 'Hammerkunde II', 'Wappnungskunde', 'Schwertkunde I',
   'Schwertkunde II', 'Schildkunde I', 'Schildkunde II', 'Stangenkunde I', 'Stangenkunde II', 'Schattenkunde I', 'Schattenkunde II', 'Wildniskunde I',
   'Wildniskunde II', 'Kombinationskunde I', 'Kombinationskunde II', 'Rosskunde I', 'Rosskunde II', 'Reiterkunde I', 'Reiterkunde II',

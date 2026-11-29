@@ -85,7 +85,7 @@ export function registerRegionaliaMarschen(api) {
   /*  Berger                                                              */
   /* ------------------------------------------------------------------ */
 
-  P('Unaufhaltsam', {});
+  // Unaufhaltsam has no automation here; the name is registered by the Postreiter of the Reiseführer (reisefuehrer.mjs)
   P('Marschreisen', {});
   P('Nebelkunde I', {});
   P('Nebelkunde II', {});

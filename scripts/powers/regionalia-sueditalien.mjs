@@ -226,6 +226,8 @@ export function registerRegionaliaSueditalien(api) {
     const now = levelsNow(actor);
     remember(actor);
     if (!game.combat?.started) return;
+    // other packs listen for Blessings being spent (Vergeltung Gottes of the Reiseführer)
+    if (blessed !== undefined && blessed > res(actor, 'segnungen')) api.gear.blessingSpent?.(actor, blessed - res(actor, 'segnungen'));
     // Fluch der falschen Hoffnung: every lasting level that goes hurts
     if (before && E.hasEffect(actor, '§Falsche Hoffnung')) {
       const shed = LASTING.reduce((sum, type) => sum + Math.max(0, num(before[type]) - now[type]), 0);

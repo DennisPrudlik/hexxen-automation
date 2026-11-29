@@ -80,6 +80,14 @@ export function registerArchiv23(api) {
       const open = effectOf(actor, '§Freie Wahl');
       if (!open || !String(id).startsWith('pick:')) return;
       const key = id.slice(5);
+      // `over`: how far above its base the resource may rise (set by the pack that hands out the pick); none = no limit
+      const capOf = (k) => (open.over === undefined ? Infinity : (k === 'coups' ? num(actor.maxCoupsTotal) || 5 : k === 'ideen' ? num(actor.maxIdeasTotal) || 5 : 5) + num(open.over));
+      if (num(actor.system?.resources?.[key]) >= capOf(key)) {
+        // nothing of the choice can rise any more: the pick is lost
+        if ((open.keys ?? []).every((k) => num(actor.system?.resources?.[k]) >= capOf(k))) await E.removeEffect(actor, '§Freie Wahl');
+        notes.push(`${label(actor)}: ${resWord(key)} ${L('cannot rise any further.', 'kann nicht weiter steigen.')}`);
+        return;
+      }
       await api.gainResource(actor, key, 1, {overMax: true});
       if (num(open.value) > 1) await E.addEffect(actor, '§Freie Wahl', {...open, value: num(open.value) - 1});
       else await E.removeEffect(actor, '§Freie Wahl');

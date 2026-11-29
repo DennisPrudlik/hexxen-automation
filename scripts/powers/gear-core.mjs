@@ -182,7 +182,9 @@ export function registerCoreGear(api) {
   const takesPoison = (actor, ctx) => ctx.kind === 'attack' && (ctx.name === 'Dolche'
     || (ctx.name === 'Fechtwaffen' && api.hasPower(actor, 'Giftkanal-Fechtwaffe'))
     || (ctx.name === 'Schwerter' && api.hasPower(actor, 'Giftkanal-Schwert'))
-    || (CROSSBOW.includes(ctx.name) && api.hasPower(actor, 'Vergiftete Bolzen')));
+    || (CROSSBOW.includes(ctx.name) && api.hasPower(actor, 'Vergiftete Bolzen'))
+    // Schmutzige Kugeln (Reiseführer): the box in the roll dialog puts a poison on the ball
+    || (['Musketen', 'Pistolen'].includes(ctx.name) && Number(ctx.dialog?.options?.['Schmutzige Kugeln']) > 0));
   const poison = (item, hint, effect) => P(item, {
     attackerReactions: ({actor, item: owned, ctx, summary}) => (A.isHunter(actor) && left(actor, owned) > 0 && takesPoison(actor, ctx) && summary.lepLost > 0
       ? {id: item, label: item, cost: {}, hint: `${hint} (${left(actor, owned)}×)`} : null),

@@ -7836,6 +7836,228 @@
   },
   "Landvermesser": {
    "name": "Land Surveyor"
+  },
+  "In der Haut des Feindes": {
+   "name": "In the Enemy's Skin"
+  },
+  "Widerstand des kalten Herzens": {
+   "name": "Resistance of the Cold Heart"
+  },
+  "Markovianisches Wissen": {
+   "name": "Markovian Lore"
+  },
+  "Hochwertiges Heil-Elixier": {
+   "name": "Superior Healing Elixir"
+  },
+  "Hochwertiges Elixier des Antriebs": {
+   "name": "Superior Elixir of Drive"
+  },
+  "Hochwertiges Elixier der Mystik": {
+   "name": "Superior Elixir of Mysticism"
+  },
+  "Elixier der Quintessenz": {
+   "name": "Elixir of Quintessence"
+  },
+  "Elixier der Mystik": {
+   "name": "Elixir of Mysticism"
+  },
+  "Elixier der Umwandlung": {
+   "name": "Elixir of Transmutation"
+  },
+  "Aus der Praxis lernen": {
+   "name": "Learning from Practice"
+  },
+  "Studium der Heimtücke": {
+   "name": "Study of Treachery"
+  },
+  "Studium der arkanen Wege": {
+   "name": "Study of the Arcane Ways"
+  },
+  "Arkane Wege": {
+   "name": "Arcane Ways"
+  },
+  "Das dritte Auge": {
+   "name": "The Third Eye"
+  },
+  "Goldene Zunge": {
+   "name": "Golden Tongue"
+  },
+  "Genau hinschauen": {
+   "name": "A Closer Look"
+  },
+  "Alarmsignal": {
+   "name": "Alarm Signal"
+  },
+  "Signalhorn geblasen": {
+   "name": "Horn Sounded"
+  },
+  "Festnahme": {
+   "name": "Arrest"
+  },
+  "Festgenommen": {
+   "name": "Arrested"
+  },
+  "Musizieren": {
+   "name": "Making Music"
+  },
+  "Lernen durch Gesang": {
+   "name": "Learning through Song"
+  },
+  "Koordinierter Angriff": {
+   "name": "Coordinated Attack"
+  },
+  "Bannzeichnung": {
+   "name": "Ban Drawing"
+  },
+  "Kreaturengemälde": {
+   "name": "Creature Painting"
+  },
+  "Verbannung": {
+   "name": "Banishment"
+  },
+  "Grundausbildung": {
+   "name": "Basic Training"
+  },
+  "Feldbehandlung": {
+   "name": "Field Treatment"
+  },
+  "Siegesruf": {
+   "name": "Victory Cry"
+  },
+  "Alle in Deckung!": {
+   "name": "Take Cover!"
+  },
+  "Alle in Deckung": {
+   "name": "Take Cover"
+  },
+  "Waffendrill": {
+   "name": "Weapons Drill"
+  },
+  "Verwundeter Kamerad": {
+   "name": "Wounded Comrade"
+  },
+  "Für Fürst und Heimat": {
+   "name": "For Prince and Homeland"
+  },
+  "Letzte Anstrengung": {
+   "name": "Last Effort"
+  },
+  "Wie im Minusbereich": {
+   "name": "As if Below Zero"
+  },
+  "Soldatenhandwerk": {
+   "name": "Soldier's Trade"
+  },
+  "Feldmanöver": {
+   "name": "Field Manoeuvres"
+  },
+  "Deckungsfeuer": {
+   "name": "Covering Fire"
+  },
+  "Infanteriekunde": {
+   "name": "Infantry Lore"
+  },
+  "Resistenz des Infanteristen": {
+   "name": "Infantryman's Resilience"
+  },
+  "Schnelligkeit des Infanteristen": {
+   "name": "Infantryman's Swiftness"
+  },
+  "Akademisches Studium": {
+   "name": "Academic Study"
+  },
+  "Studiert": {
+   "name": "Studied"
+  },
+  "Herzstich": {
+   "name": "Heart Thrust"
+  },
+  "Horizont erweitern": {
+   "name": "Broadening Horizons"
+  },
+  "Horizont erweitert": {
+   "name": "Horizon Broadened"
+  },
+  "Geleitschutz": {
+   "name": "Escort"
+  },
+  "Ortskenntnisse": {
+   "name": "Local Knowledge"
+  },
+  "Bestechungsgeld": {
+   "name": "Bribe Money"
+  },
+  "Augen zu und durch": {
+   "name": "Grit Your Teeth"
+  },
+  "Aufstöbern": {
+   "name": "Tracking Down"
+  },
+  "Verwertbare Teile": {
+   "name": "Usable Parts"
+  },
+  "Diagnose-Einheit": {
+   "name": "Diagnostic Unit"
+  },
+  "Magnetbola": {
+   "name": "Magnetic Bola"
+  },
+  "Blutgespeister Schild": {
+   "name": "Blood-Fed Shield"
+  },
+  "Mechanischer Verteidiger": {
+   "name": "Mechanical Defender"
+  },
+  "Praktische Werkzeuge": {
+   "name": "Practical Tools"
+  },
+  "Schmutzige Kugeln": {
+   "name": "Dirty Bullets"
+  },
+  "Jagdtrieb": {
+   "name": "Hunting Instinct"
+  },
+  "Auf der Pirsch": {
+   "name": "On the Stalk"
+  },
+  "Vergeltung Gottes": {
+   "name": "God's Retribution"
+  },
+  "Rittergut": {
+   "name": "Knight's Estate"
+  },
+  "Anführer an der Spitze": {
+   "name": "Leading from the Front"
+  },
+  "Schutz durch Gefolge": {
+   "name": "Shielded by Retainers"
+  },
+  "Ordenskameradschaft": {
+   "name": "Comradeship of the Order"
+  },
+  "Ordensgebete": {
+   "name": "Prayers of the Order"
+  },
+  "Belesen": {
+   "name": "Well-Read"
+  },
+  "Lügen": {
+   "name": "Lying"
+  },
+  "Adaption": {
+   "name": "Adaptation"
+  },
+  "Kontakte und Gefallen": {
+   "name": "Contacts and Favours"
+  },
+  "Gereinigte Natur": {
+   "name": "Cleansed Nature"
+  },
+  "Gefolge": {
+   "name": "Retainers"
+  },
+  "Handlanger": {
+   "name": "Henchmen"
   }
  }
 }

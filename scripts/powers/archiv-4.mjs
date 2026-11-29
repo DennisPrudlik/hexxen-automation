@@ -64,83 +64,8 @@ export function registerArchiv4(api) {
     }
   });
 
-  /* ------------------------------------------------------------------ */
-  /*  Konverser                                                           */
-  /* ------------------------------------------------------------------ */
-
-  P('Hilfsbereitschaft', {
-    options: ({mode}) => (mode === 'skill' ? {id: 'Hilfsbereitschaft', label: `${name('Hilfsbereitschaft')}: ${L('easing a friend\'s lasting influence', 'einen anhaltenden Einfluss bei einem Freund lindern')}`, cost: {}, max: 1, hint: L('+2; the action costs 1 AP instead of 2', '+2; die Aktion kostet 1 Ap statt 2')} : null),
-    rollBonus: ({mode, chosen}) => (mode === 'skill' && num(chosen?.Hilfsbereitschaft) ? 2 : 0)
-  });
-
-  const ground = () => num(groupEffect('§Gesegneter Boden')?.value);
-  P('Boden segnen', {
-    actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Boden segnen', 'combat')
-      ? {id: 'ground', cost: {ap: 3}, roll: 'Muskelspiel', hint: L('the successes are ground points: at every Ini 0 each hunter heals that many LP, then one point goes; once a fight', 'die Erfolge sind Bodenpunkte: in jeder Ini 0 heilt jeder Jäger so viele Lep, dann verfällt ein Punkt; einmal pro Kampf')} : null),
-    async act({id, actor, successes, notes}) {
-      if (id !== 'ground') return;
-      await api.once(actor, 'Boden segnen', 'combat');
-      if (num(successes) < 1) {
-        notes.push(`${name('Boden segnen')}: ${L('the ground stays as it was.', 'der Boden bleibt, wie er war.')}`);
-        return;
-      }
-      await E.updateCombatEffects((list) => [...list.filter((e) => e.name !== '§Gesegneter Boden'), {name: '§Gesegneter Boden', value: ground() + num(successes), declined: []}]);
-      notes.push(`${name('Boden segnen')}: ${many(ground(), L('ground point', 'Bodenpunkt'), L('ground points', 'Bodenpunkte'))}`);
-    }
-  });
-  P('§Gesegneter Boden', {
-    actions: ({actor, combat}) => (fight(combat) && ground() > 0 && !(groupEffect('§Gesegneter Boden')?.declined ?? []).includes(actor.uuid)
-      ? {id: 'decline', label: L('no healing from the ground this round', 'in dieser Runde keine Heilung durch den Boden'), cost: {}, hint: L('it counts as magical healing: declining saves the MH box', 'sie zählt als Magische Heilung: der Verzicht spart das MH-Kästchen')} : null),
-    async act({id, actor, notes}) {
-      if (id !== 'decline' || ground() < 1) return;
-      await setGroupEffect('§Gesegneter Boden', (e) => ({...e, declined: [...(e.declined ?? []), actor.uuid]}));
-      notes.push(`${label(actor)}: ${L('steps off the blessed ground for this round.', 'verzichtet in dieser Runde auf den gesegneten Boden.')}`);
-    },
-    async ini0({actor, notes}) {
-      if (!leadHunter(actor) || ground() < 1) return;
-      const declined = groupEffect('§Gesegneter Boden')?.declined ?? [];
-      const healed = [];
-      for (const hunter of T.hunters().filter((h) => !declined.includes(h.uuid))) healed.push(`${label(hunter)} +${await api.heal(hunter, ground())}`);
-      const left = ground() - 1;
-      await E.updateCombatEffects((list) => [...list.filter((e) => e.name !== '§Gesegneter Boden'), ...(left > 0 ? [{name: '§Gesegneter Boden', value: left, declined: []}] : [])]);
-      notes.push(`${name('Boden segnen')}: ${healed.join(', ') || L('nobody heals', 'niemand heilt')} ${L('LP (magical healing)', 'Lep (Magische Heilung)')} – ${many(left, L('ground point', 'Bodenpunkt'), L('ground points', 'Bodenpunkte'))} ${L('left', 'übrig')}`);
-    }
-  });
-
-  P('Reinigende Natur', {
-    actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Reinigende Natur', 'combat')
-      ? {id: 'nature', cost: {ap: 3}, roll: LORE, hint: L('the successes are nature points: once a round they are dealt as damage among ground-bound unnatural enemies, then one point goes', 'die Erfolge sind Naturpunkte: einmal pro Runde werden sie als Schaden auf bodengebundene widernatürliche Gegner verteilt, dann verfällt ein Punkt')} : null),
-    async act({id, actor, successes, notes}) {
-      if (id !== 'nature') return;
-      await api.once(actor, 'Reinigende Natur', 'combat');
-      if (num(successes) > 0) await E.addEffect(actor, '§Naturpunkte', {value: num(successes)});
-      notes.push(`${label(actor)}: ${many(Math.max(0, num(successes)), L('nature point', 'Naturpunkt'), L('nature points', 'Naturpunkte'))}`);
-    }
-  });
-  P('§Naturpunkte', {
-    actions: ({actor, combat}) => (fight(combat) && E.effectValue(actor, '§Naturpunkte') > 0 && !api.isUsed(actor, 'Naturpunkte', 'round')
-      ? {id: 'cleanse', label: L(`${E.effectValue(actor, '§Naturpunkte')} damage, shared out among the targeted enemies`, `${E.effectValue(actor, '§Naturpunkte')} Schaden, verteilt auf die markierten Gegner`), cost: {}, needs: 'npc', hint: L('only ground-bound unnatural enemies; immunities, armour and reduction do not count', 'nur bodengebundene widernatürliche Gegner; Immunitäten, Pw und Schadensreduzierung zählen nicht')} : null),
-    async act({id, actor, targets, notes}) {
-      const points = E.effectValue(actor, '§Naturpunkte');
-      if (id !== 'cleanse' || points < 1 || api.isUsed(actor, 'Naturpunkte', 'round')) return;
-      const foes = (targets ?? []).filter((a) => unnatural(a) && alive(a) && !airborne(a));
-      if (!foes.length) {
-        notes.push(`${name('Reinigende Natur')}: ${L('none of the targeted enemies is unnatural and on the ground.', 'keiner der markierten Gegner ist widernatürlich und am Boden.')}`);
-        return;
-      }
-      await api.once(actor, 'Naturpunkte', 'round');
-      const share = new Map();
-      for (let i = 0; i < points; i++) share.set(foes[i % foes.length], num(share.get(foes[i % foes.length])) + 1);
-      const dealt = [];
-      for (const [foe, n] of share) {
-        await api.damage(foe, n, {type: 'normal', ignoreArmor: true, source: actor});
-        dealt.push(`${label(foe)} ${n}`);
-      }
-      if (points > 1) await E.addEffect(actor, '§Naturpunkte', {value: points - 1});
-      else await E.removeEffect(actor, '§Naturpunkte');
-      notes.push(`${name('Reinigende Natur')}: ${dealt.join(', ')} ${L('damage', 'Schaden')} – ${many(points - 1, L('nature point', 'Naturpunkt'), L('nature points', 'Naturpunkte'))} ${L('left', 'übrig')}`);
-    }
-  });
+  // Konverser: the profession was revised for the second edition in the Reiseführer der Deutschen Lande; its three
+  // powers (Hilfsbereitschaft, Boden segnen, Reinigende Natur) are registered there (reisefuehrer.mjs).
 
   /* ------------------------------------------------------------------ */
   /*  Konsekrator                                                         */
