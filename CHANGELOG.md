@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.25.0
+Kaisergambit – Regionalia Wien.
+
+- The Höfling (Ehrenduell, Unterschwellige Motivation, Titel und Wissen).
+- Fluch des Goldes, Kraftlose Gliedmaßen, Parasit, Zwingtanz.
+- The environment effects of the book's adventures (Teufelsmusik, Belebte Säcke, Gehstock des Tanzmeisters and
+  two reminders).
+- English names for the book (names only).
+
 ## 0.24.0
 Ordensmacht & Römerfluch – Regionalia Koblenz.
 
