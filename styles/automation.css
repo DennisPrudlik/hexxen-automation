@@ -45,7 +45,8 @@
 .hxa-spells-tab button.hxa-spell-pack { margin: 0.4rem 0 0; }
 .hxa-spells-tab .hxa-spell-group { margin-bottom: 0.8rem; }
 .hxa-spells-tab .hxa-spell-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7rem, 10.5rem) auto; gap: 0.5rem; align-items: center; }
-.hxa-spells-tab .hxa-spell-info { font-size: 0.85em; line-height: 1.25; }
+.hxa-spells-tab .hxa-spell-info { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; font-size: 0.85em; line-height: 1.25; }
+.hxa-spells-tab .hxa-spell-info > div { display: block; }
 .hxa-spells-tab .item-tile-header .hxa-spell-info { font-size: 0.75em; }
 .hxa-spells-tab .item-tile.hxa-spell-row { padding: 0.25rem 0.5rem; min-height: 2.6rem; }
 .hxa-spells-tab .item-tile-header.hxa-spell-row { padding: 0.15rem 0.5rem; }
