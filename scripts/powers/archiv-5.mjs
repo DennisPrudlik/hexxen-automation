@@ -395,15 +395,25 @@ export function registerArchiv5(api) {
     }
   });
 
+  // a reaction can be used once per attack, so the amounts of Hex are separate buttons
+  const WISP = ['Irrlichtmantel:1', 'Irrlichtmantel:2', 'Irrlichtmantel:all'];
   P('Irrlichtmantel', {
-    reactions: ({actor, ctx, summary, attackerActor}) => (isNpc(actor) && A.isHunter(attackerActor) && ctx.kind === 'attack' && num(summary.attack) > 0 && num(actor.system?.hex) > 0
-      ? {id: 'Irrlichtmantel', label: `${name('Irrlichtmantel')}: −2 ${L('successes', 'Erfolge')}`, cost: {hex: 1}, hint: L('may be pressed again on the new card', 'kann auf der neuen Karte erneut gedrückt werden')} : null),
-    async react({id, summary, reresolve}) {
-      if (id !== 'Irrlichtmantel') return;
-      const off = Math.min(2, num(summary.attack));
-      await reresolve(num(summary.attack) - off < 1
-        ? {successes: 0, note: `${name('Irrlichtmantel')}: ${L('the attack is turned aside', 'der Angriff wird abgelenkt')}`}
-        : {successesDelta: -off, note: `${name('Irrlichtmantel')}: −${off} ${L('successes', 'Erfolge')}`});
+    reactions: ({actor, ctx, summary, attackerActor}) => {
+      const hits = num(summary.attack);
+      const hex = num(actor.system?.hex);
+      if (!isNpc(actor) || !A.isHunter(attackerActor) || ctx.kind !== 'attack' || hits < 1 || hex < 1) return null;
+      const all = Math.ceil(hits / 2);
+      return [
+        ...(all > 1 ? [{id: WISP[0], label: `${name('Irrlichtmantel')}: −2 ${L('successes', 'Erfolge')}`, cost: {hex: 1}}] : []),
+        ...(all > 2 && hex >= 2 ? [{id: WISP[1], label: `${name('Irrlichtmantel')}: −4 ${L('successes', 'Erfolge')}`, cost: {hex: 2}}] : []),
+        ...(hex >= all ? [{id: WISP[2], label: `${name('Irrlichtmantel')}: ${L('the attack is turned aside', 'der Angriff wird abgelenkt')}`, cost: {hex: all}}] : [])
+      ];
+    },
+    async react({id, reresolve}) {
+      if (!WISP.includes(id)) return;
+      await reresolve(id === WISP[2]
+        ? {successes: 0, spent: WISP, note: `${name('Irrlichtmantel')}: ${L('the attack is turned aside', 'der Angriff wird abgelenkt')}`}
+        : {successesDelta: id === WISP[1] ? -4 : -2, spent: WISP, note: `${name('Irrlichtmantel')}: −${id === WISP[1] ? 4 : 2} ${L('successes', 'Erfolge')}`});
     }
   });
 
