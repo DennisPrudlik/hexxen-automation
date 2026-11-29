@@ -56,7 +56,8 @@ export function registerFinstereHerzen(api) {
   // --- Arkaner Angriff: Hex make the lasting harm of a hit worse, level for level
   const arcaneTop = new Map();
   P('Arkaner Angriff', {
-    attackerReactions: ({actor, summary}) => {
+    attackerReactions: ({actor, ctx, summary}) => {
+      if (ctx?.kind !== 'attack') return null;
       const gained = Math.max(0, ...Object.values(summary?.influences ?? {}).map(num));
       const top = Math.min(gained, num(actor?.system?.hex));
       if (!isNpc(actor) || top < 1) return null;
@@ -670,9 +671,10 @@ export function registerFinstereHerzen(api) {
     L('she can cast Spinnenfluch', 'sie kann Spinnenfluch wirken'),
     L('her punches poison: a level of inner damage for every two successes', 'ihre Fausthiebe vergiften: eine innere Schadensstufe je zwei Erfolge')
   ][n - 1];
+  // the two spells a spirit lends: dice, the skill that resists, the condition of the penalty levels, most targets
   const SPELLS = {
-    2: 'Terrorwelle (N|F: 13 gegen Geistesstärke, 1 Malusstufe (Furcht) pro Differenzerfolg, 1 Hex pro Ziel (1–3 Ziele))',
-    5: 'Spinnenfluch (N|F: 15 gegen Recherche, 1 Malusstufe (Spinnenfluch) pro Differenzerfolg, 1 Hex pro Ziel)'
+    2: {power: 'Terrorwelle', dice: 13, skill: 'Geistesstärke', condition: 'Furcht', most: () => 3},
+    5: {power: 'Spinnenfluch', dice: 15, skill: 'Recherche', condition: 'Spinnenfluch', most: () => jz()}
   };
   const aimed = (actor) => called().find((s) => s.id === num(temple()?.aim?.[actor.id])) ?? called()[0] ?? null;
   env('Anrufung der Geister', {note: () => L('Anrufung der Geister: once in her turn, as a free action, the witch queen calls one of the six spirits (button in the action panel; the module rolls which). Each lit pillar lends her a gift – and can now be broken: 12 LP, 4 less from everything but blunt weapons, nothing at all from weapons with a base damage below 3; or with tools for 3 AP and Handwerken (successes + 4). A broken pillar takes its gift with it.', 'Anrufung der Geister: einmal in ihrem Zug ruft die Hexenkönigin als freie Handlung einen der sechs Geister an (Knopf in der Aktionsleiste; das Modul würfelt, welchen). Jede leuchtende Säule verleiht ihr eine Gabe – und kann nun zerstört werden: 12 Lep, 4 weniger von allem außer Schlagwaffen, gar nichts von Waffen mit einem Grundschaden unter 3; oder mit Werkzeug für 3 Ap und Handwerken (Erfolge + 4). Eine zerstörte Säule nimmt ihre Gabe mit.')});
@@ -693,10 +695,10 @@ export function registerFinstereHerzen(api) {
       ] : []),
       ...(leadHunter(actor) ? [
         ...(called().length + (temple().broken ?? []).length < 6 && num(temple().asked) !== round(combat) ? [{id: 'spirit:call', label: `${gm()}: ${L('she calls a spirit', 'sie ruft einen Geist an')}`, cost: {}}] : []),
-        ...[2, 5].filter(lit).map((n) => ({id: `spirit:cast:${n}`, label: `${gm()}: ${n === 2 ? 'Terrorwelle' : 'Spinnenfluch'}`, cost: {}, hint: L('posts the power as her card', 'legt die Kraft als ihre Karte in den Chat')}))
+        ...[2, 5].filter(lit).map((n) => ({id: `spirit:cast:${n}`, label: `${gm()}: ${L('she casts', 'sie wirkt')} ${name(SPELLS[n].power)} ${L('on the targeted hunters', 'auf die markierten Jäger')}`, cost: {}, hint: L(`1 Hex per target, at most ${SPELLS[n].most()}`, `1 Hex pro Ziel, höchstens ${SPELLS[n].most()}`)}))
       ] : [])
     ] : null),
-    async act({id, actor, value, successes, combat, notes}) {
+    async act({id, actor, value, targets, successes, combat, notes}) {
       if (!temple()) return;
       const aim = String(id).match(/^pillar:aim:(\d)$/);
       const cast = String(id).match(/^spirit:cast:(\d)$/);
@@ -704,10 +706,23 @@ export function registerFinstereHerzen(api) {
         await setGroupEffect('§Anrufung der Geister', (e) => ({...e, aim: {...(e.aim ?? {}), [actor.id]: num(aim[1])}}));
         notes.push(`${label(actor)}: ${SPIRITS[num(aim[1]) - 1]}`);
       } else if (cast && SPELLS[num(cast[1])]) {
+        const spell = SPELLS[num(cast[1])];
         const queen = await ownerOf('Anrufung der Geister');
-        if (!queen) return;
-        const [title, ...rest] = SPELLS[num(cast[1])].split(' (');
-        await ChatMessage.create({content: `<b>${title}:</b> (${rest.join(' (')}`, speaker: ChatMessage.getSpeaker({actor: queen}), whisper: game.users.filter((u) => u.isGM).map((u) => u.id)});
+        const victims = (targets ?? []).filter((t) => A.isHunter(t)).slice(0, spell.most());
+        if (!queen || !lit(num(cast[1]))) return;
+        if (!victims.length) {
+          notes.push(L('Target the hunters she casts it on.', 'Markiere die Jäger, auf die sie es wirkt.'));
+          return;
+        }
+        if (!(await api.spendHex(queen, victims.length))) {
+          notes.push(`${label(queen)}: ${L('not enough Hex.', 'nicht genug Hex.')}`);
+          return;
+        }
+        const rolled = (await api.hexxenPool(spell.dice)).successes;
+        const effect = {type: 'penaltyLevel', value: 1, per: 1, condition: spell.condition, text: `1 Malusstufe (${spell.condition}) pro Differenzerfolg`};
+        const message = await api.note(`<div class="hxa-line"><strong>${foundry.utils.escapeHTML(label(queen))}</strong>: ${foundry.utils.escapeHTML(name(spell.power))} – ${rolled} ${foundry.utils.escapeHTML(L(rolled === 1 ? 'success' : 'successes', rolled === 1 ? 'Erfolg' : 'Erfolge'))}</div>`);
+        await api.engage(message, {kind: 'opposed', name: spell.power, skill: spell.skill, successes: rolled, effect, opposedEffects: [effect], effects: [],
+          attackerUuid: queen.uuid, attackerIsHunter: false, hexCost: 0, extra: {}, notes: []}, queen, victims.map((v) => v.uuid));
       } else if (id === 'spirit:call') {
         const free = [1, 2, 3, 4, 5, 6].filter((n) => !lit(n) && !(temple().broken ?? []).includes(n));
         if (!free.length) return;
