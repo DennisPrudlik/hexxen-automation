@@ -67,14 +67,15 @@
 .hxa-spell-sheet .document-header { display: flex; gap: 0.75rem; align-items: center; }
 .hxa-spell-sheet .hxa-spell-img { width: 64px; height: 64px; flex: 0 0 64px; border: none; cursor: pointer; }
 .hxa-spell-sheet .hxa-spell-headline { flex: 1; min-width: 0; }
-.hxa-spell-sheet .hxa-spell-nav { display: flex; gap: 1.2rem; padding: 0.35rem 0.9rem; }
-.hxa-spell-sheet .hxa-spell-nav a { cursor: pointer; opacity: 0.7; }
-.hxa-spell-sheet .hxa-spell-nav a.active { opacity: 1; font-weight: bold; text-decoration: underline; }
+.hxa-spell-sheet .hxa-spell-nav { display: flex; gap: 0.5rem; padding: 0.5rem 0.75rem 0; }
+.hxa-spell-sheet .hxa-spell-nav a { cursor: pointer; opacity: 0.55; }
+.hxa-spell-sheet .hxa-spell-nav a.active { opacity: 1; }
 .hxa-spell-sheet .document-main { flex: 1; min-height: 0; overflow-y: auto; }
 .hxa-spell-sheet .hxa-spell-pane { padding: 0.5rem 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .hxa-spell-sheet .hxa-spell-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
 .hxa-spell-sheet .hxa-spell-editor { min-height: 8rem; }
 .hxa-spell-sheet .hxa-spell-editor prose-mirror { min-height: 8rem; }
+.hxa-spell-sheet .hxa-spell-auto { margin-top: 0.8rem; padding-top: 0.4rem; border-top: 1px solid rgba(0, 0, 0, 0.2); font-size: 0.9em; }
 .hxa-spell-sheet .hxa-spell-auto p { margin: 0.2rem 0 0; }
 
 /* Spells: the chat card */

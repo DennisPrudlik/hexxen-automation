@@ -188,11 +188,11 @@ function sheetClass() {
             </div>
           </div>
         </div>
-        <nav class="hxa-spell-nav">
-          <a data-hxa-tab="description">${esc(t('spell.description'))}</a>
-          <a data-hxa-tab="details">${esc(t('spell.details'))}</a>
-        </nav>
         <div class="document-main hexxen-form standard-form">
+          <nav class="hxa-spell-nav">
+            <a class="badge header-badge dark-badge" data-hxa-tab="description">${esc(t('spell.description'))}</a>
+            <a class="badge header-badge dark-badge" data-hxa-tab="details">${esc(t('spell.details'))}</a>
+          </nav>
           <section class="hxa-spell-pane" data-hxa-pane="description">
             <div class="item-basics hxa-spell-tiles">
               ${tile(t('spell.time'), 'fas fa-hourglass-half', timeLabel(d))}
@@ -203,8 +203,8 @@ function sheetClass() {
             <div class="item-note pergament-sheet-container">
               <h2>${esc(t('spell.description'))}</h2>
               <div class="hxa-spell-editor" data-hxa-editor></div>
+              ${hint ? `<div class="hxa-spell-auto"><strong><i class="fas fa-bolt"></i> ${esc(t('spell.whatModule'))}</strong><p>${esc(hint())}</p></div>` : ''}
             </div>
-            ${hint ? `<div class="hxa-spell-auto"><strong><i class="fas fa-bolt"></i> ${esc(t('spell.whatModule'))}</strong><p>${esc(hint())}</p></div>` : ''}
           </section>
           <section class="hxa-spell-pane" data-hxa-pane="details">
             ${group(t('spell.name'), `<input type="text" name="name" value="${esc(item.name)}"${dis}>`)}
