@@ -310,6 +310,9 @@ export function registerRegionaliaMarschen(api) {
     async preAttack({actor}) {
       await E.removeEffect(actor, '§Teil der Marschen');
     },
+    async postDamage({side, actor}) {
+      if (side === 'attacker') await E.removeEffect(actor, '§Teil der Marschen');
+    },
     async roundStart({actor}) {
       await E.removeEffect(actor, '§Teil der Marschen');
     }

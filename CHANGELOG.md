@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.23.0
+Dinge aus dem Sumpf – Regionalia Unthote Marschen, converted to the second edition.
+
+- Utrechter Schildknaape and Klever Totengräber (Blockade, Hordendezimierung), the Berger, the Tovénaar with his
+  fogs.
+- The enemy traits and powers of the marsh bestiary, and the environment effects of the region and of the
+  adventure "Bilder der Marschen".
+- English names for the book (names only).
+
 ## 0.22.0
 Mob friends, and Die Bannreiterei.
 

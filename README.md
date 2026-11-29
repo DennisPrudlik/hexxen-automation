@@ -528,6 +528,33 @@ damage, the grades of conditions are gone).
   more; with full Rage the point can be passed on).
 - By hand: Hundemacht.
 
+**Dinge aus dem Sumpf – Regionalia Unthote Marschen**
+
+A first-edition book; the pack applies the conversion to the second edition.
+
+- Profession variants: Blockade of the Utrechter Schildknaape (a Coup button when a mob hits you: the attack
+  fails) and Hordendezimierung of the Klever Totengräber (1 AP: targeted mobs die one after the other while the
+  blood die shows a blank or a 3; the pain damage is applied).
+- Berger: Findiger Berger (+3 box on Recherche and Aufmerksamkeit), Kampfkenntnisse: Untote (+2 by itself against
+  recognised undead, a box otherwise).
+- Tovénaar: Verbergender, Wirbelnder and Ätzender Nebel (one fog at a time, with strength and rounds; the bonus
+  on Heimlichkeit, the penalty on ranged attacks of hunters and enemies, the damage at every round start), Nebel
+  des Grauens (the blood die once a round from the action panel), Nebel zerstreuen, Nebelwolke, Nebelschutz (an
+  aura), Marschgespür, Teil der Marschen (as often per fight as the hunter has Corruption).
+- Gear: Klever Schwurkreuz (+2 on Geistesstärke; an action lets it splinter).
+- Enemies: Löchriger Körper, Deckungshaltung, Marschregeneration, Derwisch, Hinterhalt (reminder); GM cards for
+  Anlockungsschrei, Geballte Macht (gather, then release at Ini 1), Grachtenruf, Kämpft weiter! (targeted fallen
+  mobs stand up with 1 LP), Morastiger Boden, Ansporn. Geistige Fessel, Rückensprung, Wasserwelle, Terrorwelle and
+  Ersticken are read by the parser.
+- Environment effects: Anlockungsgefahr (the first shot from a firearm starts it; the hidden die is whispered to
+  the GM), Dichter Nebel, Kampf im Schlamm, Knietiefer Schlick, Die Flut, Über Bord (boxes for swimming and
+  diving), Trümmerfeld and Immer mehr Schlick (tests from the action panel), and the paintings of the adventure:
+  Der Nebel (fog points as a penalty, blowing them away), Der Heiler, Die Leichen aus der See, Der Spiegel, Die
+  Schützen, Das Ding in der Tiefe, Eberdings Bilder zerstören.
+- By hand: Unaufhaltsam (+3 on shedding paralysis), loot (Findiger Berger, Lütticher Beutesack), Marschreisen,
+  Utrechter Schlickschuhe, the shots and the tentacle of the paintings, Terrorwelle's cost in LP, the conditions
+  Belastung and Verschmutzung, placing creatures that appear.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -593,7 +620,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
