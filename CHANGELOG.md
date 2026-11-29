@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.36.0
+Unter Wölfen.
+
+- The profession Infiltrator with its hiding place, and the general powers Spuren verwischen and Einbruch.
+- Gear and artefacts of Grauwarthe, hell artefacts with their effect and curse.
+- Moonlight as a state of the fight and the powers that live by it; further enemy traits of the province.
+- Environment effects: Mordmoos, Kerze der Sehnsüchte, Mondherz, Quecksilber.
+- Extra damage "by an elixir die" rolls an elixir die (it rolled a blood die).
+- English names for the book's powers, items and effects (names only).
+
 ## 0.35.0
 Finstere Herzen.
 

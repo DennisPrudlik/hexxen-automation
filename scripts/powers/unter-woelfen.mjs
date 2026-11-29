@@ -135,7 +135,7 @@ export function registerUnterWoelfen(api) {
   });
   P('Hindernis', {
     allyReactions: ({actor, ctx, summary, targetActor}) => (hidden(actor) && ctx.kind === 'attack' && summary.hit && A.isHunter(targetActor) && res(actor, 'ideen') > 0 && !api.isUsed(actor, `Hindernis:${targetActor.id}`, 'round')
-      ? {id: 'Hindernis', label: `${name('Hindernis')} (${label(actor)})`, cost: {ideen: 1}, hint: L('the attack of an enemy the hunter is not bound to hits an obstacle instead; not against attacks on an area; once a round for each companion', 'der Angriff eines Gegners, an den der Jäger nicht gebunden ist, trifft stattdessen ein Hindernis; nicht gegen Flächenangriffe; einmal pro Runde je Gefährte')} : null),
+      ? {id: 'Hindernis', label: name('Hindernis'), cost: {ideen: 1}, hint: L('the attack of an enemy the hunter is not bound to hits an obstacle instead; not against attacks on an area; once a round for each companion', 'der Angriff eines Gegners, an den der Jäger nicht gebunden ist, trifft stattdessen ein Hindernis; nicht gegen Flächenangriffe; einmal pro Runde je Gefährte')} : null),
     async react({id, actor, targetActor, reresolve}) {
       if (id !== 'Hindernis' || !targetActor) return;
       await api.once(actor, `Hindernis:${targetActor.id}`, 'round');
