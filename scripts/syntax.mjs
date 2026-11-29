@@ -359,7 +359,7 @@ export function parseTrait(name, text) {
     const late = per ? per[1].match(/\s*([+]?\s*\d+)\s*Hex\b.*$/i) : null;
     const perHunterMark = per && !perInfluence ? per[1].replace(/\s*[+]?\s*\d+\s*Hex\b.*$/i, '').replace(/^(?:dem\s+)?(?:Zustand|condition)\s+/i, '').replace(/[\s.)]+$/, '').trim() : null;
     const conditional = (!per && /(?:für jeden|for every|for each|wenn|falls|\bif\b|sobald)/i.test(t)) || !!perHunterMark;
-    return {type: 'hexGrowth', formula: late ? late[1].replace(/\s+/g, '') : t.replace(/hex.*$/i, '').trim(), ini0: /ini\s*0/i.test(t),
+    return {type: 'hexGrowth', formula: late ? late[1].replace(/\s+/g, '') : t.replace(/hex.*$/i, '').replace(/^[(\s]+/, '').trim(), ini0: /ini\s*0/i.test(t),
       perHunterWith: perInfluence, perHunterMark, conditional, name: n, text: t};
   }
   if (/^immunität|^immunity/.test(lower) || /^resistenz|^resistance/.test(lower)) {
