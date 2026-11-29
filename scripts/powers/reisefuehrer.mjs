@@ -302,8 +302,9 @@ export function registerReisefuehrer(api) {
         if (price > left) continue;
         left -= price;
         await api.bonds?.free(foe);
-        if (to) await api.bonds?.bind(foe, to);
-        done.push(label(foe));
+        // a hunter in cover or out of reach of every bond takes nobody: the enemy is free, no more
+        const taken = to ? await api.bonds?.bind(foe, to) : true;
+        done.push(`${label(foe)}${to && taken === false ? ` (${L('stands free – it could not be bound', 'steht frei – er ließ sich nicht binden')})` : ''}`);
         if (m[1] === 'mine') await api.gainResource(actor, m[2], 1);
       }
       if (left > 0) await E.addEffect(actor, '§Goldene Zunge', {value: left});

@@ -916,6 +916,13 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
   Verhalten (the new target is drawn by lot), Versetzung, Jägerwurf, Feindmagnet.
 - Newer books: Schlachterfahrung counts the bound enemies itself, Festnahme holds whoever two hunters are bound to
   (no button any more), Hiergeblieben!, Magnetbola, Augen zu und durch and Alarmsignal set or end bonds.
+- Standing free is read from the bonds where a power asks for it: Jagdelixier and Dianas Segen (no box any more),
+  Speerwurf and Auf der Pirsch (offered only to a free hunter), Feuerregen (bound mobs are out of reach),
+  Deckungsschutz and the rider Sturmangriff (applied by themselves when the creature stands free; the GM's button
+  stays for a bound one), Bandenexplosion (the bound hunters take the damage), Frontschwein (a button after a
+  ranged hit), An deine Seite rufen, Goldene Zunge (its successes free and bind the targeted enemies), and the
+  limit of one bond in an Enge Gasse.
+- A bound enemy that shoots is noted on the card.
 - Other packs read `api.bonds` (`of`, `count`, `isFree`, `bound`, `bind`, `unbind`, `free`, `line`).
 
 **Comparative powers**

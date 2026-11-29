@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.41.0
+More powers read the bonds.
+
+- No box any more for "you stand free": Jagdelixier and Dianas Segen apply while the hunter is not bound; Speerwurf
+  and Auf der Pirsch are offered only then; Feuerregen leaves bound mobs alone.
+- Deckungsschutz and Sturmangriff act by themselves for a creature that stands free; Bandenexplosion damages the
+  hunters bound to the mob.
+- Frontschwein, An deine Seite rufen and Goldene Zunge work on the bonds; a hunter in cover (Deckung) takes no
+  second enemy until Ini 0; Verhöhnen and Winken give the Idea back when the enemy is bound.
+- A note when a bound enemy shoots.
+
 ## 0.40.0
 Bonds.
 

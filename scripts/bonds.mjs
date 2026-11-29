@@ -113,10 +113,6 @@ export function registerBonds(api) {
         notes.push(L(`${label(actor)} is bound (${line(actor)}): an enemy's ranged actions need it to stand free.`, `${label(actor)} ist gebunden (${line(actor)}): Fernkampfhandlungen eines Gegners setzen voraus, dass er freisteht.`));
         return;
       }
-      // an insidious attack on something too big for it
-      if (hunterAttacks && ctx.ranged === false && ctx.dialog?.insidious && unbindable(targetActor) && first('bond:giant')) {
-        notes.push(L(`${label(targetActor)} cannot be attacked insidiously – take the +2 off this attack.`, `${label(targetActor)} kann nicht heimtückisch angegriffen werden – nimm die +2 von diesem Angriff zurück.`));
-      }
       if (hunterAttacks && ctx.ranged === true && first('bond:shot')) {
         const lifted = NEEDS_FREE[ctx.name];
         const chosen = ctx.dialog?.options ?? {};
