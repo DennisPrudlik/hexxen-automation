@@ -2,9 +2,9 @@
  * Spells of the Fibel (the optional sorcery of the hunters): the Ausbaukraft Mystische Tradition and the spells a
  * mystic can learn.
  *
- * A spell is an item on the hunter named "Zauber: <name>" (any item type the sheet takes; a state item works). The
- * prefix keeps the spells apart from powers and environment effects that share their names (Verbannung, Exorzismus,
- * Gleißendes Licht …).
+ * A spell is an item on the hunter named "Zauber: <name>" – an equipment item is the natural choice. (Not a state
+ * item: the system removes those along with a condition when an influence falls to 0.) The prefix keeps the spells
+ * apart from powers and environment effects that share their names (Verbannung, Exorzismus, Gleißendes Licht …).
  *
  * Casting costs 1 Quintessence, or one of the free casts of the day (Grundlegendes and Fortgeschrittenes
  * Zauberwissen). What was cast today, and the spell given up for Kraft aus Zauberei, is kept in the effect
@@ -43,7 +43,7 @@ export function registerZauber(api) {
   const company = (actor, targets) => [actor, ...(targets ?? []).filter((t) => A.isHunter(t) && t.uuid !== actor.uuid)];
   const foeOf = (targets) => (targets ?? []).find((t) => isNpc(t) && alive(t)) ?? null;
   const mind = (n) => L(`${n} mind damage`, `${n} Geistschaden`);
-  const kindText = (actor) => `${actor?.name ?? ''} ${actor?.system?.strategy ?? ''} ${A.npcProfile(actor).traits.map((tr) => tr.name).join(' ')}`;
+  const kindText = (actor) => `${actor?.name ?? ''} ${actor?.token?.name ?? ''} ${actor?.system?.strategy ?? ''} ${A.npcProfile(actor).traits.map((tr) => tr.name).join(' ')}`;
   const undead = (actor) => isNpc(actor) && /untot|undead|wiedergänger|skelett|gerippe|zombi|leiche|vampir|ghul/i.test(kindText(actor));
   const leadersUp = () => api.combatants().npcs.filter((n) => isLeader(n) && alive(n));
   const topLevel = () => Math.max(0, ...leadersUp().map(level));
@@ -314,7 +314,7 @@ export function registerZauber(api) {
     async run({actor, key, targets, successes, combat, notes}) {
       const who = key === 'other' ? targets.find((t) => A.isHunter(t) && t.uuid !== actor.uuid) : actor;
       if (!who) return;
-      if (fight(combat)) await api.once(actor, 'Rettung vor dem sicheren Tod', 'combat');
+      if (fight(combat) && !(await api.once(actor, 'Rettung vor dem sicheren Tod', 'combat'))) return;
       const works = !fight(combat) || !leadersUp().length || successes - topLevel() >= 1;
       if (works) await E.addEffect(who, '§Dem Tod entronnen', {});
       notes.push(`${label(who)} – ${name(`${PREFIX}Rettung vor dem sicheren Tod`)}: ${works ? L('protected until the fight (or the danger) is over.', 'geschützt, bis der Kampf (oder die Gefahr) vorbei ist.') : L('the spell does not take.', 'der Zauber greift nicht.')}`);
@@ -345,7 +345,7 @@ export function registerZauber(api) {
       await victim.update({'system.resources.segnungen': res(victim, 'segnungen') - n});
       G.retributionPause = false;
       await E.addEffect(actor, '§Geraubter Segen', {value: num(E.effectValue(actor, '§Geraubter Segen')) + n});
-      notes.push(`${label(actor)} – ${name(`${PREFIX}Segensraub`)}: ${many(n, word('segnungen'), word('segnungen'))} ${L('from', 'von')} ${label(victim)}`);
+      notes.push(`${label(actor)} – ${name(`${PREFIX}Segensraub`)}: ${n} × ${word('segnungen')} ${L('from', 'von')} ${label(victim)}`);
     }
   });
   P('§Geraubter Segen', {

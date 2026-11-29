@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.43.0
+Spells of the Mystische Tradition (Fibel).
+
+- New pack `zauber.mjs`: the 30 spells of the Fibel. A hunter knows a spell through an item named
+  `Zauber: <name>` (an equipment item; not a state item).
+- Casting from the action panel: AP, Quintessence, the test on Mystisches Wissen and the outcome on the targeted
+  tokens. Free casts of the day for Grundlegendes and Fortgeschrittenes Zauberwissen; the day is kept on the
+  hunter until "a night's rest".
+- Kraft aus Zauberei, Mystischer Experte and Mystische Untersuchung.
+- Lasting spell effects: Aura der Spirituellen Führung, Todesstarre, Vertreibung der Untoten (reaction on the result
+  card), Zahlenreihe, pact points, lucky dice, Göttermahl, Naturverbindung, Ritual der Hast, Schutz vor Bösem,
+  Rettung vor dem sicheren Tod.
+
 ## 0.42.0
 Rerolls.
 

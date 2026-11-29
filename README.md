@@ -942,6 +942,37 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand as before: rerolling a blessing die, a blood die (Anatomische Kenntnisse) or a whole test of one's own
   (luck point, Loa-Orakel, Fehlerfrei und fehlerhaft).
 
+**Spells of the Mystische Tradition** (`scripts/powers/zauber.mjs`)
+
+- A hunter knows a spell through an item named `Zauber: <name>` (for example `Zauber: Wunden heilen`); an
+  equipment item is the natural choice. Do not use a state item: the system removes those together with a
+  condition when an influence falls to 0. The prefix keeps spells apart from powers and environment effects of the
+  same name.
+- Every spell is an entry in the action panel: it takes the AP and 1 Quintessence (or what the spell asks for),
+  rolls Mystisches Wissen with the spell's own modifier where there is one, and applies the outcome to the targeted
+  tokens. While Grundlegendes or Fortgeschrittenes Zauberwissen has a cast left, each spell has a second entry,
+  "free cast of the day".
+- The day is kept on the hunter (effect "Zaubertag": free casts used, spells cast, the spell given up for Kraft aus
+  Zauberei). "A night's rest" in the action panel starts a new day and ends everyone's lucky dice.
+- In a fight: Ableitung (to a hunter, or to an enemy after a touch; paralysis becomes penalty levels), Aura der
+  Spirituellen Führung (Blessings past every limit, mind damage for each one spent, all gone at the end of the
+  fight), Blut reinigen, Dämonische Aura, Fesseln lösen, Fest der Götter, Gleißendes Licht (more against what is
+  vulnerable to light), Lebensraub (a box on the Fausthieb attack), Rettung vor dem sicheren Tod (against the
+  highest leader's level; wakes the hunter at the end of the fight), Segensraub, Todesstarre (heals at Ini 0),
+  Verbannung (unnatural mobs among the targets), Vertreibung der Untoten (points spent from the result card when
+  an undead attacks in melee), Wiedererweckung (mob friends for the fight), Wunden heilen, Zahlenreihe (the row is
+  counted; the Quintessence is paid with the "one").
+- Outside a fight: Dämonenpakt (pact points as a box in the roll dialog, the die afterwards is rolled), Exorzismus
+  (rolls the spirit's Willenskraft), Glückszauber and Schutz vor Bösem (dice counted on the hunter, added in the
+  roll dialog by hand), Göttermahl (each success becomes a Coup, an Idea or buffer LP from the panel),
+  Naturverbindung (LP after every test), Ritual der Hast (initiative at the start of the next fight). Ausspähen,
+  Mit Toten sprechen, Person ergründen, Rauschkampf, Schicksal formen, Zauber des Reichtums and Zukunft vorhersagen
+  roll and say what the successes are worth.
+- Mystischer Experte is a box on Mystisches Wissen, Mystische Untersuchung an action with its three difficulties,
+  Kraft aus Zauberei an action per spell not cast today.
+- By hand: EH and MH boxes (the note says when to cross one off or restore one), foci and ingredients, learning
+  spells.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -1007,13 +1038,13 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`), Condemnatio and Schaurige Stätten (`condemnatio-staetten.mjs`), Finstere Herzen (`finstere-herzen.mjs`), Unter Wölfen (`unter-woelfen.mjs`), Das Geheimnis der Inseln and Geisterhafter Rhein (`geheimnis-der-inseln.mjs`), Havelland (`havelland.mjs`), Reiseführer der Deutschen Lande (`reisefuehrer.mjs`), Terra Italica (`terra-italica.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
-  Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`), Condemnatio and Schaurige Stätten (`condemnatio-staetten.mjs`), Finstere Herzen (`finstere-herzen.mjs`), Unter Wölfen (`unter-woelfen.mjs`), Das Geheimnis der Inseln and Geisterhafter Rhein (`geheimnis-der-inseln.mjs`), Havelland (`havelland.mjs`), Reiseführer der Deutschen Lande (`reisefuehrer.mjs`), Terra Italica (`terra-italica.mjs`), the spells of the Fibel (`zauber.mjs`). Left to the table: movement, horses as fighters, crafting and downtime
+  powers, sea travel and ship battles.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
 - Skills rated 0 produce no roll in the system, so nothing happens after the roll dialog.
-- Bonds (free-standing/bound), movement and the three-attacks limit are not enforced. The GM is told when a hunter
-  makes a fourth attack. Traits that depend on bonds are buttons or reminders for the GM.
+- Bonds are tracked (see above); movement and the three-attacks limit are not enforced. The GM is told when a
+  hunter makes a fourth attack.
 - Summoned creatures are announced, not placed. Transformations, invisibility and other states of an enemy are
   left to the GM.
 - Rule summaries in English: the file `data/content-en.json` holds names only. Add `"summary"` to an entry to show
