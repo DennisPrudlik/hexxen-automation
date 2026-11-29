@@ -55,6 +55,7 @@ import {registerUnterWoelfen} from './powers/unter-woelfen.mjs';
 import {registerGeheimnisDerInseln} from './powers/geheimnis-der-inseln.mjs';
 import {registerHavelland} from './powers/havelland.mjs';
 import {registerReisefuehrer} from './powers/reisefuehrer.mjs';
+import {registerTerraItalica} from './powers/terra-italica.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -378,6 +379,7 @@ export async function onReady() {
   registerGeheimnisDerInseln(game.modules.get(MODULE_ID).api);
   registerHavelland(game.modules.get(MODULE_ID).api);
   registerReisefuehrer(game.modules.get(MODULE_ID).api);
+  registerTerraItalica(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

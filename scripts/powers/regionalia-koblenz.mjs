@@ -476,8 +476,32 @@ export function registerRegionaliaKoblenz(api) {
       if (side !== 'attacker' || !/5\+?\s*Erfolge/i.test(textOf(item)) || num(result.attackSuccesses) < 5 || !first('Hex-Reaktion')) return;
       notes.push(`${name('Hex-Reaktion')}: +1 Hex (${await api.gainHex(actor, 1)})`);
     },
+    // "sobald ein Jäger an die Reihe kommt, der … innere Schadensstufe" (Terra Italica): counted once a round
+    async roundStart({actor, item, notes}) {
+      if (!/an die Reihe kommt/i.test(textOf(item)) || !/inner/i.test(textOf(item)) || !alive(actor)) return;
+      const poisoned = api.combatants().hunters.filter((h) => num(A.influenceLevels(h).innerDamage) > 0).length;
+      if (poisoned > 0) notes.push(`${label(actor)} – ${name('Hex-Reaktion')}: +${poisoned} Hex (${await api.gainHex(actor, poisoned)})`);
+    },
     async ini0({actor, item, notes}) {
-      if (!/Bandengegner/i.test(textOf(item)) || !alive(actor)) return;
+      const text = textOf(item);
+      // "sobald ein Jäger äußere Schadensstufen abbaut": compared with what the creature saw at the last Ini 0
+      if (/äußere Schadensstufen abbau/i.test(text) && alive(actor)) {
+        const seen = E.effectsOf(actor).find((e) => e.name === '§Hex-Reaktion')?.outer ?? {};
+        const now = Object.fromEntries(api.combatants().hunters.map((h) => [h.id, num(A.influenceLevels(h).outerDamage)]));
+        const shed = Object.keys(now).filter((id) => seen[id] !== undefined && now[id] < seen[id]).length;
+        await E.addEffect(actor, '§Hex-Reaktion', {outer: now});
+        if (shed > 0) notes.push(`${label(actor)} – ${name('Hex-Reaktion')}: +${shed} Hex (${await api.gainHex(actor, shed)})`);
+        return;
+      }
+      // "sobald in einer Runde 2 oder mehr andere … sterben": the fallen of this round
+      if (/2 oder mehr/i.test(text) && alive(actor)) {
+        const fallen = (game.combat?.combatants ?? []).filter((c) => c.actor && c.actor.uuid !== actor.uuid && ['npcMob', 'npcLeader'].includes(c.actor.type) && (c.defeated || c.actor.statuses?.has('dead'))).length;
+        const seen = E.effectValue(actor, '§Hex-Reaktion');
+        await E.addEffect(actor, '§Hex-Reaktion', {value: fallen});
+        if (fallen - seen >= 2) notes.push(`${label(actor)} – ${name('Hex-Reaktion')}: +1 Hex (${await api.gainHex(actor, 1)})`);
+        return;
+      }
+      if (!/Bandengegner/i.test(text) || !alive(actor)) return;
       const fallen = (game.combat?.combatants ?? []).filter((c) => c.actor?.type === 'npcMob' && (c.defeated || c.actor.statuses?.has('dead'))).length;
       const seen = E.effectValue(actor, '§Hex-Reaktion');
       if (fallen <= seen) return;

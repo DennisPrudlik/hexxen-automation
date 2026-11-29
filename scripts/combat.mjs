@@ -36,6 +36,11 @@ export async function processIni0(combat, round = combat.round) {
   const lines = [];
   const reduceRows = [];
 
+  // 0) powers that set something up before anything is counted (a lock on the leaders' shedding, for example)
+  const opening = [];
+  await callTrigger('ini0Start', [...hunters, ...npcs].map(({actor}) => ({actor, side: 'self'})), {combat, notes: opening});
+  for (const n of opening) lines.push(`<div class="hxa-line hxa-note"><i class="fas fa-circle-info"></i> ${esc(n)}</div>`);
+
   // 1) damage from outer and inner damage levels (pain damage)
   for (const {actor} of hunters) {
     const lv = influenceLevels(actor);

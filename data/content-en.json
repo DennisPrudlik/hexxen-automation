@@ -8058,6 +8058,114 @@
   },
   "Handlanger": {
    "name": "Henchmen"
+  },
+  "Beste Freunde": {
+   "name": "Best Friends"
+  },
+  "Bester Freund": {
+   "name": "Best Friend"
+  },
+  "Freiheit": {
+   "name": "Freedom"
+  },
+  "Schnorrer": {
+   "name": "Scrounger"
+  },
+  "Ritter zur See": {
+   "name": "Knight of the Sea"
+  },
+  "Hiergeblieben!": {
+   "name": "Stay Here!"
+  },
+  "Schlachterfahrung": {
+   "name": "Battle Experience"
+  },
+  "Solddienst": {
+   "name": "Mercenary Service"
+  },
+  "Wurfsteine aus weissem Kalk": {
+   "name": "Throwing Stones of White Limestone"
+  },
+  "Salentinische Seide": {
+   "name": "Salentine Silk"
+  },
+  "Ambrosia-Honig": {
+   "name": "Ambrosia Honey"
+  },
+  "Verhexte Waffe": {
+   "name": "Hexed Weapon"
+  },
+  "Verhext": {
+   "name": "Hexed"
+  },
+  "Marine-Muskete": {
+   "name": "Navy Musket"
+  },
+  "Wasserbrechungsfeld": {
+   "name": "Water Refraction Field"
+  },
+  "Netzschleuder": {
+   "name": "Net Launcher"
+  },
+  "Sorbonnische Marinewaffen": {
+   "name": "Sorbonnic Navy Weapons"
+  },
+  "Marinewaffen": {
+   "name": "Navy Weapons"
+  },
+  "Zauberbanntanz": {
+   "name": "Spellbane Dance"
+  },
+  "Schützender Tanz": {
+   "name": "Protective Dance"
+  },
+  "Koordinierter Tanz": {
+   "name": "Coordinated Dance"
+  },
+  "Wiederholung": {
+   "name": "Repetition"
+  },
+  "Bandenopfer": {
+   "name": "Mob Sacrifice"
+  },
+  "Bandenverräter": {
+   "name": "Mob Traitor"
+  },
+  "Anpassung": {
+   "name": "Adjustment"
+  },
+  "Angepasst": {
+   "name": "Adjusted"
+  },
+  "Uneins": {
+   "name": "At Odds"
+  },
+  "Einflussheilung": {
+   "name": "Influence Healing"
+  },
+  "Hex-Schutz": {
+   "name": "Hex Ward"
+  },
+  "Kakophonie": {
+   "name": "Cacophony"
+  },
+  "Ohren verstopft": {
+   "name": "Ears Stopped"
+  },
+  "Überraschung": {
+   "name": "Surprise"
+  },
+  "Überraschungsangriff": {
+   "name": "Surprise Attack"
+  },
+  "Spinnenweben": {
+   "name": "Spider Webs"
+  },
+  "Spinnweben": {
+   "name": "Cobwebs"
+  },
+  "Im Netz": {
+   "name": "In the Web"
   }
  }
 }
