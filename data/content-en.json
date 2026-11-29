@@ -7818,6 +7818,24 @@
   },
   "Kp-Reaktion": {
    "name": "CP Reaction"
+  },
+  "Vermessungen": {
+   "name": "Surveying"
+  },
+  "Entfernung schätzen": {
+   "name": "Judging Distance"
+  },
+  "Entfernung geschätzt": {
+   "name": "Distance Judged"
+  },
+  "Bodenbeschaffenheit": {
+   "name": "Lie of the Land"
+  },
+  "Zorneswallung": {
+   "name": "Surge of Wrath"
+  },
+  "Landvermesser": {
+   "name": "Land Surveyor"
   }
  }
 }
