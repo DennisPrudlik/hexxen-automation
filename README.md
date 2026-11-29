@@ -632,6 +632,30 @@ A first-edition book; the pack applies the conversion to the second edition.
 - By hand: Shaitanzähler and Pfadglocken, the EH or MH box of Lepröser Verfall, and what the heart markers bring
   into the fight (mobs, the unblockable hit, the servant).
 
+**Königreich der Sonne – Regionalia Neapel und Süditalien**
+
+- Dianiden: Kräuter der Wälder with its three elixirs – Jagdelixier (a +5 box for the next ranged attack made
+  while standing free), Dianas Tropfen (an elixir die of Ambition), Mondtrank (taken with another elixir, no MH
+  box for either). Blick für Kräuter (an elixir die of successes noted for the next production), Gunst der Diana
+  (+1 Ambition on a crossbow attack with 5 successes or more; +1 base damage with 4 Ambition in store), Dianas
+  Segen (an aura: a +2 box on ranged attacks while standing free), Kontemplation der Jagd (+2 Ideas or +2 Coups
+  above the maximum after a fight).
+- The curse of the bronze tablets: the item "Bronzetafel" (or "Schattenfluch") starts it; the morning test with
+  its growing penalty, the curse levels and the Corruption at the top are kept by the module. What a level does
+  on a given day is the GM's pick from the book.
+- Enemies: Kampfübersicht (a GM card when such a mob falls: it stands again, another of its kind leaves), Macht
+  aus Schmerzen, Albengesänge (three singers become immune to mob powers), Ausrüstungsexplosion (3 pieces of
+  gear per Hex; the hunters choose in their action panel what bursts), Fluch der falschen Hoffnung (mind damage
+  for every lasting level that goes), Melodie der Schamanin (the test before every attack on the singer, and a
+  button that makes the attack fail), Stimme der Unterwelt (both effects per success), Totem der Lähmung (AP
+  lost at round start; the hunters enter their damage to break a totem).
+- Environment effects: Verzauberter Auenwald, Schattenpräsenz, Ort des Unheils (2 mind damage for every Blessing
+  spent, dealt automatically), Kraft der Bronzetafeln (hold up a tablet: the attack fails), Feuerschalen (−1, −3,
+  −5 on all tests), Portachiavi and Exorzismus (ban points at Ini 0 and by the hunters; at the end the shadow
+  loses its ethereal body and its armour), Macht der Katakomben (a reminder).
+- By hand: the AP of an attack lost to the melody, striking burst consumables off the sheet, placing the ghosts
+  of Schattenpräsenz, the attacks on a totem (roll as usual, enter the damage).
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -697,7 +721,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

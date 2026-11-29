@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.28.0
+Königreich der Sonne – Regionalia Neapel und Süditalien.
+
+- The Dianiden: Kräuter der Wälder (Jagdelixier, Dianas Tropfen, Mondtrank), Blick für Kräuter, Gunst der Diana,
+  Dianas Segen, Kontemplation der Jagd.
+- The curse of the bronze tablets with its morning test.
+- Kampfübersicht, Macht aus Schmerzen, Albengesänge, Ausrüstungsexplosion, Fluch der falschen Hoffnung, Melodie
+  der Schamanin, Stimme der Unterwelt, Totem der Lähmung.
+- Environment effects of the adventure, from Verzauberter Auenwald to Exorzismus.
+- Fix: an attack that a reaction made fail stays failed. Before, bonus successes of the attacker (Macht aus
+  Schmerz, Arenakampf and the like) were added again and could bring the hit back.
+- English names for the book (names only).
+
 ## 0.27.0
 Im Herzen der Ewigen Stadt – Regionalia Rom.
 
