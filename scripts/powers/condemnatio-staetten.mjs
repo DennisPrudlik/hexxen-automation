@@ -629,6 +629,43 @@ export function registerCondemnatioStaetten(api) {
     }
   });
 
+  // --- two hauntings that grow worse every time: the GM counts the scenes, the hunters make their test
+  const haunting = (envName, {skill, note, fail}) => {
+    env(envName, {note});
+    P(`§${envName}`, {
+      actions: ({actor}) => (running(envName) ? [
+        ...(num(running(envName).value) > 0 && !(running(envName).done ?? []).includes(actor.id) ? [{id: `haunt:${envName}`, label: L('make the test', 'die Probe ablegen'), cost: {}, roll: skill, mod: -(num(running(envName).value) - 1)}] : []),
+        ...(leadHunter(actor) ? [{id: `haunt:next:${envName}`, label: `${gm()}: ${L('it happens again', 'es geschieht erneut')} (${num(running(envName).value)})`, cost: {}}] : [])
+      ] : null),
+      async act({id, actor, successes, notes}) {
+        if (!running(envName)) return;
+        if (id === `haunt:next:${envName}`) {
+          await setGroupEffect(`§${envName}`, (e) => ({...e, value: num(e.value) + 1, done: []}));
+          const malus = num(running(envName).value) - 1;
+          notes.push(`${name(envName)}: ${L(`every hunter rolls ${skill}${malus ? ` at −${malus}` : ''} (action panel).`, `jeder Jäger würfelt ${skill}${malus ? ` mit −${malus}` : ''} (Aktionsleiste).`)}`);
+        } else if (id === `haunt:${envName}`) {
+          await setGroupEffect(`§${envName}`, (e) => ({...e, done: [...(e.done ?? []), actor.id]}));
+          if (num(successes) >= 1) notes.push(`${name(envName)}: ${label(actor)} ${L('withstands it.', 'hält stand.')}`);
+          else notes.push(`${name(envName)}: ${label(actor)} – ${await fail(actor)}`);
+        }
+      }
+    });
+  };
+  const mind = async (actor, n) => {
+    if (n > 0) await api.damage(actor, n, {type: 'mind'});
+    return L(`${n} mind damage`, `${n} Geistschaden`);
+  };
+  haunting('Szenen der Vergangenheit', {
+    skill: 'Geistesstärke',
+    note: () => L('Szenen der Vergangenheit: whenever the hunters witness a death scene of the house\'s past (the GM counts them in the action panel), each rolls Geistesstärke, one harder for every such scene before. Without a success: an elixir die of mind damage.', 'Szenen der Vergangenheit: immer wenn die Jäger eine Todesszene aus der Vergangenheit des Hauses miterleben (der HeXXenmeister zählt sie in der Aktionsleiste), würfelt jeder Geistesstärke, um eins schwerer für jede solche Szene zuvor. Ohne Erfolg: ein Elixierwürfel Geistschaden.'),
+    fail: async (actor) => mind(actor, await api.elixirDice(1))
+  });
+  haunting('Fliegende Gegenstände', {
+    skill: 'Ausweichen',
+    note: () => L('Fliegende Gegenstände: whenever things fly at the hunters (the GM counts the encounters in the action panel), each rolls Ausweichen, one harder for every encounter before. Without a success: a blood die of mind damage, at least 1.', 'Fliegende Gegenstände: immer wenn Dinge auf die Jäger zufliegen (der HeXXenmeister zählt die Begegnungen in der Aktionsleiste), würfelt jeder Ausweichen, um eins schwerer für jede Begegnung zuvor. Ohne Erfolg: ein Blutwürfel Geistschaden, mindestens 1.'),
+    fail: async (actor) => mind(actor, Math.max(1, await api.bloodDice(1)))
+  });
+
   env('Chaos allenthalben', {note: () => L('Chaos allenthalben: the building is close to coming down. At every Ini 0 each hunter rolls Akrobatik (action panel), by the AP spent this round: up to 3 AP no penalty, 4 AP −2, 5 or more −4. Without a success: a blood die of pain damage and a blood die of paralysis levels.', 'Chaos allenthalben: das Gebäude steht kurz vor dem Einsturz. In jeder Ini 0 würfelt jeder Jäger Akrobatik (Aktionsleiste), je nach den in dieser Runde ausgegebenen Ap: bis 3 Ap kein Malus, 4 Ap −2, 5 oder mehr −4. Ohne Erfolg: ein Blutwürfel Schmerzschaden und ein Blutwürfel Lähmungsstufen.')});
   P('§Chaos allenthalben', {
     actions: ({actor, combat}) => (fight(combat) && running('Chaos allenthalben') && !api.isUsed(actor, 'Chaos allenthalben', 'round')

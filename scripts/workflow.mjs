@@ -522,7 +522,9 @@ function riderNames(ctx) {
   const names = (ctx.effects ?? []).filter((e) => e?.type === 'custom')
     .map((e) => String(e.text ?? e.name ?? '').replace(/^\+\s*/, '').replace(/\s*\([\s\S]*$/, '').trim()).filter(Boolean);
   // a condition that comes with a rider ("äußerer Schaden (je 2, Leichenstarre)") answers by its name too
-  const conditions = (ctx.effects ?? []).map((e) => String(e?.condition ?? '').trim()).filter(Boolean);
+  // … and so does the condition of a comparative power ("1 Malusstufe (Schläfrigkeit) pro Differenzerfolg")
+  const conditions = [...(ctx.effects ?? []), ...(ctx.kind === 'opposed' ? (ctx.opposedEffects ?? [ctx.effect]) : [])]
+    .map((e) => String(e?.condition ?? '').trim()).filter(Boolean);
   return [...new Set([...names, ...conditions].map((n) => `+${n}`))];
 }
 

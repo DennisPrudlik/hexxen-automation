@@ -697,7 +697,8 @@ export function registerGeheimnisseKaribik(api) {
     else if (groupEffect('§Atemnot')) await E.updateCombatEffects((list) => list.map((e) => (e.name === '§Atemnot' ? {...e, victims} : e)));
     else await E.addCombatEffect({name: '§Atemnot', victims});
   };
-  opposed('Wasser in den Lungen', {
+  // Atem des Grau (Finstere Herzen) chokes in the same way
+  for (const choking of ['Wasser in den Lungen', 'Atem des Grau']) opposed(choking, {
     async after({targetActor, result, notes}) {
       // nothing got into the lungs (immune, or the heart is already burning)
       if (!game.combat?.started || num(result.influences?.innerDamage?.gained) < 1) return;

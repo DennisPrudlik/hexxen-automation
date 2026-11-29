@@ -7422,6 +7422,204 @@
   },
   "Vom Wahn befallen": {
    "name": "Touched by Madness"
+  },
+  "Am Gefangenen": {
+   "name": "With the Captive"
+  },
+  "Anrufung der Geister": {
+   "name": "Calling the Spirits"
+  },
+  "Arkaner Angriff": {
+   "name": "Arcane Attack"
+  },
+  "Aura der Rechtschaffenheit": {
+   "name": "Aura of Righteousness"
+  },
+  "Aura zerschmettert": {
+   "name": "Aura Shattered"
+  },
+  "Beelzebubs Kind": {
+   "name": "Beelzebub's Child"
+  },
+  "Das Herz zerstören": {
+   "name": "Destroying the Heart"
+  },
+  "Das Kreuz des Inquisitors": {
+   "name": "The Inquisitor's Cross"
+  },
+  "Den Freiherrn beschützen": {
+   "name": "Protecting the Baron"
+  },
+  "Der Gefangene": {
+   "name": "The Captive"
+  },
+  "Der Junge verwandelt sich": {
+   "name": "The Boy Turns"
+  },
+  "Der Schädel des Dämons": {
+   "name": "The Demon's Skull"
+  },
+  "Der weiße Wolf": {
+   "name": "The White Wolf"
+  },
+  "Die Feuergrube": {
+   "name": "The Fire Pit"
+  },
+  "Die Hexe flieht": {
+   "name": "The Witch Flees"
+  },
+  "Dolch der Anderswelt": {
+   "name": "Dagger of the Otherworld"
+  },
+  "Dornen gerodet": {
+   "name": "Thorns Cut Down"
+  },
+  "Dornendickicht": {
+   "name": "Thorn Thicket"
+  },
+  "Dragicas Strategie": {
+   "name": "Dragica's Strategy"
+  },
+  "Feuer legen": {
+   "name": "Setting Fire"
+  },
+  "Feuerstufe": {
+   "name": "Fire Level"
+  },
+  "Fliegende Gegenstände": {
+   "name": "Flying Objects"
+  },
+  "Für die Königin": {
+   "name": "For the Queen"
+  },
+  "Glut beleben": {
+   "name": "Quickening the Embers"
+  },
+  "Glut belebt": {
+   "name": "Embers Quickened"
+  },
+  "Glyphe des Widerstands": {
+   "name": "Glyph of Resistance"
+  },
+  "Glyphe des geteilten Lebens": {
+   "name": "Glyph of Shared Life"
+  },
+  "Gottfried und das Kreuz": {
+   "name": "Gottfried and the Cross"
+  },
+  "Heilelixiere": {
+   "name": "Healing Elixirs"
+  },
+  "Heilende Aura": {
+   "name": "Healing Aura"
+  },
+  "Helfender Wolf": {
+   "name": "Helping Wolf"
+  },
+  "Hält das Seil": {
+   "name": "Holding the Rope"
+  },
+  "Im Becken": {
+   "name": "In the Pool"
+  },
+  "Im Wasser des Beckens": {
+   "name": "In the Water of the Pool"
+  },
+  "Kampf der Hexen": {
+   "name": "Duel of the Witches"
+  },
+  "Kampf in Wellen": {
+   "name": "Fight in Waves"
+  },
+  "Kampfablauf": {
+   "name": "Course of the Fight"
+  },
+  "Köhler befreien": {
+   "name": "Freeing the Charcoal Burner"
+  },
+  "Köhler opfern": {
+   "name": "Sacrificing the Charcoal Burner"
+  },
+  "Körper aus Rauch und Flammen": {
+   "name": "Body of Smoke and Flames"
+  },
+  "Lebende Funken erzeugen": {
+   "name": "Creating Living Sparks"
+  },
+  "Madonnenstatue": {
+   "name": "Statue of the Madonna"
+  },
+  "Mitte der Felsplatte": {
+   "name": "Middle of the Rock Slab"
+  },
+  "Mitte des Tanzplatzes": {
+   "name": "Middle of the Dancing Ground"
+  },
+  "Panik": {
+   "name": "Panic"
+  },
+  "Rauch und Flammen": {
+   "name": "Smoke and Flames"
+  },
+  "Rückzug": {
+   "name": "Retreat"
+  },
+  "Schlafend": {
+   "name": "Asleep"
+  },
+  "Schlaflied": {
+   "name": "Sleeper Nearby"
+  },
+  "Schläfrigkeit": {
+   "name": "Drowsiness"
+  },
+  "Stachelpanzer": {
+   "name": "Spiked Armour"
+  },
+  "Szenen der Vergangenheit": {
+   "name": "Scenes of the Past"
+  },
+  "Säulen zerstören": {
+   "name": "Destroying the Pillars"
+  },
+  "Teerglut": {
+   "name": "Burning Tar"
+  },
+  "Tummelplatz der Waldtiere": {
+   "name": "Haunt of the Forest Animals"
+  },
+  "Unhold-Grotte": {
+   "name": "Unhold Grotto"
+  },
+  "Verhalten der Infamis": {
+   "name": "Infamis' Behaviour"
+  },
+  "Verhalten der Maria": {
+   "name": "Maria's Behaviour"
+  },
+  "Verhalten des Grafen": {
+   "name": "The Margrave's Behaviour"
+  },
+  "Verrammelte Türen": {
+   "name": "Barred Doors"
+  },
+  "Vom Kreuz gebannt": {
+   "name": "Banished by the Cross"
+  },
+  "Weggeschleuderte Jäger": {
+   "name": "Hunters Flung Away"
+  },
+  "Zonen": {
+   "name": "Zones"
+  },
+  "Lied des Schlafes": {
+   "name": "Song of Sleep"
+  },
+  "Atem des Grau": {
+   "name": "Breath of the Grey"
+  },
+  "Lebender Funke": {
+   "name": "Living Spark"
   }
  }
 }
