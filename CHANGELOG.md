@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.21.0
+Von den Wundern der Welt 1 and 2, converted to the second edition.
+
+- The professions Forschungsreisender, Handelsreisender and Rōnin.
+- The weather powers of the Japan chapter (Donnerwolke beschwören, Toxischer Regen, Feuerlohen), Geistertrommel,
+  and the traits Glitschige Haut, Meister der Magie and Meisterschaft.
+- A power that prevents a defeat can say how much life the creature keeps.
+- English names for both books (names only).
+
 ## 0.20.0
 Aberglaube und Alchemie.
 

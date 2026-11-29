@@ -472,6 +472,33 @@ A first-edition GM book. Its comparative powers are read from the notes as usual
 - By hand: Armsünderfinger and Bezoar (no numbers), buying and gathering, the reroll a luck point or Fehlerfrei
   und fehlerhaft grants, LP a host loses through anything but an attack or Ini 0.
 
+**Von den Wundern der Welt 1 and 2**
+
+Both volumes are first-edition books; the pack applies the publisher's conversion to the second edition (Erkennen
+is Recherche, Land und Leute is Praktisches Wissen, Säbel are Schwerter, lightning, poison and fire are pain
+damage, the grades of conditions are gone).
+
+- Forschungsreisender: Studium der Kulturen (a +3 box on skill tests, and an action for the Idea a discovery
+  earns), Über Sand und Eis (lasting damage hurts for one point a level at Ini 0), Fluchtweg (once per fight for
+  1 AP: flight markers for the whole group; every hunter spends them from the action panel, or on the result card
+  of an enemy's ranged attack to take 5 off it).
+- Handelsreisender: Niederlassung gründen (branches with their levels are kept on the hunter; actions out of a
+  fight found one, raise one, and roll the profit of all of them when upkeep is due), Kuriositätensammler (the test
+  at −5 from the action panel; what was found and what it is worth; from 5 successes on the artefact's boon and
+  curse are rolled and whispered to the GM).
+- Rōnin: Wandernder Schwertkämpfer (+1 base damage with Schwerter, no parry penalty), Ein Schnitt (initiative +2
+  at every Ini 0 up to 20; a sword hit that costs a slower enemy life adds a level of outer damage), Ehrlose
+  Reputation (a +3 box on Redekunst and Muskelspiel; an action for the Coup a mass questioning earns, up to 3
+  above the maximum).
+- Enemies of the Japan chapter: Donnerwolke beschwören (also written Gewitterwolke beschwören), Toxischer Regen
+  and Feuerlohen (Fuchsfeuer) for 3 Hex – the weather has a level, hurts every fighter at the start of each round
+  and rolls a HeXXen die at Ini 0: esprit star, it is gone for good; raven, one level more. Geistertrommel with its
+  three effects (mobs stay at 1 LP once; the drummer heals; every hunter at −1). Traits: Glitschige Haut, Meister
+  der Magie, Meisterschaft. Toxisches Blut and Ersticken are read by the parser.
+- By hand: the travel rules and travel events of volume 1, money, where a branch stands and how big the place is,
+  the +1 a branch gives on a mass questioning, what an artefact does once it is owned, Albenstich where it is
+  written as a power.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -537,7 +564,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
