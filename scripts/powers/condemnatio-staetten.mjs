@@ -289,7 +289,9 @@ export function registerCondemnatioStaetten(api) {
       await api.once(actor, 'Schädel des Märtyrers', 'combat');
       // a leader rolls its attack value again; where the sheet does not give it, twice the successes it had
       const known = (attackerActor?.system?.attacks ?? []).find((a) => (ctx?.attackId && a.id === ctx.attackId) || (a.name && a.name === ctx?.name));
-      const again = attackerActor && isMob(attackerActor) ? num(summary?.attack) : (await api.hexxenPool(Math.max(1, num(known?.attack) || num(summary?.attack) * 2))).successes;
+      const written = isNpc(attackerActor) ? A.npcProfile(attackerActor).attacks.find((a) => a.name && a.name === ctx?.name) : null;
+      const pool = num(known?.attack) || num(written?.dice) || num(summary?.attack) * 2;
+      const again = attackerActor && isMob(attackerActor) ? num(summary?.attack) : (await api.hexxenPool(Math.max(1, pool))).successes;
       await reresolve({successes: again, spent: ['Schädel des Märtyrers'], note: `${name('Schädel des Märtyrers')}: ${L(`rolled again – ${again} successes.`, `neu gewürfelt – ${again} Erfolge.`)}`});
       if (again <= num(summary?.defense)) notes.push(`${label(actor)}: +${await api.gainResource(actor, 'segnungen', 1)} ${game.i18n.localize('HXA.resource.segnungen')}`);
     }

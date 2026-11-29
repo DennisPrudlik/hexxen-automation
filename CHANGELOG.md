@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.34.0
+Condemnatio and Schaurige Stätten.
+
+- The cult objects and tools of Condemnatio as items: roll adjustments, boxes in the roll dialog, buttons on the
+  result card and actions in the panel; the relics hand out their Corruption themselves.
+- Enemy powers: Goldruf, Aushärten, Zwischen den Sphären, Lockruf, Blutpfütze, Glyphe des Unheils.
+- Environment effects of the four Condemnatio adventures and of the places in Schaurige Stätten.
+- English names for both products (names only).
+
 ## 0.33.0
 Archiv des Wächterbundes II and III.
 

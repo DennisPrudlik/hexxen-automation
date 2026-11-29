@@ -763,6 +763,29 @@ A first-edition book; the pack applies the conversion to the second edition.
   mark; damage that is not an attack can now be survived by creatures that cannot be destroyed.
 - By hand: oaths, banishing paints, severe illness, the form of a goat, who is bound to whom.
 
+**Condemnatio and Schaurige Stätten** (second edition)
+
+- Cult objects of Condemnatio as items: Pestdoktorengewand, Lazaruskleid and Siegelring der Schatten adjust
+  rolls by themselves; Sorbonnische Atemmaske, Schweißtuch der Berenike, Peststab, Lazarusklapper, Schlepphaken,
+  Luziferdolch, Erntehelfer and the unholy lances are boxes in the roll dialog with their effects on a hit.
+  Grabtuch Christi fills the buffer at the start of a fight. The relics hand out their Corruption themselves.
+- On the result card: Schutzbrief der Baphomet (Coups and Ideas buy off the damage – or are lost),
+  Fleischerjacke, Schädel des Märtyrers (the enemy rolls its attack again).
+- From the action panel: Exorzismus-Rüstzeug, Austreibungsöl, Judaslohn, Kampfhabit, Schutzkleidung gegen
+  Säure, Kokkinopilzkugel, and out of a fight Schierlingsbecher (a day's poison, and the die that may end it)
+  and Delomelanicon (studied in steps of ten successes).
+- Enemies: Goldruf, Aushärten (a button on the GM's card), Zwischen den Sphären (a blood die with every attack
+  on it), Lockruf, Blutpfütze (puddles that may stand up again at Ini 0), Glyphe des Unheils.
+- Environment effects of Condemnatio: Früchte der Sünde with Aura der Lust, Das Portal schließen and
+  Verstärkung durch das Portal; Gulden der ewigen Gier; Blendender Glanz; Fratzen des Baal (each face is a point
+  of the priest's armour).
+- Environment effects of Schaurige Stätten: In der Brandung, Chaos allenthalben, Blutrausch, Beengter Raum,
+  Einsturzgefährdet, Schleichender Wahn, Blutende Heide, Es werde Licht, Wiederbelebung, Belebte Umgebung (an
+  object flies at a hunter whenever its master spends Hex; the hunter may dodge), and as reminders
+  Widerspiegelung, Forzas Bann and Fluch der Frosthexe.
+- By hand: MH and EH boxes, upkeep, the travel gear of the hell realms, halved LP of undead mobs in the light,
+  the roll after calling on a Judas coin (the panel rolls the pool and names the result).
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -828,7 +851,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`), Condemnatio and Schaurige Stätten (`condemnatio-staetten.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
