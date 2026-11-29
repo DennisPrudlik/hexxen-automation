@@ -3,6 +3,7 @@ import {MODULE_ID, SOCKET, DE, setting, t, esc, isActiveGM, skillNames} from './
 import {isHunter, actorLabel, defenseOptions} from './actor-io.mjs';
 import {displayName} from './translate.mjs';
 import {handleAction, currentTargets} from './workflow.mjs';
+import {decorateMoneyCard} from './money.mjs';
 
 const flag = (message) => message?.flags?.[MODULE_ID] ?? {};
 const TYPE_KEYS = {normal: 'damage.normal', pain: 'damage.pain', mind: 'damage.mind'};
@@ -253,6 +254,7 @@ export function onRenderChatMessage(message, html) {
   const f = flag(message);
   if (!game.user.isGM) root.querySelectorAll('.hxa-gm').forEach((el) => el.remove());
   if (f.ctx && setting('enabled')) decorateRoll(message, root, f.ctx);
+  if (f.money) decorateMoneyCard(message, root);
   if (f.prompt) {
     const card = root.querySelector('.hxa-prompt');
     if (f.prompt.state !== 'pending') {

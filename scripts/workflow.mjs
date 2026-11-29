@@ -898,6 +898,11 @@ export async function handleAction(action, data, userId) {
     case 'act':
       await handleAct(data, user);
       break;
+    case 'money': {
+      const {handleMoney} = await import('./money.mjs');
+      await handleMoney(data, user);
+      break;
+    }
     default:
       warn('unknown action', action);
   }
