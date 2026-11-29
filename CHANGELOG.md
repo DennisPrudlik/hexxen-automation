@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.29.0
+Zornige Gipfel – Regionalia Alpen.
+
+- The Bergschütze with all effects of Robuster Schütze, Stangen-Klingen-Kombination and Bestechung.
+- Kurzgewehr, Grubenlampe, Tarnkappe.
+- Chamäleon, Fluch der Blitze, Hagel, Totem des Zorns.
+- Environment effects Albenmagie, Nest, Gestank, Gewitter, Höhlensystem and those of the three adventures.
+- Buffer life points can now work below 0 for a hunter under Letztes Aufbäumen.
+- English names for the book (names only).
+
 ## 0.28.0
 Königreich der Sonne – Regionalia Neapel und Süditalien.
 

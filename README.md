@@ -656,6 +656,25 @@ A first-edition book; the pack applies the conversion to the second edition.
 - By hand: the AP of an attack lost to the melody, striking burst consumables off the sheet, placing the ghosts
   of Schattenpräsenz, the attacks on a totem (roll as usual, enter the damage).
 
+**Zornige Gipfel – Regionalia Alpen**
+
+- Bergschütze: Schuss aus der Deckung (esprit stars count on crossbow attacks; 5 successes bring 2 buffer LP or
+  1 Ambition), Widerstand gegen die Umwelt (+2 on Unempfindlichkeit; a button that takes a blood die of
+  environment damage back). Robuster Schütze: Robust, Armbrustparade, Konzentrierter Schuss (a button on the
+  result card raises a crossbow hit to 5 successes for buffer LP), Siegestreffer, Letztes Aufbäumen (10 buffer LP
+  that keep working below 0, at the price of an elixir die every Ini 0), Verzweifelte Standhaftigkeit, Robuste
+  Erinnerung, Robuster Schuss. Where buffer LP are a price and the buffer runs short, 2 LP pay for a point.
+- Reisläufer and Patrizier: Stangen-Klingen-Kombination (a Coup at Ini 0 after a round with polearm and blade),
+  Bestechung (a mob leaves for 1 AP, an Idea on top when it is not human; a lost mob friend stays).
+- Gear: Kurzgewehr (a Coup turns a parry without successes into 2), Grubenlampe (Nachtkampf only costs −2),
+  Tarnkappe (+3 on Heimlichkeit, −2 on everything else while worn).
+- Enemies: Chamäleon (−2 on melee and −4 on ranged attacks against it), Fluch der Blitze, Hagel, Totem des
+  Zorns. Blick des Basilisken, Decke aus Eis and Steingefängnis are read by the parser.
+- Environment effects: Albenmagie, Nest, Gestank, Gewitter, Höhlensystem, and from the adventures Gefangener
+  Riese, Georg in Gefahr, Ein Messer an der Kehle, Die Lieferung schützen and Wildes Gemetzel (a reminder).
+- By hand: Gulden, the lightning attack of Fluch der Blitze, the attacks on a totem (roll as usual, enter the
+  damage), the giant's and the factions' moves, Saumtier.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -721,7 +740,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

@@ -2,7 +2,7 @@
   "id": "hexxen-automation",
   "title": "HeXXen 1733 – Automation",
   "description": "Automation for the official HeXXen 1733 system: targeted attacks, dodge and parry reactions, armour, damage, riders, persistent influences, the Ini 0 phase, scripted powers, and an English display layer.",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
