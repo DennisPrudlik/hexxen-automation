@@ -5463,6 +5463,96 @@
   },
   "Rosenkreuzer": {
    "name": "Rosicrucian"
+  },
+  "Forschungsreisender": {
+   "name": "Explorer"
+  },
+  "Handelsreisender": {
+   "name": "Travelling Merchant"
+  },
+  "Rōnin": {
+   "name": "Rōnin"
+  },
+  "Ronin": {
+   "name": "Rōnin"
+  },
+  "Studium der Kulturen": {
+   "name": "Study of Cultures"
+  },
+  "Über Sand und Eis": {
+   "name": "Across Sand and Ice"
+  },
+  "Niederlassung gründen": {
+   "name": "Found a Branch"
+  },
+  "Kuriositätensammler": {
+   "name": "Collector of Curiosities"
+  },
+  "Wandernder Schwertkämpfer": {
+   "name": "Wandering Swordsman"
+  },
+  "Ein Schnitt": {
+   "name": "One Cut"
+  },
+  "Ehrlose Reputation": {
+   "name": "Honourless Reputation"
+  },
+  "Donnerwolke beschwören": {
+   "name": "Summon Thundercloud"
+  },
+  "Gewitterwolke beschwören": {
+   "name": "Summon Storm Cloud"
+  },
+  "Toxischer Regen": {
+   "name": "Toxic Rain"
+  },
+  "Feuerlohen": {
+   "name": "Blazing Flames"
+  },
+  "Fuchsfeuer": {
+   "name": "Foxfire"
+  },
+  "Geistertrommel": {
+   "name": "Spirit Drum"
+  },
+  "Toxisches Blut": {
+   "name": "Toxic Blood"
+  },
+  "Ersticken": {
+   "name": "Suffocation"
+  },
+  "Glitschige Haut": {
+   "name": "Slippery Skin"
+  },
+  "Meister der Magie": {
+   "name": "Master of Magic"
+  },
+  "Meisterschaft": {
+   "name": "Mastery"
+  },
+  "§Donnerwolke": {
+   "name": "Thundercloud"
+  },
+  "§Toxischer Regen": {
+   "name": "Toxic Rain"
+  },
+  "§Feuerlohen": {
+   "name": "Blazing Flames"
+  },
+  "§Fluchtmarker": {
+   "name": "Flight Markers"
+  },
+  "§Geistertrommel": {
+   "name": "Spirit Drum"
+  },
+  "§Trommelschutz": {
+   "name": "Drum Ward"
+  },
+  "§Niederlassungen": {
+   "name": "Branches"
+  },
+  "§Wetter verzogen": {
+   "name": "Weather Passed"
   }
  }
 }

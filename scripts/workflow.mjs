@@ -649,6 +649,11 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
     fizzled = await beforeDefeat(targetActor, info);
     if (fizzled) {
       for (const u of [...undo].reverse()) await revert(u);
+      // saved, but only just: the power that saved it says how much life is left
+      if (info.leave !== undefined) {
+        const max = readTarget(targetActor).maxLep;
+        if (max > info.leave) await targetActor.update({'system.health.wound': max - info.leave, 'system.health.value': info.leave});
+      }
       if (typeof fizzled === 'string') notes.push(fizzled);
     } else {
       await afterDefeat(targetActor, {...info, notes});

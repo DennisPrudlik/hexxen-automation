@@ -1,7 +1,8 @@
 /**
  * What happens around the defeat of an enemy.
  *
- *   beforeDefeat   a power may prevent the defeat (shield guard, mob resistance): call args.prevent(reason)
+ *   beforeDefeat   a power may prevent the defeat (shield guard, mob resistance): call args.prevent(reason);
+ *                  args.prevent(reason, {leave: 1}) also says how many life points the creature is left with
  *   defeated       the enemy is down: explosions, hordes moving up, creatures that rise from the body …
  *   enemyDefeated  the same moment, for the powers of whoever brought the enemy down
  *   enemyFallen    the same moment, for the powers of every hunter in the fight
@@ -19,10 +20,13 @@ export async function beforeDefeat(actor, info = {}) {
   const state = {reason: null};
   await callTrigger('beforeDefeat', [{actor, side: 'self'}], {
     byDamage: true, ...info, targetActor: actor, notes: info.notes ?? [],
-    prevent: (reason) => {
+    prevent: (reason, {leave = null} = {}) => {
       state.reason ??= reason || true;
+      if (leave !== null) state.leave = Math.max(0, Math.trunc(Number(leave) || 0));
     }
   });
+  // the caller reads this from the object it passed in
+  if (state.reason && state.leave !== undefined) info.leave = state.leave;
   return state.reason;
 }
 
