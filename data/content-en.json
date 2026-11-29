@@ -5616,6 +5616,186 @@
   },
   "§Schlachtgetümmel": {
    "name": "Thick of Battle"
+  },
+  "Utrechter Schildknaape": {
+   "name": "Utrecht Shield Squire"
+  },
+  "Klever Totengräber": {
+   "name": "Gravedigger of Kleve"
+  },
+  "Berger": {
+   "name": "Salvager"
+  },
+  "Tovénaar": {
+   "name": "Tovénaar"
+  },
+  "Blockade": {
+   "name": "Blockade"
+  },
+  "Hordendezimierung": {
+   "name": "Horde Reaping"
+  },
+  "Unaufhaltsam": {
+   "name": "Unstoppable"
+  },
+  "Findiger Berger": {
+   "name": "Resourceful Salvager"
+  },
+  "Kampfkenntnisse: Untote": {
+   "name": "Combat Lore: Undead"
+  },
+  "Marschreisen": {
+   "name": "Marsh Travels"
+  },
+  "Nebelmeister": {
+   "name": "Master of Fog"
+  },
+  "Marschgespür": {
+   "name": "Marsh Sense"
+  },
+  "Nebel zerstreuen": {
+   "name": "Disperse Fog"
+  },
+  "Verbergender Nebel": {
+   "name": "Concealing Fog"
+  },
+  "Nebelwolke": {
+   "name": "Fog Cloud"
+  },
+  "Nebelkunde I": {
+   "name": "Fog Lore I"
+  },
+  "Nebelkunde II": {
+   "name": "Fog Lore II"
+  },
+  "Wirbelnder Nebel": {
+   "name": "Whirling Fog"
+  },
+  "Nebelschutz": {
+   "name": "Fog Ward"
+  },
+  "Ätzender Nebel": {
+   "name": "Corroding Fog"
+  },
+  "Nebel des Grauens": {
+   "name": "Fog of Dread"
+  },
+  "Teil der Marschen": {
+   "name": "Part of the Marshes"
+  },
+  "Utrechter Schlickschuhe": {
+   "name": "Utrecht Silt Shoes"
+  },
+  "Klever Schwurkreuz": {
+   "name": "Oath Cross of Kleve"
+  },
+  "Klever Schwurkreuze": {
+   "name": "Oath Crosses of Kleve"
+  },
+  "Lütticher Beutesack": {
+   "name": "Liège Loot Sack"
+  },
+  "Löchriger Körper": {
+   "name": "Riddled Body"
+  },
+  "Deckungshaltung": {
+   "name": "Covered Stance"
+  },
+  "Marschregeneration": {
+   "name": "Marsh Regeneration"
+  },
+  "Hinterhalt": {
+   "name": "Ambush"
+  },
+  "Untot": {
+   "name": "Undead"
+  },
+  "Anlockungsschrei": {
+   "name": "Luring Cry"
+  },
+  "Geballte Macht": {
+   "name": "Gathered Power"
+  },
+  "Geistige Fessel": {
+   "name": "Mind Shackle"
+  },
+  "Grachtenruf": {
+   "name": "Call of the Canals"
+  },
+  "Kämpft weiter!": {
+   "name": "Fight On!"
+  },
+  "Morastiger Boden": {
+   "name": "Boggy Ground"
+  },
+  "Rückensprung": {
+   "name": "Leap on the Back"
+  },
+  "Anlockungsgefahr": {
+   "name": "Danger of Luring"
+  },
+  "Dichter Nebel": {
+   "name": "Dense Fog"
+  },
+  "Kampf im Schlamm": {
+   "name": "Fight in the Mud"
+  },
+  "Trümmerfeld": {
+   "name": "Field of Rubble"
+  },
+  "Immer mehr Schlick": {
+   "name": "More and More Silt"
+  },
+  "Knietiefer Schlick": {
+   "name": "Knee-Deep Silt"
+  },
+  "Die Flut": {
+   "name": "The Flood"
+  },
+  "Eberdings Bilder zerstören": {
+   "name": "Destroying Eberding's Paintings"
+  },
+  "Der Spiegel": {
+   "name": "The Mirror"
+  },
+  "Der Heiler": {
+   "name": "The Healer"
+  },
+  "Die Schützen": {
+   "name": "The Marksmen"
+  },
+  "Die Leichen aus der See": {
+   "name": "The Corpses from the Sea"
+  },
+  "Das Ding in der Tiefe": {
+   "name": "The Thing in the Deep"
+  },
+  "Der Nebel": {
+   "name": "The Fog"
+  },
+  "§Zaubernebel": {
+   "name": "Magic Fog"
+  },
+  "§Nebelschutz": {
+   "name": "Fog Ward"
+  },
+  "§Teil der Marschen": {
+   "name": "Part of the Marshes"
+  },
+  "§Marschen genutzt": {
+   "name": "Marshes Used"
+  },
+  "§Derwisch": {
+   "name": "Dervish"
+  },
+  "§Anlockungsschrei": {
+   "name": "Luring Cry"
+  },
+  "§Geballte Macht": {
+   "name": "Gathered Power"
+  },
+  "§Ansporn": {
+   "name": "Spurred On"
   }
  }
 }
