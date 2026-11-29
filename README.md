@@ -612,6 +612,26 @@ A first-edition book; the pack applies the conversion to the second edition.
 - By hand: Der Venezianische Traum, La Lucciola, Tresorspiegel and Zwillingsspiegel, the whip's attack of
   Flammende Kerzen, building the Paduanik one-offs.
 
+**Im Herzen der Ewigen Stadt – Regionalia Rom**
+
+- Kantor des Ewigen Gebets: Das Ewige Gebet (Worte des Herrn takes the mobs it reaches out of the fight; every
+  mob that falls puts 1 buffer LP into a pool the hunters share out from the action panel), Schmetternder Gesang
+  (target a leader along with the mobs: pain damage equal to the Redekunst successes, 2 more when no mob is left
+  in the fight), Überwinde die Grausamkeit (a leader pays 2 Hex or more at once: an Idea or a Blessing from the
+  action panel, both at once below 0 LP).
+- Gear: Fluchtafel as an item (1 AP, one more level of a lasting influence the targeted enemy already has; AP and
+  tablet are kept when it has none), Dämonische Speise (+2 on skills of KKR, ATH and GES and −2 on all others for
+  one fight or performance; afterwards HeXXen dice decide about Corruption, one more die for every meal that
+  went well).
+- Enemies: Erwischt (initiative +5, once a fight), the rider Lepröser Verfall, Arkanes Inferno (mind damage for
+  the Quintessence the hunter holds). Feuerreigen is read by the parser.
+- Environment effects: Arenakampf (arena markers at Ini 0, a bonus for every enemy attack, the crowd can be won
+  back), Verbündeter Wolfspriester (one favour a round: healing to share out, +1 on all tests next round, or mob
+  friends), Achilleas Blut (heart markers the GM spends from the action panel; the reeling effect rolls the
+  penalty levels and sends mob friends out of the fight), Gestaffelter Kampf (a reminder).
+- By hand: Shaitanzähler and Pfadglocken, the EH or MH box of Lepröser Verfall, and what the heart markers bring
+  into the fight (mobs, the unblockable hit, the servant).
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -677,7 +697,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

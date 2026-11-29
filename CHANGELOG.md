@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.27.0
+Im Herzen der Ewigen Stadt – Regionalia Rom.
+
+- The Kantor des Ewigen Gebets: Das Ewige Gebet, Schmetternder Gesang and Überwinde die Grausamkeit; Worte des
+  Herrn can now be aimed at a leader by a hunter who has the song.
+- Fluchtafel as an item and Dämonische Speise.
+- Erwischt, the rider Lepröser Verfall, Arkanes Inferno.
+- Environment effects Arenakampf, Verbündeter Wolfspriester, Achilleas Blut and Gestaffelter Kampf.
+- English names for the book (names only).
+
 ## 0.26.0
 Serenissima Sinistra – Regionalia Venedig.
 
