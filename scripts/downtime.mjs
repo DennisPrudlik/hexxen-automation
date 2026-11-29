@@ -67,6 +67,16 @@ const elixirDie = () => {
   return api.elixirDice(1);
 };
 
+/** A faction of hexxen-fibel's rules: {id, name, pflicht (its duty), effekt}. */
+function faction(id) {
+  const list = game.modules.get('hexxen-fibel')?.api?.regeln?.fraktionen ?? [];
+  return list.find((f) => f.id === id) ?? {id, name: id, pflicht: '', effekt: ''};
+}
+const factionLabel = (id) => {
+  const f = faction(id);
+  return f.pflicht ? `${f.name} (${f.pflicht})` : f.name;
+};
+
 /** Factions the hunter is a member of (hexxen-fibel's Jägerakte). */
 function factionsOf(actor) {
   const list = actor?.flags?.['hexxen-fibel']?.akte?.fraktionen ?? {};
@@ -84,7 +94,7 @@ const USES = {
   power: {cost: 1},
   scrape: {cost: 1},
   other: {cost: 1},
-  duty: {cost: 1},
+  duty: {cost: 1, roll: 'optional'},
   scout: {cost: 1, roll: 'Recherche', fibel: true},
   indulge: {cost: 1, fibel: true},
   hunt: {cost: 1, roll: 'Heimlichkeit', fibel: true},
@@ -96,7 +106,7 @@ const USES = {
 function useLabel(c) {
   const what = t(`downtime.use.${c.kind}`);
   if (c.kind === 'earn') return `${what}: ${displayName(c.skill)}`;
-  if (c.kind === 'duty') return `${what}: ${c.note}`;
+  if (c.kind === 'duty') return `${what}: ${factionLabel(c.note)}`;
   if (c.kind === 'practice') return `${what}: ${t(`resource.${c.note === 'ideen' ? 'ideen' : 'coups'}`)}`;
   return c.note ? `${what}: ${c.note}` : what;
 }
@@ -148,7 +158,8 @@ async function spend(actor, c, successes, notes) {
       break;
     case 'duty': {
       next.duty = (s.duty ?? []).filter((d, i) => i !== (s.duty ?? []).indexOf(c.note));
-      notes.push(t('downtime.dutyDone', {name, faction: c.note}));
+      notes.push(successes === null ? t('downtime.dutyDone', {name, faction: factionLabel(c.note)})
+        : t('downtime.dutyRolled', {name, faction: factionLabel(c.note), n: Math.max(0, num(successes)), skill: displayName(c.skill)}));
       break;
     }
     case 'scout': {
@@ -251,7 +262,7 @@ function grantHTML(d) {
     d.kind !== 'custom' ? esc(t('downtime.newDay')) : ''
   ].filter(Boolean).join(' · ');
   const rows = (d.rows ?? []).map((r) => `<div class="hxa-money-row"><div class="hxa-money-line"><span class="hxa-money-name">${esc(r.name)}</span><strong>${esc(t('downtime.actions', {n: r.n}))}</strong></div>
-      <div class="hxa-money-line hxa-money-sub"><span>${r.lost ? esc(t('downtime.lost', {n: r.lost})) : ''}${r.duty?.length ? ` ${esc(t('downtime.duties', {list: r.duty.join(', ')}))}` : ''}</span>
+      <div class="hxa-money-line hxa-money-sub"><span>${r.lost ? esc(t('downtime.lost', {n: r.lost})) : ''}${r.duty?.length ? ` ${esc(t('downtime.duties', {list: r.duty.map((id) => faction(id).name).join(', ')}))}` : ''}</span>
       ${d.n > 0 ? `<button type="button" data-hxa-downtime="${esc(r.uuid)}">${esc(t('downtime.spend'))}</button>` : ''}</div></div>`).join('');
   return `<div class="hxa-card hxa-money hxa-downtime-card hxa-notranslate"><header><i class="fas ${d.kind === 'travel' ? 'fa-route' : 'fa-mug-hot'}"></i> ${esc(title)}</header>
     ${sub ? `<div class="hxa-dim">${sub}</div>` : ''}<div class="hxa-money-rows">${rows}</div><p class="hxa-dim">${esc(t('downtime.spendNow'))}</p></div>`;
@@ -293,6 +304,13 @@ export async function travel(stagesArg, mount = '') {
 /*  The downtime window                         */
 /* -------------------------------------------- */
 
+/** Skill names for the rule lines, in the language of the table. */
+const ruleData = () => ({
+  terrain: ['Akrobatik', 'Heimlichkeit', 'Praktisches Wissen'].map(displayName).join(', '),
+  riding: displayName('Akrobatik'),
+  training: displayName('Abrichten')
+});
+
 let Window = null;
 function windowClass() {
   if (Window) return Window;
@@ -326,15 +344,16 @@ function windowClass() {
         const u = USES[kind];
         if (inFight(actor)) return t('downtime.notInFight');
         if (kind !== 'duty' && free < u.cost) return duty.length && left >= u.cost ? t('downtime.dutyFirst') : t('downtime.notEnough');
-        if (u.roll && u.roll !== 'chosen' && skill(actor, u.roll) < 1) return t('downtime.needsSkill', {skill: displayName(u.roll)});
+        if (u.roll && !['chosen', 'optional'].includes(u.roll) && skill(actor, u.roll) < 1) return t('downtime.needsSkill', {skill: displayName(u.roll)});
         if (kind === 'practice' && s.practised) return t('downtime.practisedAlready', {name: actor.name});
         return '';
       };
-      const row = (kind, extra = '', label = null) => {
+      const row = (kind, extra = '', label = null, hint = null) => {
         const why = needs(kind);
+        const fixed = USES[kind].roll && !['chosen', 'optional'].includes(USES[kind].roll);
         return `<div class="hxa-downtime-row" data-kind="${kind}">
-          <div class="hxa-downtime-text"><strong>${esc(label ?? t(`downtime.use.${kind}`))}</strong>${USES[kind].roll && USES[kind].roll !== 'chosen' ? ` <span class="hxa-dim">(${esc(displayName(USES[kind].roll))})</span>` : ''}
-            <div class="hxa-dim">${esc(t(`downtime.rule.${kind}`))}</div>${extra}</div>
+          <div class="hxa-downtime-text"><strong>${esc(label ?? t(`downtime.use.${kind}`))}</strong>${fixed ? ` <span class="hxa-dim">(${esc(displayName(USES[kind].roll))})</span>` : ''}
+            <div class="hxa-dim">${esc(hint ?? t(`downtime.rule.${kind}`, ruleData()))}</div>${extra}</div>
           <button type="button" data-spend="${kind}"${why ? ` disabled data-tooltip="${esc(why)}"` : ''}>${esc(t(USES[kind].cost > 1 ? 'downtime.spendN' : 'downtime.spendOne', {n: USES[kind].cost}))}</button></div>`;
       };
       const places = [[1, 'hamlet'], [2, 'village'], [5, 'town'], [10, 'metropolis']];
@@ -343,9 +362,14 @@ function windowClass() {
         ${s.from ? `<span class="hxa-dim">${esc(t(`downtime.kind.${s.from}`))}</span>` : ''}
         <span class="hxa-dim">${esc(t('money.assets'))}: ${assets(actor)} · EH ${boxesFree(actor, 'eh')}/${BOXES.eh} · MH ${boxesFree(actor, 'mh')}/${BOXES.mh}</span></div>`);
       if (!left) html.push(`<p class="hxa-dim">${esc(t('downtime.none'))}</p>`);
-      for (const f of duty) html.push(row('duty', `<input type="hidden" data-note value="${esc(f)}">`, `${t('downtime.use.duty')}: ${f}`));
+      const skillOptions = skills.map((i) => `<option value="${esc(i.name)}">${esc(displayName(i.name))} (${num(i.system.value)})</option>`).join('');
+      for (const id of duty) {
+        const f = faction(id);
+        html.push(row('duty', `<input type="hidden" data-note value="${esc(id)}"><div class="hxa-downtime-fields"><select data-skill><option value="">${esc(t('downtime.noTest'))}</option>${skillOptions}</select></div>`,
+          `${t('downtime.use.duty')}: ${factionLabel(id)}`, f.effekt || t('downtime.rule.duty')));
+      }
       html.push(`<h3>${esc(t('downtime.core'))}</h3>`);
-      html.push(row('earn', `<div class="hxa-downtime-fields"><select data-skill>${skills.map((i) => `<option value="${esc(i.name)}">${esc(displayName(i.name))} (${num(i.system.value)})</option>`).join('')}</select>
+      html.push(row('earn', `<div class="hxa-downtime-fields"><select data-skill>${skillOptions}</select>
         <select data-rate>${places.map(([v, k]) => `<option value="${v}"${v === 5 ? ' selected' : ''}>${esc(t(`downtime.place.${k}`))} (${v})</option>`).join('')}</select></div>`));
       html.push(row('ask'));
       html.push(row('recover'));
@@ -384,7 +408,7 @@ function windowClass() {
     async #use(kind, {skill: chosen, rate, note}) {
       const actor = this.actor;
       const u = USES[kind];
-      const roll = u.roll === 'chosen' ? chosen : u.roll ?? '';
+      const roll = ['chosen', 'optional'].includes(u.roll) ? chosen : u.roll ?? '';
       if (u.roll === 'chosen' && !roll) return ui.notifications.warn(t('downtime.pickSkill'));
       await addEffect(actor, CHOICE, {kind, skill: roll, rate, note});
       await new Promise((r) => setTimeout(r, 250));
@@ -392,7 +416,6 @@ function windowClass() {
       if (kind === 'market') openMarket(actor);
       if (kind === 'buy') openMarket(actor);
       if (kind === 'power') openActionPanel(actor);
-      setTimeout(() => this.rendered && this.render(), 1500);
     }
   };
   return Window;
@@ -422,7 +445,7 @@ function registerDowntimePowers(api) {
       const c = choiceOf(actor);
       if (!c) return;
       await removeEffect(actor, CHOICE);
-      await spend(actor, c, USES[c.kind]?.roll ? num(successes) : null, notes);
+      await spend(actor, c, c.skill ? num(successes) : null, notes);
     }
   });
 
@@ -498,9 +521,16 @@ export function registerDowntimeSettings() {
   game.settings.register(MODULE_ID, 'travelStages', {scope: 'world', config: false, type: Number, default: 0});
 }
 
+/** An open downtime window follows the hunter (actions spent, money, boxes). */
+function onDowntimeActor(actor) {
+  const app = foundry.applications.instances.get(`hxa-downtime-${actor?.id}`);
+  if (app?.rendered) app.render();
+}
+
 export function registerDowntime(api) {
   registerDowntimePowers(api);
   Hooks.on('chatMessage', onDowntimeChat);
+  Hooks.on('updateActor', onDowntimeActor);
   api.downtime = {grant, travel, openDowntime, fzaLeft, run: runDowntimeCommand};
   api.boxes = {max: BOXES, used: boxesUsed, free: boxesFree, cross: crossBox, restore: restoreBox, fullHeal};
 }

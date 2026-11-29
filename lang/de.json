@@ -371,7 +371,7 @@
       "fullyRecovered": "{name}: vollständig erholt – Lep, Kästchen, Coups und Ideen.",
       "marketDay": "{name} nutzt einen Markttag: alle Verkäufe in diesem Ort sind abgedeckt.",
       "bigPurchase": "{name} tätigt einen Großeinkauf.",
-      "dutyDone": "{name} dient {faction}.",
+      "dutyDone": "{name} erfüllt die Pflicht: {faction}.",
       "scouted": "{name} kundschaftet die Umgebung aus: {n} Umgebungspunkt(e).",
       "tooPoorVice": "{name} kann die {n} Gulden für das Laster nicht bezahlen.",
       "indulged": "{name} frönt für {n} Gulden einem Laster (ein Eh-Kästchen gestrichen): {buffer} Puffer-Lep zu Beginn des nächsten Kampfes.",
@@ -380,7 +380,7 @@
       "horses": "{name} pflegt die Pferde: +1 auf Reitproben im nächsten Kampf.",
       "practisedAlready": "{name} hat bei dieser Vergabe schon geübt.",
       "practised": "{name} übt: +1 {what}.",
-      "weapons": "{name} pflegt {n} Waffe(n): +1 auf Angriffe im nächsten Kampf.",
+      "weapons": "{name} pflegt {n} Waffe(n): +1 auf Angriffe mit ihnen im nächsten Kampf.",
       "terrainBox": "Umgebungspunkt (+1, noch {n})",
       "kind": {
         "day": "ein Tag",
@@ -416,7 +416,7 @@
       },
       "rule": {
         "earn": "Eine Probe auf die gewählte Fertigkeit: jeder Erfolg bringt Gulden nach Größe des Ortes.",
-        "ask": "Eine Probe auf Praktisches Wissen unter den Leuten: eine Information pro Erfolg.",
+        "ask": "Eine Probe unter den Leuten: eine Information pro Erfolg.",
         "recover": "Alle Eh- und Mh-Kästchen sind wieder frei (keine Lep, Coups oder Ideen). Beendet auch ein Laster, dem du gefrönt hast.",
         "fullrecover": "Zwei Aktionen (ein freier Tag): alle Lep und Kästchen, Coups und Ideen wieder auf dem Maximum.",
         "market": "Deckt alle Verkäufe in diesem Ort ab; öffnet den Markt.",
@@ -425,13 +425,15 @@
         "scrape": "Für jeden Tag, an dem der Unterhalt nicht bezahlt werden konnte.",
         "other": "Alles andere, was die SL zulässt; die Notiz kommt auf die Karte.",
         "duty": "Eine Fraktion, der du angehörst, beansprucht diese Aktion.",
-        "scout": "Eine Probe auf Recherche: jeder Erfolg ist ein Umgebungspunkt, +1 auf eine spätere Probe auf Akrobatik, Heimlichkeit oder Praktisches Wissen (einer pro Probe).",
+        "scout": "Eine Probe: jeder Erfolg ist ein Umgebungspunkt, +1 auf eine spätere Probe auf {terrain} (einer pro Probe).",
         "indulge": "Kostet einen Elixierwürfel × 10 Gulden und ein Eh-Kästchen; im nächsten Kampf beginnst du mit Elixierwürfel × 2 Puffer-Lep. Eine Nachtruhe oder Regeneration vorher lässt es verfallen.",
-        "hunt": "Eine Probe auf Heimlichkeit: 3 Gulden pro Erfolg.",
-        "horses": "+1 auf Reitproben (Akrobatik) im nächsten Kampf, solange du beritten bist.",
+        "hunt": "Eine Probe: 3 Gulden pro Erfolg. Ein Tiergefährte für die Jagd gibt deinen Wert in {training} dazu (als Bonus im Würfeldialog).",
+        "horses": "+1 auf Reitproben ({riding}) im nächsten Kampf, solange du beritten bist.",
         "practice": "1 Coup oder 1 Idee, auch über das Maximum; einmal pro Vergabe.",
-        "weapons": "Eine Probe auf Handwerken (mit Werkstatt oder Werkzeugkiste): so viele Waffen geben +1 auf Angriffe im nächsten Kampf."
-      }
+        "weapons": "Eine Probe (mit Werkstatt oder Werkzeugkiste): so viele Waffen geben +1 auf Angriffe im nächsten Kampf."
+      },
+      "noTest": "(keine Probe)",
+      "dutyRolled": "{name} erfüllt die Pflicht: {faction} – {skill}, {n} Erfolg(e)."
     }
   }
 }
