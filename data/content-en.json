@@ -6606,6 +6606,174 @@
   },
   "Blutbesudelt-Marker": {
    "name": "Blood-Smeared Markers"
+  },
+  "Bukanier": {
+   "name": "Buccaneer"
+  },
+  "Smutje": {
+   "name": "Ship's Cook"
+  },
+  "Shantyman": {
+   "name": "Shantyman"
+  },
+  "Tod von oben": {
+   "name": "Death from Above"
+  },
+  "Kugeln der Macht": {
+   "name": "Bullets of Power"
+  },
+  "Überleben in der Wildnis": {
+   "name": "Survival in the Wild"
+  },
+  "Kochkunst": {
+   "name": "The Art of Cooking"
+  },
+  "Mahlzeit": {
+   "name": "Meal"
+  },
+  "Frische Zutaten": {
+   "name": "Fresh Ingredients"
+  },
+  "Schnelle Küche": {
+   "name": "Quick Kitchen"
+  },
+  "Schiffssanitäter": {
+   "name": "Ship's Medic"
+  },
+  "Konservieren": {
+   "name": "Preserving"
+  },
+  "Gesegnete Mahlzeit": {
+   "name": "Blessed Meal"
+  },
+  "Kochkunde I": {
+   "name": "Cooking Lore I"
+  },
+  "Kochkunde II": {
+   "name": "Cooking Lore II"
+  },
+  "Meisterkoch": {
+   "name": "Master Cook"
+  },
+  "Gehobene Verpflegung": {
+   "name": "Fine Fare"
+  },
+  "Kräfte aufsparen": {
+   "name": "Saving Strength"
+  },
+  "Kampfunterstützung": {
+   "name": "Combat Support"
+  },
+  "Shantymeister": {
+   "name": "Shanty Master"
+  },
+  "Gegen den Sturm": {
+   "name": "Against the Storm"
+  },
+  "Shanty des Gleichklangs": {
+   "name": "Shanty of Unison"
+  },
+  "Shanty der Fertigkeit": {
+   "name": "Shanty of Skill"
+  },
+  "Shanty der Moral": {
+   "name": "Shanty of Morale"
+  },
+  "Shanty des Austauschs": {
+   "name": "Shanty of Exchange"
+  },
+  "Shanty der Unterstützung": {
+   "name": "Shanty of Support"
+  },
+  "Shanty des Schutzes": {
+   "name": "Shanty of Protection"
+  },
+  "Shantykunde I": {
+   "name": "Shanty Lore I"
+  },
+  "Shantykunde II": {
+   "name": "Shanty Lore II"
+  },
+  "Neuer Shantyman": {
+   "name": "New Shantyman"
+  },
+  "Finales Shanty": {
+   "name": "Final Shanty"
+  },
+  "Alle an einem Strang": {
+   "name": "All Pull Together"
+  },
+  "Lieder erfinden": {
+   "name": "Writing Songs"
+  },
+  "Postreiter": {
+   "name": "Post Rider"
+  },
+  "Postwächter": {
+   "name": "Post Guard"
+  },
+  "Briefwissen": {
+   "name": "Knowledge of Letters"
+  },
+  "Sicherer Stand": {
+   "name": "Sure Footing"
+  },
+  "Gliedervermehrung": {
+   "name": "Multiplying Limbs"
+  },
+  "Brut erwecken": {
+   "name": "Wake the Brood"
+  },
+  "Seelenextraktion": {
+   "name": "Soul Extraction"
+  },
+  "Irrlichtmantel": {
+   "name": "Will-o'-the-Wisp Cloak"
+  },
+  "Ablenkung": {
+   "name": "Distraction"
+  },
+  "Wegreißen": {
+   "name": "Tear Away"
+  },
+  "Dem Geist schaden": {
+   "name": "Harming the Ghost"
+  },
+  "Mama Hata erscheint": {
+   "name": "Mama Hata Appears"
+  },
+  "Verlies der Schatten": {
+   "name": "Dungeon of Shadows"
+  },
+  "Hilfe der Königin": {
+   "name": "The Queen's Help"
+  },
+  "Verstärkung rückt an": {
+   "name": "Reinforcements Arrive"
+  },
+  "Menschen retten": {
+   "name": "Saving People"
+  },
+  "Blutdurst": {
+   "name": "Bloodlust"
+  },
+  "Luzifers Drachendiener": {
+   "name": "Lucifer's Dragon Servant"
+  },
+  "Erhöhte Position": {
+   "name": "Raised Position"
+  },
+  "Kocherfolge": {
+   "name": "Cooking Successes"
+  },
+  "Shanty": {
+   "name": "Shanty"
+  },
+  "Ini verändert": {
+   "name": "Initiative Moved"
+  },
+  "Gunst der Königin": {
+   "name": "The Queen's Favour"
   }
  }
 }

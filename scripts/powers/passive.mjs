@@ -44,7 +44,9 @@ const COUPS = ['Fechtkunde I', 'Fechtkunde II', 'Giftkunde I', 'Giftkunde II', '
   // Regionalia Alpen
   'Robuste Intuition',
   // Archiv des Wächterbundes IV
-  'Weihekunde I', 'Weihekunde II'];
+  'Weihekunde I', 'Weihekunde II',
+  // Archiv des Wächterbundes V
+  'Kochkunde I', 'Kochkunde II', 'Shantykunde I', 'Shantykunde II'];
 const EITHER = ['Unikatkunde I', 'Unikatkunde II'];
 const SKILLS = {
   'Grundwissen der Alchemie': 'Mystisches Wissen', Fingerspitzengefühl: 'Fingerfertigkeit', Hammerschmied: 'Muskelspiel', Seelsorger: 'Redekunst',
