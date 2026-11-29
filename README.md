@@ -555,6 +555,28 @@ A first-edition book; the pack applies the conversion to the second edition.
   Utrechter Schlickschuhe, the shots and the tentacle of the paintings, Terrorwelle's cost in LP, the conditions
   Belastung and Verschmutzung, placing creatures that appear.
 
+**Ordensmacht & Römerfluch – Regionalia Koblenz**
+
+- Altertumsforscher: curse tablets are counted on the hunter (at most 15; made with a test on Akademisches Wissen
+  from the action panel, or entered when the story hands some out). Mystik der Tafeln: Antikes Wissen, Mauer ins
+  Jenseits, Schadensfluch (a mob falls, or pain for a leader once), Bannfluch, Stärkung, Gegenfluch (a button on
+  every comparative power of an enemy, also for hunters standing by: 3 dice off), Licht und Schatten, Fluch der
+  Anfälligkeit (the new vulnerability holds until Ini 0). Geister anrufen: the backlash die is rolled with every
+  use; Unsichtbares erkennen, Geister des Wissens, Geister der Rache, Belebte Objekte, Gelenkter Geist, Wandelnde
+  Leiche (mob friends), Geister der Intuition, Geisterhafter Lenker (the hunter drops to −10 LP when the fight
+  ends). Universaltalent: esprit stars count as successes on Akademisches Wissen.
+- Füsilier: In die Irre führen (the initiative difference as a bonus on shots at a slower enemy).
+- Gear: Karnevalsmaske, Trank des starken Geistes (the days are whispered to the GM), Emser Heilwasser.
+- Enemies: Ablenkend (a box: how many such enemies are bound to you), Hex-Reaktion (both kinds), Krähenzorn
+  (infection markers, the test after the fight), reminders for Informationsbeschaffung and Wache; GM cards for
+  Krähenschwarm (the hunters duck or take it from the action panel) and Faulendes Fleisch; Kochendes Blut takes
+  its blood die of Coups or Ideas. Geistschlag, Stimme der Unterwelt, Tödlicher Sog, Halluzinationen, Blick des
+  Verderbens and Fluch des Unglücks are read by the parser.
+- Environment effects of the adventures: Leichenschmaus (corpses counted; the creature feeds from its card, hunters
+  destroy them), Seelenfalle with its group test, Hilfe der Verteidiger, Hilfe der Mariannen, Flucht.
+- By hand: Halluzinationsstufen, the course of Krähenzorn, Schnelligkeit and Resistenz of the two powers (sheet),
+  what a mask cost, bonds.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -620,7 +642,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.24.0
+Ordensmacht & Römerfluch – Regionalia Koblenz.
+
+- The Altertumsforscher with his curse tablets (Mystik der Tafeln, Geister anrufen, Universaltalent) and the
+  Füsilier (In die Irre führen).
+- Karnevalsmaske, Trank des starken Geistes, Emser Heilwasser.
+- Enemy traits and powers of the book, and the environment effects of its adventures.
+- A vulnerability lent until Ini 0 (effect `§Fluch der Anfälligkeit`) reads as a trait of the creature.
+- English names for the book (names only).
+
 ## 0.23.0
 Dinge aus dem Sumpf – Regionalia Unthote Marschen, converted to the second edition.
 
