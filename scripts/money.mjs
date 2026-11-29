@@ -132,7 +132,9 @@ function cardHTML(m) {
       : r.short ? `<span class="hxa-money-short">${esc(t('money.short', {n: r.short}))}</span>` : '';
     const button = r.done ? '' : `<button type="button" data-hxa-money="row" data-index="${i}">${esc(t(BUTTON[m.kind]))}</button>`;
     const info = m.kind === 'upkeep' ? `<span class="hxa-dim">${esc(t('money.has', {n: r.assets ?? 0}))}</span>` : '';
-    return `<div class="hxa-money-row" data-index="${i}"><span class="hxa-money-name">${esc(r.name)}</span>${info}<strong>${esc(G(r.amount))}</strong>${state}${button}</div>`;
+    const second = [info, state].filter(Boolean).join(' ');
+    return `<div class="hxa-money-row" data-index="${i}"><div class="hxa-money-line"><span class="hxa-money-name">${esc(r.name)}</span><strong>${esc(G(r.amount))}</strong></div>
+      ${second || button ? `<div class="hxa-money-line hxa-money-sub"><span>${second}</span>${button}</div>` : ''}</div>`;
   }).join('');
   const all = (m.rows ?? []).some((r) => !r.done) && (m.rows ?? []).length > 1
     ? `<button type="button" class="hxa-gm-only" data-hxa-money="all">${esc(t(m.kind === 'upkeep' ? 'money.collectAll' : m.kind === 'loot' ? 'money.handOutAll' : m.kind === 'credit' ? 'money.giveAll' : 'money.payAll'))}</button>` : '';
@@ -374,7 +376,7 @@ const priceFor = (deal, successes) => {
 async function closeDeal(actor, deal, successes, notes) {
   const price = priceFor(deal, successes);
   const pct = pctFor(successes);
-  const haggled = successes !== null ? ` (${t('money.haggled', {n: num(successes), pct})})` : '';
+  const haggled = successes !== null ? ` (${t(num(successes) === 1 ? 'money.haggledOne' : 'money.haggled', {n: num(successes), pct})})` : '';
   if (deal.kind === 'buy') {
     if (assets(actor) < price) {
       notes.push(t('money.cannotAfford', {name: actorLabel(actor), item: displayName(deal.item), n: price, have: assets(actor)}));

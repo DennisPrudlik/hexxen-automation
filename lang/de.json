@@ -327,7 +327,8 @@
       "goneItem": "{item} ist nicht mehr da.",
       "bought": "{name} kauft {qty} × {item} für {n} Gulden",
       "sold": "{name} verkauft {qty} × {item} für {n} Gulden",
-      "sellTime": "Der Verkauf kostet eine Freizeitaktion."
+      "sellTime": "Der Verkauf kostet eine Freizeitaktion.",
+      "haggledOne": "1 Erfolg, {pct} %"
     }
   }
 }

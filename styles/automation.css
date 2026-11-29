@@ -87,8 +87,10 @@
 .hxa-spell-card details.hxa-spell-card-text summary { cursor: pointer; opacity: 0.8; }
 
 /* Money cards and the market */
-.hxa-money .hxa-money-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 0.4rem; align-items: center; margin: 0.2rem 0; }
-.hxa-money .hxa-money-row button { width: auto; flex: 0 0 auto; height: 1.6rem; line-height: 1; padding: 0 0.5rem; }
+.hxa-money .hxa-money-row { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.2rem 0; border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+.hxa-money .hxa-money-line { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
+.hxa-money .hxa-money-sub { font-size: 0.9em; }
+.hxa-money .hxa-money-row button { width: auto; flex: 0 0 auto; height: 1.6rem; line-height: 1; padding: 0 0.6rem; margin-left: auto; }
 .hxa-money .hxa-money-done { opacity: 0.8; }
 .hxa-money .hxa-money-short { color: #8a1c1c; font-size: 0.9em; }
 .hxa-money > button { margin-top: 0.3rem; }

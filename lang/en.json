@@ -327,7 +327,8 @@
       "goneItem": "{item} is no longer there.",
       "bought": "{name} buys {qty} × {item} for {n} Gulden",
       "sold": "{name} sells {qty} × {item} for {n} Gulden",
-      "sellTime": "Selling takes a downtime action."
+      "sellTime": "Selling takes a downtime action.",
+      "haggledOne": "1 success, {pct} %"
     }
   }
 }
