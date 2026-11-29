@@ -4,7 +4,7 @@ import {ini0Damage, damageHunter, damageNpc, healNpc, reduceNpcInfluences, evalH
 import {isHunter, isNpc, isMob, influenceLevels, npcProfile, npcMaxLep, setInfluence, markDefeated, actorLabel} from './actor-io.mjs';
 import {bloodDice, elixirDice} from './dice.mjs';
 import {afterDefeat} from './defeat.mjs';
-import {clearEffects, hasEffect, removeEffect} from './effects.mjs';
+import {clearEffects, hasEffect, removeEffect, effectsOf} from './effects.mjs';
 import {callTrigger} from './scripting.mjs';
 import {noteCard} from './chat.mjs';
 
@@ -90,7 +90,9 @@ export async function processIni0(combat, round = combat.round) {
     const profile = npcProfile(actor);
     const cleared = [];
     // puffer-fish poison: its inner damage cannot be shed in any way; a heart set on fire burns twice as long
-    const locked = hasEffect(actor, '§Kugelfischgift') ? ['innerDamage'] : [];
+    // … and an effect may lock influences for this one Ini 0 (`lockInfluences`, a harpooner's esprit stars)
+    const oneTime = effectsOf(actor).filter((e) => Array.isArray(e.lockInfluences));
+    const locked = [...new Set([...(hasEffect(actor, '§Kugelfischgift') ? ['innerDamage'] : []), ...oneTime.flatMap((e) => e.lockInfluences)])];
     const cost = hasEffect(actor, '§Herzfeuer') ? {innerDamage: 2} : {};
     for (const trait of profile.traits) {
       if (trait.type !== 'resistance') continue;
@@ -105,7 +107,7 @@ export async function processIni0(combat, round = combat.round) {
       lines.push(`<div class="hxa-line"><i class="fas fa-shield"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.resistance', {list: cleared.join(', ')})}</div>`);
       lv = influenceLevels(actor);
     }
-    const total = lv.outerDamage + (locked.includes('innerDamage') ? 0 : lv.innerDamage) + lv.penaltyLevel;
+    const total = ['outerDamage', 'innerDamage', 'penaltyLevel'].reduce((sum, key) => sum + (locked.includes(key) ? 0 : lv[key]), 0);
     if (total > 0 && setting('npcBloodDie')) {
       const rolled = await bloodDice(1);
       const {levels, removed} = reduceNpcInfluences(lv, rolled, {locked, cost});
@@ -114,6 +116,7 @@ export async function processIni0(combat, round = combat.round) {
       const list = Object.entries(removed).map(([k, v]) => `${t(`influence.${k}`)} −${v}`).join(', ');
       lines.push(`<div class="hxa-line"><i class="fas fa-droplet"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.bloodDie', {value: rolled})}${list ? ` · ${list}` : ''}</div>`);
     }
+    for (const e of oneTime) await removeEffect(actor, e.name);
     if (isMob(actor) && setting('mobDefeatAtThree')) {
       const now = influenceLevels(actor);
       if (now.outerDamage + now.innerDamage + now.penaltyLevel >= 3) {

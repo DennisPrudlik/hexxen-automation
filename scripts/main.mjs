@@ -34,6 +34,7 @@ import {registerGeheimnisseKaribik} from './powers/geheimnisse-karibik.mjs';
 import {registerEwigesEis} from './powers/ewiges-eis.mjs';
 import {registerEnvironments} from './powers/environments.mjs';
 import {registerGeheimnisseEwigesEis} from './powers/geheimnisse-ewiges-eis.mjs';
+import {registerAberglaubeAlchemie} from './powers/aberglaube-alchemie.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -325,6 +326,7 @@ export async function onReady() {
   registerEwigesEis(game.modules.get(MODULE_ID).api);
   registerEnvironments(game.modules.get(MODULE_ID).api);
   registerGeheimnisseEwigesEis(game.modules.get(MODULE_ID).api);
+  registerAberglaubeAlchemie(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

@@ -5208,6 +5208,261 @@
   },
   "Fluchwahl": {
    "name": "Curse of Failure"
+  },
+  "Waffenspezialisierung Dolche (Giftverbesserung)": {
+   "name": "Weapon Specialisation: Daggers (Improved Poison)"
+  },
+  "Waffenspezialisierung Dolche (Panzerdurchdringung)": {
+   "name": "Weapon Specialisation: Daggers (Armour Piercing)"
+  },
+  "Waffenspezialisierung Dolche (Finesse)": {
+   "name": "Weapon Specialisation: Daggers (Finesse)"
+  },
+  "Waffenspezialisierung Fechtwaffen (Schnelligkeit)": {
+   "name": "Weapon Specialisation: Fencing Weapons (Speed)"
+  },
+  "Waffenspezialisierung Fechtwaffen (Panzerdurchdringung)": {
+   "name": "Weapon Specialisation: Fencing Weapons (Armour Piercing)"
+  },
+  "Waffenspezialisierung Fechtwaffen (Finesse)": {
+   "name": "Weapon Specialisation: Fencing Weapons (Finesse)"
+  },
+  "Waffenspezialisierung Schwerter (Ambition)": {
+   "name": "Weapon Specialisation: Swords (Ambition)"
+  },
+  "Waffenspezialisierung Schwerter (Hieb)": {
+   "name": "Weapon Specialisation: Swords (Cut)"
+  },
+  "Waffenspezialisierung Schwerter (Parade)": {
+   "name": "Weapon Specialisation: Swords (Parry)"
+  },
+  "Waffenspezialisierung Schlagwaffen (Ambition)": {
+   "name": "Weapon Specialisation: Striking Weapons (Ambition)"
+  },
+  "Waffenspezialisierung Schlagwaffen (Hieb)": {
+   "name": "Weapon Specialisation: Striking Weapons (Cut)"
+  },
+  "Waffenspezialisierung Schlagwaffen (Panzerdurchdringung)": {
+   "name": "Weapon Specialisation: Striking Weapons (Armour Piercing)"
+  },
+  "Waffenspezialisierung Stangenwaffen (Abstand)": {
+   "name": "Weapon Specialisation: Polearms (Distance)"
+  },
+  "Waffenspezialisierung Stangenwaffen (Parade)": {
+   "name": "Weapon Specialisation: Polearms (Parry)"
+  },
+  "Waffenspezialisierung Stangenwaffen (Ungestört)": {
+   "name": "Weapon Specialisation: Polearms (Undisturbed)"
+  },
+  "Waffenspezialisierung Pistolen (Schwachstelle)": {
+   "name": "Weapon Specialisation: Pistols (Weak Spot)"
+  },
+  "Waffenspezialisierung Pistolen (Bandenkraft)": {
+   "name": "Weapon Specialisation: Pistols (Mob Strength)"
+  },
+  "Waffenspezialisierung Pistolen (Ambition)": {
+   "name": "Weapon Specialisation: Pistols (Ambition)"
+  },
+  "Waffenspezialisierung Armbrüste (Schwachstelle)": {
+   "name": "Weapon Specialisation: Crossbows (Weak Spot)"
+  },
+  "Waffenspezialisierung Armbrüste (Bandenkraft)": {
+   "name": "Weapon Specialisation: Crossbows (Mob Strength)"
+  },
+  "Waffenspezialisierung Armbrüste (Panzerdurchdringung)": {
+   "name": "Weapon Specialisation: Crossbows (Armour Piercing)"
+  },
+  "Waffenspezialisierung Musketen (Panzerdurchdringung)": {
+   "name": "Weapon Specialisation: Muskets (Armour Piercing)"
+  },
+  "Waffenspezialisierung Musketen (Ungestört)": {
+   "name": "Weapon Specialisation: Muskets (Undisturbed)"
+  },
+  "Waffenspezialisierung Musketen (Einmalschuss)": {
+   "name": "Weapon Specialisation: Muskets (One Shot)"
+  },
+  "Alchemistische Strömung (Praktiker)": {
+   "name": "Alchemical School (Practitioner)"
+  },
+  "Alchemistische Strömung (Mystiker)": {
+   "name": "Alchemical School (Mystic)"
+  },
+  "Alchemistische Strömung (Spagyriker)": {
+   "name": "Alchemical School (Spagyrist)"
+  },
+  "Alchemistische Strömung (Iatrochemiker)": {
+   "name": "Alchemical School (Iatrochemist)"
+  },
+  "Alchemistische Strömung (Orioniker)": {
+   "name": "Alchemical School (Orionist)"
+  },
+  "Alchemistische Strömung": {
+   "name": "Alchemical School"
+  },
+  "Waffenspezialisierung": {
+   "name": "Weapon Specialisation"
+  },
+  "Erfahrener Harpunier": {
+   "name": "Seasoned Harpooner"
+  },
+  "Tief in den Wanst": {
+   "name": "Deep in the Gut"
+  },
+  "Gemeinsamer Schlag": {
+   "name": "Joint Strike"
+  },
+  "Kneipenschläger": {
+   "name": "Tavern Brawler"
+  },
+  "Guter Rat": {
+   "name": "Good Advice"
+  },
+  "Gespitzte Ohren": {
+   "name": "Pricked Ears"
+  },
+  "Geheimlehren der Rosenkreuzer": {
+   "name": "Secret Teachings of the Rosicrucians"
+  },
+  "Unscheinbar, aber effektiv": {
+   "name": "Inconspicuous but Effective"
+  },
+  "Gesegnete Alchemie": {
+   "name": "Blessed Alchemy"
+  },
+  "Abergläubisch": {
+   "name": "Superstitious"
+  },
+  "Parierdolch": {
+   "name": "Parrying Dagger"
+  },
+  "Rabenschnabel": {
+   "name": "Raven's Beak"
+  },
+  "Entermesser": {
+   "name": "Cutlass"
+  },
+  "Mordaxt": {
+   "name": "Pollaxe"
+  },
+  "Luzerner Hammer": {
+   "name": "Lucerne Hammer"
+  },
+  "Pallasch": {
+   "name": "Pallasch"
+  },
+  "Muskete mit gezogenem Lauf": {
+   "name": "Rifled Musket"
+  },
+  "Repetierarmbrust": {
+   "name": "Repeating Crossbow"
+  },
+  "Maitau": {
+   "name": "May Dew"
+  },
+  "Totenhand": {
+   "name": "Dead Man's Hand"
+  },
+  "Krötenstein": {
+   "name": "Toadstone"
+  },
+  "Armsünderfinger": {
+   "name": "Poor Sinner's Finger"
+  },
+  "Bezoar": {
+   "name": "Bezoar"
+  },
+  "Umgebungsraserei": {
+   "name": "Environmental Frenzy"
+  },
+  "Deckungsschutz": {
+   "name": "Cover"
+  },
+  "Fehlerfrei und fehlerhaft": {
+   "name": "Flawless and Flawed"
+  },
+  "Tintenkörper": {
+   "name": "Ink Body"
+  },
+  "Tintenmarker": {
+   "name": "Ink Markers"
+  },
+  "Wirtskopplung": {
+   "name": "Host Coupling"
+  },
+  "Wirt": {
+   "name": "Host"
+  },
+  "Gekoppelt": {
+   "name": "Coupled"
+  },
+  "Spiegelbild": {
+   "name": "Mirror Image"
+  },
+  "Spiegelbilder": {
+   "name": "Mirror Images"
+  },
+  "Heilmagie": {
+   "name": "Healing Magic"
+  },
+  "Verwirrung": {
+   "name": "Confusion"
+  },
+  "Lebende Statuen": {
+   "name": "Living Statues"
+  },
+  "Pingen": {
+   "name": "Pits"
+  },
+  "Lotte kämpft mit": {
+   "name": "Lotte Joins the Fight"
+  },
+  "Rosa kämpft mit": {
+   "name": "Rosa Joins the Fight"
+  },
+  "Steckende Waffe": {
+   "name": "Stuck Weapon"
+  },
+  "Harpuniert": {
+   "name": "Harpooned"
+  },
+  "Effektiv": {
+   "name": "Effective"
+  },
+  "Geheimlehre": {
+   "name": "Secret Teaching"
+  },
+  "Alchemie gewürfelt": {
+   "name": "Alchemy Rolled"
+  },
+  "Glückspunkt": {
+   "name": "Luck Point"
+  },
+  "Glück aufgebraucht": {
+   "name": "Luck Spent"
+  },
+  "Einmalschuss": {
+   "name": "One Shot"
+  },
+  "Maitau wirkungslos": {
+   "name": "May Dew Spent"
+  },
+  "Krötenstein bereit": {
+   "name": "Toadstone Ready"
+  },
+  "Lauf verdreckt": {
+   "name": "Fouled Barrel"
+  },
+  "Repetierarmbrust beschädigt": {
+   "name": "Repeating Crossbow Damaged"
+  },
+  "Walfänger": {
+   "name": "Whaler"
+  },
+  "Schankwirt": {
+   "name": "Innkeeper"
+  },
+  "Rosenkreuzer": {
+   "name": "Rosicrucian"
   }
  }
 }

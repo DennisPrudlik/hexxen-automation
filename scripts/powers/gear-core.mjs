@@ -41,6 +41,22 @@ export function registerCoreGear(api) {
     || ((tr.type === 'immunity' || tr.type === 'resistance') && (tr.influences ?? []).includes(type)));
   const FIRE = /feuer|fire/i;
 
+  // Other packs may change a die that an alchemical item rolls (a weapon specialisation that improves poisons):
+  // api.gear.dieHooks.push(async ({kind, die, rolled, actor, ctx}) => rolled), kind = 'elixir' | 'poison' | 'projectile'.
+  const dieHooks = [];
+  const alchemyDie = async (kind, die, {actor = null, ctx = null} = {}) => {
+    let rolled = die === 'elixir' ? await api.elixirDice(1) : await api.bloodDice(1);
+    for (const hook of dieHooks) rolled = num(await hook({kind, die, rolled, actor, ctx}));
+    return rolled;
+  };
+  // The last elixir or projectile a hunter used, so that a power can add to its die afterwards (Gesegnete Alchemie):
+  // `apply(extra, notes)` does once more what the item did, for `extra` more; `top` = the die showed its highest face.
+  const lastAlchemy = new Map();
+  const remember = async (actor, top, apply) => {
+    lastAlchemy.set(actor.uuid, {apply});
+    if (api.hasPower(actor, 'Gesegnete Alchemie')) await api.effects.addEffect(actor, '§Alchemie gewürfelt', {top: !!top});
+  };
+
   /* ------------------------------------------------------------------ */
   /*  Mechanikum apparatus                                                */
   /* ------------------------------------------------------------------ */
@@ -127,9 +143,11 @@ export function registerCoreGear(api) {
         notes.push(L('None left.', 'Keines mehr vorhanden.'));
         return;
       }
-      const rolled = (await api.elixirDice(1)) + (api.hasPower(actor, 'Elixiermeister') ? 1 : 0);
+      const die = await alchemyDie('elixir', 'elixir', {actor});
+      const rolled = die + (api.hasPower(actor, 'Elixiermeister') ? 1 : 0);
       notes.push(`${L('Elixir die', 'Elixierwürfel')}: ${rolled}`);
       await effect(who, rolled, notes);
+      await remember(actor, die >= 5, (extra, more) => effect(who, extra, more));
     }
   });
   const lower = (type) => async (who, rolled, notes) => {
@@ -168,20 +186,20 @@ export function registerCoreGear(api) {
   const poison = (item, hint, effect) => P(item, {
     attackerReactions: ({actor, item: owned, ctx, summary}) => (A.isHunter(actor) && left(actor, owned) > 0 && takesPoison(actor, ctx) && summary.lepLost > 0
       ? {id: item, label: item, cost: {}, hint: `${hint} (${left(actor, owned)}×)`} : null),
-    async react({actor, targetActor, summary, notes, reresolve}) {
+    async react({actor, targetActor, summary, ctx, notes, reresolve}) {
       if (!targetActor || !(await api.consume(actor, item))) {
         notes.push(L('None left.', 'Keines mehr vorhanden.'));
         return;
       }
-      await effect({actor, target: targetActor, summary, notes, reresolve});
+      await effect({actor, target: targetActor, summary, ctx, notes, reresolve});
     }
   });
-  const levels = (type, {fire = false} = {}) => async ({target, notes}) => {
+  const levels = (type, {fire = false} = {}) => async ({actor, target, ctx, notes}) => {
     if (shrugsOff(target, type)) {
       notes.push(`${label(target)}: ${L('no effect (resistant or immune).', 'keine Wirkung (resistent oder immun).')}`);
       return;
     }
-    let rolled = await api.bloodDice(1);
+    let rolled = await alchemyDie('poison', 'blood', {actor, ctx});
     const doubled = fire && vulnerable(target, FIRE);
     if (doubled) rolled *= 2;
     const to = rolled > 0 ? await api.addInfluence(target, type, rolled) : num(A.influenceLevels(target)[type]);
@@ -190,12 +208,12 @@ export function registerCoreGear(api) {
   poison('Schwächegift', L('a blood die of penalty levels', 'Blutwürfel Malusstufen'), levels('penaltyLevel'));
   poison('Wundgift', L('a blood die of inner damage levels', 'Blutwürfel innere Schadensstufen'), levels('innerDamage'));
   poison('Feuergift', L('a blood die of outer damage levels', 'Blutwürfel äußere Schadensstufen'), levels('outerDamage', {fire: true}));
-  poison('Einfaches Waffengift', L('3 more damage per blood drop', '3 Schaden mehr pro Blutstropfen'), async ({actor, target, notes}) => {
+  poison('Einfaches Waffengift', L('3 more damage per blood drop', '3 Schaden mehr pro Blutstropfen'), async ({actor, target, ctx, notes}) => {
     if (shrugsOff(target, 'innerDamage')) {
       notes.push(`${label(target)}: ${L('no effect (resistant or immune).', 'keine Wirkung (resistent oder immun).')}`);
       return;
     }
-    const amount = Math.min(9, (await api.bloodDice(1)) * 3);
+    const amount = Math.min(9, (await alchemyDie('poison', 'blood', {actor, ctx})) * 3);
     if (amount > 0) await api.damage(target, amount, {type: 'normal', ignoreArmor: true, source: actor});
     notes.push(`+${amount} ${L('damage to', 'Schaden bei')} ${label(target)}`);
   });
@@ -237,20 +255,29 @@ export function registerCoreGear(api) {
       await effect({actor, target: targetActor, notes});
     }
   });
-  const burst = (type, weakness) => async ({target, notes}) => {
-    let rolled = await api.bloodDice(1);
+  const burst = (type, weakness) => async ({actor, target, notes}) => {
+    const die = await alchemyDie('projectile', 'blood', {actor});
+    let rolled = die;
     const doubled = vulnerable(target, weakness);
     if (doubled) rolled *= 2;
     const to = rolled > 0 ? await api.addInfluence(target, type, rolled) : num(A.influenceLevels(target)[type]);
     notes.push(`${L('Blood die', 'Blutwürfel')}: ${rolled}${doubled ? ` (${L('doubled', 'verdoppelt')})` : ''}. ${label(target)}: ${influence(type)} ${to}`);
+    await remember(actor, die >= 3, async (extra, more) => {
+      more.push(`${label(target)}: ${influence(type)} ${await api.addInfluence(target, type, doubled ? extra * 2 : extra)}`);
+    });
   };
   projectile('Blitzbombe', L('a blood die of penalty levels', 'Blutwürfel Malusstufen'), burst('penaltyLevel', /blitz|lightning/i));
   projectile('Brandgeschoss', L('a blood die of outer damage levels', 'Blutwürfel äußere Schadensstufen'), burst('outerDamage', FIRE));
   projectile('Frostbombe', L('a blood die of inner damage levels', 'Blutwürfel innere Schadensstufen'), burst('innerDamage', /kälte|cold|frost/i));
   projectile('Wurfgranate', L('2 pain damage per blood drop', '2 Schmerzschaden pro Blutstropfen'), async ({actor, target, notes}) => {
-    const amount = (await api.bloodDice(1)) * 2;
+    const die = await alchemyDie('projectile', 'blood', {actor});
+    const amount = die * 2;
     if (amount > 0) await api.damage(target, amount, {type: 'pain', source: actor});
     notes.push(`${amount} ${L('pain damage to', 'Schmerzschaden bei')} ${label(target)}`);
+    await remember(actor, die >= 3, async (extra, more) => {
+      if (extra > 0) await api.damage(target, extra * 2, {type: 'pain', source: actor});
+      more.push(`${extra * 2} ${L('pain damage to', 'Schmerzschaden bei')} ${label(target)}`);
+    });
   });
   projectile('Schmierbombe', L('1 penalty level, the target loses its bonds', '1 Malusstufe, das Ziel verliert seine Bindungen'), async ({target, notes}) => {
     const to = await api.addInfluence(target, 'penaltyLevel', 1);
@@ -389,5 +416,5 @@ export function registerCoreGear(api) {
   retaliating('Feuerpanzer', 'outerDamage', 5, 3);
 
   // other packs add their own consumables with the same helpers
-  api.gear = {elixir, poison, projectile, vulnerable, shrugsOff, takesPoison};
+  api.gear = {elixir, poison, projectile, vulnerable, shrugsOff, takesPoison, dieHooks, lastAlchemy};
 }
