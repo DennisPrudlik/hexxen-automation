@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.37.0
+Das Geheimnis der Inseln, Geisterhafter Rhein, Havelland.
+
+- Enemy powers Dämonologie, Zauberverwertung and Klingenwirbel; Hex-Reaktion for spent construction points;
+  the rider Zorneswallung.
+- Environment effects Carlotta, Enge Gasse, Im Boot, Beklemmende Umgebung, Parley!.
+- The profession Landvermesser with its three general powers.
+- Attacks that cannot be defended against skip the defence prompt.
+- English names for these products (names only).
+
 ## 0.36.0
 Unter Wölfen.
 
