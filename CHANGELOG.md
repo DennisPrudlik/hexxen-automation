@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.45.0
+Money, loot, upkeep and the market, in the manner of WFRP4e.
+
+- Chat commands `/credit`, `/pay`, `/give`, `/upkeep`, `/loot`, `/market` and `/hxa` (the list).
+- Reward, payment, upkeep and loot cards with a button per hunter (players press their own; the GM can do all).
+- A loot card after every fight, from the loot written in the beaten enemies' notes (new setting).
+- A market window for each hunter: buying and selling everything that has a price, haggling with Redekunst
+  (5 % per success, 50 % at most, against the merchant's cunning).
+- Upkeep comes from the system (and what other modules add to it); the "cannot pay" rule is shown on the card.
+
 ## 0.44.0
 Spells as items, in the manner of the WFRP4e system.
 

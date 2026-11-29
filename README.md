@@ -943,6 +943,28 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand as before: rerolling a blessing die, a blood die (Anatomische Kenntnisse) or a whole test of one's own
   (luck point, Loa-Orakel, Fehlerfrei und fehlerhaft).
 
+**Money, loot, upkeep and the market** (`scripts/money.mjs`), in the manner of WFRP4e's /pay, /credit and trade
+
+- Works on the system's own fields: assets (Vermögen), loot (Beutegut) and the upkeep the system works out for each
+  hunter (including what other modules such as hexxen-fibel add to it). The system's own assets, loot, buy and sell
+  dialogs stay as they are.
+- Chat commands (`/hxa` lists them):
+  - `/credit 100 [each] [loot] [reason]` (GM): a reward card for the group; each hunter's player claims their share
+    (split evenly, or the full amount each with `each`; `loot` adds it as loot instead of money).
+  - `/pay 50 [reason]`: the GM asks the group to pay (a Pay button per hunter); a player pays from their hunter.
+  - `/give 20 <hunter>`: hand money to another hunter.
+  - `/upkeep [x2]` (GM): collects upkeep from the group; who cannot pay is marked with the shortfall and the rule
+    for it. `x2` for a long phase.
+  - `/loot` (GM): the loot of the current fight. `/market`: opens the market for your hunter.
+- The group is the hunters the GM has selected; else the player hunters with a token on the scene; else all player
+  hunters.
+- After a fight the GM gets a loot card (setting): the loot written in the beaten enemies' notes ("Jz x N Gulden" =
+  N for every hunter, "N Gulden" = shared) plus the system's loot fields, with a button per hunter and one for all.
+- The market (sheet menu "Market" or `/market`): buy everything with a price from the item compendia and the world;
+  sell what has a price. Haggling is a Redekunst test with the merchant's cunning as a penalty (the GM picks it in
+  the window, or an elixir die is rolled); each success moves the price by 5 %, 50 % at most. The deal is carried
+  out on the GM's client and posted. Selling reminds that it takes a downtime action.
+
 **Spell items** (`scripts/spells.mjs`), in the manner of the WFRP4e system
 
 - The module adds the item type **Spell** (`hexxen-automation.spell`, declared in `module.json`). Its sheet shows

@@ -8376,6 +8376,9 @@
   },
   "Zauberbuch": {
    "name": "Spellbook"
+  },
+  "Handel": {
+   "name": "Trade"
   }
  }
 }
