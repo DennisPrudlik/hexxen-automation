@@ -270,7 +270,7 @@ export function registerArchiv6(api) {
       const n = music(actor);
       return [
         ...(n < 5 && !api.isUsed(actor, 'Kraft der Musik', 'round') ? [{id: 'music:swell', label: L(`let the music swell (${n} → ${n + 1})`, `die Musik anschwellen lassen (${n} → ${n + 1})`), cost: {}, hint: L('a free action, once a round, up to 5 markers: each adds 1 to the base damage of what you deal', 'eine freie Aktion, einmal pro Runde, bis zu 5 Marker: jeder erhöht den Grundschaden dessen, was du austeilst, um 1')}] : []),
-        ...(n > 0 ? [{id: 'music:finale', label: L(`spend all ${n} markers on the targeted enemy: ${pain(n * 3)}`, `alle ${n} Marker auf den markierten Gegner verbrauchen: ${pain(n * 3)}`), cost: {ap: 2}, needs: 'npc', hint: L('once a fight; after that the power rests until the fight is over', 'einmal pro Kampf; danach ruht die Kraft bis zum Ende des Kampfes')}] : [])
+        ...(n > 0 ? [{id: 'music:finale', label: L(`spend ${n === 1 ? 'your marker' : `all ${n} markers`} on the targeted enemy: ${pain(n * 3)}`, `${n === 1 ? 'deinen Marker' : `alle ${n} Marker`} auf den markierten Gegner verbrauchen: ${pain(n * 3)}`), cost: {ap: 2}, needs: 'npc', hint: L('once a fight; after that the power rests until the fight is over', 'einmal pro Kampf; danach ruht die Kraft bis zum Ende des Kampfes')}] : [])
       ];
     },
     async act({id, actor, targets, notes}) {

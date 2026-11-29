@@ -228,7 +228,10 @@ export function registerNpcCorePowers(api) {
     const re = /<\s*(\d+)\s*%\s*:?\s*([^<]*)/g;
     let m;
     while ((m = re.exec(String(text)))) {
-      out.push({pct: Number(m[1]), text: m[2].replace(/[\s,;(]*(?:Lep)?\s*$/i, '').trim()});
+      let text = m[2].replace(/^[\s,;:]+/, '').replace(/[\s,;(]*(?:Lep)?\s*$/i, '').trim();
+      // the bracket that closed the whole trait is not part of the last step
+      if ((text.match(/\)/g) ?? []).length > (text.match(/\(/g) ?? []).length) text = text.replace(/\)\s*$/, '').trim();
+      out.push({pct: Number(m[1]), text});
     }
     // "< 66 %, < 50 %, < 33 %: text" – one text for several thresholds
     for (let i = out.length - 2; i >= 0; i--) if (!out[i].text) out[i].text = out[i + 1].text;
