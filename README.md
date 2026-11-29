@@ -876,6 +876,28 @@ power that frees, binds or needs a downtime action is a button that does what fo
 - "As if below 0 LP" (Letzte Anstrengung, Ordenskameradschaft) is an effect that the powers of this pack respect;
   powers of other books still read the life points.
 
+**Terra Italica** (second edition)
+
+Most enemy powers of the book are reprints from the Regionalia volumes and the core rules and were already there.
+
+- Goliardi: Beste Freunde (name a friend once a fight; whatever the friend can do from the panel for AP can be
+  copied for the same AP and is then in the Goliardi's panel until the fight ends), Freiheit (a +5 box for locks).
+- Korsarenjäger: Ritter zur See (a choice of buffer LP, Blessings or Coups at the start of a fight).
+- Venturiero: Hiergeblieben!, Schlachterfahrung (a box that counts the enemies bound to you), Solddienst.
+- Mercorellista: Wurfsteine aus weissem Kalk (thrown weapons have base damage 4), Salentinische Seide,
+  Ambrosia-Honig.
+- Hexenstreiter: Verhexte Waffe (Quintessence at 5 successes; with 4 Quintessence no leader sheds influence levels
+  at Ini 0).
+- Äthermatrose: Marine-Muskete, Wasserbrechungsfeld, Netzschleuder.
+- Tarantist: Koordinierter Tanz (a shared pool of resources), Zauberbanntanz (a +2 box for dancers), Schützender
+  Tanz (buffer LP at Ini 0); one dance a round, others join for 1 AP, a dance ends with its dancer.
+- Riders: Wiederholung (a GM button repeats the attack with fewer dice, once a round), Bandenopfer (a mob is used
+  up, or the attack cannot be made), Bandenverräter, Anpassung (both forms).
+- Traits: Uneins, Einflussheilung, Hex-Schutz (a GM button on the result card), and three more wordings of
+  Hex-Reaktion.
+- Environment effects: Kakophonie (with ear protection), Überraschung, Spinnenweben (the AP, the free test, the
+  group test); the allies Yannis Cordella and Vittorio Borghese with one favour at every Ini 0.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -941,7 +963,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`), Condemnatio and Schaurige Stätten (`condemnatio-staetten.mjs`), Finstere Herzen (`finstere-herzen.mjs`), Unter Wölfen (`unter-woelfen.mjs`), Das Geheimnis der Inseln and Geisterhafter Rhein (`geheimnis-der-inseln.mjs`), Havelland (`havelland.mjs`), Reiseführer der Deutschen Lande (`reisefuehrer.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`), Condemnatio and Schaurige Stätten (`condemnatio-staetten.mjs`), Finstere Herzen (`finstere-herzen.mjs`), Unter Wölfen (`unter-woelfen.mjs`), Das Geheimnis der Inseln and Geisterhafter Rhein (`geheimnis-der-inseln.mjs`), Havelland (`havelland.mjs`), Reiseführer der Deutschen Lande (`reisefuehrer.mjs`), Terra Italica (`terra-italica.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

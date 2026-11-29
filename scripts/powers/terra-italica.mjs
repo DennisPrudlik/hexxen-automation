@@ -367,6 +367,10 @@ export function registerTerraItalica(api) {
       const written = [...(actor.system?.attacks ?? [])].find((a) => a.name === ctx.name);
       const pool = num(written?.attack) || num(A.npcProfile(actor).attacks.find((a) => a.name === ctx.name)?.dice);
       const successes = isMob(actor) || written?.automaticSuccess || !pool ? Math.max(0, num(ctx.successes) - x) : (await api.hexxenPool(Math.max(0, pool - x))).successes;
+      if (successes < 1) {
+        notes.push(`${label(actor)}: ${L(`the repeated attack, ${x} dice down, misses.`, `der wiederholte Angriff, um ${x} Würfel schwächer, geht fehl.`)}`);
+        return;
+      }
       const message = await api.note(`<div class="hxa-line"><strong>${foundry.utils.escapeHTML(label(actor))}</strong>: ${foundry.utils.escapeHTML(`${name(ctx.name)} – ${name('Wiederholung')} (−${x})`)}</div>`);
       await api.engage(message, {kind: 'attack', name: ctx.name, successes, baseDamage: num(ctx.baseDamage), damageType: ctx.damageType ?? 'normal', ranged: ctx.ranged ?? false,
         effects: (ctx.effects ?? []).filter((e) => !/^\+?\s*Wiederholung/i.test(String(e.text ?? e.name ?? ''))), attackerUuid: actor.uuid, attackerIsHunter: false, hexCost: 0, extra: {repeated: true}, notes: []}, actor, [targetActor.uuid]);
@@ -462,6 +466,7 @@ export function registerTerraItalica(api) {
 
   // --- Kakophonie: a din that hurts
   const deafen = async (hunter, notes) => {
+    if (num(hunter.system?.health?.value) <= -11) return;
     if (E.hasEffect(hunter, '§Ohren verstopft') && (await api.janusBonus(1)) < 1) return;
     const p = await api.addInfluence(hunter, 'penaltyLevel', 1);
     const i = await api.addInfluence(hunter, 'innerDamage', 1);

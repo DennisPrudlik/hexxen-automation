@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.39.0
+Terra Italica.
+
+- The professions Goliardi, Venturiero, Mercorellista and Tarantist, and the variants Korsarenjäger, Hexenstreiter
+  and Äthermatrose.
+- New riders (Wiederholung, Bandenopfer, Bandenverräter, Anpassung) and traits (Uneins, Einflussheilung,
+  Hex-Schutz, further wordings of Hex-Reaktion).
+- Environment effects Kakophonie, Überraschung and Spinnenweben, and the two allies of the adventure.
+- A new trigger `ini0Start` runs before anything is counted at Ini 0.
+- English names for the book's powers, items and effects (names only).
+
 ## 0.38.0
 Reiseführer der Deutschen Lande.
 
