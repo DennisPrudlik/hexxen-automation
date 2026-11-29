@@ -225,18 +225,19 @@ export function registerArchiv5(api) {
     else if (song.kind === 'Finales Shanty') notes.push(`${label(hunter)}: +${await api.heal(hunter, await api.elixirDice(1))} ${L('LP', 'Lep')}`);
   };
   const shantyActions = ({actor, combat}) => {
-    if (!fight(combat) || sungNow(combat) || api.isUsed(actor, 'Finales Shanty', 'combat')) return null;
+    if (!fight(combat) || sungNow(combat) || groupEffect('§Lied ausgesungen')) return null;
     return known(actor).flatMap((song) => (song === 'Shanty der Moral'
       ? LASTING.map((type) => ({id: `shanty:${song}:${type}`, label: `${name(song)}: ${influence(type)}`, cost: {ideen: 1}, hint: HINT[song]()}))
       : [{id: `shanty:${song}`, label: name(song), cost: {ideen: 1}, hint: HINT[song]()}]));
   };
   const intone = async ({id, actor, combat, notes}) => {
-    if (!String(id).startsWith('shanty:') || sungNow(combat) || api.isUsed(actor, 'Finales Shanty', 'combat')) return;
+    if (!String(id).startsWith('shanty:') || sungNow(combat) || groupEffect('§Lied ausgesungen')) return;
     const [, kind, type] = String(id).split(':');
     if (!known(actor).includes(kind)) return;
     const song = {name: '§Shanty', kind, sung: round(combat), by: actor.uuid, singers: [actor.uuid], gifted: [], influence: type ?? null};
     await E.updateCombatEffects((list) => [...list.filter((e) => e.name !== '§Shanty'), song]);
-    if (kind === 'Finales Shanty') await api.once(actor, 'Finales Shanty', 'combat');
+    // after the last song nobody intones another one in this fight, whoever led it
+    if (kind === 'Finales Shanty') await E.addCombatEffect({name: '§Lied ausgesungen'});
     notes.push(`${label(actor)} – ${name(kind)}: ${HINT[kind]()}. ${L('Whoever joins in acts at the end of the round with the singer – action panel.', 'Wer einstimmt, handelt am Ende der Runde mit dem Sänger – Aktionsleiste.')}`);
     await chorus(song, actor, notes);
   };
@@ -293,6 +294,7 @@ export function registerArchiv5(api) {
       if (leadHunter(actor) && shanty()) await E.updateCombatEffects((list) => list.filter((e) => e.name !== '§Shanty'));
     }
   });
+  P('§Lied ausgesungen', {});
   P('§Shanty der Fertigkeit', {
     options: ({actor}) => (E.effectValue(actor, '§Shanty der Fertigkeit') === round() ? {id: 'Shanty der Fertigkeit', label: `${name('Shanty der Fertigkeit')}: ${L('this is the skill of the shanty', 'dies ist die Fertigkeit des Shantys')}`, cost: {}, max: 1, hint: '+3'} : null),
     rollBonus: ({actor, chosen}) => (E.effectValue(actor, '§Shanty der Fertigkeit') === round() && num(chosen?.['Shanty der Fertigkeit']) ? 3 : 0)
