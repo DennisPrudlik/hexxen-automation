@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.38.0
+Reiseführer der Deutschen Lande.
+
+- The powers and gear of the guide's professions and profession variants (22 in all), from the Grenzjäger
+  Markovias to the Ränkeschmied.
+- The Konverse follows the revised second-edition profession; its first-edition handlers of Archiv IV are gone.
+- A free pick of resources can be limited to a number above the base (Jagdtrieb).
+- Poisons can ride on a bullet (Schmutzige Kugeln); other packs can react to Blessings being spent.
+- English names for the book's powers, items and effects (names only).
+
 ## 0.37.0
 Das Geheimnis der Inseln, Geisterhafter Rhein, Havelland.
 

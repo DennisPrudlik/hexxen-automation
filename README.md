@@ -677,9 +677,7 @@ A first-edition book; the pack applies the conversion to the second edition.
 
 **Archiv des Wächterbundes IV** (first edition, converted)
 
-- Konverser: Hilfsbereitschaft (a +2 box), Boden segnen (ground points heal every hunter at Ini 0; a hunter can
-  step off for a round), Reinigende Natur (nature points dealt as damage among ground-bound unnatural enemies,
-  once a round).
+- Konverser: replaced by the revised second-edition profession of the Reiseführer der Deutschen Lande (see there).
 - Konsekrator: Sakrale Elixiere (a Janus die on the next elixir: no MH box, or the elixir die rolled twice),
   Weihe with its effects, Abendmahl, Standort-Weihe (consecration markers for rerolling the blessing die).
 - Consecrated objects as items: Geweihtes Bild, Geweihtes Brot, Geweihte Kerze, Geweihtes Kreuz, Geweihtes
@@ -841,6 +839,43 @@ A first-edition book; the pack applies the conversion to the second edition.
 - Engine: a `preAttack` handler can set `ctx.extra.noDefense` – the attack is resolved without a defence prompt.
 - No rules of their own: Felder, Höfe, Dorfidylle; Ruhm und Ehre (fame and its events are told, not rolled).
 
+**Reiseführer der Deutschen Lande** (second edition)
+
+The professions and profession variants of the guide. Bonds, movement and downtime actions are not tracked, so a
+power that frees, binds or needs a downtime action is a button that does what follows from it.
+
+- Grenzjäger Markovias: In der Haut des Feindes (a box for hiding; the insidious attack counts Heimlichkeit),
+  Widerstand des kalten Herzens (Corruption as a bonus and as buffer LP), Markovianisches Wissen (an enemy you
+  know: a bonus against it, its immunities do not count).
+- Tunnelpionier: Tunnelkampf (the ceiling comes down on everyone).
+- Wunderheiler: the three superior elixirs, Aus der Praxis lernen, Studium der Heimtücke.
+- Diplomat: Goldene Zunge (successes to spend on freeing and binding, with the reward for binding to yourself).
+- Nachtwächter: Genau hinschauen, Alarmsignal (rising cost; a +2 box on melee attacks for the round), Festnahme
+  (no immunities, no shedding of influence levels while it lasts).
+- Bänkelsänger: Musizieren, Lernen durch Gesang, Koordinierter Angriff.
+- Bannmaler: Bannzeichnung (ban points that hurt at every Ini 0), Kreaturengemälde (painting points that focus a
+  test, with the Janus die), Verbannung.
+- Hermetiker: the three hermetic elixirs, Studium der arkanen Wege (a leader's Hex set aside for Quintessence),
+  Das dritte Auge.
+- Infanterist: Grundausbildung, Feldbehandlung, Siegesruf, Alle in Deckung!, Waffendrill, Verwundeter Kamerad,
+  the three passive effects, Für Fürst und Heimat, Letzte Anstrengung.
+- Studiosus: Akademisches Studium, Herzstich (a penalty level that stays), Horizont erweitern (a growing bonus on
+  a skill picked with a box).
+- Wanderhändler: Geleitschutz (mob friends), Ortskenntnisse (initiative and attack bonus for a round; a hunter
+  can decline), Bestechungsgeld.
+- Postreiter: Unaufhaltsam, Augen zu und durch, Aufstöbern (resources above the base; initiative from them).
+- Mechanikus: Verwertbare Teile (a button for every hunter), Diagnose-Einheit, Magnetbola, Blutgespeister Schild,
+  Mechanischer Verteidiger.
+- Wildschütz: Schmutzige Kugeln (a box that lets the poison buttons ride on a bullet), Jagdtrieb, Auf der Pirsch.
+- Synodalagent: Vergeltung Gottes (the mark answers every Blessing a hunter spends).
+- Reichsritter and the Teutonic Order: Rittergut, Anführer an der Spitze, Schutz durch Gefolge,
+  Ordenskameradschaft, Ordensgebete.
+- Gelehrter des Wächterbunds: Belesen. Ränkeschmied: Lügen, Adaption, Kontakte und Gefallen.
+- Konverse (revised; replaces the first-edition version of Archiv IV): Boden segnen (a stack of Blessings to heal
+  from), Reinigende Natur (a stack of Coups to strike with), Hilfsbereitschaft.
+- "As if below 0 LP" (Letzte Anstrengung, Ordenskameradschaft) is an effect that the powers of this pack respect;
+  powers of other books still read the life points.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -906,7 +941,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`), Condemnatio and Schaurige Stätten (`condemnatio-staetten.mjs`), Finstere Herzen (`finstere-herzen.mjs`), Unter Wölfen (`unter-woelfen.mjs`), Das Geheimnis der Inseln and Geisterhafter Rhein (`geheimnis-der-inseln.mjs`), Havelland (`havelland.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`), Condemnatio and Schaurige Stätten (`condemnatio-staetten.mjs`), Finstere Herzen (`finstere-herzen.mjs`), Unter Wölfen (`unter-woelfen.mjs`), Das Geheimnis der Inseln and Geisterhafter Rhein (`geheimnis-der-inseln.mjs`), Havelland (`havelland.mjs`), Reiseführer der Deutschen Lande (`reisefuehrer.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
