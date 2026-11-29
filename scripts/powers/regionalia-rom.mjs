@@ -63,7 +63,7 @@ export function registerRegionaliaRom(api) {
   };
   P('§Ewiges Gebet', {
     actions: ({combat}) => (fight(combat) && pool('§Ewiges Gebet') > 0
-      ? {id: 'take', label: `${name('Das Ewige Gebet')}: ${L('take buffer LP', 'Puffer-Lep nehmen')} (${pool('§Ewiges Gebet')})`, cost: {}, input: {min: 1, max: pool('§Ewiges Gebet')}} : null),
+      ? {id: 'take', label: `${L('take buffer LP', 'Puffer-Lep nehmen')} (${pool('§Ewiges Gebet')})`, cost: {}, input: {min: 1, max: pool('§Ewiges Gebet')}} : null),
     async act({id, actor, value, notes}) {
       if (id !== 'take' || pool('§Ewiges Gebet') < 1) return;
       const n = Math.min(pool('§Ewiges Gebet'), Math.max(1, num(value)));
@@ -88,7 +88,7 @@ export function registerRegionaliaRom(api) {
   });
   P('§Überwinde die Grausamkeit', {
     actions: ({actor}) => (E.effectValue(actor, '§Überwinde die Grausamkeit') > 0
-      ? GIFT.map(([key, word]) => ({id: `gift:${key}`, label: `${name('Überwinde die Grausamkeit')}: 1 ${word()}`, cost: {}})) : null),
+      ? GIFT.map(([key, word]) => ({id: `gift:${key}`, label: `1 ${word()}`, cost: {}})) : null),
     async act({id, actor, notes}) {
       const left = E.effectValue(actor, '§Überwinde die Grausamkeit');
       const gift = GIFT.find(([key]) => id === `gift:${key}`);
@@ -153,7 +153,7 @@ export function registerRegionaliaRom(api) {
     async combatEnd({actor, notes}) {
       await dessert(actor, notes);
     },
-    actions: ({combat}) => (fight(combat) ? null : {id: 'over', label: `${name('Dämonische Speise')}: ${L('the performance is over', 'die Darbietung ist vorbei')}`, cost: {}}),
+    actions: ({combat}) => (fight(combat) ? null : {id: 'over', label: L('the performance is over', 'die Darbietung ist vorbei'), cost: {}}),
     async act({id, actor, notes}) {
       if (id === 'over') await dessert(actor, notes);
     }
@@ -194,7 +194,10 @@ export function registerRegionaliaRom(api) {
     },
     postDamage({side, ctx, targetActor, result, notes, first}) {
       if (side !== 'attacker' || ctx.kind !== 'opposed' || ctx.name !== 'Arkanes Inferno' || !result.hit || !first(`inferno:${targetActor?.uuid}`)) return;
-      notes.push(`${name('Arkanes Inferno')}: ${L(`2 mind damage for each of ${label(targetActor)}'s ${res(targetActor, 'quintessenz')} Quintessence.`, `2 Geistschaden für jede der ${res(targetActor, 'quintessenz')} Quintessenz von ${label(targetActor)}.`)}`);
+      const q = res(targetActor, 'quintessenz');
+      notes.push(`${name('Arkanes Inferno')}: ${q > 0
+        ? L(`2 mind damage for each of ${label(targetActor)}'s ${q} Quintessence.`, `2 Geistschaden für jede der ${q} Quintessenz von ${label(targetActor)}.`)
+        : L(`${label(targetActor)} holds no Quintessence – nothing burns.`, `${label(targetActor)} hält keine Quintessenz – nichts verbrennt.`)}`);
     }
   });
 
@@ -212,7 +215,7 @@ export function registerRegionaliaRom(api) {
       notes.push(`${name('Arenakampf')}: ${many(arena(), L('arena marker', 'Arenamarker'), L('arena markers', 'Arenamarker'))}${arena() >= 5 ? L(' – the crowd is theirs for good.', ' – das Publikum gehört endgültig ihnen.') : ''}`);
     },
     actions: ({combat}) => (fight(combat) && arena() > 0 && arena() < 5
-      ? {id: 'crowd', label: `${name('Arenakampf')}: ${L('thrill the crowd', 'das Publikum begeistern')} (${arena()})`, cost: {ap: 2}, roll: ['Redekunst', 'Akrobatik'], hint: L('5 successes take one marker away', '5 Erfolge nehmen einen Marker weg')} : null),
+      ? {id: 'crowd', label: `${L('thrill the crowd', 'das Publikum begeistern')} (${arena()})`, cost: {ap: 2}, roll: ['Redekunst', 'Akrobatik'], hint: L('5 successes take one marker away', '5 Erfolge nehmen einen Marker weg')} : null),
     async act({id, successes, notes}) {
       if (id !== 'crowd' || arena() < 1 || arena() >= 5) return;
       if (num(successes) < 5) {
@@ -237,14 +240,14 @@ export function registerRegionaliaRom(api) {
   // --- Verbündeter Wolfspriester: one of three favours at every Ini 0
   env('Verbündeter Wolfspriester', {note: () => L(`Verbündeter Wolfspriester: at every Ini 0 the hunters pick one favour together (action panel, once a round): healing (three elixir dice of LP to share out), a spur (+1 on all tests next round), or ${Math.max(1, jz() - 1)} level-2 mob friends.`, `Verbündeter Wolfspriester: in jeder Ini 0 wählen die Jäger gemeinsam eine Gunst (Aktionsleiste, einmal pro Runde): Heilung (drei Elixierwürfel Lep zum Verteilen), Ansporn (+1 auf alle Proben in der nächsten Runde) oder ${Math.max(1, jz() - 1)} Bandenfreunde der Stufe 2.`)});
   P('§Verbündeter Wolfspriester', {
-    actions: ({combat}) => (fight(combat) && num(groupEffect('§Verbündeter Wolfspriester')?.round) !== round(combat) ? [
-      {id: 'wolf:heal', label: `${name('Verbündeter Wolfspriester')}: ${L('healing', 'Heilung')}`, cost: {}},
-      {id: 'wolf:spur', label: `${name('Verbündeter Wolfspriester')}: ${L('a spur for the next round', 'Ansporn für die nächste Runde')}`, cost: {}},
-      {id: 'wolf:call', label: `${name('Verbündeter Wolfspriester')}: ${L('followers come to you', 'Gefolgsleute kommen zu dir')}`, cost: {}}
+    actions: ({combat}) => (fight(combat) && num(groupEffect('§Verbündeter Wolfspriester')?.chosen) !== round(combat) ? [
+      {id: 'wolf:heal', label: L('healing', 'Heilung'), cost: {}},
+      {id: 'wolf:spur', label: L('a spur for the next round', 'Ansporn für die nächste Runde'), cost: {}},
+      {id: 'wolf:call', label: L('followers come to you', 'Gefolgsleute kommen zu dir'), cost: {}}
     ] : null),
     async act({id, actor, combat, notes}) {
-      if (!String(id).startsWith('wolf:') || num(groupEffect('§Verbündeter Wolfspriester')?.round) === round(combat)) return;
-      await T.setGroupEffect('§Verbündeter Wolfspriester', (e) => ({...e, round: round(combat)}));
+      if (!String(id).startsWith('wolf:') || num(groupEffect('§Verbündeter Wolfspriester')?.chosen) === round(combat)) return;
+      await T.setGroupEffect('§Verbündeter Wolfspriester', (e) => ({...e, chosen: round(combat)}));
       if (id === 'wolf:heal') {
         const lp = await api.elixirDice(3);
         await addPool('§Wolfsheilung', lp);
@@ -269,7 +272,8 @@ export function registerRegionaliaRom(api) {
     }
   });
   P('§Wolfsansporn', {
-    rollBonus: () => (num(groupEffect('§Wolfsansporn')?.round) === num(game.combat?.round) ? 1 : 0)
+    // the effect carries the round it is good for, so it only exists in that round
+    rollBonus: () => (groupEffect('§Wolfsansporn') ? 1 : 0)
   });
 
   // --- Achilleas Blut: heart markers the GM spends
@@ -289,7 +293,7 @@ export function registerRegionaliaRom(api) {
       notes.push(`${name('Achilleas Blut')}: ${many(hearts(), L('heart marker', 'Herzmarker'), L('heart markers', 'Herzmarker'))}`);
     },
     actions: ({combat}) => (fight(combat) && hearts() > 0
-      ? HEART.filter(([, price]) => price <= hearts()).map(([id, price, text]) => ({id, label: `${L('GM', 'HeXXenmeisterin')} – ${name('Achilleas Blut')} (${price} / ${hearts()}): ${text()}`, cost: {}})) : null),
+      ? HEART.filter(([, price]) => price <= hearts()).map(([id, price, text]) => ({id, label: `${L('GM', 'HeXXenmeisterin')} (${price} / ${hearts()}): ${text()}`, cost: {}})) : null),
     async act({id, notes}) {
       const entry = HEART.find(([key]) => key === id);
       if (!entry || hearts() < entry[1]) return;
