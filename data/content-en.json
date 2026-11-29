@@ -5955,6 +5955,57 @@
   },
   "§Kochendes Blut": {
    "name": "Boiling Blood"
+  },
+  "Höfling": {
+   "name": "Courtier"
+  },
+  "Ehrenduell": {
+   "name": "Duel of Honour"
+  },
+  "Unterschwellige Motivation": {
+   "name": "Subtle Motivation"
+  },
+  "Titel und Wissen": {
+   "name": "Title and Knowledge"
+  },
+  "Fluch des Goldes": {
+   "name": "Curse of Gold"
+  },
+  "Teufelsmusik": {
+   "name": "Devil's Music"
+  },
+  "Belebte Säcke": {
+   "name": "Animated Sacks"
+  },
+  "Halbmotiviert": {
+   "name": "Half-Hearted"
+  },
+  "Verborgen in der Menge": {
+   "name": "Hidden in the Crowd"
+  },
+  "Gehstock des Tanzmeisters": {
+   "name": "The Dancing Master's Cane"
+  },
+  "§Ehrenduell": {
+   "name": "Duel of Honour"
+  },
+  "§Aufgebracht": {
+   "name": "Beside Themselves"
+  },
+  "§Aufgebracht (Ideen)": {
+   "name": "Beside Themselves (Ideas)"
+  },
+  "§Verbissen": {
+   "name": "Latched On"
+  },
+  "§Parasit": {
+   "name": "Parasite"
+  },
+  "§Zwingtanz": {
+   "name": "Compelled Dance"
+  },
+  "§Tanzend": {
+   "name": "Dancing"
   }
  }
 }

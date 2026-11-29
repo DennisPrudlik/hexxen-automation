@@ -460,7 +460,7 @@ export function registerRegionaliaMarschen(api) {
   P('Morastiger Boden', {
     uses: () => (T.running('Kampf im Schlamm') ? {id: 'none', label: L('the ground is mud already', 'der Boden ist bereits Morast'), cost: {}, max: 1} : {id: 'mud', label: L('turn the ground to mud', 'den Boden in Morast verwandeln'), cost: {hex: 3}, max: 1}),
     async react({id, actor, notes}) {
-      if (id === 'mud') await env.start('Kampf im Schlamm', notes, {by: actor.uuid});
+      if (id === 'mud') await env.start('Kampf im Schlamm', notes, {by: actor});
     }
   });
 
