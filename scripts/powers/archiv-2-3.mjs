@@ -207,7 +207,7 @@ export function registerArchiv23(api) {
         await api.consume(actor, item?.name ?? 'Knochenwürfelset');
       }
       const blessed = stars > 0 ? await api.gainResource(actor, 'segnungen', stars) : 0;
-      notes.push(`${label(actor)} – ${name('Knochenwürfelset')}: ${L(`${wins} successes, ${stars} stars`, `${wins} Erfolge, ${stars} Sterne`)}${blessed ? ` (+${blessed} ${resWord('segnungen')})` : ''} – ${kept > 0 ? L(`${kept} dice stay in the set.`, `${kept} Würfel bleiben im Set.`) : L('the set is used up.', 'das Set ist aufgebraucht.')}`);
+      notes.push(`${label(actor)} – ${name('Knochenwürfelset')}: ${L(`${many(wins, 'success', 'successes')}, ${many(stars, 'star', 'stars')}`, `${many(wins, 'Erfolg', 'Erfolge')}, ${many(stars, 'Stern', 'Sterne')}`)}${blessed ? ` (+${blessed} ${resWord('segnungen')})` : ''} – ${kept > 0 ? L(`${kept} dice stay in the set.`, `${kept} Würfel bleiben im Set.`) : L('the set is used up.', 'das Set ist aufgebraucht.')}`);
       await offer(actor, wins, ['coups', 'ideen'], 'Knochenwürfelset', notes);
     }
   });
@@ -412,7 +412,7 @@ export function registerArchiv23(api) {
   // --- Blutabnahme: a drop of blood heals the thief
   P('+Blutabnahme', {
     async postDamage({side, actor, targetActor, result, notes, first}) {
-      if (side !== 'attacker' || !A.isHunter(targetActor) || num(result?.lepLost) + num(result?.bufferLost) < 1 || E.hasEffect(actor, '§Blutbeute') || !first('Blutabnahme')) return;
+      if (side !== 'attacker' || !A.isHunter(targetActor) || num(result?.target?.lepLost) < 1 || E.hasEffect(actor, '§Blutbeute') || !first('Blutabnahme')) return;
       await E.addEffect(actor, '§Blutbeute', {});
       notes.push(`${label(actor)} – ${name('Blutabnahme')}: ${L('carries a blood marker. At the start of its next phase it may spend it to heal all its LP.', 'trägt einen Blutmarker. Zu Beginn seiner nächsten Phase kann er ihn einsetzen, um alle Lep zu heilen.')}`);
     }
@@ -464,7 +464,7 @@ export function registerArchiv23(api) {
   // --- Leichenstarre: the muscles harden with every move
   P('+Leichenstarre', {
     async postDamage({side, targetActor, result, notes, first}) {
-      if (side !== 'attacker' || !A.isHunter(targetActor) || num(result?.influences?.outerDamage) < 1 || E.hasEffect(targetActor, '§Leichenstarre') || !first('Leichenstarre')) return;
+      if (side !== 'attacker' || !A.isHunter(targetActor) || num(result?.influences?.outerDamage?.gained) < 1 || E.hasEffect(targetActor, '§Leichenstarre') || !first('Leichenstarre')) return;
       await E.addEffect(targetActor, '§Leichenstarre', {});
       notes.push(`${label(targetActor)} – ${name('Leichenstarre')}: ${L('after every action or reaction a roll on Unempfindlichkeit (action panel); without a success the remaining AP of the round are gone.', 'nach jeder Aktion oder Reaktion eine Probe auf Unempfindlichkeit (Aktionsleiste); ohne Erfolg sind die restlichen Ap der Runde verloren.')}`);
     }
@@ -736,7 +736,7 @@ export function registerArchiv23(api) {
   // --- Pilzinfektion: what is not shed by Ini 0 is spat out as larvae
   P('+Pilzinfektion', {
     async postDamage({side, attack, targetActor, result, notes, first}) {
-      if (side !== 'attacker' || !A.isHunter(targetActor) || num(result?.lepLost) + num(result?.bufferLost) < 1 || !first('Pilzinfektion')) return;
+      if (side !== 'attacker' || !A.isHunter(targetActor) || num(result?.target?.lepLost) + num(result?.target?.bufferLost) < 1 || !first('Pilzinfektion')) return;
       const n = Math.max(1, num(result?.net ?? attack?.successes));
       if (!E.hasEffect(targetActor, '§Pilzinfektion')) await E.addEffect(targetActor, '§Pilzinfektion', {});
       notes.push(`${label(targetActor)} – ${name('Pilzinfektion')}: ${influence('innerDamage')} ${await api.addInfluence(targetActor, 'innerDamage', n)}`);
