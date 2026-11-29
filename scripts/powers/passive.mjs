@@ -35,7 +35,7 @@ const IDEAS = ['Armbrustkunde I', 'Armbrustkunde II', 'Elixierkunde I', 'Elixier
   // Hexenjagd
   'Pflanzenkunde I', 'Pflanzenkunde II', 'Visionskunde I', 'Visionskunde II',
   // Archiv des Wächterbundes II
-  'Ingredienzenkunde I', 'Ingredienzenkunde II'];
+  'Ingredienzenkunde I', 'Ingredienzenkunde II', 'Flüsterkunde I', 'Flüsterkunde II'];
 const COUPS = ['Fechtkunde I', 'Fechtkunde II', 'Giftkunde I', 'Giftkunde II', 'Hammerkunde I', 'Hammerkunde II', 'Wappnungskunde', 'Schwertkunde I',
   'Schwertkunde II', 'Schildkunde I', 'Schildkunde II', 'Stangenkunde I', 'Stangenkunde II', 'Schattenkunde I', 'Schattenkunde II', 'Wildniskunde I',
   'Wildniskunde II', 'Kombinationskunde I', 'Kombinationskunde II', 'Rosskunde I', 'Rosskunde II', 'Reiterkunde I', 'Reiterkunde II',

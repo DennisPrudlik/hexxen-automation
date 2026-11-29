@@ -163,8 +163,9 @@ export function parseEffect(text) {
       break;
     case 'additionalDamage': {
       effect.successBased = false;
-      const m = (params || raw).match(/(\d+)\s*(blut|elixier|blood|elixir)/i);
-      effect.value = m ? Number(m[1]) : 1;
+      // "2 Blutwürfel", and without a number: "Zusatzschaden (Elixierwürfel)"
+      const m = (params || raw).match(/(\d+)?\s*(blut|elixier|blood|elixir)/i);
+      effect.value = m?.[1] ? Number(m[1]) : 1;
       effect.dice = m && /^(elixier|elixir)/i.test(m[2]) ? 'elixir' : 'blood';
       break;
     }

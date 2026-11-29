@@ -7620,6 +7620,165 @@
   },
   "Lebender Funke": {
    "name": "Living Spark"
+  },
+  "Abwesend": {
+   "name": "Absent"
+  },
+  "Abwesenheit": {
+   "name": "Absence"
+  },
+  "Das Mondherz entreißen": {
+   "name": "Wresting the Moon Heart"
+  },
+  "Dem Schlund entkommen": {
+   "name": "Escaped the Maw"
+  },
+  "Einbruch": {
+   "name": "Breaking In"
+  },
+  "Fenris-Fessel": {
+   "name": "Fenris' Fetter"
+  },
+  "Grauwarthe-Regeneration": {
+   "name": "Grauwarthe Regeneration"
+  },
+  "GrauwartheRegeneration": {
+   "name": "Grauwarthe Regeneration"
+  },
+  "Hilfe aus den Schatten": {
+   "name": "Help from the Shadows"
+  },
+  "Hindernis": {
+   "name": "Obstacle"
+  },
+  "Höllenartefakt": {
+   "name": "Hell Artefact"
+  },
+  "Im Schattenschlund": {
+   "name": "In the Shadow Maw"
+  },
+  "Kampfwut": {
+   "name": "Battle Fury"
+  },
+  "Kampfwütig": {
+   "name": "In Battle Fury"
+  },
+  "Kerze der Sehnsüchte": {
+   "name": "Candle of Longings"
+  },
+  "Kerze durchschaut": {
+   "name": "Candle Seen Through"
+  },
+  "Kienlin-Bütte": {
+   "name": "Kienlin Print"
+  },
+  "Kind des Mondes": {
+   "name": "Child of the Moon"
+  },
+  "Klauen des Mondes": {
+   "name": "Claws of the Moon"
+  },
+  "Kräuterduft": {
+   "name": "Herbal Scent"
+  },
+  "Kräuterdüfte": {
+   "name": "Herbal Scents"
+  },
+  "Markovianische Münze": {
+   "name": "Markovian Coin"
+  },
+  "Markovianische Münzen": {
+   "name": "Markovian Coins"
+  },
+  "Mondbindung": {
+   "name": "Moon Binding"
+  },
+  "Mondbindung gewirkt": {
+   "name": "Moon Binding Cast"
+  },
+  "Mondherz": {
+   "name": "Moon Heart"
+  },
+  "Mondstand": {
+   "name": "The Sky"
+  },
+  "Moosschlaf": {
+   "name": "Moss Sleep"
+  },
+  "Mordmoos": {
+   "name": "Murder Moss"
+  },
+  "Pelzling": {
+   "name": "Fur Token"
+  },
+  "Quecksilber": {
+   "name": "Quicksilver"
+  },
+  "Rettung aus den Schatten": {
+   "name": "Rescue from the Shadows"
+  },
+  "Sammeln": {
+   "name": "Gathering Strength"
+  },
+  "Schattenschlund": {
+   "name": "Shadow Maw"
+  },
+  "Schattenversteck": {
+   "name": "Shadow Hideout"
+  },
+  "Schneller Gestaltwechsel": {
+   "name": "Swift Shapechange"
+  },
+  "Schuss in den Rücken": {
+   "name": "Shot in the Back"
+  },
+  "Schutz Grauwarthes": {
+   "name": "Grauwarthe's Protection"
+  },
+  "Sehnsucht": {
+   "name": "Longing"
+  },
+  "Spuren verwischen": {
+   "name": "Covering Tracks"
+  },
+  "Spuren verwischt": {
+   "name": "Tracks Covered"
+  },
+  "Stationäre Verankerung": {
+   "name": "Stationary Anchoring"
+  },
+  "Utzens drittes Bein": {
+   "name": "Utz's Third Leg"
+  },
+  "Versteck verwirkt": {
+   "name": "Hideout Forfeited"
+  },
+  "Werwolfblut": {
+   "name": "Werewolf Blood"
+  },
+  "Zielautomatik": {
+   "name": "Automatic Aim"
+  },
+  "Zielpunkte": {
+   "name": "Aim Points"
+  },
+  "Schattenlenker": {
+   "name": "Shadow Guide"
+  },
+  "Flüsterkunde I": {
+   "name": "Whisper Lore I"
+  },
+  "Flüsterkunde II": {
+   "name": "Whisper Lore II"
+  },
+  "Infiltrator": {
+   "name": "Infiltrator"
+  },
+  "Quecksilberwolf": {
+   "name": "Quicksilver Wolf"
+  },
+  "Mondseher": {
+   "name": "Moon Seer"
   }
  }
 }
