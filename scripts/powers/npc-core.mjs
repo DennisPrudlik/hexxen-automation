@@ -175,7 +175,8 @@ export function registerNpcCorePowers(api) {
   /* ------------------------------------------------------------------ */
 
   P('Schildwache', {
-    async beforeDefeat({prevent}) {
+    async beforeDefeat({direct, prevent}) {
+      if (direct) return; // it wards off attacks and powers, not what simply happens to it
       if (await janus()) prevent(`${name('Schildwache')}: ${L('Janus symbol. The attack fizzles without effect.', 'Janussymbol. Der Angriff verpufft wirkungslos.')}`);
     }
   });

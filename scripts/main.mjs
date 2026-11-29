@@ -100,6 +100,17 @@ async function damage(actor, amount, {type = 'pain', ignoreArmor = false, source
     return r;
   }
   const r = rules.damageNpc({wound: target.wound, max: target.maxLep, amount: points});
+  // damage that is not an attack can be survived too, by what cannot be destroyed (`direct` tells the handlers)
+  if (r.defeated && target.wound < target.maxLep) {
+    const info = {byDamage: true, direct: true, attackerActor: source};
+    const saved = await beforeDefeat(actor, info);
+    if (saved) {
+      const leave = Math.min(target.maxLep, info.leave !== undefined ? info.leave : Math.max(1, target.maxLep - target.wound));
+      await actor.update({'system.health.wound': target.maxLep - leave, 'system.health.value': leave});
+      if (typeof saved === 'string') await noteCard(`<div class="hxa-line hxa-note"><i class="fas fa-circle-info"></i> ${foundry.utils.escapeHTML(saved)}</div>`);
+      return {...r, wound: target.maxLep - leave, value: leave, defeated: false, prevented: true};
+    }
+  }
   await actor.update({'system.health.wound': r.wound, 'system.health.value': r.value});
   if (r.defeated) {
     if (setting('markDefeated')) await actorIO.markDefeated(actor, true);

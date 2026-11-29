@@ -341,8 +341,8 @@ export function registerWunderDerWelt(api) {
     }
   });
   P('§Trommelschutz', {
-    async beforeDefeat({actor, byDamage, prevent}) {
-      if (!byDamage || effectOf(actor, '§Trommelschutz')?.spent) return;
+    async beforeDefeat({actor, byDamage, direct, prevent}) {
+      if (!byDamage || direct || effectOf(actor, '§Trommelschutz')?.spent) return;
       await E.addEffect(actor, '§Trommelschutz', {spent: true});
       prevent(`${name('Geistertrommel')}: ${label(actor)} ${L('stays at 1 LP – the next time it falls.', 'bleibt bei 1 Lep – beim nächsten Mal fällt er.')}`, {leave: 1});
     },
