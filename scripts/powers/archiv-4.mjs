@@ -14,6 +14,7 @@
  * - EH and MH boxes are not tracked: the cards say when one is or is not used.
  * - Seelenraub and Blutbesudelt work once a round at Ini 0 instead of in the creature's own phase.
  * - Artefacts without an effect in a fight (Füllhorn, Trinkschale, Zauberteppich …) are known by name only.
+ * - The helmet is an item named "Helm des Hades (Artefakt)": the plain name belongs to a hero power of Mare Monstrum.
  */
 import {environmentTools} from './environments.mjs';
 
@@ -475,7 +476,8 @@ export function registerArchiv4(api) {
     }
   });
 
-  P('Helm des Hades', {
+  // the hero power of the same name (Mare Monstrum) is something else: the artefact goes by its own item name
+  P('Helm des Hades (Artefakt)', {
     async preDamage({side, ctx, attack, attackerActor, notes}) {
       if (side !== 'target' || !isNpc(attackerActor)) return;
       const off = await penalty(ctx, 'hades', attackerActor, 3);
@@ -594,17 +596,17 @@ export function registerArchiv4(api) {
 
   // --- Blutbesudelt: every death feeds it
   groupTrait('Blutbesudelt', '§Blutbesudelt');
-  const blood = (actor) => E.effectValue(actor, '§Blutmarker');
+  const blood = (actor) => E.effectValue(actor, '§Blutbesudelt-Marker');
   P('§Blutbesudelt', {
     async enemyFallen({actor, notes}) {
       if (!leadHunter(actor)) return;
       for (const foe of api.combatants().npcs.filter((n) => alive(n) && hasTrait(n, 'Blutbesudelt'))) {
-        await E.addEffect(foe, '§Blutmarker', {value: blood(foe) + 1});
+        await E.addEffect(foe, '§Blutbesudelt-Marker', {value: blood(foe) + 1});
         notes.push(`${label(foe)} – ${name('Blutbesudelt')}: ${many(blood(foe), L('blood marker', 'Blutmarker'), L('blood markers', 'Blutmarker'))}`);
       }
     }
   });
-  P('§Blutmarker', {
+  P('§Blutbesudelt-Marker', {
     async preDamage({side, ctx, actor, attack, notes}) {
       const n = Math.min(5, blood(actor));
       if (side !== 'attacker' || !['attack', 'opposed'].includes(ctx.kind) || n < 1) return;
@@ -618,8 +620,8 @@ export function registerArchiv4(api) {
       if (n < 1 || !alive(actor)) return;
       const healed = await api.heal(actor, n * 2);
       const left = Math.max(0, n - await api.bloodDice(1));
-      if (left > 0) await E.addEffect(actor, '§Blutmarker', {value: left});
-      else await E.removeEffect(actor, '§Blutmarker');
+      if (left > 0) await E.addEffect(actor, '§Blutbesudelt-Marker', {value: left});
+      else await E.removeEffect(actor, '§Blutbesudelt-Marker');
       notes.push(`${label(actor)} – ${name('Blutbesudelt')}: +${healed} ${L('LP', 'Lep')}, ${many(left, L('blood marker', 'Blutmarker'), L('blood markers', 'Blutmarker'))} ${L('left', 'übrig')}`);
     }
   });

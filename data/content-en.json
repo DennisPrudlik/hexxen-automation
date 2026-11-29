@@ -6600,6 +6600,12 @@
   },
   "Ansteckend": {
    "name": "Contagious"
+  },
+  "Helm des Hades (Artefakt)": {
+   "name": "Helm of Hades (Artefact)"
+  },
+  "Blutbesudelt-Marker": {
+   "name": "Blood-Smeared Markers"
   }
  }
 }
