@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.31.0
+Archiv des Wächterbundes V.
+
+- The professions Bukanier, Smutje and Shantyman; Briefwissen and Sicherer Stand of the post variants.
+- Seelenextraktion, Irrlichtmantel, Ablenkung, Gliedervermehrung, Brut erwecken.
+- Environment effects of the volume's adventures.
+- English names for the volume (names only).
+
 ## 0.30.0
 Archiv des Wächterbundes IV.
 
