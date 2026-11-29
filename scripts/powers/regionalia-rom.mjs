@@ -302,7 +302,10 @@ export function registerRegionaliaRom(api) {
       if (id !== 'heart:reel') return;
       for (const hunter of api.combatants().hunters) {
         const rolled = Math.max(1, await api.elixirDice(1));
-        notes.push(`${label(hunter)}: ${influence('penaltyLevel')} ${await api.addInfluence(hunter, 'penaltyLevel', rolled)}`);
+        // the friends are out of this fight, but they live
+        let fled = 0;
+        for (const group of G.friends?.groups(hunter) ?? []) fled += num(await G.friends.spend(hunter, group.id, num(group.count), 'spent'));
+        notes.push(`${label(hunter)}: ${influence('penaltyLevel')} ${await api.addInfluence(hunter, 'penaltyLevel', rolled)}${fled > 0 ? ` – ${many(fled, L('mob friend runs', 'Bandenfreund sucht das Weite'), L('mob friends run', 'Bandenfreunde suchen das Weite'))}` : ''}`);
       }
     }
   });
