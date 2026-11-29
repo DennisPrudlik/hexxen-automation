@@ -719,7 +719,7 @@ export function registerFinstereHerzen(api) {
           return;
         }
         const rolled = (await api.hexxenPool(spell.dice)).successes;
-        const effect = {type: 'penaltyLevel', value: 1, per: 1, condition: spell.condition, text: `1 Malusstufe (${spell.condition}) pro Differenzerfolg`};
+        const effect = {type: 'penaltyLevel', value: 1, per: 1, condition: spell.condition, text: L(`1 penalty level (${name(spell.condition)}) per net success`, `1 Malusstufe (${spell.condition}) pro Differenzerfolg`)};
         const message = await api.note(`<div class="hxa-line"><strong>${foundry.utils.escapeHTML(label(queen))}</strong>: ${foundry.utils.escapeHTML(name(spell.power))} – ${rolled} ${foundry.utils.escapeHTML(L(rolled === 1 ? 'success' : 'successes', rolled === 1 ? 'Erfolg' : 'Erfolge'))}</div>`);
         await api.engage(message, {kind: 'opposed', name: spell.power, skill: spell.skill, successes: rolled, effect, opposedEffects: [effect], effects: [],
           attackerUuid: queen.uuid, attackerIsHunter: false, hexCost: 0, extra: {}, notes: []}, queen, victims.map((v) => v.uuid));

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.35.0
+Finstere Herzen.
+
+- The new enemy powers and conditions of the three adventures, and Dornendickicht of the first-edition core rules.
+- The environment effects of all three adventures; narrative ones as reminders.
+- Two exploration effects of Schaurige Stätten that were missing: Szenen der Vergangenheit, Fliegende Gegenstände.
+- The condition of a comparative power ("1 Malusstufe (Schläfrigkeit) …") now runs that condition's own rules.
+- English names for the adventures' powers and effects (names only).
+
 ## 0.34.0
 Condemnatio and Schaurige Stätten.
 
