@@ -263,24 +263,52 @@ export function registerReisefuehrer(api) {
   /*  Diplomat, Nachtwächter                                              */
   /* ------------------------------------------------------------------ */
 
+  // what it costs to talk an enemy out of its bonds: 1 success for a mob, its level for a leader
+  const tonguePrice = (foe) => (isLeader(foe) ? Math.max(1, level(foe)) : 1);
   P('Goldene Zunge', {
     actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Goldene Zunge', 'round')
-      ? {id: 'tongue', label: L('talk the enemies apart', 'die Gegner auseinanderreden'), cost: {ap: 2}, roll: 'Redekunst', hint: L('once a round. 1 success frees a mob from all bonds, 1 more binds it to a hunter of your choice; a leader costs its level each time', 'einmal pro Runde. 1 Erfolg löst einen Bandengegner aus allen Bindungen, 1 weiterer bindet ihn an einen Jäger deiner Wahl; ein Anführer kostet jeweils seine Stufe')} : null),
+      ? {id: 'tongue', label: L('talk the enemies apart', 'die Gegner auseinanderreden'), cost: {ap: 2}, roll: 'Redekunst', hint: L('once a round. The successes are spent from the action panel: 1 frees a mob from all bonds, 1 more binds it to a hunter of your choice; a leader costs its level each time', 'einmal pro Runde. Die Erfolge werden über die Aktionsleiste ausgegeben: 1 löst einen Bandengegner aus allen Bindungen, 1 weiterer bindet ihn an einen Jäger deiner Wahl; ein Anführer kostet jeweils seine Stufe')} : null),
     async act({id, actor, successes, notes}) {
       if (id !== 'tongue') return;
       await api.once(actor, 'Goldene Zunge', 'round');
       if (num(successes) > 0) await E.addEffect(actor, '§Goldene Zunge', {value: num(successes)});
-      notes.push(`${label(actor)} – ${name('Goldene Zunge')}: ${L(`${many(num(successes), 'success', 'successes')} to spend on freeing and binding. Every enemy you bind to yourself brings 1 Idea or 1 Coup (action panel).`, `${many(num(successes), 'Erfolg', 'Erfolge')} für das Lösen und Binden. Jeder Gegner, den du an dich selbst bindest, bringt 1 Idee oder 1 Coup (Aktionsleiste).`)}`);
+      notes.push(`${label(actor)} – ${name('Goldene Zunge')}: ${L(`${many(num(successes), 'success', 'successes')} to spend from the action panel.`, `${many(num(successes), 'Erfolg', 'Erfolge')} zum Ausgeben über die Aktionsleiste.`)}`);
     }
   });
   P('§Goldene Zunge', {
-    actions: ({actor}) => (num(E.effectValue(actor, '§Goldene Zunge')) >= 2 ? ['ideen', 'coups'].map((key) => ({id: `bound:${key}`, label: `${L('you bound an enemy to yourself', 'du hast einen Gegner an dich gebunden')}: +1 ${word(key)}`, cost: {}})) : null),
-    async act({id, actor, notes}) {
-      const key = String(id).match(/^bound:(ideen|coups)$/)?.[1];
+    actions: ({actor}) => {
       const left = num(E.effectValue(actor, '§Goldene Zunge'));
-      if (!key || left < 2) return;
-      await E.addEffect(actor, '§Goldene Zunge', {value: left - 2});
-      notes.push(`${label(actor)}: +${await api.gainResource(actor, key, 1)} ${word(key)}`);
+      return left < 1 ? null : [
+        {id: 'tongue:free', label: `${L('the targeted enemies stand free', 'die markierten Gegner stehen frei')} (${left})`, cost: {}, needs: 'npc'},
+        ...(left >= 2 ? [
+          {id: 'tongue:mine:ideen', label: `${L('bind the targeted enemies to you', 'die markierten Gegner an dich binden')}: +1 ${word('ideen')} ${L('each', 'je Gegner')}`, cost: {}, needs: 'npc'},
+          {id: 'tongue:mine:coups', label: `${L('bind the targeted enemies to you', 'die markierten Gegner an dich binden')}: +1 ${word('coups')} ${L('each', 'je Gegner')}`, cost: {}, needs: 'npc'},
+          {id: 'tongue:give', label: L('bind the targeted enemies to the targeted hunter', 'die markierten Gegner an den markierten Jäger binden'), cost: {}, needs: 'npc'}
+        ] : [])
+      ];
+    },
+    async act({id, actor, targets, notes}) {
+      const m = String(id).match(/^tongue:(free|mine|give)(?::(ideen|coups))?$/);
+      let left = num(E.effectValue(actor, '§Goldene Zunge'));
+      if (!m || left < 1) return;
+      const to = m[1] === 'mine' ? actor : (m[1] === 'give' ? (targets ?? []).find((t) => A.isHunter(t)) ?? null : null);
+      if (m[1] === 'give' && !to) {
+        notes.push(L('Target the hunter as well.', 'Markiere auch den Jäger.'));
+        return;
+      }
+      const done = [];
+      for (const foe of (targets ?? []).filter((t) => isNpc(t) && alive(t))) {
+        const price = tonguePrice(foe) * (to ? 2 : 1);
+        if (price > left) continue;
+        left -= price;
+        await api.bonds?.free(foe);
+        if (to) await api.bonds?.bind(foe, to);
+        done.push(label(foe));
+        if (m[1] === 'mine') await api.gainResource(actor, m[2], 1);
+      }
+      if (left > 0) await E.addEffect(actor, '§Goldene Zunge', {value: left});
+      else await E.removeEffect(actor, '§Goldene Zunge');
+      notes.push(`${name('Goldene Zunge')}: ${done.join(', ') || L('nobody', 'niemand')} ${to ? `${L('bound to', 'gebunden an')} ${label(to)}` : L('free', 'frei')}${m[1] === 'mine' && done.length ? `, +${done.length} ${word(m[2])}` : ''} (${left} ${L('left', 'übrig')})`);
     },
     async roundStart({actor}) {
       await E.removeEffect(actor, '§Goldene Zunge');
@@ -765,7 +793,7 @@ export function registerReisefuehrer(api) {
     }
   });
   P('Auf der Pirsch', {
-    actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Auf der Pirsch', 'combat') && !E.hasEffect(actor, '§Auf der Pirsch')
+    actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Auf der Pirsch', 'combat') && !E.hasEffect(actor, '§Auf der Pirsch') && (api.bonds?.isFree(actor) ?? true)
       ? {id: 'stalk', label: L('start of the round: go stalking', 'Rundenbeginn: auf die Pirsch gehen'), cost: {}, hint: L('standing free, once a fight: nobody can attack you this round, and you have one ranged attack – every extra AP you put into it adds 2 base damage (a box in the roll dialog)', 'freistehend, einmal pro Kampf: in dieser Runde kann dich niemand angreifen, und du hast einen Fernkampfangriff – jeder zusätzliche Ap darin gibt +2 Grundschaden (ein Kästchen im Würfeldialog)')} : null),
     async act({id, actor, notes}) {
       if (id !== 'stalk' || !(await api.once(actor, 'Auf der Pirsch', 'combat'))) return;

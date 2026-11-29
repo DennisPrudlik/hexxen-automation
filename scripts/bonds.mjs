@@ -50,6 +50,8 @@ export function registerBonds(api) {
   /** how many bonds the rules allow: four, and more of the tiny ones */
   const limit = (actor, other) => {
     if (!isHunter(actor) || !isNpc(other)) return 4;
+    // a narrow alley: nobody can be surrounded
+    if (E.combatEffects().some((e) => e.name === '§Enge Gasse')) return 1;
     const tiny = A.npcProfile(other).traits.find((tr) => /^winzig/i.test(String(tr.name ?? '')));
     return tiny ? num(String(tiny.text ?? '').match(/(\d+)\s*pro\s*J/i)?.[1]) || 6 : 4;
   };
@@ -63,6 +65,8 @@ export function registerBonds(api) {
     if (!force && unbindable(npc)) return false;
     // Deckung: a hunter in cover has one enemy at most until the round ends
     if (!force && E.hasEffect(hunter, '§In Deckung') && count(hunter) >= 1) return false;
+    // a power that keeps a hunter clear of every enemy until Ini 0
+    if (!force && E.hasEffect(hunter, '§Nicht zu binden')) return false;
     await save([...pairs(), [npc, hunter]]);
     return true;
   }
@@ -104,12 +108,23 @@ export function registerBonds(api) {
       const hunterAttacks = isHunter(actor) && isNpc(targetActor);
       if (!hunterAttacks && !(isNpc(actor) && isHunter(targetActor))) return;
       // a shot from inside a melee: what the weapon asks for
+      // an enemy shooting out of a melee: its ranged actions need it to stand free
+      if (!hunterAttacks && ctx.ranged === true && !isFree(actor) && first('bond:shot')) {
+        notes.push(L(`${label(actor)} is bound (${line(actor)}): an enemy's ranged actions need it to stand free.`, `${label(actor)} ist gebunden (${line(actor)}): Fernkampfhandlungen eines Gegners setzen voraus, dass er freisteht.`));
+        return;
+      }
+      // an insidious attack on something too big for it
+      if (hunterAttacks && ctx.ranged === false && ctx.dialog?.insidious && unbindable(targetActor) && first('bond:giant')) {
+        notes.push(L(`${label(targetActor)} cannot be attacked insidiously – take the +2 off this attack.`, `${label(targetActor)} kann nicht heimtückisch angegriffen werden – nimm die +2 von diesem Angriff zurück.`));
+      }
       if (hunterAttacks && ctx.ranged === true && first('bond:shot')) {
         const lifted = NEEDS_FREE[ctx.name];
+        const chosen = ctx.dialog?.options ?? {};
+        if (num(chosen.Verzweiflungsschuss) > 0) return;
         if (ctx.name in NEEDS_FREE && !isFree(actor) && !bound(actor, targetActor) && !(lifted && api.hasPower(actor, lifted))) {
           notes.push(L(`${label(actor)} is bound (${line(actor)}): this weapon needs a shooter who stands free, unless a power lifts that.`, `${label(actor)} ist gebunden (${line(actor)}): Diese Waffe verlangt einen freistehenden Schützen, sofern keine Kraft das aufhebt.`));
         }
-        if (ctx.name === 'Musketen' && !isFree(targetActor) && !bound(actor, targetActor)) {
+        if (ctx.name === 'Musketen' && !isFree(targetActor) && !bound(actor, targetActor) && num(chosen['Gezielter Schuss']) < 1) {
           notes.push(L(`${label(targetActor)} is bound (${line(targetActor)}): a musket needs a target that stands free, unless a power lifts that.`, `${label(targetActor)} ist gebunden (${line(targetActor)}): Eine Muskete verlangt ein freistehendes Ziel, sofern keine Kraft das aufhebt.`));
         }
         return;
@@ -213,6 +228,21 @@ export function registerBonds(api) {
   P('§In Deckung', {
     async ini0({actor}) {
       await E.removeEffect(actor, '§In Deckung');
+    }
+  });
+
+  P('§Nicht zu binden', {
+    async ini0({actor}) {
+      await E.removeEffect(actor, '§Nicht zu binden');
+    }
+  });
+
+  // --- Frontschwein: the enemies crowding you are your cover against a shot
+  P('Frontschwein', {
+    reactions: ({actor, summary}) => (isHunter(actor) && summary.ranged === true && summary.hit && num(summary.total) > 0 && count(actor) > 0 && !/ausweich|dodge/i.test(String(summary.defenseName ?? ''))
+      ? {id: 'Frontschwein', label: `${name('Frontschwein')}: −${count(actor)} ${L('damage', 'Schaden')}`, cost: {ideen: 1}, hint: L('the master effect: one point for every enemy bound to you; not after dodging', 'der Meistereffekt: ein Punkt für jeden an dich gebundenen Gegner; nicht nach dem Ausweichen')} : null),
+    async react({id, actor, reresolve}) {
+      if (id === 'Frontschwein') await reresolve({mods: {bonusDamage: -count(actor)}, spent: ['Frontschwein'], note: `${name('Frontschwein')}: −${count(actor)} ${L('damage', 'Schaden')} (${line(actor)})`});
     }
   });
 

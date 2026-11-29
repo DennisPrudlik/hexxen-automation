@@ -637,9 +637,20 @@ export function registerAberglaubeAlchemie(api) {
 
   // --- Deckungsschutz: less damage while it stands free
   P('Deckungsschutz', {
-    reactions: ({actor, summary}) => {
+    // with the bond tracker the creature's stand is known when the blow lands; the button is for a table without it
+    preDamage({side, actor, ctx, opts, notes}) {
+      if (side !== 'target' || !isNpc(actor) || ctx.kind !== 'attack' || !api.bonds) return;
+      ctx.extra ??= {};
+      // only a free stand is remembered: the blow itself binds, and the result may be worked out again
+      if (ctx.extra.stoodFree === undefined && api.bonds.isFree(actor)) ctx.extra.stoodFree = true;
+      if (!ctx.extra.stoodFree) return;
       const x = Math.abs(num(traitText(actor, 'Deckungsschutz').match(/[−–-]\s*(\d+)/)?.[1])) || level(actor);
-      return isNpc(actor) && num(summary.total) > 0 && !summary.opposed
+      opts.bonusDamage = num(opts.bonusDamage) - x;
+      notes.push(`${name('Deckungsschutz')}: −${x} ${L('damage – it stood free', 'Schaden – sie stand frei')}`);
+    },
+    reactions: ({actor, ctx, summary}) => {
+      const x = Math.abs(num(traitText(actor, 'Deckungsschutz').match(/[−–-]\s*(\d+)/)?.[1])) || level(actor);
+      return isNpc(actor) && num(summary.total) > 0 && !summary.opposed && ctx.extra?.stoodFree === undefined
         ? {id: 'Deckungsschutz', label: L(`it stood free: ${x} damage less`, `sie stand frei: ${x} Schaden weniger`), cost: {}, hint: L('against melee only once – after that it is bound', 'gegen Nahkampf nur einmal – danach ist sie gebunden')} : null;
     },
     async react({id, actor, reresolve}) {

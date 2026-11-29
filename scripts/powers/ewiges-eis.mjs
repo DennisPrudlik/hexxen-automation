@@ -662,7 +662,7 @@ export function registerEwigesEis(api) {
   P('§Schildwall', {rollBonus: ({mode}) => (mode === 'parry' || mode === 'dodge' ? 2 : (mode === 'attack' ? -2 : 0))});
 
   P('Speerwurf', {
-    options: ({mode, skillName}) => (mode === 'attack' && skillName === 'Wurfwaffen'
+    options: ({actor, mode, skillName}) => (mode === 'attack' && skillName === 'Wurfwaffen' && (api.bonds?.isFree(actor) ?? true)
       ? {id: 'Speerwurf', label: name('Speerwurf'), cost: {}, max: 1, hint: L('base damage 5; only while you stand free, and never with thrown missiles or poison', 'Grundschaden 5; nur freistehend und nie mit Wurfgeschossen oder Gift')} : null),
     preDamage({side, ctx, opts, notes}) {
       if (side !== 'attacker' || !picked(ctx, 'Speerwurf')) return;

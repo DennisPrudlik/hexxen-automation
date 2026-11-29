@@ -281,9 +281,12 @@ export function registerBritischeInseln(api) {
   P('An deine Seite rufen', {
     actions: ({actor, combat}) => (fight(combat) && res(actor, 'quintessenz') > 0
       ? {cost: {ap: 1, quintessenz: 1}, needs: 'hunter', hint: L('standing free yourself: a bound hunter stands free and cannot be bound by enemies for the rest of the round', 'du selbst stehst frei: ein gebundener Jäger steht frei und kann für den Rest der Runde nicht von Gegnern gebunden werden')} : null),
-    act({actor, targets, notes}) {
+    async act({actor, targets, notes}) {
       const who = otherHunter(actor, targets);
-      if (who) notes.push(`${label(who)} ${L('stands free and cannot be bound by enemies for the rest of this round.', 'steht frei und kann für den Rest dieser Runde nicht von Gegnern gebunden werden.')}`);
+      if (!who) return;
+      await api.bonds?.free(who);
+      await E.addEffect(who, '§Nicht zu binden', {});
+      notes.push(`${label(who)} ${L('stands free and cannot be bound by enemies for the rest of this round.', 'steht frei und kann für den Rest dieser Runde nicht von Gegnern gebunden werden.')}`);
     }
   });
 

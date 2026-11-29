@@ -274,7 +274,9 @@ export function registerCorePowers2(api) {
     actions: () => [rain('musket', MUSKET), rain('pistol', PISTOL)],
     async act({actor, targets, successes, notes}) {
       notes.push(`${successes} ${L('successes', 'Erfolge')}`);
-      await clearMobs(targets, successes, {notes, source: 'Feuerregen', actor});
+      const boundOnes = (targets ?? []).filter((m) => isMob(m) && alive(m) && api.bonds && !api.bonds.isFree(m));
+      if (boundOnes.length) notes.push(`${L('Bound, so out of reach', 'Gebunden und daher außer Reichweite')}: ${boundOnes.map(label).join(', ')}`);
+      await clearMobs(targets, successes, {notes, source: 'Feuerregen', actor, filter: (m) => !boundOnes.some((b) => b.uuid === m.uuid)});
     }
   });
 

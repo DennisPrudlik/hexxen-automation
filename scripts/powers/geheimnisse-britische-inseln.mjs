@@ -291,7 +291,21 @@ export function registerGeheimnisseBritischeInseln(api) {
   /* ------------------------------------------------------------------ */
 
   P('+Sturmangriff', {
-    attackerReactions: ({actor, ctx}) => (isNpc(actor) && ctx.kind === 'attack' && rider(ctx, 'Sturmangriff')
+    // with the bond tracker: the creature charges when it is not bound as the blow starts
+    async preDamage({side, actor, ctx, attack, notes}) {
+      if (side !== 'attacker' || !isNpc(actor) || ctx.kind !== 'attack' || !rider(ctx, 'Sturmangriff') || !api.bonds) return;
+      ctx.extra ??= {};
+      // a bound creature keeps the GM's button: it may have stood free when its phase began
+      if (ctx.extra.charged === undefined && api.bonds.isFree(actor)) {
+        const text = rider(ctx, 'Sturmangriff') ?? '';
+        const x = num(text.match(/\+\s*(\d+)/)?.[1]) || 1;
+        ctx.extra.charged = /bonus/i.test(text) || isLeader(actor) ? (await api.hexxenPool(x)).successes : x;
+      }
+      if (num(ctx.extra.charged) < 1 || num(attack.successes) < 1) return;
+      attack.successes = num(attack.successes) + num(ctx.extra.charged);
+      notes.push(`${name('Sturmangriff')}: +${ctx.extra.charged} ${L('successes – it stood free', 'Erfolge – er stand frei')}`);
+    },
+    attackerReactions: ({actor, ctx}) => (isNpc(actor) && ctx.kind === 'attack' && rider(ctx, 'Sturmangriff') && ctx.extra?.charged === undefined
       ? {id: 'Sturmangriff', label: L('Charge: it stood free at the start of its phase', 'Sturmangriff: er stand zu Beginn seiner Phase frei'), cost: {}, hint: rider(ctx, 'Sturmangriff')} : null),
     async react({actor, ctx, reresolve}) {
       const text = rider(ctx, 'Sturmangriff') ?? '';

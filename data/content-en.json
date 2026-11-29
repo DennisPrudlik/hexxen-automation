@@ -8175,6 +8175,9 @@
   },
   "In Deckung": {
    "name": "In Cover"
+  },
+  "Nicht zu binden": {
+   "name": "Cannot Be Bound"
   }
  }
 }

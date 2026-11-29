@@ -498,9 +498,12 @@ export function registerNpcCorePowers(api) {
           notes.push(L('Not enough Hex.', 'Nicht genug Hex.'));
           break;
         }
+        // who stands next to it, read before it is gone
+        const near = (api.bonds?.of(mob) ?? []).filter((h) => A.isHunter(h));
         await A.markDefeated(mob, true);
         const rolled = await api.bloodDice(1);
-        notes.push(`${label(mob)}: ${L('every hunter bound to it takes', 'jeder gebundene Jäger erleidet')} ${pain(rolled)}`);
+        for (const h of near) if (rolled > 0) await api.damage(h, rolled, {type: 'pain'});
+        notes.push(near.length ? `${label(mob)}: ${near.map(label).join(', ')} – ${pain(rolled)}` : `${label(mob)}: ${L('every hunter bound to it takes', 'jeder gebundene Jäger erleidet')} ${pain(rolled)}`);
       }
     }
   });

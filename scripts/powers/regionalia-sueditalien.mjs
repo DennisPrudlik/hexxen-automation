@@ -41,15 +41,15 @@ export function registerRegionaliaSueditalien(api) {
 
   P('Kräuter der Wälder', {});
 
+  // "standing free" comes from the bond tracker; in a roll outside a fight nobody is bound
+  const standsFree = (actor) => (api.bonds ? api.bonds.isFree(actor) : true);
   const freeBox = (effectName, id, bonus) => ({
-    options: ({mode, skillName}) => (mode === 'attack' && RANGED.includes(skillName)
-      ? {id, label: `${name(effectName.slice(1))}: ${L('you stand free', 'du stehst frei')}`, cost: {}, max: 1, hint: `+${bonus}`} : null),
-    rollBonus: ({mode, skillName, chosen}) => (mode === 'attack' && RANGED.includes(skillName) && num(chosen?.[id]) ? bonus : 0)
+    rollBonus: ({actor, mode, skillName}) => (mode === 'attack' && RANGED.includes(skillName) && standsFree(actor) ? bonus : 0)
   });
 
   P('Jagdelixier', {
     actions: ({actor, item, combat}) => (api.countItem(actor, item?.name ?? 'Jagdelixier') > 0 ? [
-      {id: 'hunt:self', label: L('drink', 'trinken'), cost: fight(combat) ? {ap: 1} : {}, hint: L('+5 on the next ranged attack made while standing free (a box in the roll dialog); gone when used or when the fight ends', '+5 auf den nächsten Fernangriff, bei dem du freistehst (Kästchen im Würfeldialog); verfällt bei Gebrauch oder am Ende des Kampfes')},
+      {id: 'hunt:self', label: L('drink', 'trinken'), cost: fight(combat) ? {ap: 1} : {}, hint: L('+5 on the next ranged attack made while standing free; gone when used or when the fight ends', '+5 auf den nächsten Fernangriff, bei dem du freistehst (Kästchen im Würfeldialog); verfällt bei Gebrauch oder am Ende des Kampfes')},
       {id: 'hunt:give', label: L('give to the targeted hunter', 'dem markierten Jäger einflößen'), cost: fight(combat) ? {ap: api.hasPower(actor, 'Wundertäter') ? 1 : 2} : {}, needs: 'hunter'}
     ] : null),
     async act({id, actor, item, targets, notes}) {
@@ -63,7 +63,7 @@ export function registerRegionaliaSueditalien(api) {
   P('§Jagdelixier', {
     ...freeBox('§Jagdelixier', 'Jagdelixier', 5),
     async rolled({actor, ctx}) {
-      if (num(ctx?.dialog?.options?.Jagdelixier) > 0) await E.removeEffect(actor, '§Jagdelixier');
+      if (ctx.kind === 'attack' && RANGED.includes(ctx.name) && standsFree(actor)) await E.removeEffect(actor, '§Jagdelixier');
     }
   });
 
