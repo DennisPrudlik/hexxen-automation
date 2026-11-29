@@ -61,8 +61,8 @@ export function registerCondemnatioStaetten(api) {
     }
   };
   /** a box in the roll dialog for an item */
-  const box = (item, fits, bonus, text) => P(item, {
-    options: (args) => (fits(args) && has(args.actor, args.item?.name ?? item) ? {id: item, label: `${name(item)}: ${text()}`, cost: {}, max: 1, hint: `${bonus > 0 ? '+' : ''}${bonus}`} : null),
+  const box = (item, fits, bonus, text, hint = null) => P(item, {
+    options: (args) => (fits(args) && has(args.actor, args.item?.name ?? item) ? {id: item, label: `${name(item)}: ${text()}`, cost: {}, max: 1, hint: hint ? hint() : `${bonus > 0 ? '+' : ''}${bonus}`} : null),
     rollBonus: (args) => (fits(args) && num(args.chosen?.[item]) ? bonus : 0)
   });
   const skillRoll = (...skills) => ({mode, skillName}) => mode === 'skill' && skills.includes(skillName);
@@ -87,7 +87,7 @@ export function registerCondemnatioStaetten(api) {
       notes.push(`${name('Lazarusklapper')}: ${label(targetActor)} – ${influence('penaltyLevel')} ${n > 0 ? await api.addInfluence(targetActor, 'penaltyLevel', n) : 0}`);
     }
   });
-  box('Schlepphaken', (args) => attackWith('Schlagwaffen')(args) && !api.isUsed(args.actor, 'Schlepphaken', 'combat'), 0, () => L('the tow hook (once a fight)', 'der Schlepphaken (einmal pro Kampf)'));
+  box('Schlepphaken', (args) => attackWith('Schlagwaffen')(args) && !api.isUsed(args.actor, 'Schlepphaken', 'combat'), 0, () => L('the tow hook (once a fight)', 'der Schlepphaken (einmal pro Kampf)'), () => L('with 5 successes: 5 penalty levels', 'bei 5 Erfolgen: 5 Malusstufen'));
   P('Schlepphaken', {
     async postDamage({side, actor, ctx, attack, targetActor, result, notes, first}) {
       if (side !== 'attacker' || !picked(ctx, 'Schlepphaken') || !first('Schlepphaken')) return;
@@ -114,7 +114,7 @@ export function registerCondemnatioStaetten(api) {
   });
 
   for (const lance of ['Lanze des Longinus', 'Unheilige Lanze']) {
-    box(lance, attackWith('Stangenwaffen'), 0, () => L('attacking with the lance', 'Angriff mit der Lanze'));
+    box(lance, attackWith('Stangenwaffen'), 0, () => L('attacking with the lance', 'Angriff mit der Lanze'), () => L('a blood die of pain damage that heals you; a blank die wounds you', 'ein Blutwürfel Schmerzschaden, der dich heilt; ein leerer Würfel verwundet dich'));
     P(lance, {
       async postDamage({side, actor, ctx, targetActor, result, notes, first}) {
         if (side !== 'attacker' || !picked(ctx, lance) || !result?.hit || !isNpc(targetActor) || !first(lance)) return;
@@ -284,10 +284,12 @@ export function registerCondemnatioStaetten(api) {
   P('Schädel des Märtyrers', {
     reactions: ({actor, summary}) => (A.isHunter(actor) && summary.hit && !summary.opposed && has(actor, 'Schädel des Märtyrers') && !api.isUsed(actor, 'Schädel des Märtyrers', 'combat')
       ? {id: 'Schädel des Märtyrers', label: name('Schädel des Märtyrers'), cost: {}, hint: L('once a fight: the enemy rolls this attack again; if you then take no damage at all, 1 Blessing', 'einmal pro Kampf: der Gegner würfelt diesen Angriff neu; nimmst du dann gar keinen Schaden, 1 Segnung')} : null),
-    async react({id, actor, attackerActor, summary, reresolve, notes}) {
+    async react({id, actor, attackerActor, summary, ctx, reresolve, notes}) {
       if (id !== 'Schädel des Märtyrers') return;
       await api.once(actor, 'Schädel des Märtyrers', 'combat');
-      const again = attackerActor && isMob(attackerActor) ? num(summary?.attack) : (await api.hexxenPool(Math.max(1, num(summary?.attack) * 2))).successes;
+      // a leader rolls its attack value again; where the sheet does not give it, twice the successes it had
+      const known = (attackerActor?.system?.attacks ?? []).find((a) => (ctx?.attackId && a.id === ctx.attackId) || (a.name && a.name === ctx?.name));
+      const again = attackerActor && isMob(attackerActor) ? num(summary?.attack) : (await api.hexxenPool(Math.max(1, num(known?.attack) || num(summary?.attack) * 2))).successes;
       await reresolve({successes: again, spent: ['Schädel des Märtyrers'], note: `${name('Schädel des Märtyrers')}: ${L(`rolled again – ${again} successes.`, `neu gewürfelt – ${again} Erfolge.`)}`});
       if (again <= num(summary?.defense)) notes.push(`${label(actor)}: +${await api.gainResource(actor, 'segnungen', 1)} ${game.i18n.localize('HXA.resource.segnungen')}`);
     }
@@ -673,26 +675,29 @@ export function registerCondemnatioStaetten(api) {
   });
   P('§Im Blutrausch', {});
 
-  env('Schleichender Wahn', {note: () => L('Schleichender Wahn: once a day and once a night every hunter in this place rolls Geistesstärke (action panel), at night at −5. Whoever fails is at −1 on every roll here until a great success breaks the spell.', 'Schleichender Wahn: einmal am Tag und einmal in der Nacht würfelt jeder Jäger an diesem Ort Geistesstärke (Aktionsleiste), nachts mit −5. Wer scheitert, hat hier −1 auf alle Proben, bis ein großer Erfolg den Bann bricht.')});
-  P('Schleichender Wahn', {
-    actions: ({actor, combat}) => (fight(combat) ? null : (E.hasEffect(actor, '§Schleichender Wahn')
-      ? {id: 'madness:end', label: L('a great success here: the madness ends', 'ein großer Erfolg an diesem Ort: der Wahn endet'), cost: {}}
-      : [{id: 'madness:day', label: L('a day in the orphanage', 'ein Tag im Waisenhaus'), cost: {}, roll: 'Geistesstärke'}, {id: 'madness:night', label: L('a night in the orphanage', 'eine Nacht im Waisenhaus'), cost: {}, roll: 'Geistesstärke', mod: -5}])),
+  env('Schleichender Wahn', {note: () => L('Schleichender Wahn: once a day and once a night every hunter in this place rolls Geistesstärke (action panel, while this effect runs), at night at −5. Whoever fails is at −1 on every roll here until a great success breaks the spell – the hunter ends it from the action panel.', 'Schleichender Wahn: einmal am Tag und einmal in der Nacht würfelt jeder Jäger an diesem Ort Geistesstärke (Aktionsleiste, solange dieser Effekt läuft), nachts mit −5. Wer scheitert, hat hier −1 auf alle Proben, bis ein großer Erfolg den Bann bricht – der Jäger beendet ihn über die Aktionsleiste.')});
+  P('§Schleichender Wahn', {
+    actions: ({actor}) => (running('Schleichender Wahn') && !E.hasEffect(actor, '§Vom Wahn befallen')
+      ? [{id: 'madness:day', label: L('a day in this place', 'ein Tag an diesem Ort'), cost: {}, roll: 'Geistesstärke'}, {id: 'madness:night', label: L('a night in this place', 'eine Nacht an diesem Ort'), cost: {}, roll: 'Geistesstärke', mod: -5}] : null),
     async act({id, actor, successes, notes}) {
-      if (id === 'madness:end') {
-        await E.removeEffect(actor, '§Schleichender Wahn');
-        notes.push(`${label(actor)}: ${L('the house lets go.', 'das Haus lässt los.')}`);
-      } else if (id === 'madness:day' || id === 'madness:night') {
-        if (num(successes) >= 1) {
-          notes.push(`${label(actor)}: ${L('shakes it off.', 'schüttelt es ab.')}`);
-          return;
-        }
-        await E.addEffect(actor, '§Schleichender Wahn', {keep: true});
-        notes.push(`${label(actor)} – ${name('Schleichender Wahn')}: ${L('−1 on every roll in this place.', '−1 auf alle Proben an diesem Ort.')}`);
+      if (id !== 'madness:day' && id !== 'madness:night') return;
+      if (num(successes) >= 1) {
+        notes.push(`${label(actor)}: ${L('shakes it off.', 'schüttelt es ab.')}`);
+        return;
       }
+      await E.addEffect(actor, '§Vom Wahn befallen', {keep: true});
+      notes.push(`${label(actor)} – ${name('Schleichender Wahn')}: ${L('−1 on every roll in this place.', '−1 auf alle Proben an diesem Ort.')}`);
     }
   });
-  P('§Schleichender Wahn', {rollBonus: () => -1});
+  P('§Vom Wahn befallen', {
+    rollBonus: () => -1,
+    actions: () => ({id: 'madness:end', label: L('a great success in this place, or you have left it: the madness ends', 'ein großer Erfolg an diesem Ort, oder du hast ihn verlassen: der Wahn endet'), cost: {}}),
+    async act({id, actor, notes}) {
+      if (id !== 'madness:end') return;
+      await E.removeEffect(actor, '§Vom Wahn befallen');
+      notes.push(`${label(actor)}: ${L('the house lets go.', 'das Haus lässt los.')}`);
+    }
+  });
 
   // --- Blutende Heide and Es werde Licht: what strengthens and what weakens the restless dead
   env('Blutende Heide', {note: () => L('Blutende Heide: undead and half-dead leaders roll one die more on their attacks, such mobs count one success more. Undead mob friends of a hunter count one level higher. A hunter whose skin touches the blood tests Geistesstärke once against the ghostly warlock.', 'Blutende Heide: untote und halbtote Anführer würfeln bei ihren Angriffen einen Würfel mehr, solche Bandengegner zählen einen Erfolg mehr. Untote Bandenfreunde eines Jägers zählen eine Stufe höher. Ein Jäger, dessen Haut das Blut berührt, würfelt einmal Geistesstärke gegen den geisterhaften Hexer.')});
@@ -745,8 +750,9 @@ export function registerCondemnatioStaetten(api) {
       const victims = T.hunters();
       const victim = victims[Math.floor(Math.random() * victims.length)];
       if (!victim) return;
-      await api.resolve(null, {kind: 'attack', name: 'Belebte Umgebung', successes: (await api.hexxenPool(8)).successes, baseDamage: 2, damageType: 'normal', ranged: true, effects: [],
-        attackerUuid: spender.uuid, attackerIsHunter: false, extra: {}, notes: []}, spender, victim, {defense: 0});
+      const message = await api.note(`<div class="hxa-line"><strong>${foundry.utils.escapeHTML(name('Belebte Umgebung'))}</strong>: ${foundry.utils.escapeHTML(L(`something flies at ${label(victim)}.`, `etwas fliegt auf ${label(victim)} zu.`))}</div>`);
+      await api.engage(message, {kind: 'attack', name: 'Belebte Umgebung', successes: (await api.hexxenPool(8)).successes, baseDamage: 2, damageType: 'normal', ranged: true, effects: [],
+        attackerUuid: spender.uuid, attackerIsHunter: false, extra: {}, notes: []}, spender, [victim.uuid]);
     }
   });
 
