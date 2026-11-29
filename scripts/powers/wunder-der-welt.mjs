@@ -32,7 +32,6 @@ export function registerWunderDerWelt(api) {
   const {P, A, E, name, label, isMob, isLeader, isNpc, alive, fight, influence, pain, groupEffect, jz, leadHunter, byUuid} = T;
   const level = (actor) => Math.max(1, num(actor?.system?.level?.value ?? actor?.system?.level ?? 1));
   const hexOf = (actor) => num(actor?.system?.hex);
-  const resName = (key) => game.i18n.localize(`HXA.resource.${key}`);
   const base = (n) => String(n ?? '').replace(/\s*\(.*$/, '').trim();
   const textOf = (item) => `${item?.trait?.name ?? item?.power?.name ?? ''} ${item?.trait?.text ?? item?.power?.text ?? ''}`;
   const effectOf = (actor, effectName) => E.effectsOf(actor).find((e) => e.name === effectName) ?? null;
@@ -43,6 +42,7 @@ export function registerWunderDerWelt(api) {
     if (ctx.extra[key] === undefined) ctx.extra[key] = count > 0 ? (await api.hexxenPool(count)).successes : 0;
     return num(ctx.extra[key]);
   };
+  const many = (n, one, more) => `${n} ${Math.abs(n) === 1 ? one : more}`;
   const combatantOf = (actor) => game.combat?.combatants.find((c) => c.actor?.uuid === actor?.uuid) ?? null;
 
   /* ------------------------------------------------------------------ */
@@ -50,11 +50,11 @@ export function registerWunderDerWelt(api) {
   /* ------------------------------------------------------------------ */
 
   P('Studium der Kulturen', {
-    options: ({mode}) => (mode === 'skill' ? {id: 'Studium der Kulturen', label: L('Studium der Kulturen: an exotic, ancient or vanished culture (the Alben too)', 'Studium der Kulturen: eine exotische, antike oder ausgestorbene Kultur (auch die der Alben)'), cost: {}, max: 1, hint: '+3'} : null),
+    options: ({mode}) => (mode === 'skill' ? {id: 'Studium der Kulturen', label: `${name('Studium der Kulturen')}: ${L('an exotic, ancient or vanished culture (the Alben too)', 'eine exotische, antike oder ausgestorbene Kultur (auch die der Alben)')}`, cost: {}, max: 1, hint: '+3'} : null),
     rollBonus: ({mode, chosen}) => (mode === 'skill' && num(chosen?.['Studium der Kulturen']) ? 3 : 0),
-    actions: () => ({id: 'discovery', label: L('Studium der Kulturen: a discovery that matters to the adventure', 'Studium der Kulturen: eine Entdeckung, die für das Abenteuer von Bedeutung ist'), cost: {}, hint: L('+1 Idea, when the GM agrees', '+1 Idee, wenn die HeXXenmeisterin zustimmt')}),
+    actions: () => ({id: 'discovery', label: `${name('Studium der Kulturen')}: ${L('a discovery that matters to the adventure', 'eine Entdeckung, die für das Abenteuer von Bedeutung ist')}`, cost: {}, hint: L('+1 Idea, when the GM agrees', '+1 Idee, wenn die HeXXenmeisterin zustimmt')}),
     async act({id, actor, notes}) {
-      if (id === 'discovery') notes.push(`${label(actor)}: +${await api.gainResource(actor, 'ideen', 1)} ${resName('ideen')}`);
+      if (id === 'discovery') notes.push(`${label(actor)}: +${many(await api.gainResource(actor, 'ideen', 1), L('Idea', 'Idee'), L('Ideas', 'Ideen'))}`);
     }
   });
 
@@ -73,19 +73,19 @@ export function registerWunderDerWelt(api) {
   const setMarkers = (n) => E.updateCombatEffects((list) => [...list.filter((e) => e.name !== '§Fluchtmarker'), ...(n > 0 ? [{name: '§Fluchtmarker', value: n}] : [])]);
   P('Fluchtweg', {
     actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Fluchtweg', 'combat')
-      ? {id: 'scout', label: L('Fluchtweg: look for ways out', 'Fluchtweg: nach Auswegen Ausschau halten'), cost: {ap: 1}, roll: ['Recherche', 'Erkennen'], hint: L('once per fight (costs nothing before the fight has begun – give the AP back then): one flight marker per success, for the whole group', 'einmal pro Kampf (kostet nichts, solange der Kampf noch nicht begonnen hat – gib den Ap dann zurück): ein Fluchtmarker pro Erfolg, für die ganze Gruppe')} : null),
+      ? {id: 'scout', label: `${name('Fluchtweg')}: ${L('look for ways out', 'nach Auswegen Ausschau halten')}`, cost: {ap: 1}, roll: ['Recherche', 'Erkennen'], hint: L('once per fight (costs nothing before the fight has begun – give the AP back then): one flight marker per success, for the whole group', 'einmal pro Kampf (kostet nichts, solange der Kampf noch nicht begonnen hat – gib den Ap dann zurück): ein Fluchtmarker pro Erfolg, für die ganze Gruppe')} : null),
     async act({id, actor, successes, notes}) {
       if (id !== 'scout') return;
       await api.once(actor, 'Fluchtweg', 'combat');
       await setMarkers(markers() + Math.max(0, num(successes)));
-      notes.push(`${name('Fluchtweg')}: ${markers()} ${L('flight markers. Every hunter can use one as a free reaction (action panel; against a ranged attack: the button on its result card).', 'Fluchtmarker. Jeder Jäger kann einen als freie Reaktion nutzen (Aktionsleiste; gegen einen Fernkampfangriff: der Knopf auf dessen Ergebniskarte).')}`);
+      notes.push(`${name('Fluchtweg')}: ${many(markers(), L('flight marker', 'Fluchtmarker'), L('flight markers', 'Fluchtmarker'))}. ${L('Every hunter can use one as a free reaction (action panel; against a ranged attack: the button on its result card).', 'Jeder Jäger kann einen als freie Reaktion nutzen (Aktionsleiste; gegen einen Fernkampfangriff: der Knopf auf dessen Ergebniskarte).')}`);
     }
   });
   P('§Fluchtmarker', {
     actions: ({combat}) => (fight(combat) && markers() > 0 ? [
       {id: 'flee:free', label: `${L('Flight marker', 'Fluchtmarker')} (${markers()}): ${L('break away from every enemy bound to you', 'dich von allen gebundenen Gegnern trennen')}`, cost: {}},
       {id: 'flee:leave', label: `${L('Flight marker', 'Fluchtmarker')}: ${L('withdraw from the fight (only when unbound)', 'dich aus dem Kampf zurückziehen (nur ungebunden)')}`, cost: {}},
-      {id: 'flee:limbs', label: `${L('Flight marker', 'Fluchtmarker')}: ${L('shed all impediment levels', 'alle Lähmungsstufen verlieren')}`, cost: {}}
+      {id: 'flee:limbs', label: `${L('Flight marker', 'Fluchtmarker')}: ${L(`shed all levels of ${influence('impediment')}`, 'alle Lähmungsstufen verlieren')}`, cost: {}}
     ] : null),
     async act({id, actor, notes}) {
       if (!String(id).startsWith('flee:') || markers() < 1) return;
@@ -103,7 +103,7 @@ export function registerWunderDerWelt(api) {
       if (id !== 'flee:shot' || markers() < 1) return;
       await setMarkers(markers() - 1);
       const lost = Math.min(num(summary?.attack), isLeader(attackerActor) ? (await api.hexxenPool(5)).successes : 5);
-      await reresolve({successesDelta: -lost, spent: ['flee:shot'], note: `${name('Fluchtweg')}: −${lost} ${L('successes', 'Erfolge')}`});
+      await reresolve({successesDelta: -lost, spent: ['flee:shot'], note: `${name('Fluchtweg')}: −${many(lost, L('success', 'Erfolg'), L('successes', 'Erfolge'))}`});
     }
   });
 
@@ -163,17 +163,17 @@ export function registerWunderDerWelt(api) {
     ['a drink or drug', 'ein Getränk oder eine Droge'], ['a picture', 'ein Bild'], ['an animal mummy or shrunken head', 'eine Tiermumie oder ein Schrumpfkopf'], ['a toy', 'ein Spielzeug']
   ];
   const BOON = [
-    ['Segen: a Blessing after every night\'s rest', 'Segen: nach jeder Nachtruhe 1 Segnung'], ['Glück: once a day one whole test or one special die again', 'Glück: einmal pro Tag eine ganze Probe oder einen Sonderwürfel wiederholen'],
-    ['Vitalität: one more MH box while worn', 'Vitalität: getragen 1 MH-Kästchen zusätzlich'], ['Geschick: +2 Coups while worn', 'Geschick: getragen +2 Coups'],
-    ['Eingebung: +2 Ideas while worn', 'Eingebung: getragen +2 Ideen'], ['Edelmut: 2 Corruption less while worn (they return when it is taken off)', 'Edelmut: getragen 2 Verderbnis weniger (sie kehren beim Ablegen zurück)']
+    ['Blessing: a Blessing after every night\'s rest', 'Segen: nach jeder Nachtruhe 1 Segnung'], ['Luck: once a day one whole test or one special die again', 'Glück: einmal pro Tag eine ganze Probe oder einen Sonderwürfel wiederholen'],
+    ['Vitality: one more MH box while worn', 'Vitalität: getragen 1 MH-Kästchen zusätzlich'], ['Deftness: +2 Coups while worn', 'Geschick: getragen +2 Coups'],
+    ['Inspiration: +2 Ideas while worn', 'Eingebung: getragen +2 Ideen'], ['Nobility: 2 Corruption less while worn (they return when it is taken off)', 'Edelmut: getragen 2 Verderbnis weniger (sie kehren beim Ablegen zurück)']
   ];
   const BANE = [
-    ['Fluch der Wesensänderung: after 3 downtime actions the motivation changes', 'Fluch der Wesensänderung: nach 3 Freizeitaktionen ändert sich die Motivation'],
-    ['Fluch der Verderbnis: falls to evil already at Corruption equal to WIL', 'Fluch der Verderbnis: verfällt dem Bösen schon bei Verderbnis in Höhe von Wil'],
-    ['Fluch der Habgier: needs hunter level × 50 Gulden at hand or −1 on all tests', 'Fluch der Habgier: braucht Jägerstufe × 50 Gulden im Vorrat, sonst −1 auf alle Proben'],
-    ['Fluch der Täuschung: it is a plain curiosity after all – no boon', 'Fluch der Täuschung: es ist doch nur eine gewöhnliche Kuriosität – keine Zauberwirkung'],
-    ['Fluch der Heimsuchung: a spirit in it haunts its owner', 'Fluch der Heimsuchung: ein Geist darin sucht den Besitzer heim'],
-    ['Fluch des Siechtums: 1 LP lost for good with every sickness and every critical wound', 'Fluch des Siechtums: bei jeder Krankheit und jeder kritischen Verletzung dauerhaft 1 Lep weniger']
+    ['Curse of the Changed Nature: after 3 downtime actions the motivation changes', 'Fluch der Wesensänderung: nach 3 Freizeitaktionen ändert sich die Motivation'],
+    ['Curse of Corruption: falls to evil already at Corruption equal to WIL', 'Fluch der Verderbnis: verfällt dem Bösen schon bei Verderbnis in Höhe von Wil'],
+    ['Curse of Greed: needs hunter level × 50 Gulden at hand or −1 on all tests', 'Fluch der Habgier: braucht Jägerstufe × 50 Gulden im Vorrat, sonst −1 auf alle Proben'],
+    ['Curse of Deception: it is a plain curiosity after all – no boon', 'Fluch der Täuschung: es ist doch nur eine gewöhnliche Kuriosität – keine Zauberwirkung'],
+    ['Curse of Haunting: a spirit in it haunts its owner', 'Fluch der Heimsuchung: ein Geist darin sucht den Besitzer heim'],
+    ['Curse of Wasting: 1 LP lost for good with every sickness and every critical wound', 'Fluch des Siechtums: bei jeder Krankheit und jeder kritischen Verletzung dauerhaft 1 Lep weniger']
   ];
   P('Kuriositätensammler', {
     actions: ({actor, combat}) => (fight(combat) ? null : {id: 'search', label: L('look for a curiosity (1 downtime action)', 'eine Kuriosität suchen (1 Freizeitaktion)'), cost: {}, roll: ['Praktisches Wissen', 'Land und Leute'], mod: -5,
@@ -192,7 +192,7 @@ export function registerWunderDerWelt(api) {
       const cursed = !(await api.janusBonus(1));
       const boon = BOON[(await d(6)) - 1];
       const bane = cursed ? BANE[(await d(6)) - 1] : null;
-      await whisperGm(`<b>${name('Kuriositätensammler')}</b> – ${foundry.utils.escapeHTML(label(actor))}: ${foundry.utils.escapeHTML(L(boon[0], boon[1]))}${bane ? `<br>${foundry.utils.escapeHTML(L(bane[0], bane[1]))}` : `<br>${L('No curse.', 'Kein Fluch.')}`}`);
+      await whisperGm(`<b>${name('Kuriositätensammler')}</b> – ${foundry.utils.escapeHTML(label(actor))}: <br>${L('Boon', 'Zauberwirkung')} – ${foundry.utils.escapeHTML(L(boon[0], boon[1]))}<br>${bane ? `${L('Curse', 'Fluch')} – ${foundry.utils.escapeHTML(L(bane[0], bane[1]).replace(/^(Curse of|Fluch de[rs]) /, ''))}` : L('No curse.', 'Kein Fluch.')}`);
     }
   });
 
@@ -212,25 +212,26 @@ export function registerWunderDerWelt(api) {
   P('Ein Schnitt', {
     async ini0({actor, notes}) {
       const combatant = combatantOf(actor);
-      if (!combatant || combatant.initiative === null || combatant.initiative === undefined || num(combatant.initiative) >= 20) return;
-      const to = Math.min(20, num(combatant.initiative) + 2);
+      const now = Number(combatant?.initiative);
+      if (!combatant || combatant.initiative === null || combatant.initiative === undefined || !Number.isFinite(now) || now >= 20) return;
+      const to = Math.min(20, Math.round((now + 2) * 100) / 100);
       await game.combat.setInitiative(combatant.id, to);
-      notes.push(`${label(actor)} – ${name('Ein Schnitt')}: Ini ${to}`);
+      notes.push(`${label(actor)} – ${name('Ein Schnitt')}: Ini ${Math.trunc(to)}`);
     },
     async postDamage({side, ctx, actor, result, targetActor, notes, first}) {
       if (side !== 'attacker' || ctx.kind !== 'attack' || !SWORDS.includes(ctx.name) || !isNpc(targetActor) || num(result.target?.lepLost) < 1 || result.target?.defeated) return;
       const mine = combatantOf(actor)?.initiative;
       const theirs = combatantOf(targetActor)?.initiative;
-      if (mine === null || mine === undefined || theirs === null || theirs === undefined || num(theirs) >= num(mine) || !first('schnitt')) return;
+      if (mine === null || mine === undefined || theirs === null || theirs === undefined || Number(theirs) >= Number(mine) || !first('schnitt')) return;
       notes.push(`${name('Ein Schnitt')}: ${label(targetActor)} – ${influence('outerDamage')} ${await api.addInfluence(targetActor, 'outerDamage', 1)}`);
     }
   });
 
   P('Ehrlose Reputation', {
     options: ({mode, skillName}) => (mode === 'skill' && ['Redekunst', 'Muskelspiel'].includes(skillName)
-      ? {id: 'Ehrlose Reputation', label: L('Ehrlose Reputation: intimidating someone', 'Ehrlose Reputation: jemanden einschüchtern'), cost: {}, max: 1, hint: '+3'} : null),
+      ? {id: 'Ehrlose Reputation', label: `${name('Ehrlose Reputation')}: ${L('intimidating someone', 'jemanden einschüchtern')}`, cost: {}, max: 1, hint: '+3'} : null),
     rollBonus: ({mode, chosen}) => (mode === 'skill' && num(chosen?.['Ehrlose Reputation']) ? 3 : 0),
-    actions: ({actor, combat}) => (fight(combat) ? null : {id: 'rumour', label: L('Ehrlose Reputation: a relevant piece of information from a mass questioning', 'Ehrlose Reputation: eine relevante Information aus einer Massenbefragung'), cost: {}, hint: L('+1 Coup, up to 3 above your maximum', '+1 Coup, bis zu 3 über deinem Maximum')}),
+    actions: ({actor, combat}) => (fight(combat) ? null : {id: 'rumour', label: `${name('Ehrlose Reputation')}: ${L('a relevant piece of information from a mass questioning', 'eine relevante Information aus einer Massenbefragung')}`, cost: {}, hint: L('+1 Coup, up to 3 above your maximum', '+1 Coup, bis zu 3 über deinem Maximum')}),
     async act({id, actor, notes}) {
       if (id !== 'rumour') return;
       const max = num(actor.maxCoupsTotal) || 5;
@@ -239,7 +240,7 @@ export function registerWunderDerWelt(api) {
         notes.push(`${label(actor)}: ${L('already 3 Coups above the maximum.', 'bereits 3 Coups über dem Maximum.')}`);
         return;
       }
-      notes.push(`${label(actor)}: +${await api.gainResource(actor, 'coups', 1, {overMax: true})} ${resName('coups')}`);
+      notes.push(`${label(actor)}: +${many(await api.gainResource(actor, 'coups', 1, {overMax: true}), 'Coup', 'Coups')}`);
     }
   });
 
@@ -323,10 +324,10 @@ export function registerWunderDerWelt(api) {
       const mobs = api.combatants().npcs.filter((n) => isMob(n) && alive(n));
       if (id === 'stand') {
         for (const mob of mobs) await E.addEffect(mob, '§Trommelschutz', {});
-        notes.push(`${name('Geistertrommel')}: ${mobs.length} ${L('mobs stay at 1 LP the first time they would fall, until the next round begins. It does not help against powers that defeat mobs without damage.', 'Bandengegner bleiben beim ersten Mal, wenn sie fallen würden, bei 1 Lep, bis die nächste Runde beginnt. Gegen Kräfte, die Bandengegner ohne Schaden besiegen, hilft es nicht.')}`);
+        notes.push(`${name('Geistertrommel')}: ${L('every mob in play stays at 1 LP the first time it would fall, until the next round begins. It does not help against powers that defeat mobs without damage.', 'jeder Bandengegner im Spiel bleibt beim ersten Mal, wenn er fallen würde, bei 1 Lep, bis die nächste Runde beginnt. Gegen Kräfte, die Bandengegner ohne Schaden besiegen, hilft es nicht.')}`);
       } else if (id === 'mend') {
         const rolled = Math.min(jz() * 3, await api.bloodDice(mobs.length));
-        notes.push(`${name('Geistertrommel')}: ${label(actor)} +${await api.heal(actor, rolled)} ${L('LP', 'Lep')} (${mobs.length} ${L('blood dice, at most', 'Blutwürfel, höchstens')} ${jz() * 3})`);
+        notes.push(`${name('Geistertrommel')}: ${label(actor)} +${await api.heal(actor, rolled)} ${L('LP', 'Lep')} (${many(mobs.length, L('blood die', 'Blutwürfel'), L('blood dice', 'Blutwürfel'))}, ${L('at most', 'höchstens')} ${jz() * 3})`);
       } else if (id === 'din') {
         await E.addCombatEffect({name: '§Geistertrommel'});
         notes.push(`${name('Geistertrommel')}: ${L('every hunter has −1 on all tests until the next round begins. It cannot be reduced.', 'jeder Jäger hat −1 auf alle Proben, bis die nächste Runde beginnt. Abbauen lässt sich das nicht.')}`);
@@ -377,7 +378,7 @@ export function registerWunderDerWelt(api) {
       if (!m || base(ctx.name) !== base(m[2])) return;
       const more = isLeader(actor) ? await dice(ctx, 'meisterschaft', num(m[1])) : num(m[1]);
       attack.successes = num(attack.successes) + more;
-      notes.push(`${name('Meisterschaft')}: +${num(m[1])}${isLeader(actor) ? ` ${L('dice', 'Würfel')}` : ''}, +${more} ${L('successes', 'Erfolge')}`);
+      notes.push(`${name('Meisterschaft')}: +${num(m[1])}${isLeader(actor) ? ` ${L('dice', 'Würfel')}` : ''}, +${many(more, L('success', 'Erfolg'), L('successes', 'Erfolge'))}`);
     }
   });
 }
