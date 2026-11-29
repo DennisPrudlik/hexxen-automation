@@ -7779,6 +7779,45 @@
   },
   "Mondseher": {
    "name": "Moon Seer"
+  },
+  "Dämonologie": {
+   "name": "Demonology"
+  },
+  "Zauberverwertung": {
+   "name": "Spell Recycling"
+  },
+  "Klingenwirbel": {
+   "name": "Whirl of Blades"
+  },
+  "Carlotta": {
+   "name": "Carlotta"
+  },
+  "Enge Gasse": {
+   "name": "Narrow Alley"
+  },
+  "Parley!": {
+   "name": "Parley!"
+  },
+  "Im Boot": {
+   "name": "In the Boat"
+  },
+  "Bootsprobe": {
+   "name": "Boat Test"
+  },
+  "Über Bord gegangen": {
+   "name": "Gone Overboard"
+  },
+  "Beklemmende Umgebung": {
+   "name": "Oppressive Surroundings"
+  },
+  "Beklemmung gewichen": {
+   "name": "Dread Lifted"
+  },
+  "Unbeklommen": {
+   "name": "Undaunted"
+  },
+  "Kp-Reaktion": {
+   "name": "CP Reaction"
   }
  }
 }

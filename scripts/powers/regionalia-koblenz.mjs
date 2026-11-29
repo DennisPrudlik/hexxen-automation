@@ -468,6 +468,10 @@ export function registerRegionaliaKoblenz(api) {
   P('Höhere Beschwörung', {});
 
   P('Hex-Reaktion', {
+    // "sobald ein Jäger KP verbraucht" (Geisterhafter Rhein): a group effect watches the hunters' rolls
+    async combatStart({item}) {
+      if (/\bKP\b/i.test(textOf(item)) && !groupEffect('§Kp-Reaktion')) await E.addCombatEffect({name: '§Kp-Reaktion'});
+    },
     async postDamage({side, actor, item, result, notes, first}) {
       if (side !== 'attacker' || !/5\+?\s*Erfolge/i.test(textOf(item)) || num(result.attackSuccesses) < 5 || !first('Hex-Reaktion')) return;
       notes.push(`${name('Hex-Reaktion')}: +1 Hex (${await api.gainHex(actor, 1)})`);

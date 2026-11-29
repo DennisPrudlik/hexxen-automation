@@ -455,10 +455,11 @@ export async function engage(message, ctx, attacker, targetUuids) {
     if (ctx.kind === 'opposed') {
       if (isHunter(targetActor)) await createPrompt(message, ctx, attacker, targetActor, uuid, 'opposed');
       else await resolve(message, ctx, attacker, targetActor, {defense: 0});
-    } else if (reacts && readTarget(targetActor).availableAp > 0) {
+    } else if (reacts && !ctx.extra?.noDefense && readTarget(targetActor).availableAp > 0) {
       await createPrompt(message, ctx, attacker, targetActor, uuid, 'defense');
     } else {
-      await resolve(message, ctx, attacker, targetActor, {defense: 0, noAp: reacts});
+      // `ctx.extra.noDefense` (set in a `preAttack` handler): an attack nobody can parry or dodge
+      await resolve(message, ctx, attacker, targetActor, {defense: 0, noAp: reacts && !ctx.extra?.noDefense});
     }
   }
 }
