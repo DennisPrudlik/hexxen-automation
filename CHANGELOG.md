@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.20.0
+Aberglaube und Alchemie.
+
+- The professions Walfänger, Schankwirt and Rosenkreuzer.
+- The optional weapon specialisations (items named "Waffenspezialisierung <Fertigkeit> (<Effekt>)") and eight
+  special weapons.
+- Maitau, Totenhand and Krötenstein; the motivations Abergläubisch and the alchemical schools.
+- Enemy traits and powers of the book's two adventures, and their environment effects.
+- An effect can keep a creature from shedding an influence at one Ini 0; alchemical dice can be changed by powers
+  (improved poisons, the blessing die).
+- English names for the book (names only).
+
 ## 0.19.0
 Geheimnisse des Ewigen Eises, and the environment effects of the core rules.
 

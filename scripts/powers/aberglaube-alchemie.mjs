@@ -110,7 +110,7 @@ export function registerAberglaubeAlchemie(api) {
 
   P('Tief in den Wanst', {
     attackerReactions: ({actor, ctx, result, targetActor}) => (A.isHunter(actor) && ctx.kind === 'attack' && MELEE.includes(ctx.name) && result.hit && num(result.attackSuccesses) >= 5
-      && isNpc(targetActor) && !E.hasEffect(actor, '§Steckende Waffe')
+      && isNpc(targetActor) && !result.target?.defeated && !E.hasEffect(actor, '§Steckende Waffe')
       ? {id: 'Tief in den Wanst', label: L('leave the weapon stuck in the enemy', 'die Waffe im Gegner stecken lassen'), cost: {},
         hint: L(`its base damage (${num(ctx.baseDamage)}) every time your turn comes, while you stay bound to it; you cannot use ${name(ctx.name)} meanwhile`, `ihr Grundschaden (${num(ctx.baseDamage)}) jedes Mal, wenn du an die Reihe kommst, solange du an ihn gebunden bleibst; ${name(ctx.name)} kannst du so lange nicht einsetzen`)} : null),
     async react({id, actor, ctx, targetActor, notes}) {
@@ -666,7 +666,7 @@ export function registerAberglaubeAlchemie(api) {
     async postDamage({side, result, attackerActor, notes, first}) {
       if (side !== 'target' || !A.isHunter(attackerActor) || num(result.attackSuccesses) < 5 || num(result.target?.lepLost) < 1 || ink() >= 5 || !game.combat?.started || !first('tinte')) return;
       await setInk(ink() + 1);
-      notes.push(`${name('Tintenkörper')}: ${L('ink sprays everywhere', 'Tinte spritzt in alle Richtungen')} – ${ink()} ${L('ink markers, that much off every physical test of the hunters (wipe one off from the action panel).', 'Tintenmarker, so viel Malus auf jede körperliche Probe der Jäger (über die Aktionsleiste abwischen).')}`);
+      notes.push(`${name('Tintenkörper')}: ${L('ink sprays everywhere', 'Tinte spritzt in alle Richtungen')} – ${L(ink() === 1 ? '1 ink marker' : `${ink()} ink markers`, `${ink()} Tintenmarker`)}${L(', that much off every physical test of the hunters (wipe one off from the action panel).', ', so viel Malus auf jede körperliche Probe der Jäger (über die Aktionsleiste abwischen).')}`);
     },
     // "Hex-Wachstum (+1 Hex pro Tintenmarker in Ini 0, mindestens 1)": the engine has given the first one
     async ini0({actor, notes}) {
@@ -684,7 +684,7 @@ export function registerAberglaubeAlchemie(api) {
         return;
       }
       await setInk(ink() - 1);
-      notes.push(`${label(actor)} ${L('wipes ink away', 'wischt Tinte fort')} – ${ink()} ${L('ink markers left.', 'Tintenmarker übrig.')}`);
+      notes.push(`${label(actor)} ${L('wipes ink away', 'wischt Tinte fort')} – ${L(ink() === 1 ? '1 ink marker left.' : `${ink()} ink markers left.`, `${ink()} Tintenmarker übrig.`)}`);
     }
   });
 
@@ -842,7 +842,7 @@ export function registerAberglaubeAlchemie(api) {
       if (!leadHunter(actor) || !effect || num(effect.value) < 1) return;
       const wake = Math.min(num(effect.value), await api.bloodDice(1));
       if (wake > 0) await setGroupEffect('§Lebende Statuen', (e) => ({...e, value: num(e.value) - wake}));
-      notes.push(`${name('Lebende Statuen')}: ${wake > 0 ? L(`${wake} wake – place them, they act from the next round. ${num(effect.value) - wake} still stand still.`, `${wake} erwachen – stelle sie auf, sie handeln ab der nächsten Runde. ${num(effect.value) - wake} stehen noch still.`) : L('none stirs this time.', 'diesmal regt sich keine.')}`);
+      notes.push(`${name('Lebende Statuen')}: ${wake > 0 ? L(`${wake === 1 ? '1 wakes – place it, it acts' : `${wake} wake – place them, they act`} from the next round. ${num(effect.value) - wake} still stand still.`, `${wake} erwachen – stelle sie auf, sie handeln ab der nächsten Runde. ${num(effect.value) - wake} stehen noch still.`) : L('none stirs this time.', 'diesmal regt sich keine.')}`);
     },
     actions: ({combat}) => (fight(combat) && num(running('Lebende Statuen')?.value) > 0
       ? {id: 'smash', label: `${L('smash a statue that has not woken', 'eine noch reglose Statue zerschlagen')} (${num(running('Lebende Statuen').value)})`, cost: {ap: 2}, roll: [...ATTACK_SKILLS, 'Handwerken', 'Muskelspiel'], hint: L('any attack roll, Handwerken or Muskelspiel: one success is enough', 'eine beliebige Angriffsprobe, Handwerken oder Muskelspiel: ein Erfolg genügt')} : null),

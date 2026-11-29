@@ -443,6 +443,35 @@ A first-edition GM book. Its comparative powers are read from the notes as usual
 - By hand: who is bound to whom (Pilzwolke: target the bound hunters first), the LP of totems, the extra attack
   of mobs called by Hornstoß, resources a hunter gains or spends on the sheet itself while cursed.
 
+**Aberglaube und Alchemie**
+
+- Walfänger: Erfahrener Harpunier (two boxes on polearm attacks: the esprit stars become penalty levels or outer
+  damage; with two or more the enemy cannot shed them at the next Ini 0), Tief in den Wanst (a button after a melee
+  hit with 5 successes; the weapon's base damage at the start of every round until you pull it out), Gemeinsamer
+  Schlag (+2 on attacks for the others for the rest of the round).
+- Schankwirt: Kneipenschläger (once per fight Coups or Ideas for the enemies present, +1 with ten or more of them),
+  Guter Rat. Gespitzte Ohren is downtime and stays with the table.
+- Rosenkreuzer: Geheimlehren der Rosenkreuzer (exactly two or four Janus heads on a roll), Unscheinbar, aber
+  effektiv (stars count twice on a defence; one mob per star from the action panel), Gesegnete Alchemie (an action
+  right after an elixir, a Brandgeschoss, Blitzbombe, Frostbombe or Wurfgranate adds the blessing die).
+- Optional weapon specialisations: an item named "Waffenspezialisierung <Fertigkeit> (<Effekt>)", for example
+  "Waffenspezialisierung Stangenwaffen (Abstand)". All twelve effects for the eight weapon skills; the book's
+  "Säbel" are Schwerter. Einmalschuss rolls the blank dice again by itself; Giftverbesserung works on the core
+  weapon poisons.
+- Special weapons as boxes on attacks: Rabenschnabel, Entermesser, Mordaxt, Luzerner Hammer, Pallasch (mounted),
+  Muskete mit gezogenem Lauf and Repetierarmbrust (a Janus die after the fight may put them out of use), and the
+  Parierdolch on fencing parries. The skill ratings they require are named in the hint, not checked.
+- Folk magic as items: Maitau, Totenhand (five fingers a hand), Krötenstein (armed from the action panel, used at
+  Ini 0). Motivations: Abergläubisch (the luck point) and "Alchemistische Strömung (Praktiker)" and its four
+  siblings.
+- Enemies: Umgebungsraserei (a GM card at the start of the fight; shots at the creature are noticed by
+  themselves), Deckungsschutz and Fehlerfrei und fehlerhaft (buttons on the result card), Tintenkörper (ink markers
+  with a wipe action for the hunters), Wirtskopplung (one GM card binds the targeted creatures to a hunter and
+  lets them burn in; they go when their host has lost enough life), Spiegelbild, Heilmagie, Verwirrung, Versetzung.
+- Environment effects of the two adventures: Lebende Statuen, Pingen, Lotte kämpft mit, Rosa kämpft mit.
+- By hand: Armsünderfinger and Bezoar (no numbers), buying and gathering, the reroll a luck point or Fehlerfrei
+  und fehlerhaft grants, LP a host loses through anything but an attack or Ini 0.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -508,7 +537,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
