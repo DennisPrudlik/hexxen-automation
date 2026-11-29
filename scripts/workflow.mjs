@@ -566,6 +566,7 @@ export async function resolve(message, ctx, attacker, targetActor, {defense = 0,
   };
   const shared = {ctx, attack, target, opts, notes, attackerActor: attacker, targetActor, first};
   await callTrigger('preDamage', parties, shared);
+  if (ctx.extra?.failed) attack.successes = 0;
   // changes asked for when a result is worked out again
   const mods = ctx.extra?.mods ?? {};
   if (mods.ignoreArmor) target.armor = 0;
@@ -748,7 +749,12 @@ export async function reresolve(message, mods = {}) {
   ctx.extra ??= {};
   // what was already used on the old card is not offered a second time
   ctx.extra.spent = [...new Set([...(ctx.extra.spent ?? []), ...(mods.spent ?? []), ...(stored.reactions ?? []).filter((r) => r.used > 0).map((r) => r.id)])];
-  if (mods.successes !== undefined && mods.successes !== null) ctx.successes = Number(mods.successes) || 0;
+  if (mods.successes !== undefined && mods.successes !== null) {
+    ctx.successes = Number(mods.successes) || 0;
+    // an attack that a reaction made fail stays failed: bonuses added on the way do not bring it back
+    if (ctx.successes <= 0) ctx.extra.failed = true;
+    else delete ctx.extra.failed;
+  }
   if (mods.successesDelta) ctx.successes = (Number(ctx.successes) || 0) + Number(mods.successesDelta);
   if (mods.baseDamageDelta) ctx.baseDamage = (Number(ctx.baseDamage) || 0) + Number(mods.baseDamageDelta);
   if (mods.note) ctx.notes = [...(ctx.notes ?? []), mods.note];
