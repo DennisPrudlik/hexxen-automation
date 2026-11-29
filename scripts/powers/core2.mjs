@@ -211,6 +211,8 @@ export function registerCorePowers2(api) {
     }
     await E.addEffect(beneficiary, effect, {group: 'aura'});
   }
+  // auras of other packs (Dianas Segen) follow the same limit
+  api.giveAura = giveAura;
   const aura = (power, hint) => P(power, {
     actions: () => ({cost: {segnungen: 1, ap: 1}, hint: `${L('for the targeted hunter or yourself', 'für den markierten Jäger oder dich selbst')}: ${hint}`}),
     async act({actor, targets, notes}) {

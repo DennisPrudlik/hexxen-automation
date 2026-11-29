@@ -514,7 +514,8 @@ export function registerGeheimnisseEwigesEis(api) {
     }
   });
 
-  P('Macht aus Schmerz', {
+  // Königreich der Sonne spells the same trait "Macht aus Schmerzen"
+  for (const pain of ['Macht aus Schmerz', 'Macht aus Schmerzen']) P(pain, {
     async preDamage({side, ctx, actor, attack, notes}) {
       if (side !== 'attacker' || !['attack', 'opposed'].includes(ctx.kind)) return;
       const worst = Math.max(0, ...LASTING.map((type) => num(levels(actor)[type])));
