@@ -433,7 +433,11 @@
         "weapons": "A test (with a workshop or toolbox): that many weapons give +1 on attacks in the next fight."
       },
       "noTest": "(no test)",
-      "dutyRolled": "{name} fulfils the duty: {faction} – {skill}, {n} success(es)."
+      "dutyRolled": "{name} fulfils the duty: {faction} – {skill}, {n} success(es).",
+      "weaponsNone": "{name} finds nothing worth mending: no weapon is cared for.",
+      "worked": "{name} works with a power.",
+      "scraped": "{name} scrapes by for a day.",
+      "done": "{name} spends the time as noted."
     }
   }
 }

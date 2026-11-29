@@ -205,16 +205,21 @@ async function spend(actor, c, successes, notes) {
     case 'weapons': {
       const n = Math.max(0, num(successes));
       if (n) await addEffect(actor, '§Waffen gepflegt', {value: n});
-      notes.push(t('downtime.weapons', {name, n}));
+      notes.push(t(n ? 'downtime.weapons' : 'downtime.weaponsNone', {name, n}));
       break;
     }
     case 'power':
+      notes.push(t('downtime.worked', {name}));
+      break;
     case 'scrape':
+      notes.push(t('downtime.scraped', {name}));
+      break;
     case 'other':
     default:
-      notes.push(`${name}: ${useLabel(c)}`);
+      notes.push(t('downtime.done', {name}));
   }
-  if (next.value > 0 || next.duty?.length) await addEffect(actor, FZA, next);
+  // a market day covers the sales of the rest of the stay, even when no action is left
+  if (next.value > 0 || next.duty?.length || next.market) await addEffect(actor, FZA, next);
   else await removeEffect(actor, FZA);
   notes.push(t('downtime.left', {n: Math.max(0, next.value)}));
 }

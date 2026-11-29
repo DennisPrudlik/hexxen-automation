@@ -433,7 +433,11 @@
         "weapons": "Eine Probe (mit Werkstatt oder Werkzeugkiste): so viele Waffen geben +1 auf Angriffe im nächsten Kampf."
       },
       "noTest": "(keine Probe)",
-      "dutyRolled": "{name} erfüllt die Pflicht: {faction} – {skill}, {n} Erfolg(e)."
+      "dutyRolled": "{name} erfüllt die Pflicht: {faction} – {skill}, {n} Erfolg(e).",
+      "weaponsNone": "{name} findet nichts, was sich lohnt: keine Waffe wird gepflegt.",
+      "worked": "{name} arbeitet mit einer Kraft.",
+      "scraped": "{name} schlägt sich einen Tag lang durch.",
+      "done": "{name} verbringt die Zeit wie notiert."
     }
   }
 }
