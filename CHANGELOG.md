@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.30.0
+Archiv des Wächterbundes IV.
+
+- The professions Konverser and Konsekrator.
+- Twelve consecrated objects and sixteen artefacts as items.
+- Seelenraub, Blutbesudelt, Der große Jäger, Alle sind einer, Ansteckendes Chaos.
+- English names for the volume (names only).
+
 ## 0.29.0
 Zornige Gipfel – Regionalia Alpen.
 

@@ -675,6 +675,23 @@ A first-edition book; the pack applies the conversion to the second edition.
 - By hand: Gulden, the lightning attack of Fluch der Blitze, the attacks on a totem (roll as usual, enter the
   damage), the giant's and the factions' moves, Saumtier.
 
+**Archiv des Wächterbundes IV** (first edition, converted)
+
+- Konverser: Hilfsbereitschaft (a +2 box), Boden segnen (ground points heal every hunter at Ini 0; a hunter can
+  step off for a round), Reinigende Natur (nature points dealt as damage among ground-bound unnatural enemies,
+  once a round).
+- Konsekrator: Sakrale Elixiere (a Janus die on the next elixir: no MH box, or the elixir die rolled twice),
+  Weihe with its effects, Abendmahl, Standort-Weihe (consecration markers for rerolling the blessing die).
+- Consecrated objects as items: Geweihtes Bild, Geweihtes Brot, Geweihte Kerze, Geweihtes Kreuz, Geweihtes
+  Lampenöl, Geweihter Wein, Hostie, Krankenöl, Rosenkranz, Salbungsöl, Weihrauch, Weihwasser.
+- Artefacts as items: Äskulaps Schlangenstab, Ambrosia, Bogen der Heroen, Cestus, Flügelschuhe, Goldenes Vlies,
+  Harpe, Helm des Hades (item name "Helm des Hades (Artefakt)"), Knoten des Herakles, Nebris, Nepenthes,
+  Palladion, Speer der Prokris, Ring des Salomon, Hand der Fatima, Spiegel des Archimedes. The others are known
+  by name only.
+- Enemies: Seelenraub, Blutbesudelt, Der große Jäger, Alle sind einer, Ansteckendes Chaos; the environment
+  effect Zerstörtes Dorf.
+- By hand: EH and MH boxes, the rerolls, Davids Schleuder, Aigis, Gift der Hydra, Heroldsstab.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -740,7 +757,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
