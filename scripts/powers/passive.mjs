@@ -33,7 +33,9 @@ const IDEAS = ['Armbrustkunde I', 'Armbrustkunde II', 'Elixierkunde I', 'Elixier
   'Musketenkunde I', 'Musketenkunde II', 'Pistolenkunde I', 'Pistolenkunde II', 'Bibelkunde I', 'Bibelkunde II', 'Rüstkunde I', 'Rüstkunde II',
   'Geschosskunde I', 'Geschosskunde II', 'Taktikkunde I', 'Taktikkunde II', 'Munitionskunde I', 'Munitionskunde II',
   // Hexenjagd
-  'Pflanzenkunde I', 'Pflanzenkunde II', 'Visionskunde I', 'Visionskunde II'];
+  'Pflanzenkunde I', 'Pflanzenkunde II', 'Visionskunde I', 'Visionskunde II',
+  // Archiv des Wächterbundes II
+  'Ingredienzenkunde I', 'Ingredienzenkunde II'];
 const COUPS = ['Fechtkunde I', 'Fechtkunde II', 'Giftkunde I', 'Giftkunde II', 'Hammerkunde I', 'Hammerkunde II', 'Wappnungskunde', 'Schwertkunde I',
   'Schwertkunde II', 'Schildkunde I', 'Schildkunde II', 'Stangenkunde I', 'Stangenkunde II', 'Schattenkunde I', 'Schattenkunde II', 'Wildniskunde I',
   'Wildniskunde II', 'Kombinationskunde I', 'Kombinationskunde II', 'Rosskunde I', 'Rosskunde II', 'Reiterkunde I', 'Reiterkunde II',
@@ -48,7 +50,9 @@ const COUPS = ['Fechtkunde I', 'Fechtkunde II', 'Giftkunde I', 'Giftkunde II', '
   // Archiv des Wächterbundes V
   'Kochkunde I', 'Kochkunde II', 'Shantykunde I', 'Shantykunde II',
   // Archiv des Wächterbundes VI
-  'Waffenmeisterkunde I', 'Waffenmeisterkunde II'];
+  'Waffenmeisterkunde I', 'Waffenmeisterkunde II',
+  // Archiv des Wächterbundes III
+  'Befestigungskunde I', 'Befestigungskunde II'];
 const EITHER = ['Unikatkunde I', 'Unikatkunde II'];
 const SKILLS = {
   'Grundwissen der Alchemie': 'Mystisches Wissen', Fingerspitzengefühl: 'Fingerfertigkeit', Hammerschmied: 'Muskelspiel', Seelsorger: 'Redekunst',

@@ -521,7 +521,9 @@ async function closePrompt(promptMessage, {defense = 0, defenseName = null, defe
 function riderNames(ctx) {
   const names = (ctx.effects ?? []).filter((e) => e?.type === 'custom')
     .map((e) => String(e.text ?? e.name ?? '').replace(/^\+\s*/, '').replace(/\s*\([\s\S]*$/, '').trim()).filter(Boolean);
-  return [...new Set(names.map((n) => `+${n}`))];
+  // a condition that comes with a rider ("äußerer Schaden (je 2, Leichenstarre)") answers by its name too
+  const conditions = (ctx.effects ?? []).map((e) => String(e?.condition ?? '').trim()).filter(Boolean);
+  return [...new Set([...names, ...conditions].map((n) => `+${n}`))];
 }
 
 export async function resolve(message, ctx, attacker, targetActor, {defense = 0, defenseName = null, defenseCtx = null, noAp = false} = {}) {

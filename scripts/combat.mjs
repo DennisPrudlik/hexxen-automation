@@ -133,6 +133,14 @@ export async function processIni0(combat, round = combat.round) {
     for (const trait of profile.traits) {
       if (trait.type === 'hexGrowth' && hasEffect(actor, '§Hex-Wachstum verloren')) continue;
       if (trait.type === 'hexGrowth' && trait.ini0 && actor.type === 'npcLeader' && setting('autoHex')) {
+        // growth per hunter who carries a mark that a pack keeps as an effect of that name
+        const marked = trait.perHunterMark ? hunters.filter((h) => hasEffect(h.actor, `§${trait.perHunterMark}`)).length : 0;
+        if (marked > 0) {
+          const gain = (evalHunterFormula(trait.formula, jz) ?? 1) * marked;
+          await actor.update({'system.hex': num(actor.system.hex) + gain});
+          lines.push(`<div class="hxa-line hxa-gm"><i class="fas fa-hat-wizard"></i> <strong>${esc(actorLabel(actor))}</strong>: ${t('ini0.hex', {value: gain, total: num(actor.system.hex)})}</div>`);
+          continue;
+        }
         if (trait.conditional) {
           lines.push(`<div class="hxa-line hxa-gm hxa-note"><i class="fas fa-hat-wizard"></i> <strong>${esc(actorLabel(actor))}</strong>: ${esc(trait.text)}</div>`);
           continue;

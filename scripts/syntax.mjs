@@ -118,6 +118,13 @@ export function parseEffect(text) {
     effect.value = Number(perOne[1]);
     effect.per = 1;
   }
+  // first edition: "(je 2, Blutung)" – one level for every 2 successes, the condition after the comma
+  const old = params.match(/^\s*je\s+(\d+)\b(?:[^,]*,\s*([^,()\[\]]+?))?\s*$/i);
+  if (old && !perEach && !perOne) {
+    effect.value = 1;
+    effect.per = Math.max(1, Number(old[1]));
+  }
+  if (old?.[2] && !effect.condition) effect.condition = old[2].replace(/^\d+:\s*\S+\s*$/, '').trim() || null;
 
   switch (type) {
     case 'armorPenetration':
@@ -126,6 +133,8 @@ export function parseEffect(text) {
     case 'cooldown':
       effect.successBased = false;
       effect.value = num(params || raw.replace(/^[^\d]*/, ''), 1);
+      // first edition writes "Panzerbrecher (-1)": one point of armour ignored
+      if (type === 'armorPenetration') effect.value = Math.abs(effect.value);
       effect.per = 1;
       break;
     case 'arcaneRefresh':
@@ -343,10 +352,15 @@ export function parseTrait(name, text) {
   }
   if (/^hex-?wachstum|^hex growth/.test(lower)) {
     // "1 Hex in Ini 0 für jeden Jäger mit äußeren Schadensstufen": grows per hunter who carries that influence
-    const per = t.match(/(?:für|for)\s+(?:jeden|every|each)\s+(?:Jäger|hunter)\s+(?:mit|with)\s+(.+)$/i);
-    const conditional = !per && /(?:für jeden|for every|for each|wenn|falls|\bif\b|sobald)/i.test(t);
-    return {type: 'hexGrowth', formula: t.replace(/hex.*$/i, '').trim(), ini0: /ini\s*0/i.test(t),
-      perHunterWith: per ? influenceFromText(per[1]) : null, conditional, name: n, text: t};
+    const per = t.match(/(?:(?:für|for)\s+(?:jeden|every|each)|\bpro|\bper)\s+(?:Jäger|hunter)\s+(?:mit|with)\s+(.+)$/i);
+    const perInfluence = per ? influenceFromText(per[1]) : null;
+    // "… für jeden Jäger mit Todesmal": no influence, but a mark a pack may keep as the effect "§Todesmal"
+    // the amount may follow the mark: "in Ini 0: pro Jäger mit Pilzinfektion +1 Hex"
+    const late = per ? per[1].match(/\s*([+]?\s*\d+)\s*Hex\b.*$/i) : null;
+    const perHunterMark = per && !perInfluence ? per[1].replace(/\s*[+]?\s*\d+\s*Hex\b.*$/i, '').replace(/^(?:dem\s+)?(?:Zustand|condition)\s+/i, '').replace(/[\s.)]+$/, '').trim() : null;
+    const conditional = (!per && /(?:für jeden|for every|for each|wenn|falls|\bif\b|sobald)/i.test(t)) || !!perHunterMark;
+    return {type: 'hexGrowth', formula: late ? late[1].replace(/\s+/g, '') : t.replace(/hex.*$/i, '').trim(), ini0: /ini\s*0/i.test(t),
+      perHunterWith: perInfluence, perHunterMark, conditional, name: n, text: t};
   }
   if (/^immunität|^immunity/.test(lower) || /^resistenz|^resistance/.test(lower)) {
     const list = [];

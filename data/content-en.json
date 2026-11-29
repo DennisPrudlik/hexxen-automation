@@ -6921,6 +6921,276 @@
   },
   "Waffenmeister": {
    "name": "Weapon Master"
+  },
+  "Hals durchtrennen": {
+   "name": "Sever the Neck"
+  },
+  "Im Leben und im Tod": {
+   "name": "In Life and in Death"
+  },
+  "Körper verwerten": {
+   "name": "Use the Body"
+  },
+  "Henkersmaske": {
+   "name": "Executioner's Mask"
+  },
+  "Knochenflöte": {
+   "name": "Bone Flute"
+  },
+  "Knochenwürfelset": {
+   "name": "Set of Bone Dice"
+  },
+  "Schädelpulver": {
+   "name": "Skull Powder"
+  },
+  "Schmerzsalbe": {
+   "name": "Pain Salve"
+  },
+  "Teufelsamulett": {
+   "name": "Devil's Amulet"
+  },
+  "Zahnkette": {
+   "name": "Tooth Necklace"
+  },
+  "Hasenpfote": {
+   "name": "Hare's Foot"
+  },
+  "Glyphe der Arkanen Macht": {
+   "name": "Glyph of Arcane Power"
+  },
+  "Rüstungsglyphe": {
+   "name": "Armour Glyph"
+  },
+  "Glyphe der Raserei": {
+   "name": "Glyph of Frenzy"
+  },
+  "Glyphe des Schattenwandelns": {
+   "name": "Glyph of Shadow Walking"
+  },
+  "Glyphe der Vitalität": {
+   "name": "Glyph of Vitality"
+  },
+  "Glyphe der Befähigung": {
+   "name": "Glyph of Aptitude"
+  },
+  "Glyphe der Ziege": {
+   "name": "Glyph of the Goat"
+  },
+  "Zauberglyphe": {
+   "name": "Spell Glyph"
+  },
+  "Kopflose Unsterblichkeit": {
+   "name": "Headless Immortality"
+  },
+  "Todesmal": {
+   "name": "Death Mark"
+  },
+  "Absetzen": {
+   "name": "Break Away"
+  },
+  "Reittier aus der Hölle": {
+   "name": "Mount from Hell"
+  },
+  "Blutabnahme": {
+   "name": "Blood Taking"
+  },
+  "Schadensverteilung": {
+   "name": "Shared Wounds"
+  },
+  "Verfallender Körper": {
+   "name": "Decaying Body"
+  },
+  "Leichenstarre": {
+   "name": "Rigor Mortis"
+  },
+  "Gesichertes Lager": {
+   "name": "Secured Camp"
+  },
+  "Blockade brechen": {
+   "name": "Break the Blockade"
+  },
+  "Zimmermannsaxt": {
+   "name": "Carpenter's Axe"
+  },
+  "Ballkleidung": {
+   "name": "Ball Dress"
+  },
+  "Pestmaske": {
+   "name": "Plague Mask"
+  },
+  "Schanzzeug": {
+   "name": "Entrenching Tools"
+  },
+  "Bannfarbe": {
+   "name": "Banishing Paint"
+  },
+  "Vergeltung des Unheils": {
+   "name": "Retribution of the Unheil"
+  },
+  "Fluch des Unheils": {
+   "name": "Curse of the Unheil"
+  },
+  "Unheilfluch": {
+   "name": "Unheil Curse"
+  },
+  "Pestaura": {
+   "name": "Plague Aura"
+  },
+  "Tanzbefehl": {
+   "name": "Command to Dance"
+  },
+  "Tanzwut": {
+   "name": "Dancing Frenzy"
+  },
+  "Pilzinfektion": {
+   "name": "Fungal Infection"
+  },
+  "Fungusregeneration": {
+   "name": "Fungus Regeneration"
+  },
+  "Verzweiflung des Beschützers": {
+   "name": "Protector's Despair"
+  },
+  "Furchterfülltes Herz": {
+   "name": "Fearful Heart"
+  },
+  "Vampirzähne": {
+   "name": "Vampire Fangs"
+  },
+  "Staub zu Staub": {
+   "name": "Dust to Dust"
+  },
+  "Sinnlichkeit": {
+   "name": "Sensuality"
+  },
+  "Schleicher": {
+   "name": "Stalker"
+  },
+  "Kunstobjekte": {
+   "name": "Art Objects"
+  },
+  "Glücksbringer": {
+   "name": "Lucky Charms"
+  },
+  "Medizin": {
+   "name": "Medicine"
+  },
+  "Talismane": {
+   "name": "Talismans"
+  },
+  "Schwarzmarkt": {
+   "name": "Black Market"
+  },
+  "Zweitverwertung": {
+   "name": "Second Use"
+  },
+  "Schnelle Produktion": {
+   "name": "Quick Production"
+  },
+  "Grundwissen der Wiederverwertung": {
+   "name": "Basics of Reuse"
+  },
+  "Ingredienzenkunde I": {
+   "name": "Ingredient Lore I"
+  },
+  "Ingredienzenkunde II": {
+   "name": "Ingredient Lore II"
+  },
+  "Tierpräparat": {
+   "name": "Stuffed Animal"
+  },
+  "Mumie": {
+   "name": "Mummy"
+  },
+  "Monstertrophäe": {
+   "name": "Monster Trophy"
+  },
+  "Wälle und Palisaden": {
+   "name": "Walls and Palisades"
+  },
+  "Stolperdrähte": {
+   "name": "Trip Wires"
+  },
+  "Spieße": {
+   "name": "Stakes"
+  },
+  "Werklager": {
+   "name": "Workshop Camp"
+  },
+  "Ausfall": {
+   "name": "Sally"
+  },
+  "Individualisiertes Lager": {
+   "name": "Fitted Camp"
+  },
+  "Alles griffbereit": {
+   "name": "Everything to Hand"
+  },
+  "Lager bauen": {
+   "name": "Build a Camp"
+  },
+  "Befestigungskunde I": {
+   "name": "Fortification Lore I"
+  },
+  "Befestigungskunde II": {
+   "name": "Fortification Lore II"
+  },
+  "Henker": {
+   "name": "Executioner"
+  },
+  "Sappeur": {
+   "name": "Sapper"
+  },
+  "Lyra greift ein": {
+   "name": "Lyra Steps In"
+  },
+  "Verbarrikadieren": {
+   "name": "Barricading"
+  },
+  "Unerwartete Ereignisse": {
+   "name": "Unexpected Events"
+  },
+  "Kilian erscheint": {
+   "name": "Kilian Appears"
+  },
+  "Die Vettelnemesis verbannen": {
+   "name": "Banish the Hag Nemesis"
+  },
+  "Blutiges Schicksal": {
+   "name": "Bloody Fate"
+  },
+  "Heiliger Boden": {
+   "name": "Holy Ground"
+  },
+  "Den Täter schützen": {
+   "name": "Protect the Culprit"
+  },
+  "Kampf anpassen": {
+   "name": "Adjust the Fight"
+  },
+  "Letzte Worte": {
+   "name": "Last Words"
+  },
+  "Geteilter Kampf": {
+   "name": "Divided Fight"
+  },
+  "Nachschub": {
+   "name": "Fresh Supply"
+  },
+  "Der Brunnen in die Hölle": {
+   "name": "The Well into Hell"
+  },
+  "Die Vogelscheuche greift ein": {
+   "name": "The Scarecrow Steps In"
+  },
+  "Gesang der Wigbolde": {
+   "name": "Song of the Wigbolde"
+  },
+  "Kräuterqualm": {
+   "name": "Herb Smoke"
+  },
+  "Das Götzenbild": {
+   "name": "The Idol"
   }
  }
 }
