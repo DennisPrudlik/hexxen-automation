@@ -149,9 +149,10 @@ export function registerRegionaliaVenedig(api) {
     rollBonus: ({mode, chosen}) => (mode === 'skill' && num(chosen?.Seelenglaslupe) ? 2 : 0)
   });
 
-  // a focused test on the mirror's skill: +5 instead of +3 (write the skill into the item's name: "Begabungsspiegel (Recherche)")
+  // a focused test on the mirror's one skill gets +5 instead of +3: the box adds the missing 2
   P('Begabungsspiegel', {
-    rollBonus: ({mode, skillName, focused, item}) => (mode === 'skill' && focused && new RegExp(`\\(\\s*${String(skillName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\)`, 'i').test(String(item?.name ?? '')) ? 2 : 0)
+    options: ({mode}) => (mode === 'skill' ? {id: 'Begabungsspiegel', label: `${name('Begabungsspiegel')}: ${L('a focused test on the mirror\'s skill', 'eine fokussierte Probe auf die Fertigkeit des Spiegels')}`, cost: {}, max: 1, hint: '+2'} : null),
+    rollBonus: ({mode, chosen}) => (mode === 'skill' && num(chosen?.Begabungsspiegel) ? 2 : 0)
   });
 
   P('Erkenntnisspiegel', {

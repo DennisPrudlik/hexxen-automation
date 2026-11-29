@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.26.0
+Serenissima Sinistra – Regionalia Venedig.
+
+- The Paduanischer Tüftler (Kunstfertiges Handwerk, Seelenglas, the Paduanik one-offs, Seelenglaskolben,
+  Seelenglasprisma).
+- Lantern, loupe, mirrors and instruments of the city.
+- Verlangsamung, Spiegelwelt, and the environment effects of the adventure.
+- Any effect with `lent: true` and a `text` reads as a vulnerability of the creature.
+- English names for the book (names only).
+
 ## 0.25.0
 Kaisergambit – Regionalia Wien.
 

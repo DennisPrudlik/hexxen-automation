@@ -593,6 +593,25 @@ A first-edition book; the pack applies the conversion to the second edition.
 - By hand: titles and bribes, the second mass questioning of Titel und Wissen, who is bound to whom after an
   Ehrenduell, the Gulden lost to Fluch des Goldes.
 
+**Serenissima Sinistra – Regionalia Venedig**
+
+- Paduanischer Tüftler: Kunstfertiges Handwerk (the rating in Fingerfertigkeit is added when CP are made),
+  Seelenglas (every Hex an enemy pays through the module is answered with blood dice of pain damage, doubled
+  against creatures vulnerable to light), Paduanik-Waffe and Paduanik-Panzerung (buttons once a round; a blank
+  dazzles the user), Seelenglaskolben (+1 CP when a leader pays 2 Hex or more at once), Seelenglasprisma (a leader
+  becomes vulnerable to light until the fight ends).
+- Gear: Seelenglaslaterne and Leuchtspiegel (−1 for enemies vulnerable to light), Seelenglaslupe, Begabungsspiegel
+  (a box for the +5 focus), Erkenntnisspiegel, Seelenheliograph and Fernglas Patent 453 (the Janus die for
+  Corruption), Gleißender Spiegel.
+- Enemies: Verlangsamung (initiative −1 after a hit of 5 LP or more), Spiegelwelt (the hunter is out until Ini 0).
+  Glassplitterregen and Todesleuchten are read by the parser.
+- Environment effects of the adventure: Flammende Kerzen (the die every round, candle markers, the vapour as a
+  penalty, damage for held Ideas or Coups), Spiegel im Raum (mirrors counted down), Opfer retten (group test),
+  Gleissender Spiegel, and reminders for In einen Spiegel, Caterin Corner, Heimtückische Angreifer, Angelo
+  Barovier greift ein and Das Opfer stirbt.
+- By hand: Der Venezianische Traum, La Lucciola, Tresorspiegel and Zwillingsspiegel, the whip's attack of
+  Flammende Kerzen, building the Paduanik one-offs.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -658,7 +677,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
