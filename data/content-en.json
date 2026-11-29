@@ -6363,6 +6363,243 @@
   },
   "Stangen-Klingen": {
    "name": "Pole and Blade"
+  },
+  "Konverser": {
+   "name": "Lay Brother"
+  },
+  "Konsekrator": {
+   "name": "Consecrator"
+  },
+  "Hilfsbereitschaft": {
+   "name": "Helpfulness"
+  },
+  "Boden segnen": {
+   "name": "Bless the Ground"
+  },
+  "Reinigende Natur": {
+   "name": "Cleansing Nature"
+  },
+  "Sakrale Elixiere": {
+   "name": "Sacral Elixirs"
+  },
+  "Weihe": {
+   "name": "Consecration"
+  },
+  "Geweihte Seele": {
+   "name": "Hallowed Soul"
+  },
+  "Geweihtes Wasser": {
+   "name": "Hallowed Water"
+  },
+  "Geweihte Flammen": {
+   "name": "Hallowed Flames"
+  },
+  "Geweihtes Holz": {
+   "name": "Hallowed Wood"
+  },
+  "Weihekunde I": {
+   "name": "Consecration Lore I"
+  },
+  "Weihekunde II": {
+   "name": "Consecration Lore II"
+  },
+  "Geweihte Speisen": {
+   "name": "Hallowed Fare"
+  },
+  "Heilige Umgebung": {
+   "name": "Holy Surroundings"
+  },
+  "Geweihte Geschosse": {
+   "name": "Hallowed Missiles"
+  },
+  "Abendmahl": {
+   "name": "Communion"
+  },
+  "Standort-Weihe": {
+   "name": "Consecrate the Site"
+  },
+  "Transportabler Weihaltar": {
+   "name": "Portable Altar"
+  },
+  "Compendium Benedictionale": {
+   "name": "Compendium Benedictionale"
+  },
+  "Benediktionale": {
+   "name": "Benedictional"
+  },
+  "Geweihtes Bild": {
+   "name": "Consecrated Image"
+  },
+  "Geweihtes Brot": {
+   "name": "Consecrated Bread"
+  },
+  "Geweihte Kerze": {
+   "name": "Consecrated Candle"
+  },
+  "Geweihtes Kreuz": {
+   "name": "Consecrated Cross"
+  },
+  "Geweihtes Lampenöl": {
+   "name": "Consecrated Lamp Oil"
+  },
+  "Geweihter Wein": {
+   "name": "Consecrated Wine"
+  },
+  "Hostie": {
+   "name": "Host"
+  },
+  "Krankenöl": {
+   "name": "Oil of the Sick"
+  },
+  "Rosenkranz": {
+   "name": "Rosary"
+  },
+  "Salbungsöl": {
+   "name": "Anointing Oil"
+  },
+  "Weihrauch": {
+   "name": "Incense"
+  },
+  "Weihwasser": {
+   "name": "Holy Water"
+  },
+  "Äskulaps Schlangenstab": {
+   "name": "Asclepius' Serpent Staff"
+  },
+  "Aigis": {
+   "name": "Aegis"
+  },
+  "Ambrosia": {
+   "name": "Ambrosia"
+  },
+  "Bogen der Heroen": {
+   "name": "Bow of the Heroes"
+  },
+  "Cestus": {
+   "name": "Cestus"
+  },
+  "Flügelschuhe": {
+   "name": "Winged Sandals"
+  },
+  "Füllhorn": {
+   "name": "Horn of Plenty"
+  },
+  "Gift der Hydra": {
+   "name": "Hydra's Venom"
+  },
+  "Goldenes Vlies": {
+   "name": "Golden Fleece"
+  },
+  "Harpe": {
+   "name": "Harpe"
+  },
+  "Heroldsstab": {
+   "name": "Herald's Staff"
+  },
+  "Knoten des Herakles": {
+   "name": "Knot of Heracles"
+  },
+  "Nebris": {
+   "name": "Nebris"
+  },
+  "Nepenthes": {
+   "name": "Nepenthe"
+  },
+  "Palladion": {
+   "name": "Palladium"
+  },
+  "Speer der Prokris": {
+   "name": "Spear of Procris"
+  },
+  "Trinkschale": {
+   "name": "Drinking Bowl"
+  },
+  "Wunderpflanze Moly": {
+   "name": "Wonder Herb Moly"
+  },
+  "Zauberkreisel": {
+   "name": "Magic Top"
+  },
+  "Davids Schleuder": {
+   "name": "David's Sling"
+  },
+  "Haussegen": {
+   "name": "House Blessing"
+  },
+  "Ring des Salomon": {
+   "name": "Ring of Solomon"
+  },
+  "Seite aus dem Buch des Lebens": {
+   "name": "Page from the Book of Life"
+  },
+  "Splitter des Kreuzes Christi": {
+   "name": "Splinter of the True Cross"
+  },
+  "Templermillionen": {
+   "name": "The Templars' Millions"
+  },
+  "Hand der Fatima": {
+   "name": "Hand of Fatima"
+  },
+  "Kompass des Sindbad": {
+   "name": "Sindbad's Compass"
+  },
+  "Zauberteppich": {
+   "name": "Flying Carpet"
+  },
+  "Spiegel des Archimedes": {
+   "name": "Mirror of Archimedes"
+  },
+  "Seelenraub": {
+   "name": "Soul Theft"
+  },
+  "Blutbesudelt": {
+   "name": "Blood-Smeared"
+  },
+  "Der große Jäger": {
+   "name": "The Great Hunter"
+  },
+  "Alle sind einer": {
+   "name": "All Are One"
+  },
+  "Ansteckendes Chaos": {
+   "name": "Contagious Chaos"
+  },
+  "Akrobatische Bewegungen": {
+   "name": "Acrobatic Moves"
+  },
+  "Gewissen": {
+   "name": "Conscience"
+  },
+  "Zwangshandlung": {
+   "name": "Compulsion"
+  },
+  "Zerstörtes Dorf": {
+   "name": "Ruined Village"
+  },
+  "Gesegneter Boden": {
+   "name": "Blessed Ground"
+  },
+  "Naturpunkte": {
+   "name": "Nature Points"
+  },
+  "Sakrales Elixier": {
+   "name": "Sacral Elixir"
+  },
+  "Weihe-Marker": {
+   "name": "Consecration Markers"
+  },
+  "Kerze zerstört": {
+   "name": "Candle Destroyed"
+  },
+  "Gesalbt": {
+   "name": "Anointed"
+  },
+  "Beutepunkte": {
+   "name": "Prey Points"
+  },
+  "Ansteckend": {
+   "name": "Contagious"
   }
  }
 }

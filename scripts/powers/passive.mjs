@@ -42,7 +42,9 @@ const COUPS = ['Fechtkunde I', 'Fechtkunde II', 'Giftkunde I', 'Giftkunde II', '
   // Jäger des Ewigen Eises
   'Runenkunde I', 'Runenkunde II',
   // Regionalia Alpen
-  'Robuste Intuition'];
+  'Robuste Intuition',
+  // Archiv des Wächterbundes IV
+  'Weihekunde I', 'Weihekunde II'];
 const EITHER = ['Unikatkunde I', 'Unikatkunde II'];
 const SKILLS = {
   'Grundwissen der Alchemie': 'Mystisches Wissen', Fingerspitzengefühl: 'Fingerfertigkeit', Hammerschmied: 'Muskelspiel', Seelsorger: 'Redekunst',

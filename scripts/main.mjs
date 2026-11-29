@@ -45,6 +45,7 @@ import {registerRegionaliaVenedig} from './powers/regionalia-venedig.mjs';
 import {registerRegionaliaRom} from './powers/regionalia-rom.mjs';
 import {registerRegionaliaSueditalien} from './powers/regionalia-sueditalien.mjs';
 import {registerRegionaliaAlpen} from './powers/regionalia-alpen.mjs';
+import {registerArchiv4} from './powers/archiv-4.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -347,6 +348,7 @@ export async function onReady() {
   registerRegionaliaRom(game.modules.get(MODULE_ID).api);
   registerRegionaliaSueditalien(game.modules.get(MODULE_ID).api);
   registerRegionaliaAlpen(game.modules.get(MODULE_ID).api);
+  registerArchiv4(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);
