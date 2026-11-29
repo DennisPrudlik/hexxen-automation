@@ -24,6 +24,8 @@ const de = () => String(game.i18n.lang ?? 'en').toLowerCase().startsWith('de');
 const L = (en, german) => (de() ? german : en);
 const num = (v) => Math.trunc(Number(v) || 0);
 const escapeRe = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** "1 level" / "3 levels", "1 Stufe" / "3 Stufen" */
+const lv = (n) => L(`${n} level${n === 1 ? '' : 's'}`, `${n} Stufe${n === 1 ? '' : 'n'}`);
 
 /** Helpers for writing environment effects. */
 export function environmentTools(api) {
@@ -189,7 +191,7 @@ export function registerEnvironments(api) {
       notes.push(`${name('Glutofen')}: ${label(actor)} ${pain(await bloodPain(actor))}`);
       if (!leadHunter(actor)) return;
       const rolled = await api.bloodDice(1);
-      notes.push(`${name('Glutofen')}: ${rolled > 0 ? L(`the heat spawns fire mobs worth ${rolled} levels – place them.`, `die Hitze bringt Feuer-Bandengegner mit insgesamt ${rolled} Stufen hervor – stelle sie auf.`) : L('no new mobs this time.', 'diesmal keine neuen Bandengegner.')}`);
+      notes.push(`${name('Glutofen')}: ${rolled > 0 ? L(`the heat spawns fire mobs worth ${lv(rolled)} – place them.`, `die Hitze bringt Feuer-Bandengegner mit insgesamt ${lv(rolled)} hervor – stelle sie auf.`) : L('no new mobs this time.', 'diesmal keine neuen Bandengegner.')}`);
     }
   });
   quest('Glutofen', {skill: 'Unempfindlichkeit', need: () => jz() * 3, what: () => L('put the fire out', 'das Feuer löschen'),
@@ -249,7 +251,7 @@ export function registerEnvironments(api) {
 
   async function portal(notes) {
     const rolled = await api.elixirDice(1);
-    notes.push(`${name('Höllenportal')}: ${L(`mobs worth ${rolled} levels come through – place them`, `Bandengegner mit insgesamt ${rolled} Stufen strömen hindurch – stelle sie auf`)}${param('Höllenportal') ? ` (${counted(param('Höllenportal'))})` : ''}.`);
+    notes.push(`${name('Höllenportal')}: ${L(`mobs worth ${lv(rolled)} come through – place them`, `Bandengegner mit insgesamt ${lv(rolled)} strömen hindurch – stelle sie auf`)}${param('Höllenportal') ? ` (${counted(param('Höllenportal'))})` : ''}.`);
   }
   P('§Höllenportal', {
     async roundStart({actor, notes}) {
@@ -263,7 +265,7 @@ export function registerEnvironments(api) {
     async ini0({actor, notes}) {
       if (!leadHunter(actor)) return;
       const rolled = await api.bloodDice(1);
-      notes.push(`${name('Schattennukleus')}: ${rolled > 0 ? L(`the nucleus spits out mobs worth ${rolled} levels – place them (the kind the leader can summon).`, `der Nukleus speit Bandengegner mit insgesamt ${rolled} Stufen aus – stelle sie auf (die Art, die der Anführer beschwören kann).`) : L('no new mobs this time.', 'diesmal keine neuen Bandengegner.')}`);
+      notes.push(`${name('Schattennukleus')}: ${rolled > 0 ? L(`the nucleus spits out mobs worth ${lv(rolled)} – place them (the kind the leader can summon).`, `der Nukleus speit Bandengegner mit insgesamt ${lv(rolled)} aus – stelle sie auf (die Art, die der Anführer beschwören kann).`) : L('no new mobs this time.', 'diesmal keine neuen Bandengegner.')}`);
     }
   });
   quest('Schattennukleus', {skill: 'Aufmerksamkeit', need: () => jz() * 5, what: () => L('find the shadow nucleus', 'den Schattennukleus finden'),
@@ -324,7 +326,7 @@ export function registerEnvironments(api) {
       if (!leadHunter(actor) || !effect) return;
       const markers = Math.min(5, num(effect.value) + 1);
       await setGroupEffect('§Miasma', (e) => ({...e, value: markers}));
-      notes.push(`${name('Miasma')}: ${markers} ${L('markers. From the next round on every hunter without a cloth over mouth and nose takes that much pain damage at the start of the round.', 'Marker. Ab der nächsten Runde erleidet jeder Jäger ohne Tuch vor Mund und Nase zu Rundenbeginn so viel Schmerzschaden.')}`);
+      notes.push(`${name('Miasma')}: ${L(markers === 1 ? '1 marker' : `${markers} markers`, `${markers} Marker`)}${L('. From the next round on every hunter without a cloth over mouth and nose takes that much pain damage at the start of the round.', '. Ab der nächsten Runde erleidet jeder Jäger ohne Tuch vor Mund und Nase zu Rundenbeginn so viel Schmerzschaden.')}`);
     },
     async roundStart({actor, notes}) {
       const markers = num(running('Miasma')?.value);
@@ -460,7 +462,7 @@ export function registerEnvironments(api) {
     preDamage({side, ctx, attack}) {
       if (side !== 'target') return;
       attack.effects = (attack.effects ?? []).filter((e) => e.type !== 'outerDamage');
-      if (ctx.kind === 'opposed') ctx.opposedEffects = (ctx.opposedEffects ?? ctx.effects ?? [ctx.effect]).filter((e) => e && e.type !== 'outerDamage');
+      if (ctx.kind === 'opposed') ctx.opposedEffects = (ctx.opposedEffects ?? [ctx.effect]).filter((e) => e && e.type !== 'outerDamage');
     },
     async roundStart({actor, notes}) {
       const from = num(levels(actor).innerDamage);

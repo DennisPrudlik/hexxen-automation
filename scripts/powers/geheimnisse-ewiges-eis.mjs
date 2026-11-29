@@ -767,7 +767,7 @@ export function registerGeheimnisseEwigesEis(api) {
       const markers = num(effect.value) + 1;
       if (markers < 6) {
         await setGroupEffect('§Lawine', (e) => ({...e, value: markers}));
-        notes.push(`${name('Lawine')}: ${markers} ${L(`markers – next round everyone on the ground takes ${markers} blood dice of pain damage.`, `Marker – in der nächsten Runde erleidet jeder am Boden ${markers} Blutwürfel Schmerzschaden.`)}`);
+        notes.push(`${name('Lawine')}: ${L(markers === 1 ? '1 marker – next round everyone on the ground takes a blood die of pain damage.' : `${markers} markers – next round everyone on the ground takes ${markers} blood dice of pain damage.`, `${markers} Marker – in der nächsten Runde erleidet jeder am Boden ${markers} Blutwürfel Schmerzschaden.`)}`);
         return;
       }
       await setGroupEffect('§Lawine', (e) => ({...e, value: 6, over: true}));

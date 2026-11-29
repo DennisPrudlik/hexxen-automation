@@ -316,3 +316,11 @@ test('riders: spellings of the AP-0 advantage, and riders the engine leaves to t
   assert.deepEqual(a.effects.map((e) => e.type), ['outerDamage', 'custom']);
   assert.equal(S.parseEffect('Bewegungsentzug (–1 Ap pro Erfolg, verursacht keine Lähmungsstufen)').type, 'custom');
 });
+
+test('creature notes: a linked environment effect keeps its name', () => {
+  const notes = '<p><strong>@UUID[Compendium.x.y.JournalEntry.a.JournalEntryPage.b#hex-macht]{ } Hex-Macht</strong>: (Jz + 2 Hex bei Start)</p>'
+    + '<p><strong>Typische Umgebungseffekte</strong>: @UUID[Compendium.x.y.JournalEntry.a.JournalEntryPage.b#horde-(x)]{Horde} (Jz Schwarzalben-Späher) + @UUID[Compendium.x.y.JournalEntry.a.JournalEntryPage.b#miasma]{Miasma}</p>';
+  const profile = S.parseNpcNotes(notes);
+  assert.equal(profile.traits.find((tr) => tr.name === 'Typische Umgebungseffekte').text, 'Horde (Jz Schwarzalben-Späher) + Miasma');
+  assert.equal(profile.traits[0].name, 'Hex-Macht');
+});

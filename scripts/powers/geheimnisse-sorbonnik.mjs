@@ -373,8 +373,15 @@ export function registerGeheimnisseSorbonnik(api) {
   const offered = (text) => names(text).filter((env) => !groupEffect(`§${env}`));
   for (const trait of ['Typische Umgebungseffekte', 'Typischer Umgebungseffekt']) {
     P(trait, {
-      uses: ({text}) => offered(text).map((env) => ({id: env, label: `${L('switch on', 'einschalten')}: ${name(env)}`, cost: {}, max: 1})),
+      // one button per effect: it switches the effect on, and off again when the story ends it
+      uses: ({text}) => names(text).map((env) => ({id: env, label: `${L('switch on / off', 'ein- / ausschalten')}: ${name(env)}`, cost: {}, max: 9})),
       async react({id, actor, text, notes}) {
+        if (!ENV[id]) return;
+        if (groupEffect(`§${id}`)) {
+          await environment.stop(id);
+          notes.push(`${name(id)}: ${L('switched off.', 'ausgeschaltet.')}`);
+          return;
+        }
         await environment.start(id, notes, {text, by: actor});
       },
       async combatStart({actor, item, combat}) {

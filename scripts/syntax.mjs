@@ -370,6 +370,7 @@ export function parseTrait(name, text) {
  * Lines look like  "<p>N: [[/hex 9g # <b>Fechtwaffe:</b> Angriff 9, Schaden 2]]</p>"  (entity-encoded inside).
  */
 const LINK_RE = /@(?:UUID|Compendium)\[[^\]]*\](?:\{[^}]*\})?/g;
+const LINK_LABEL_RE = /@(?:UUID|Compendium)\[[^\]]*\]\{([^}]*)\}/g;
 
 export function parseNpcNotes(html) {
   const out = {attacks: [], opposed: [], powers: [], traits: []};
@@ -410,7 +411,8 @@ export function parseNpcNotes(html) {
     const strong = block.match(/<(strong|b)>(.*?)<\/\1>\s*:?\s*(.*)$/is);
     if (strong) {
       const name = plain(strong[2].replace(LINK_RE, ' ')).replace(/\s*:\s*$/, '').replace(/\s+\)/g, ')');
-      const rest = plain(strong[3].replace(LINK_RE, ' '));
+      // a link in the text keeps its label: "Typischer Umgebungseffekt: @UUID[…]{Horde} (Jz Wölfe)"
+      const rest = plain(strong[3].replace(LINK_LABEL_RE, ' $1 ').replace(LINK_RE, ' '));
       if (name && rest && !/^(eigenschaften|handlungskräfte|beutegut|traits|action powers|loot)$/i.test(name)) {
         out.traits.push(parseTrait(name, rest));
       }
