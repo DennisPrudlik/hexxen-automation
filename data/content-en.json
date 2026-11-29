@@ -5796,6 +5796,165 @@
   },
   "§Ansporn": {
    "name": "Spurred On"
+  },
+  "Altertumsforscher": {
+   "name": "Antiquarian"
+  },
+  "Füsilier": {
+   "name": "Fusilier"
+  },
+  "Fluchtafel": {
+   "name": "Curse Tablet"
+  },
+  "Fluchtafeln": {
+   "name": "Curse Tablets"
+  },
+  "§Fluchtafeln": {
+   "name": "Curse Tablets"
+  },
+  "Mystik der Tafeln": {
+   "name": "Mysticism of the Tablets"
+  },
+  "Antikes Wissen": {
+   "name": "Ancient Knowledge"
+  },
+  "Mauer ins Jenseits": {
+   "name": "Wall to the Beyond"
+  },
+  "Schadensfluch": {
+   "name": "Curse of Harm"
+  },
+  "Bannfluch": {
+   "name": "Binding Curse"
+  },
+  "Schnelligkeit des Altertumsforschers": {
+   "name": "Antiquarian's Swiftness"
+  },
+  "Stärkung": {
+   "name": "Strengthening"
+  },
+  "Gegenfluch": {
+   "name": "Counter-Curse"
+  },
+  "Resistenz des Altertumsforschers": {
+   "name": "Antiquarian's Resilience"
+  },
+  "Licht und Schatten": {
+   "name": "Light and Shadow"
+  },
+  "Fluch der Anfälligkeit": {
+   "name": "Curse of Vulnerability"
+  },
+  "Geister anrufen": {
+   "name": "Call the Spirits"
+  },
+  "Unsichtbares erkennen": {
+   "name": "See the Unseen"
+  },
+  "Geister des Wissens": {
+   "name": "Spirits of Knowledge"
+  },
+  "Geister der Rache": {
+   "name": "Spirits of Vengeance"
+  },
+  "Belebte Objekte": {
+   "name": "Animated Objects"
+  },
+  "Schnelligkeit des Geisterbeschwörers": {
+   "name": "Spirit Caller's Swiftness"
+  },
+  "Gelenkter Geist": {
+   "name": "Guided Spirit"
+  },
+  "Wandelnde Leiche": {
+   "name": "Walking Corpse"
+  },
+  "Geister der Intuition": {
+   "name": "Spirits of Intuition"
+  },
+  "Resistenz des Geisterbeschwörers": {
+   "name": "Spirit Caller's Resilience"
+  },
+  "Geisterhafter Lenker": {
+   "name": "Ghostly Steersman"
+  },
+  "Universaltalent": {
+   "name": "Polymath"
+  },
+  "In die Irre führen": {
+   "name": "Lead Astray"
+  },
+  "Karnevalsmaske": {
+   "name": "Carnival Mask"
+  },
+  "Trank des starken Geistes": {
+   "name": "Potion of the Strong Mind"
+  },
+  "Emser Heilwasser": {
+   "name": "Healing Water of Ems"
+  },
+  "Informationsbeschaffung": {
+   "name": "Intelligence Gathering"
+  },
+  "Krähenzorn": {
+   "name": "Crow Wrath"
+  },
+  "Krähenschwarm": {
+   "name": "Swarm of Crows"
+  },
+  "Stimme der Unterwelt": {
+   "name": "Voice of the Underworld"
+  },
+  "Hilfe der Mariannen": {
+   "name": "Help of the Mariannen"
+  },
+  "Flucht": {
+   "name": "Flight"
+  },
+  "Leichenschmaus": {
+   "name": "Corpse Feast"
+  },
+  "Seelenfalle": {
+   "name": "Soul Trap"
+  },
+  "Hilfe der Verteidiger": {
+   "name": "Help of the Defenders"
+  },
+  "§Schadensfluch": {
+   "name": "Curse of Harm"
+  },
+  "§Fluch der Anfälligkeit": {
+   "name": "Curse of Vulnerability"
+  },
+  "§Geister des Wissens": {
+   "name": "Spirits of Knowledge"
+  },
+  "§Belebte Objekte": {
+   "name": "Animated Objects"
+  },
+  "§Gelenkter Geist": {
+   "name": "Guided Spirit"
+  },
+  "§Geisterhafter Lenker": {
+   "name": "Ghostly Steersman"
+  },
+  "§Starker Geist": {
+   "name": "Strong Mind"
+  },
+  "§Ablenkend": {
+   "name": "Distracting"
+  },
+  "§Hex-Reaktion": {
+   "name": "Hex Reaction"
+  },
+  "§Infektionsmarker": {
+   "name": "Infection Markers"
+  },
+  "§Krähenschwarm": {
+   "name": "Swarm of Crows"
+  },
+  "§Kochendes Blut": {
+   "name": "Boiling Blood"
   }
  }
 }

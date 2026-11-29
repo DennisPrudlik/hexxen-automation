@@ -39,6 +39,7 @@ import {registerWunderDerWelt} from './powers/wunder-der-welt.mjs';
 import {registerMobFriends} from './powers/mob-friends.mjs';
 import {registerBannreiterei} from './powers/bannreiterei.mjs';
 import {registerRegionaliaMarschen} from './powers/regionalia-marschen.mjs';
+import {registerRegionaliaKoblenz} from './powers/regionalia-koblenz.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -335,6 +336,7 @@ export async function onReady() {
   registerMobFriends(game.modules.get(MODULE_ID).api);
   registerBannreiterei(game.modules.get(MODULE_ID).api);
   registerRegionaliaMarschen(game.modules.get(MODULE_ID).api);
+  registerRegionaliaKoblenz(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

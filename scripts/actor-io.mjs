@@ -75,9 +75,12 @@ export function npcProfile(actor) {
   return withLentTraits(actor, profile);
 }
 
-/** A hunter power can make a creature vulnerable for a while: the effect "§Anfällig" reads as a trait. */
+/**
+ * A hunter power can make a creature vulnerable for a while: the effects "§Anfällig" (one attack) and
+ * "§Fluch der Anfälligkeit" (until Ini 0) read as traits.
+ */
 function withLentTraits(actor, profile) {
-  const lent = effectsOf(actor).filter((e) => e.name === '§Anfällig' && e.text);
+  const lent = effectsOf(actor).filter((e) => (e.name === '§Anfällig' || e.name === '§Fluch der Anfälligkeit') && e.text);
   if (!lent.length) return profile;
   return {...profile, traits: [...profile.traits, ...lent.map((e) => ({name: `Anfällig: ${e.text}`, text: String(e.text), type: 'text'}))]};
 }
