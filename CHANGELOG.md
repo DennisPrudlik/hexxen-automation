@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.44.0
+Spells as items, in the manner of the WFRP4e system.
+
+- New item type **Spell** (`hexxen-automation.spell`) with its own sheet: teachings, casting time, AP,
+  Quintessence, test, modifier, corruption, source, description, and the link to the automation.
+- A **Spells** tab on the hunter sheet of casters: the known spells with casting time, cost and test, cast and
+  free-cast buttons, the description to unfold, Quintessence, free casts left and the night's rest.
+- A spell card in chat for every cast.
+- Spells without automation are cast generically from their own fields; the item's values replace the defaults of
+  automated spells.
+- `hexxenAutomation.spells.createCompendium()` (or the button in an empty Spells tab) builds a world compendium
+  with the 30 spells of the Fibel.
+- The world has to be restarted once after the update so the new item type is known.
+
 ## 0.43.0
 Spells of the Mystische Tradition (Fibel).
 

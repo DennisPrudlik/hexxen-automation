@@ -106,8 +106,9 @@ Mystiker (Quintessence powers, Zauberentladung, Magischer Funken), Reiter (a mou
 panel; saddle bonuses, the −3 for shooting from the saddle, Niederreiten, Überspringen), Garde-Offizier (battle
 tactics for the whole group), Elitegrenadier, Hand Gottes, Komtur, Monsterjäger (beast ammunition is ticked in the
 roll dialog: Silberkugel, Geweihte Kugel, Teufelsbolzen, Feenbolzen, Erlöserbolzen, Schmerzbolzen, Fluchkugel,
-Explosionskugel), Waffenerfinder and a dozen combination weapons. Spells of the Mystische Tradition, horses as
-fighters of their own and the powers built on them are not automated.
+Explosionskugel), Waffenerfinder and a dozen combination weapons. The spells of the Mystische Tradition are items
+of their own (see "Spell items" below). Horses as fighters of their own and the powers built on them are not
+automated.
 
 **Hexenjagd**
 
@@ -942,13 +943,30 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand as before: rerolling a blessing die, a blood die (Anatomische Kenntnisse) or a whole test of one's own
   (luck point, Loa-Orakel, Fehlerfrei und fehlerhaft).
 
+**Spell items** (`scripts/spells.mjs`), in the manner of the WFRP4e system
+
+- The module adds the item type **Spell** (`hexxen-automation.spell`, declared in `module.json`). Its sheet shows
+  teachings, casting time, AP, Quintessence cost, test and modifier, corruption when learned, source and a
+  description; the "Details" side edits them. "Automation" links the item to one of the automated spells (a spell
+  named like one is linked by itself); without a link the spell is cast generically: the item's AP and cost are
+  paid, its test is rolled with its modifier and the card shows the successes.
+- Hunter sheets of casters get a **Spells** tab (wand icon): every known spell with its casting time, cost and
+  test, split into spells for a fight and spells outside one. Click a name for its description; the dice button
+  casts it for Quintessence, the star as a free cast of the day; marks show what was cast today and what was given
+  up for Kraft aus Zauberei. The tab also shows the Quintessence, the free casts left and the night's rest. Spells
+  with several ways to cast them, or an amount to enter, ask in a small dialog.
+- Every cast posts a spell card in the caster's name: the spell, how it was cast and paid, the successes, what the
+  automation did, and the description to unfold.
+- Spells are dragged onto the sheet like other items (the sheet's edit mode). A GM gets a button in an empty Spells
+  tab, or calls `hexxenAutomation.spells.createCompendium()`, to create the world compendium "Spells (HeXXen
+  Automation)" with the 30 spells of the Fibel (fields filled in; the description is the module's own short note).
+- What the item says replaces the automation's defaults (AP, cost, test, modifier), so a house rule is entered on
+  the spell. Items named `Zauber: <name>` from 0.43.0 still work.
+- The HeXXen system does not know the type and ignores such items everywhere else.
+
 **Spells of the Mystische Tradition** (`scripts/powers/zauber.mjs`)
 
-- A hunter knows a spell through an item named `Zauber: <name>` (for example `Zauber: Wunden heilen`); an
-  equipment item is the natural choice. Do not use a state item: the system removes those together with a
-  condition when an influence falls to 0. The prefix keeps spells apart from powers and environment effects of the
-  same name.
-- Every spell is an entry in the action panel: it takes the AP and 1 Quintessence (or what the spell asks for),
+- Every spell is an entry in the action panel and in the Spells tab: it takes the AP and 1 Quintessence (or what the spell asks for),
   rolls Mystisches Wissen with the spell's own modifier where there is one, and applies the outcome to the targeted
   tokens. While Grundlegendes or Fortgeschrittenes Zauberwissen has a cast left, each spell has a second entry,
   "free cast of the day".
