@@ -230,6 +230,8 @@ export function registerNpcCorePowers(api) {
     while ((m = re.exec(String(text)))) {
       out.push({pct: Number(m[1]), text: m[2].replace(/[\s,;(]*(?:Lep)?\s*$/i, '').trim()});
     }
+    // "< 66 %, < 50 %, < 33 %: text" – one text for several thresholds
+    for (let i = out.length - 2; i >= 0; i--) if (!out[i].text) out[i].text = out[i + 1].text;
     return out;
   };
   const rageBusy = new Set();
