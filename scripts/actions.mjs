@@ -10,13 +10,26 @@
 import {MODULE_ID, t, esc, warn} from './const.mjs';
 import {isHunter, actorLabel} from './actor-io.mjs';
 import {collect, powerHandlers, actorPowers} from './scripting.mjs';
-import {kpSurcharge} from './effects.mjs';
+import {kpSurcharge, lockedResource, addEffect, removeEffect} from './effects.mjs';
 import {passiveBonuses} from './powers/passive.mjs';
 import {displayName} from './translate.mjs';
 
 const num = (v) => Math.trunc(Number(v) || 0);
 const pendingRolls = new Map();
 const PENDING_MS = 180000;
+/** the effect that carries the modifier of a test started from the action panel */
+export const ACTION_TEST = '§Aktionsprobe';
+
+/** Handlers of that effect: the modifier counts for the next roll on one of the named skills. */
+export function registerActionTest(api) {
+  api.registerPower(ACTION_TEST, {
+    rollBonus({actor, skillName, mode}) {
+      const test = api.effects.effectsOf(actor).find((e) => e.name === ACTION_TEST);
+      if (!test || mode === 'parry' || mode === 'dodge' || Date.now() - num(test.time) > PENDING_MS) return 0;
+      return (test.skills ?? []).includes(skillName) ? num(test.value) : 0;
+    }
+  });
+}
 
 export function listActions(actor) {
   const out = [];
@@ -25,7 +38,7 @@ export function listActions(actor) {
     for (const a of Array.isArray(value) ? value : [value]) {
       if (!a) continue;
       out.push({power, id: a.id ?? power, label: a.label ?? power, cost: a.cost ?? {}, costPer: a.costPer ?? null, input: a.input ?? null,
-        hint: a.hint ?? '', roll: a.roll ?? null, needs: a.needs ?? null});
+        hint: a.hint ?? '', roll: a.roll ?? null, mod: num(a.mod), needs: a.needs ?? null});
     }
   }
   return out;
@@ -45,7 +58,7 @@ export function costLabel(cost, per = null) {
   return parts.join(', ');
 }
 
-const have = (actor, key) => (key === 'ap' ? num(actor.system.encounter?.ap?.remaining) : num(actor.system.resources?.[key]));
+const have = (actor, key) => (key === 'ap' ? num(actor.system.encounter?.ap?.remaining) : (lockedResource(actor, key) ? 0 : num(actor.system.resources?.[key])));
 
 function canPay(actor, cost) {
   return Object.entries(cost).every(([key, n]) => have(actor, key) >= n);
@@ -120,6 +133,9 @@ export async function handleAct(data, user) {
   }
   if (entry.roll) {
     pendingRolls.set(actor.uuid, {entry, value, targets, cost, time: Date.now()});
+    // a test with a bonus or penalty of its own ("Akrobatik at −3"): the roll dialog reads it from this effect
+    if (entry.mod) await addEffect(actor, ACTION_TEST, {skills: [].concat(entry.roll), value: entry.mod, time: Date.now()});
+    else await removeEffect(actor, ACTION_TEST);
     return;
   }
   await run(entry, actor, {value, targets, cost});
@@ -131,10 +147,12 @@ export async function consumeRoll(actor, ctx) {
   if (!pending) return false;
   if (Date.now() - pending.time > PENDING_MS) {
     pendingRolls.delete(actor.uuid);
+    await removeEffect(actor, ACTION_TEST);
     return false;
   }
   if (![].concat(pending.entry.roll).includes(ctx.name)) return false;
   pendingRolls.delete(actor.uuid);
+  await removeEffect(actor, ACTION_TEST);
   await run(pending.entry, actor, {...pending, ctx});
   return true;
 }

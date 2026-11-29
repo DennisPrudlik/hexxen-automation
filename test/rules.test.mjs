@@ -298,3 +298,21 @@ test('comparative powers: a condition in brackets does not decide the effect typ
   assert.equal(q.effects[0].type, 'mind');
   assert.equal(q.effects[0].perResource, 'quintessenz');
 });
+
+test('comparative powers: two effects joined by "und", each with its own condition', () => {
+  const p = S.parseOpposed('Decke aus Eis: 13 gegen Unempfindlichkeit, 1 Lähmungsstufe [Festgesetzt] und 1 äußere Schadensstufe [Erfrierung] pro 2 Differenzerfolge, 2 Hex pro Ziel (Gruppe)');
+  assert.deepEqual(p.effects.map((e) => [e.type, e.value, e.per, e.condition]), [['impediment', 1, 2, 'Festgesetzt'], ['outerDamage', 1, 2, 'Erfrierung']]);
+  assert.equal(p.hexCost, 2);
+  assert.equal(p.perTarget, true);
+  // one bracket for both parts still works
+  const q = S.parseOpposed('14 gegen Geistesstärke, 1 Malusstufe + 1 Lähmungsstufe pro Differenzerfolg [Furcht, Verzauberung], 3 Hex (Einzeln)');
+  assert.deepEqual(q.effects.map((e) => [e.type, e.condition]), [['penaltyLevel', 'Furcht'], ['impediment', 'Verzauberung']]);
+});
+
+test('riders: spellings of the AP-0 advantage, and riders the engine leaves to the packs', () => {
+  assert.equal(S.parseEffect('Ap0-Vorteil (+3 Schaden, wenn Jäger 0 Ap hat)').type, 'ap0Boost');
+  assert.equal(S.parseEffect('Ap-0-Vorteil (+3 Schaden, wenn Jäger 0 Ap hat)').value, 3);
+  const a = S.parseAttack('Aseneisaxt Erfolge 15, Schaden 4 + äußerer Schaden (je 1 pro Angriffserfolg [Erfrierung]) + Wille der Götter (5 Mindesterfolge)');
+  assert.deepEqual(a.effects.map((e) => e.type), ['outerDamage', 'custom']);
+  assert.equal(S.parseEffect('Bewegungsentzug (–1 Ap pro Erfolg, verursacht keine Lähmungsstufen)').type, 'custom');
+});

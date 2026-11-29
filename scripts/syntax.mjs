@@ -42,7 +42,7 @@ const EFFECT_NAMES = [
   ['bandenverräter', 'mobEnemy'], ['mob traitor', 'mobEnemy'],
   ['arkane stärkung', 'arcaneRefresh'], ['arkane waffe', 'arcaneRefresh'], ['arcane surge', 'arcaneRefresh'],
   ['hex-aufladung', 'hexCharge'], ['hex charge', 'hexCharge'],
-  ['ap-0-vorteil', 'ap0Boost'], ['ap 0 advantage', 'ap0Boost'], ['ap-0 advantage', 'ap0Boost'],
+  ['ap-0-vorteil', 'ap0Boost'], ['ap0-vorteil', 'ap0Boost'], ['ap 0-vorteil', 'ap0Boost'], ['ap 0 advantage', 'ap0Boost'], ['ap-0 advantage', 'ap0Boost'],
   ['mehrfachtreffer', 'multiHits'], ['multiple hits', 'multiHits'],
   ['zusatzschaden', 'additionalDamage'], ['additional damage', 'additionalDamage'],
   ['ambitionsraub', 'ambitionTheft'], ['ambition theft', 'ambitionTheft'],
@@ -233,16 +233,17 @@ export function parseOpposed(text) {
     const per = eff[3] ? Number(eff[3]) : 1;
     // conditions: "[Furcht, Verzauberung]" (second edition) or "(Furcht, 5: MFD)" (first edition)
     const seg = tail.slice(eff.index, eff.index + eff[0].length + 60);
-    const bracket = seg.match(/\[([^\]]+)\]/);
+    const brackets = [...seg.matchAll(/\[([^\]]+)\]/g)].flatMap((b) => b[1].split(',')).map((c) => c.trim()).filter(Boolean);
     const paren = eff[2].match(/\(([^,)]+)[,)]/);
-    const conditions = bracket ? bracket[1].split(',').map((c) => c.trim()).filter(Boolean) : (paren ? [paren[1].trim()] : []);
+    const conditions = brackets.length ? brackets : (paren ? [paren[1].trim()] : []);
     // "1 Malusstufe + 1 Lähmungsstufe pro Differenzerfolg": one entry per part
-    const parts = splitTopLevel(`${eff[1]} ${eff[2]}`, '+');
+    // … or "1 Lähmungsstufe [Festgesetzt] und 1 äußere Schadensstufe [Erfrierung] pro 2 Differenzerfolge"
+    const parts = splitTopLevel(`${eff[1]} ${eff[2]}`, '+').flatMap((p) => p.split(/\s+(?:und|and)\s+(?=\d)/i));
     const list = [];
     parts.forEach((part, i) => {
       const m = part.match(/^(\d+)?\s*(.*)$/);
       // the condition in brackets does not name the effect: "1 Malusstufe (Geistersturm)" is a penalty level
-      const what = (m?.[2] ?? part).replace(/\([^)]*\)?/g, ' ').trim();
+      const what = (m?.[2] ?? part).replace(/\([^)]*\)?/g, ' ').replace(/\[[^\]]*\]?/g, ' ').trim();
       const entry = {type: 'custom', value: m?.[1] ? Number(m[1]) : 1, per, condition: null, text: tail};
       if (/^sc\b|schmerz|pain/i.test(what)) entry.type = 'pain';
       else if (/^ge\b|geist|mind/i.test(what)) entry.type = 'mind';

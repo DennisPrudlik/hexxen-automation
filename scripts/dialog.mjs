@@ -8,7 +8,7 @@
 import {DE, t, esc, warn} from './const.mjs';
 import {isHunter} from './actor-io.mjs';
 import {collect} from './scripting.mjs';
-import {kpSurcharge} from './effects.mjs';
+import {kpSurcharge, lockedResource} from './effects.mjs';
 import {displayName} from './translate.mjs';
 
 const pending = new Map();
@@ -71,6 +71,8 @@ function availableOptions(app) {
   const out = [];
   for (const {power, value} of collect('options', actor, argsFor(app))) {
     for (const opt of Array.isArray(value) ? value : [value]) {
+      // a resource under a curse cannot be spent
+      if (Object.entries(opt.cost ?? {}).some(([key, n]) => n > 0 && lockedResource(actor, key))) continue;
       out.push({power, id: opt.id ?? power, label: opt.label ?? displayName(power), cost: opt.cost ?? {}, max: opt.max ?? 1, hint: opt.hint ?? ''});
     }
   }

@@ -14,7 +14,7 @@ import {bloodDice, elixirDice, janusPenalty, successesOf, espritOf} from './dice
 import {callTrigger, collect, powerHandlers, baseName} from './scripting.mjs';
 import {beforeDefeat, afterDefeat} from './defeat.mjs';
 import {consumeRoll, handleAct} from './actions.mjs';
-import {hasEffect, kpSurcharge, effectsOf, addEffect, removeEffect} from './effects.mjs';
+import {hasEffect, kpSurcharge, effectsOf, addEffect, removeEffect, lockedResource} from './effects.mjs';
 import {takePending} from './dialog.mjs';
 import {promptCard, resultCard, powerCard, noteCard} from './chat.mjs';
 
@@ -713,7 +713,7 @@ export async function hexSpent(spender, amount = 0) {
   const notes = [];
   // the spender's own bookkeeping (charges that were paid as Hex)
   await callTrigger('hexPaid', [{actor: spender, side: 'self'}], {amount: Number(amount) || 0, notes});
-  await callTrigger('hexSpent', standingBy(null, null).map((actor) => ({actor, side: 'ally'})), {spender, notes});
+  await callTrigger('hexSpent', standingBy(null, null).map((actor) => ({actor, side: 'ally'})), {spender, amount: Number(amount) || 0, notes});
   if (notes.length) await noteCard(notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join(''));
 }
 
@@ -818,7 +818,7 @@ export async function handleAction(action, data, userId) {
       if (!actor || !allowed(actor)) return;
       if (reaction.used >= (reaction.max ?? 1)) return;
       const res = actor.system.resources ?? {};
-      const have = (key) => (key === 'hex' ? Number(actor.system.hex) || 0 : (key === 'ap' ? Number(actor.availableAp) || 0 : Number(res[key]) || 0));
+      const have = (key) => (key === 'hex' ? Number(actor.system.hex) || 0 : (key === 'ap' ? Number(actor.availableAp) || 0 : (lockedResource(actor, key) ? 0 : Number(res[key]) || 0)));
       const cost = {...(reaction.cost ?? {})};
       if (cost.kp > 0 && isHunter(actor)) cost.kp += kpSurcharge();
       for (const [key, n] of Object.entries(cost)) {

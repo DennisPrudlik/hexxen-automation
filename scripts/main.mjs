@@ -32,7 +32,9 @@ import {registerGeheimnisseBritischeInseln} from './powers/geheimnisse-britische
 import {registerKaribik} from './powers/karibik.mjs';
 import {registerGeheimnisseKaribik} from './powers/geheimnisse-karibik.mjs';
 import {registerEwigesEis} from './powers/ewiges-eis.mjs';
-import {openActionPanel, listActions, registerActionHooks} from './actions.mjs';
+import {registerEnvironments} from './powers/environments.mjs';
+import {registerGeheimnisseEwigesEis} from './powers/geheimnisse-ewiges-eis.mjs';
+import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
 import {registerCombatHooks, processIni0} from './combat.mjs';
@@ -220,6 +222,8 @@ function isUsed(actor, key, scope = 'round') {
 /** Give a hunter a resource, respecting its maximum unless `overMax` is set. Returns what was actually gained. */
 async function gainResource(actor, key, amount, {overMax = false} = {}) {
   if (!actorIO.isHunter(actor)) return 0;
+  // the ether is disturbed for this resource (Störung des Äthers): nothing comes in
+  if (num(amount) > 0 && effects.barredResource(actor, key)) return 0;
   const current = num(actor.system.resources?.[key]);
   let max = 5;
   if (key === 'coups') max = num(actor.maxCoupsTotal) || 5;
@@ -300,6 +304,7 @@ export async function onReady() {
   registerDialogHooks();
   registerEnricherTracking();
   registerActionHooks();
+  registerActionTest(game.modules.get(MODULE_ID).api);
   registerCorePowers(game.modules.get(MODULE_ID).api);
   registerNpcCorePowers(game.modules.get(MODULE_ID).api);
   registerCorePowers2(game.modules.get(MODULE_ID).api);
@@ -318,6 +323,8 @@ export async function onReady() {
   registerKaribik(game.modules.get(MODULE_ID).api);
   registerGeheimnisseKaribik(game.modules.get(MODULE_ID).api);
   registerEwigesEis(game.modules.get(MODULE_ID).api);
+  registerEnvironments(game.modules.get(MODULE_ID).api);
+  registerGeheimnisseEwigesEis(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

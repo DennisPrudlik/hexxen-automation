@@ -9,6 +9,11 @@ export const effectsOf = (actor) => actor?.getFlag?.(MODULE_ID, 'effects') ?? []
 export const hasEffect = (actor, name) => effectsOf(actor).some((e) => e.name === name);
 export const effectValue = (actor, name) => Number(effectsOf(actor).find((e) => e.name === name)?.value) || 0;
 
+/** A resource the hunter cannot spend right now: an effect carries `locks: 'rage'` (Fluch des Versagens). */
+export const lockedResource = (actor, key) => effectsOf(actor).some((e) => e.locks && e.locks === key);
+/** A resource the hunter cannot gain right now: an effect carries `bars: 'ideen'` (Störung des Äthers). */
+export const barredResource = (actor, key) => effectsOf(actor).some((e) => e.bars && e.bars === key);
+
 export async function addEffect(actor, name, data = {}) {
   if (!actor) return;
   const list = effectsOf(actor).filter((e) => e.name !== name);

@@ -5025,6 +5025,189 @@
   },
   "§Gespür": {
    "name": "Feel for the Land"
+  },
+  "Begleiter": {
+   "name": "Companion"
+  },
+  "Heilende Umgebung": {
+   "name": "Healing Surroundings"
+  },
+  "Heulende Hallen": {
+   "name": "Howling Halls"
+  },
+  "Höllenportal": {
+   "name": "Hell Portal"
+  },
+  "Leichenberg": {
+   "name": "Pile of Corpses"
+  },
+  "Menschenmasse": {
+   "name": "Crowd"
+  },
+  "Miasma": {
+   "name": "Miasma"
+  },
+  "Morast": {
+   "name": "Morass"
+  },
+  "Nachtkampf": {
+   "name": "Night Fight"
+  },
+  "Nebelbank": {
+   "name": "Fog Bank"
+  },
+  "Schattennukleus": {
+   "name": "Shadow Nucleus"
+  },
+  "Sturmwind": {
+   "name": "Storm Wind"
+  },
+  "Verdorbenes Land": {
+   "name": "Tainted Land"
+  },
+  "Wasserkampf": {
+   "name": "Water Fight"
+  },
+  "Zauberball": {
+   "name": "Enchanted Ball"
+  },
+  "Zauberwald": {
+   "name": "Enchanted Forest"
+  },
+  "Zirkel": {
+   "name": "Circle"
+  },
+  "Eisfläche": {
+   "name": "Sheet of Ice"
+  },
+  "Erdbeben": {
+   "name": "Earthquake"
+  },
+  "Lawine": {
+   "name": "Avalanche"
+  },
+  "Schneesturm": {
+   "name": "Snowstorm"
+  },
+  "Decke aus Eis": {
+   "name": "Blanket of Ice"
+  },
+  "Einigeln": {
+   "name": "Dig In"
+  },
+  "Fluch des Versagens": {
+   "name": "Curse of Failure"
+  },
+  "Fluch der Rache": {
+   "name": "Curse of Vengeance"
+  },
+  "Gift verschlingen": {
+   "name": "Devour Poison"
+  },
+  "Hornstoß": {
+   "name": "Horn Blast"
+  },
+  "Hornstoss": {
+   "name": "Horn Blast"
+  },
+  "Markierung der Schwäche": {
+   "name": "Mark of Weakness"
+  },
+  "Pilzwolke": {
+   "name": "Spore Cloud"
+  },
+  "Schadensspitze": {
+   "name": "Damage Spike"
+  },
+  "Störung des Äthers": {
+   "name": "Disturbance of the Ether"
+  },
+  "Totem der Schwäche": {
+   "name": "Totem of Weakness"
+  },
+  "Totem des Frostes": {
+   "name": "Totem of Frost"
+  },
+  "Umgebung verändern": {
+   "name": "Change the Surroundings"
+  },
+  "Aura der Unheiligkeit": {
+   "name": "Aura of Unholiness"
+  },
+  "Ausweichschritt": {
+   "name": "Side-Step"
+  },
+  "Bewegungsbeschwörung": {
+   "name": "Summoning on the Move"
+  },
+  "Deckung fallenlassen": {
+   "name": "Drop Guard"
+  },
+  "Kettenexplosion": {
+   "name": "Chain Explosion"
+  },
+  "Macht aus Schmerz": {
+   "name": "Power from Pain"
+  },
+  "Verderbnisgespür": {
+   "name": "Sense for Corruption"
+  },
+  "Zukunft berechnen": {
+   "name": "Calculate the Future"
+  },
+  "Bewegungsentzug": {
+   "name": "Loss of Movement"
+  },
+  "Jägerwurf": {
+   "name": "Hunter Throw"
+  },
+  "Maximalstufe": {
+   "name": "Maximum Level"
+  },
+  "Überwältigen": {
+   "name": "Overwhelm"
+  },
+  "Verderbnisbonus": {
+   "name": "Corruption Bonus"
+  },
+  "Wille der Götter": {
+   "name": "Will of the Gods"
+  },
+  "Aktionsprobe": {
+   "name": "Action Test"
+  },
+  "Getaucht": {
+   "name": "Submerged"
+  },
+  "Miasma-Tuch": {
+   "name": "Cloth against the Miasma"
+  },
+  "Dicke Kleidung": {
+   "name": "Thick Clothing"
+  },
+  "Lawine trifft": {
+   "name": "Avalanche Incoming"
+  },
+  "Umgebung im Wandel": {
+   "name": "Changing Surroundings"
+  },
+  "Zeichner der Schwäche": {
+   "name": "Mark of Weakness"
+  },
+  "Aus dem Tritt": {
+   "name": "Off Balance"
+  },
+  "Deckung gefallen": {
+   "name": "Guard Dropped"
+  },
+  "Umgebung beendet": {
+   "name": "Surroundings Ended"
+  },
+  "Umgebung verändert": {
+   "name": "Surroundings Changed"
+  },
+  "Fluchwahl": {
+   "name": "Curse of Failure"
   }
  }
 }
