@@ -11,7 +11,7 @@
  *
  * Chat commands: /pay, /credit, /give, /upkeep, /loot, /market, /hxa (a list of them).
  */
-import {MODULE_ID, t, esc, warn, isActiveGM, setting} from './const.mjs';
+import {MODULE_ID, SPELL_TYPE, t, esc, warn, isActiveGM, setting} from './const.mjs';
 import {isHunter, actorLabel} from './actor-io.mjs';
 import {noteCard, request} from './chat.mjs';
 import {useAction} from './actions.mjs';
@@ -377,7 +377,7 @@ async function closeDeal(actor, deal, successes, notes) {
   const haggled = successes !== null ? ` (${t('money.haggled', {n: num(successes), pct})})` : '';
   if (deal.kind === 'buy') {
     if (assets(actor) < price) {
-      notes.push(t('money.cannotAfford', {name: actorLabel(actor), item: displayName(deal.name), n: price, have: assets(actor)}));
+      notes.push(t('money.cannotAfford', {name: actorLabel(actor), item: displayName(deal.item), n: price, have: assets(actor)}));
       return;
     }
     let source = null;
@@ -387,7 +387,7 @@ async function closeDeal(actor, deal, successes, notes) {
       source = null;
     }
     if (!source) {
-      notes.push(t('money.goneItem', {item: displayName(deal.name)}));
+      notes.push(t('money.goneItem', {item: displayName(deal.item)}));
       return;
     }
     await addAssets(actor, -price);
@@ -399,12 +399,12 @@ async function closeDeal(actor, deal, successes, notes) {
       if (data.system && 'quantity' in data.system) data.system.quantity = num(deal.qty);
       await CONFIG.Item.documentClass.create(data, {parent: actor});
     }
-    notes.push(t('money.bought', {name: actorLabel(actor), qty: num(deal.qty), item: displayName(deal.name), n: price}) + haggled);
+    notes.push(t('money.bought', {name: actorLabel(actor), qty: num(deal.qty), item: displayName(deal.item), n: price}) + haggled);
     return;
   }
   const item = actor.items.get(deal.itemId);
   if (!item) {
-    notes.push(t('money.goneItem', {item: displayName(deal.name)}));
+    notes.push(t('money.goneItem', {item: displayName(deal.item)}));
     return;
   }
   const have = Math.max(1, num(item.system?.quantity ?? 1));
@@ -412,7 +412,7 @@ async function closeDeal(actor, deal, successes, notes) {
   if (qty >= have) await item.delete();
   else await item.update({'system.quantity': have - qty});
   await addAssets(actor, price);
-  notes.push(t('money.sold', {name: actorLabel(actor), qty, item: displayName(deal.name), n: price}) + haggled);
+  notes.push(t('money.sold', {name: actorLabel(actor), qty, item: displayName(deal.item), n: price}) + haggled);
   notes.push(t('money.sellTime'));
 }
 
@@ -422,7 +422,7 @@ function registerDealPower(api) {
     actions: ({actor}) => {
       const deal = dealOf(actor);
       if (!deal) return null;
-      const what = `${num(deal.qty)} × ${displayName(deal.name)}`;
+      const what = `${num(deal.qty)} × ${displayName(deal.item)}`;
       const out = [{id: 'deal', label: t(deal.kind === 'buy' ? 'money.buyAtList' : 'money.sellAtList', {what, n: priceFor(deal, 0)}), cost: {}}];
       if (skill(actor, 'Redekunst') > 0) out.push({id: 'haggle', label: t('money.haggleWhat', {what}), cost: {}, roll: 'Redekunst', ...(num(deal.malus) ? {mod: -Math.min(5, num(deal.malus))} : {})});
       out.push({id: 'cancel', label: t('money.cancel'), cost: {}});
@@ -466,7 +466,8 @@ function marketClass() {
       if (this.goods) return this.goods;
       const seen = new Map();
       const add = (name, uuid, cost, type, img, source) => {
-        if (num(cost) < 1 || ['skill', 'role', 'profession', 'ability', 'abilityEffect', 'motivation', 'state'].includes(type)) return;
+        // spells carry their Quintessence in the same field: they are no goods
+        if (num(cost) < 1 || ['skill', 'role', 'profession', 'ability', 'abilityEffect', 'motivation', 'state', SPELL_TYPE].includes(type)) return;
         if (!seen.has(name)) seen.set(name, {name, uuid, cost: num(cost), type, img, source});
       };
       for (const item of game.items) add(item.name, item.uuid, item.system?.cost, item.type, item.img, t('money.worldItems'));
@@ -484,7 +485,7 @@ function marketClass() {
       const actor = this.actor;
       const goods = this.pane === 'buy' ? await this.loadGoods() : [];
       const q = this.query.toLowerCase();
-      const own = actor.items.filter((i) => num(i.system?.cost) > 0).sort((a, b) => displayName(a.name).localeCompare(displayName(b.name)));
+      const own = actor.items.filter((i) => i.type !== SPELL_TYPE && num(i.system?.cost) > 0).sort((a, b) => displayName(a.name).localeCompare(displayName(b.name)));
       const malus = game.settings.get(MODULE_ID, 'marketMalus');
       const canHaggle = skill(actor, 'Redekunst') > 0;
       const root = document.createElement('div');
@@ -540,11 +541,11 @@ function marketClass() {
       if (this.pane === 'buy') {
         const good = (this.goods ?? []).find((g) => g.uuid === key);
         if (!good) return;
-        deal = {kind: 'buy', uuid: good.uuid, name: good.name, unit: good.cost, qty};
+        deal = {kind: 'buy', uuid: good.uuid, item: good.name, unit: good.cost, qty};
       } else {
         const item = actor.items.get(key);
         if (!item) return;
-        deal = {kind: 'sell', itemId: item.id, name: item.name, unit: num(item.system.cost), qty: Math.min(qty, Math.max(1, num(item.system?.quantity ?? 1)))};
+        deal = {kind: 'sell', itemId: item.id, item: item.name, unit: num(item.system.cost), qty: Math.min(qty, Math.max(1, num(item.system?.quantity ?? 1)))};
       }
       if (deal.kind === 'buy' && !haggle && assets(actor) < deal.unit * deal.qty) return warnUser('money.tooPoor', {n: deal.unit * deal.qty, have: assets(actor)});
       const malus = num(game.settings.get(MODULE_ID, 'marketMalus'));
