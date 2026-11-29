@@ -525,8 +525,9 @@ export function registerSorbonnik(api) {
   P('Feindmagnet', {
     actions: ({actor, combat}) => (fight(combat) && res(actor, 'kp') > 0
       ? {cost: {kp: 1}, hint: L('bind an enemy that cannot normally be bound (floating, flying, huge, mounted) until Ini 0; also with Leibgarde', 'einen Gegner binden, der sich sonst nicht binden lässt (schwebend, fliegend, riesig, beritten), bis Ini 0; auch mit Leibgarde')} : null),
-    act({actor, targets, notes}) {
+    async act({actor, targets, notes}) {
       const foe = enemy(targets);
+      if (foe) await api.bonds?.bind(foe, actor, {force: true});
       notes.push(`${foe ? label(foe) : L('The enemy', 'Der Gegner')} ${L('is bound to', 'ist an')} ${label(actor)}${L(' until Ini 0 and loses the trait that protects it from being bound for that time.', ' gebunden (bis Ini 0) und verliert so lange die Kraft, die ihn vor Bindung schützt.')}`);
     }
   });

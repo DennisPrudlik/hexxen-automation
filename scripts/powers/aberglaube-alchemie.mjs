@@ -826,8 +826,10 @@ export function registerAberglaubeAlchemie(api) {
   });
   P('Versetzung', {
     uses: () => ({id: 'shift', label: L('slip out of every bond', 'sich aus allen Bindungen lösen'), cost: {hex: 3}, max: 9}),
-    react({id, actor, notes}) {
-      if (id === 'shift') notes.push(`${label(actor)} ${L('is bound to nobody any more and stands free.', 'ist an niemanden mehr gebunden und steht frei.')}`);
+    async react({id, actor, notes}) {
+      if (id !== 'shift') return;
+      await api.bonds?.free(actor);
+      notes.push(`${label(actor)} ${L('is bound to nobody any more and stands free.', 'ist an niemanden mehr gebunden und steht frei.')}`);
     }
   });
 

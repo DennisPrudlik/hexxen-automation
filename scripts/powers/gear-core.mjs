@@ -325,7 +325,11 @@ export function registerCoreGear(api) {
       if (!(await api.consume(actor, 'Nebelbombe'))) return;
       const who = targets.find((a) => A.isHunter(a)) ?? actor;
       const rolled = await api.bloodDice(1);
-      notes.push(`${label(who)} ${L('breaks away from', 'löst sich von')} ${rolled} ${L('enemies bound to them.', 'an ihn gebundenen Gegnern.')}`);
+      const mine = api.bonds?.of(who) ?? [];
+      // the targeted enemies first, then whoever else is bound
+      const order = [...mine.filter((f) => targets.some((t) => t.uuid === f.uuid)), ...mine.filter((f) => !targets.some((t) => t.uuid === f.uuid))].slice(0, rolled);
+      if (order.length) await api.bonds.free(who, {only: order});
+      notes.push(`${label(who)} ${L('breaks away from', 'löst sich von')} ${rolled} ${L('enemies bound to them', 'an ihn gebundenen Gegnern')}${order.length ? `: ${order.map(label).join(', ')}` : ''}.`);
     }
   });
 

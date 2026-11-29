@@ -573,11 +573,13 @@ export function registerGeheimnisseEwigesEis(api) {
   });
 
   P('+Jägerwurf', {
-    postDamage({side, ctx, result, targetActor, notes, first}) {
+    async postDamage({side, ctx, result, targetActor, notes, first}) {
       if (side !== 'attacker' || !result.hit || !A.isHunter(targetActor)) return;
       ctx.extra ??= {};
       ctx.extra.gross = num(result.damage?.gross);
-      if (first('Jägerwurf')) notes.push(`${name('Jägerwurf')}: ${label(targetActor)} ${L('is thrown, loses all bonds and stands free. Target the hunter they land on and press the button.', 'wird geworfen, verliert alle Bindungen und steht frei. Markiere den Jäger, auf dem er landet, und drücke den Knopf.')}`);
+      if (!first('Jägerwurf')) return;
+      await api.bonds?.free(targetActor);
+      notes.push(`${name('Jägerwurf')}: ${label(targetActor)} ${L('is thrown, loses all bonds and stands free. Target the hunter they land on and press the button.', 'wird geworfen, verliert alle Bindungen und steht frei. Markiere den Jäger, auf dem er landet, und drücke den Knopf.')}`);
     },
     attackerReactions: ({actor, ctx, result}) => (isNpc(actor) && ctx.kind === 'attack' && rider(ctx, 'Jägerwurf') && result.hit
       ? {id: 'Jägerwurf', label: L('the targeted hunter is hit by the thrown one', 'der markierte Jäger wird vom Geworfenen getroffen'), cost: {}, hint: L('the same damage before armour; their own armour counts', 'derselbe Schaden vor Abzug des Pw; die eigene Panzerung zählt')} : null),

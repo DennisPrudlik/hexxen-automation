@@ -292,7 +292,13 @@ export function registerNpcCorePowers(api) {
   P('Chaotisches Verhalten', {
     async ini0({actor, notes}) {
       const roll = await new Roll('1d6').evaluate();
-      if (roll.total >= 5) notes.push(`${label(actor)} – ${name('Chaotisches Verhalten')}: ${L('HeXXen symbol. It breaks away and is bound to a new, random target.', 'HeXXensymbol. Löst sich und wird an ein neues, zufälliges Ziel gebunden.')}`);
+      if (roll.total < 5) return;
+      // a new target by lot among the hunters still standing
+      const prey = api.combatants().hunters.filter((h) => Number(h.system?.health?.value) > -11);
+      const next = prey[Math.floor(Math.random() * prey.length)] ?? null;
+      await api.bonds?.free(actor);
+      if (next) await api.bonds?.bind(actor, next);
+      notes.push(`${label(actor)} – ${name('Chaotisches Verhalten')}: ${L('HeXXen symbol. It breaks away and is bound to a new target by lot', 'HeXXensymbol. Löst sich und wird per Los an ein neues Ziel gebunden')}${next ? `: ${label(next)}` : ''}.`);
     }
   });
 

@@ -8,7 +8,7 @@
  * Powers are matched by their German names. Only mechanics are encoded here; the rule texts stay in the books.
  *
  * Simplifications:
- * - Bonds are not tracked: Hiergeblieben! says who is bound, Schlachterfahrung asks how many enemies are bound.
+ * - Bonds come from the bond tracker (bonds.mjs): Hiergeblieben! sets one, Schlachterfahrung counts them.
  * - EH and MH boxes, upkeep and downtime actions are not tracked.
  * - Allies who are no combatants (Yannis Cordella, Vittorio Borghese) act through buttons in the hunters' panels.
  */
@@ -142,18 +142,20 @@ export function registerTerraItalica(api) {
 
   P('Hiergeblieben!', {
     actions: ({combat}) => (fight(combat) ? {id: 'stay', label: L('the targeted enemy moves: bind it to you', 'der markierte Gegner bewegt sich: binde ihn an dich'), cost: {coups: 1}, needs: 'npc', hint: L('also one that cannot be bound, or only for a while; only a power that says so frees it again', 'auch einen, der nicht oder nur vorübergehend gebunden werden kann; nur eine Kraft, die es ausdrücklich erlaubt, löst ihn wieder')} : null),
-    act({id, actor, targets, notes}) {
+    async act({id, actor, targets, notes}) {
       const foe = (targets ?? []).find((t) => isNpc(t) && alive(t));
-      if (id === 'stay' && foe) notes.push(`${label(foe)} ${L('is bound to', 'ist gebunden an')} ${label(actor)}.`);
+      if (id !== 'stay' || !foe) return;
+      await api.bonds?.free(foe);
+      await api.bonds?.bind(foe, actor, {force: true});
+      notes.push(`${label(foe)} ${L('is bound to', 'ist gebunden an')} ${label(actor)}.`);
     }
   });
   P('Schlachterfahrung', {
-    options: ({mode, skillName}) => (mode === 'attack' && !RANGED.includes(skillName) ? {id: 'Schlachterfahrung', label: `${name('Schlachterfahrung')}: ${L('enemies bound to you', 'an dich gebundene Gegner')}`, cost: {}, max: 6, hint: L('+1 base damage for each', '+1 Grundschaden für jeden')} : null),
-    preDamage({side, ctx, opts, notes}) {
-      const n = picked(ctx, 'Schlachterfahrung');
-      if (side !== 'attacker' || ctx.kind !== 'attack' || n < 1) return;
+    preDamage({side, actor, ctx, opts, notes}) {
+      const n = num(api.bonds?.count(actor));
+      if (side !== 'attacker' || ctx.kind !== 'attack' || ctx.ranged !== false || n < 1) return;
       opts.bonusDamage = num(opts.bonusDamage) + n;
-      notes.push(`${name('Schlachterfahrung')}: +${n} ${L('base damage', 'Grundschaden')}`);
+      notes.push(`${name('Schlachterfahrung')}: +${n} ${L('base damage', 'Grundschaden')} (${api.bonds.line(actor)})`);
     }
   });
   P('Solddienst', {

@@ -386,7 +386,8 @@ export function registerRegionaliaMarschen(api) {
     }
   });
   P('§Derwisch', {});
-  for (const plain of ['Untot', 'Langsam', 'Sicherheitssprung', 'Abtauchen']) P(plain, {});
+  // Abtauchen (the hunters' power, and the trait of that name) is registered by the bond tracker (bonds.mjs)
+  for (const plain of ['Untot', 'Langsam', 'Sicherheitssprung']) P(plain, {});
 
   /* ------------------------------------------------------------------ */
   /*  Enemy powers on a GM card                                           */

@@ -55,6 +55,7 @@ import {registerUnterWoelfen} from './powers/unter-woelfen.mjs';
 import {registerGeheimnisDerInseln} from './powers/geheimnis-der-inseln.mjs';
 import {registerHavelland} from './powers/havelland.mjs';
 import {registerReisefuehrer} from './powers/reisefuehrer.mjs';
+import {registerBonds} from './bonds.mjs';
 import {registerTerraItalica} from './powers/terra-italica.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import * as effects from './effects.mjs';
@@ -338,6 +339,7 @@ export async function onReady() {
   registerEnricherTracking();
   registerActionHooks();
   registerActionTest(game.modules.get(MODULE_ID).api);
+  registerBonds(game.modules.get(MODULE_ID).api);
   registerCorePowers(game.modules.get(MODULE_ID).api);
   registerNpcCorePowers(game.modules.get(MODULE_ID).api);
   registerCorePowers2(game.modules.get(MODULE_ID).api);

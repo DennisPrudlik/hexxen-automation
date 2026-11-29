@@ -7,7 +7,7 @@
  * Powers are matched by their German names. Only mechanics are encoded here; the rule texts stay in the books.
  *
  * Simplifications:
- * - Bonds and movement are not tracked: powers that move or free someone say so.
+ * - Bonds come from the bond tracker (bonds.mjs); what it cannot know (who moves where) is said in a note.
  * - EH and MH boxes, upkeep and downtime actions are not tracked: the panel does what follows from them.
  * - "Treated as if below 0 LP" is the effect "§Wie im Minusbereich"; the powers of this pack respect it, the older
  *   packs read the life points themselves.
@@ -301,32 +301,35 @@ export function registerReisefuehrer(api) {
   });
   P('§Signalhorn geblasen', {});
   P('§Alarmsignal', {
+    actions: ({actor, combat}) => (fight(combat) && horn() && num(api.bonds?.count(actor)) > 0 ? {id: 'horn:away', label: L('break away from everyone bound to you', 'dich von allen an dich gebundenen Gegnern lösen'), cost: {}, hint: L('instead of the +2 on melee attacks', 'anstelle der +2 auf Nahkampfangriffe')} : null),
+    async act({id, actor, notes}) {
+      if (id === 'horn:away' && (await api.bonds?.free(actor))) notes.push(`${name('Alarmsignal')}: ${label(actor)} ${L('stands free.', 'steht frei.')}`);
+    },
     options: ({mode, skillName}) => (mode === 'attack' && !RANGED.includes(skillName) && horn() ? {id: 'Alarmsignal', label: `${name('Alarmsignal')}: ${L('you did not break away', 'du hast dich nicht gelöst')}`, cost: {}, max: 1, hint: '+2'} : null),
     rollBonus: ({mode, chosen}) => (mode === 'attack' && num(chosen?.Alarmsignal) && horn() ? 2 : 0)
   });
+  // Festnahme: an enemy two hunters are bound to is held – for everyone, as long as a night watchman is in the fight
+  const held = (foe) => isNpc(foe) && alive(foe) && num(api.bonds?.count(foe)) >= 2 && hunters().some((h) => api.hasPower(h, 'Festnahme'));
   P('Festnahme', {
-    actions: ({combat}) => (fight(combat) ? {id: 'arrest', label: L('two hunters are bound to the targeted enemy', 'zwei Jäger sind an den markierten Gegner gebunden'), cost: {}, needs: 'npc', hint: L('while that is so it sheds no influence levels and has no immunities; press again when it ends', 'solange das so ist, baut er keine Einflussstufen ab und hat keine Immunitäten; drücke erneut, wenn es endet')} : null),
-    async act({id, targets, notes}) {
-      const foe = (targets ?? []).find((t) => isNpc(t) && alive(t));
-      if (id !== 'arrest' || !foe) return;
-      if (E.hasEffect(foe, '§Festgenommen')) {
-        await E.removeEffect(foe, '§Festgenommen');
-        notes.push(`${label(foe)} ${L('is no longer held.', 'wird nicht mehr festgehalten.')}`);
-        return;
-      }
-      await E.addEffect(foe, '§Festgenommen', {lockInfluences: LASTING, held: true});
-      notes.push(`${label(foe)} ${L('is held: no immunities, and no influence level is shed at Ini 0.', 'wird festgehalten: keine Immunitäten, und in Ini 0 wird keine Einflussstufe abgebaut.')}`);
+    async combatStart() {
+      if (!groupEffect('§Festnahme')) await E.addCombatEffect({name: '§Festnahme'});
     }
   });
-  P('§Festgenommen', {
-    preDamage({side, target}) {
-      if (side === 'target') target.immunities = [];
+  P('§Festnahme', {
+    preDamage({side, target, targetActor, notes}) {
+      if (side !== 'attacker' || !held(targetActor) || !(target.immunities ?? []).length) return;
+      target.immunities = [];
+      notes.push(`${name('Festnahme')}: ${label(targetActor)} ${L('is held – its immunities do not count.', 'wird festgehalten – seine Immunitäten zählen nicht.')}`);
     },
-    // the engine drops a lock after one Ini 0; while the arrest lasts it is put back
-    async roundStart({actor}) {
-      if (alive(actor)) await E.addEffect(actor, '§Festgenommen', {lockInfluences: LASTING, held: true});
+    async ini0Start({actor, notes}) {
+      if (!leadHunter(actor)) return;
+      for (const foe of api.combatants().npcs.filter(held)) {
+        await E.addEffect(foe, '§Festgenommen', {lockInfluences: LASTING});
+        notes.push(`${name('Festnahme')}: ${label(foe)} ${L('is held and sheds no influence level at this Ini 0.', 'wird festgehalten und baut in dieser Ini 0 keine Einflussstufe ab.')}`);
+      }
     }
   });
+  P('§Festgenommen', {});
 
   /* ------------------------------------------------------------------ */
   /*  Bänkelsänger, Bannmaler                                             */
@@ -645,11 +648,14 @@ export function registerReisefuehrer(api) {
     }
   });
   P('Augen zu und durch', {
-    actions: ({combat}) => (fight(combat) ? {id: 'through', label: `Ini 0: ${L('2 LP to break away from one enemy bound to you', '2 Lep, um dich von einem an dich gebundenen Gegner zu lösen')}`, cost: {}, hint: L('as often as you can pay', 'so oft du zahlen kannst')} : null),
-    async act({id, actor, notes}) {
+    actions: ({combat}) => (fight(combat) ? {id: 'through', label: `Ini 0: ${L('2 LP to break away from one enemy bound to you', '2 Lep, um dich von einem an dich gebundenen Gegner zu lösen')}`, cost: {}, hint: L('as often as you can pay; the targeted one, or else the first', 'so oft du zahlen kannst; den markierten, sonst den ersten')} : null),
+    async act({id, actor, targets, notes}) {
       if (id !== 'through') return;
+      const mine = api.bonds?.of(actor) ?? [];
+      const foe = mine.find((f) => (targets ?? []).some((t) => t.uuid === f.uuid)) ?? mine[0] ?? null;
       await bleed(actor, 2);
-      notes.push(`${label(actor)} – ${name('Augen zu und durch')}: −2 ${L('LP – free of one enemy.', 'Lep – von einem Gegner gelöst.')}`);
+      if (foe) await api.bonds.unbind(foe, actor);
+      notes.push(`${label(actor)} – ${name('Augen zu und durch')}: −2 ${L('LP – free of', 'Lep – gelöst von')} ${foe ? label(foe) : L('one enemy', 'einem Gegner')}.`);
     }
   });
   P('Aufstöbern', {
@@ -722,6 +728,7 @@ export function registerReisefuehrer(api) {
         return;
       }
       await actor.update({'system.resources.kp': res(actor, 'kp') - price});
+      await api.bonds?.bind(foe, actor, {force: true});
       notes.push(`${label(foe)} ${L('is bound to', 'ist gebunden an')} ${label(actor)} (${price} ${word('kp')}).`);
     }
   });
