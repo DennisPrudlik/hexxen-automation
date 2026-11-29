@@ -8310,6 +8310,72 @@
   },
   "Zahlenreihe": {
    "name": "Number Sequence"
+  },
+  "Ableitung": {
+   "name": "Grounding"
+  },
+  "Ausspähen": {
+   "name": "Scrying"
+  },
+  "Blut reinigen": {
+   "name": "Cleanse the Blood"
+  },
+  "Dämonenpakt": {
+   "name": "Demon Pact"
+  },
+  "Dämonische Aura": {
+   "name": "Demonic Aura"
+  },
+  "Fesseln lösen": {
+   "name": "Loosen Bonds"
+  },
+  "Fest der Götter": {
+   "name": "Feast of the Gods"
+  },
+  "Gleißendes Licht": {
+   "name": "Blazing Light"
+  },
+  "Glückszauber": {
+   "name": "Luck Charm"
+  },
+  "Lebensraub": {
+   "name": "Life Theft"
+  },
+  "Mit Toten sprechen": {
+   "name": "Speak with the Dead"
+  },
+  "Person ergründen": {
+   "name": "Fathom a Person"
+  },
+  "Rauschkampf": {
+   "name": "Trance Battle"
+  },
+  "Rettung vor dem sicheren Tod": {
+   "name": "Rescue from Certain Death"
+  },
+  "Schicksal formen": {
+   "name": "Shape Fate"
+  },
+  "Segensraub": {
+   "name": "Blessing Theft"
+  },
+  "Vertreibung der Untoten": {
+   "name": "Turn the Undead"
+  },
+  "Wiedererweckung": {
+   "name": "Reanimation"
+  },
+  "Wunden heilen": {
+   "name": "Heal Wounds"
+  },
+  "Zauber des Reichtums": {
+   "name": "Spell of Wealth"
+  },
+  "Zukunft vorhersagen": {
+   "name": "Foretell the Future"
+  },
+  "Zauberbuch": {
+   "name": "Spellbook"
   }
  }
 }

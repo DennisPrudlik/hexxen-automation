@@ -24,6 +24,15 @@
       }
     ]
   },
+  "documentTypes": {
+    "Item": {
+      "spell": {
+        "htmlFields": [
+          "description"
+        ]
+      }
+    }
+  },
   "esmodules": [
     "scripts/main.mjs"
   ],

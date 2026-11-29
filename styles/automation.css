@@ -35,3 +35,49 @@
 .hxa-actions .hxa-action button { justify-content: flex-start; text-align: left; height: auto; min-height: 2rem; padding: 0.3rem 0.6rem; white-space: normal; line-height: 1.25; }
 .hxa-actions .hxa-action input[type="number"] { width: 3.5rem; text-align: center; }
 .hxa-actions .hxa-action > .hxa-dim { grid-column: 1 / -1; font-size: 0.85em; }
+
+/* Spells: the Spells tab of the hunter sheet */
+.hxa-spells-tab { padding: 0.5rem 0.75rem; overflow-y: auto; }
+.hxa-spells-tab .hxa-spell-status { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; align-items: center; margin-bottom: 0.6rem; }
+.hxa-spells-tab .hxa-spell-chip i { opacity: 0.8; margin-right: 0.15rem; }
+.hxa-spells-tab button.hxa-spell-rest,
+.hxa-spells-tab button.hxa-spell-pack { width: auto; flex: 0 0 auto; height: 1.9rem; padding: 0 0.7rem; margin-left: auto; line-height: 1; }
+.hxa-spells-tab button.hxa-spell-pack { margin: 0.4rem 0 0; }
+.hxa-spells-tab .hxa-spell-group { margin-bottom: 0.8rem; }
+.hxa-spells-tab .hxa-spell-row { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem 6.5rem 9rem 6.5rem; gap: 0.4rem; align-items: center; }
+.hxa-spells-tab .item-tile.hxa-spell-row { padding: 0.25rem 0.5rem; min-height: 2.6rem; }
+.hxa-spells-tab .item-tile-header.hxa-spell-row { padding: 0.15rem 0.5rem; }
+.hxa-spells-tab .hxa-spell-name { display: flex; gap: 0.5rem; align-items: center; min-width: 0; }
+.hxa-spells-tab .hxa-spell-name img { width: 32px; height: 32px; flex: 0 0 32px; border: none; border-radius: 3px; }
+.hxa-spells-tab .hxa-spell-title { font-weight: bold; cursor: pointer; }
+.hxa-spells-tab .hxa-spell-label { font-size: 0.8em; opacity: 0.75; }
+.hxa-spells-tab .hxa-spell-controls { display: flex; gap: 0.5rem; justify-content: flex-end; align-items: center; }
+.hxa-spells-tab .hxa-spell-btn { cursor: pointer; }
+.hxa-spells-tab .hxa-spell-btn.disabled { opacity: 0.3; }
+.hxa-spells-tab .hxa-spell-mark { opacity: 0.7; }
+.hxa-spells-tab .hxa-spell-desc { padding: 0.3rem 0.8rem 0.6rem 3.2rem; font-size: 0.95em; }
+.hxa-spells-tab .hxa-spell-empty { font-style: italic; }
+
+/* Spells: the item sheet */
+.hxa-spell-sheet .window-content { display: flex; flex-direction: column; overflow: hidden; }
+.hxa-spell-sheet .hxa-spell-sheet-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.hxa-spell-sheet .document-header { display: flex; gap: 0.75rem; align-items: center; }
+.hxa-spell-sheet .hxa-spell-img { width: 64px; height: 64px; flex: 0 0 64px; border: none; cursor: pointer; }
+.hxa-spell-sheet .hxa-spell-headline { flex: 1; min-width: 0; }
+.hxa-spell-sheet .hxa-spell-nav { display: flex; gap: 1.2rem; padding: 0.35rem 0.9rem; }
+.hxa-spell-sheet .hxa-spell-nav a { cursor: pointer; opacity: 0.7; }
+.hxa-spell-sheet .hxa-spell-nav a.active { opacity: 1; font-weight: bold; text-decoration: underline; }
+.hxa-spell-sheet .document-main { flex: 1; min-height: 0; overflow-y: auto; }
+.hxa-spell-sheet .hxa-spell-pane { padding: 0.5rem 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.hxa-spell-sheet .hxa-spell-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.hxa-spell-sheet .hxa-spell-editor { min-height: 8rem; }
+.hxa-spell-sheet .hxa-spell-editor prose-mirror { min-height: 8rem; }
+.hxa-spell-sheet .hxa-spell-auto p { margin: 0.2rem 0 0; }
+
+/* Spells: the chat card */
+.hxa-spell-card .hxa-spell-card-head { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.3rem; }
+.hxa-spell-card .hxa-spell-card-head img { width: 36px; height: 36px; flex: 0 0 36px; border: none; }
+.hxa-spell-card .hxa-spell-card-title { font-weight: bold; font-size: 1.1em; }
+.hxa-spell-card .hxa-spell-result { margin: 0.2rem 0; }
+.hxa-spell-card details.hxa-spell-card-text { margin-top: 0.4rem; }
+.hxa-spell-card details.hxa-spell-card-text summary { cursor: pointer; opacity: 0.8; }

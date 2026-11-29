@@ -19,7 +19,7 @@
  * power belongs to the 'attacker', the 'target' or (for timing triggers) 'self'. Strings pushed to `notes` appear on
  * the result card.
  */
-import {MODULE_ID, setting, warn, log} from './const.mjs';
+import {MODULE_ID, setting, warn, log, SPELL_TYPE, spellPowerName} from './const.mjs';
 import {isHunter, npcProfile} from './actor-io.mjs';
 import {effectsOf, combatEffects} from './effects.mjs';
 
@@ -89,6 +89,11 @@ function powerItems(actor) {
     list.push(item);
   };
   for (const item of actor.items ?? []) {
+    // a spell item counts as the power "Zauber: <key>", so its handlers are found whatever the item is called
+    if (item.type === SPELL_TYPE) {
+      list.push({name: spellPowerName(item), spell: item, id: item.id, img: item.img, system: item.system});
+      continue;
+    }
     push(item);
     // Jägerkräfte and their upgrade effects are stored inside roles and professions
     if (item.type !== 'role' && item.type !== 'profession') continue;

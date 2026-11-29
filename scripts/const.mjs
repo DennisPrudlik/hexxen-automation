@@ -1,6 +1,11 @@
 export const MODULE_ID = 'hexxen-automation';
 export const SYSTEM_ID = 'hexxen-1733';
 export const SOCKET = `module.${MODULE_ID}`;
+/** Item type of a spell (declared in module.json under documentTypes) and the power name its handlers live under. */
+export const SPELL_TYPE = `${MODULE_ID}.spell`;
+export const SPELL_PREFIX = 'Zauber: ';
+/** "Zauber: <automation key>" – the key is the German spell name the handlers know; without one the item's name. */
+export const spellPowerName = (item) => `${SPELL_PREFIX}${String(item?.system?.key ?? '').trim() || item?.name}`;
 
 /** Names the system uses internally. They stay German because the system looks items up by these names. */
 export const DE = {

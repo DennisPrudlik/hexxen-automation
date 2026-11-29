@@ -38,7 +38,7 @@ export function listActions(actor) {
     for (const a of Array.isArray(value) ? value : [value]) {
       if (!a) continue;
       out.push({power, id: a.id ?? power, label: a.label ?? power, cost: a.cost ?? {}, costPer: a.costPer ?? null, input: a.input ?? null,
-        hint: a.hint ?? '', roll: a.roll ?? null, mod: num(a.mod), needs: a.needs ?? null});
+        hint: a.hint ?? '', roll: a.roll ?? null, mod: num(a.mod), needs: a.needs ?? null, spell: a.spell ?? null, form: a.form ?? ''});
     }
   }
   return out;
@@ -104,6 +104,11 @@ async function run(entry, actor, {value, targets, cost, ctx = null}) {
     }
   }
   const paid = costLabel(cost);
+  if (entry.spell) {
+    // a spell posts its own card in the caster's name
+    const {postSpellCard} = await import('./spells.mjs');
+    if (await postSpellCard(entry, actor, {paid, notes, ctx})) return;
+  }
   const label = entry.label === entry.power ? displayName(entry.power) : `${displayName(entry.power)} – ${displayName(entry.label)}`;
   await noteCard(`<header><i class="fas fa-bolt"></i> ${esc(actorLabel(actor))}: ${esc(label)}${paid ? ` <span class="hxa-dim">(${esc(paid)})</span>` : ''}</header>${notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}`);
 }
@@ -223,19 +228,27 @@ function panelClass() {
     async #use(index, root) {
       const entry = this.entries?.[index];
       if (!entry) return;
-      const {request} = await import('./chat.mjs');
-      const value = num(root.querySelector(`input[data-hxa-value="${index}"]`)?.value) || 1;
-      const targets = [...(game.user?.targets ?? [])].map((tk) => tk.document?.uuid).filter(Boolean);
-      request('act', {actorUuid: this.actor.uuid, power: entry.power, id: entry.id, value, targets});
-      if (entry.roll) {
-        const skill = [].concat(entry.roll).map((n) => this.actor.getSkillByName?.(n) ?? this.actor.items.find((i) => i.name === n)).find(Boolean);
-        if (skill) this.actor.rollSkill(skill.id, {});
-        else ui.notifications.warn(t('warn.noSkill', {skill: displayName([].concat(entry.roll)[0])}));
-      }
+      await useAction(this.actor, entry, num(root.querySelector(`input[data-hxa-value="${index}"]`)?.value) || 1);
       setTimeout(() => this.rendered && this.render(), 1200);
     }
   };
   return Panel;
+}
+
+/**
+ * Carry out an entry of `listActions` for the owner of the actor: the GM's client takes the costs and runs it; an
+ * entry with a roll opens the roll dialog of its skill. Used by the panel and by the spell tab.
+ */
+export async function useAction(actor, entry, value = 1) {
+  if (!actor || !entry) return;
+  const {request} = await import('./chat.mjs');
+  const targets = [...(game.user?.targets ?? [])].map((tk) => tk.document?.uuid).filter(Boolean);
+  request('act', {actorUuid: actor.uuid, power: entry.power, id: entry.id, value, targets});
+  if (entry.roll) {
+    const skill = [].concat(entry.roll).map((n) => actor.getSkillByName?.(n) ?? actor.items.find((i) => i.name === n)).find(Boolean);
+    if (skill) actor.rollSkill(skill.id, {});
+    else ui.notifications.warn(t('warn.noSkill', {skill: displayName([].concat(entry.roll)[0])}));
+  }
 }
 
 /** A lightning-bolt button in the header of hunter sheets, next to the sheet's own menu. */

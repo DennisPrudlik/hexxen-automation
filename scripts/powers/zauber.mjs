@@ -2,9 +2,11 @@
  * Spells of the Fibel (the optional sorcery of the hunters): the Ausbaukraft Mystische Tradition and the spells a
  * mystic can learn.
  *
- * A spell is an item on the hunter named "Zauber: <name>" – an equipment item is the natural choice. (Not a state
- * item: the system removes those along with a condition when an influence falls to 0.) The prefix keeps the spells
- * apart from powers and environment effects that share their names (Verbannung, Exorzismus, Gleißendes Licht …).
+ * A spell is an item of the module's own type "Spell" (`hexxen-automation.spell`, see scripts/spells.mjs) whose
+ * automation key is the German spell name; it counts as the power "Zauber: <key>". The prefix keeps the spells apart
+ * from powers and environment effects that share their names (Verbannung, Exorzismus, Gleißendes Licht …). Items
+ * named "Zauber: <name>" (0.43.0) still work. The item's AP, cost, test and modifier replace the defaults below, so
+ * a house rule is entered on the spell. Spells without automation are cast generically (§Zauberbuch).
  *
  * Casting costs 1 Quintessence, or one of the free casts of the day (Grundlegendes and Fortgeschrittenes
  * Zauberwissen). What was cast today, and the spell given up for Kraft aus Zauberei, is kept in the effect
@@ -18,6 +20,7 @@
  * - Extra dice a spell grants (Glückszauber, Schutz vor Bösem) are counted here and added in the roll dialog by hand.
  */
 import {environmentTools} from './environments.mjs';
+import {SPELL_TYPE} from '../const.mjs';
 
 const de = () => String(game.i18n.lang ?? 'en').toLowerCase().startsWith('de');
 const L = (en, german) => (de() ? german : en);
@@ -25,6 +28,41 @@ const num = (v) => Math.trunc(Number(v) || 0);
 const PREFIX = 'Zauber: ';
 const LASTING = ['outerDamage', 'innerDamage', 'penaltyLevel', 'impediment'];
 const MW = 'Mystisches Wissen';
+const SOURCE = 'Fibel – Modul 8: Mystiker';
+
+/** The spells of the Fibel: teachings, casting time, AP, corruption when learned, icon. Every one costs 1 Quintessence. */
+const CATALOGUE = {
+  'Ableitung': ['Erdmagie, Hermetik', 'fight', 3, false, 'icons/magic/earth/barrier-stone-brown-green.webp'],
+  'Aura der Spirituellen Führung': ['Angelologie', 'fight', 3, false, 'icons/magic/holy/angel-winged-humanoid-blue.webp'],
+  'Ausspähen': ['Hellsicht', 'story', 0, false, 'icons/magic/perception/orb-crystal-ball-scrying-blue.webp'],
+  'Blut reinigen': ['Angelologie, Erdmagie, Hermetik', 'fight', 3, false, 'icons/magic/life/heart-cross-blue.webp'],
+  'Dämonenpakt': ['Dämonologie', 'downtime', 0, true, 'icons/magic/death/skull-horned-goat-pentagram-red.webp'],
+  'Dämonische Aura': ['Dämonologie, Nekromantie', 'fight', 3, true, 'icons/magic/unholy/beam-ringed-impact-purple.webp'],
+  'Exorzismus': ['Angelologie, Dämonologie', 'downtime', 0, false, 'icons/magic/holy/prayer-hands-glowing-yellow.webp'],
+  'Fesseln lösen': ['Paganismus, Dämonologie, Hermetik', 'fight', 3, false, 'icons/magic/control/debuff-chains-ropes-blue.webp'],
+  'Fest der Götter': ['Paganismus', 'fight', 3, false, 'icons/magic/holy/chalice-glowing-gold.webp'],
+  'Gleißendes Licht': ['Angelologie, Hermetik, Paganismus', 'fight', 3, false, 'icons/magic/light/beam-rays-yellow.webp'],
+  'Glückszauber': ['Paganismus, Hellsicht, Zahlenmystik', 'story', 0, false, 'icons/magic/symbols/clover-luck-white-green.webp'],
+  'Göttermahl': ['Paganismus, Erdmagie', 'story', 0, false, 'icons/magic/holy/chalice-glowing-gold-water.webp'],
+  'Lebensraub': ['Nekromantie', 'fight', 0, true, 'icons/magic/unholy/hand-claw-fog-green.webp'],
+  'Mit Toten sprechen': ['Nekromantie', 'downtime', 0, true, 'icons/magic/death/grave-tombstone-glow-teal.webp'],
+  'Naturverbindung': ['Erdmagie', 'downtime', 0, false, 'icons/magic/nature/leaf-glow-teal.webp'],
+  'Person ergründen': ['Zahlenmystik, Hellsicht', 'downtime', 0, false, 'icons/magic/perception/hand-eye-black.webp'],
+  'Rauschkampf': ['Paganismus', 'downtime', 0, false, 'icons/magic/control/hypnosis-mesmerism-swirl.webp'],
+  'Rettung vor dem sicheren Tod': ['Nekromantie, Dämonologie', 'fight', 3, false, 'icons/magic/life/ankh-gold-blue.webp'],
+  'Ritual der Hast': ['Erdmagie, Paganismus', 'story', 0, false, 'icons/magic/movement/trail-streak-zigzag-teal.webp'],
+  'Schicksal formen': ['Zahlenmystik', 'downtime', 0, true, 'icons/magic/time/hourglass-tilted-glowing-gold.webp'],
+  'Schutz vor Bösem': ['Angelologie, Hellsicht, Zahlenmystik', 'story', 0, false, 'icons/magic/holy/barrier-shield-winged-cross.webp'],
+  'Segensraub': ['Paganismus, Dämonologie', 'any', 3, true, 'icons/magic/unholy/hand-grasping-green.webp'],
+  'Todesstarre': ['Nekromantie, Erdmagie', 'reaction', 1, false, 'icons/magic/death/hand-withered-gray.webp'],
+  'Verbannung': ['Angelologie, Dämonologie, Nekromantie', 'fight', 3, false, 'icons/magic/symbols/runes-star-pentagon-blue.webp'],
+  'Vertreibung der Untoten': ['Nekromantie', 'fight', 3, true, 'icons/magic/life/cross-beam-green.webp'],
+  'Wiedererweckung': ['Nekromantie', 'fight', 3, true, 'icons/magic/death/hand-dirt-undead-zombie.webp'],
+  'Wunden heilen': ['Angelologie, Erdmagie, Hermetik', 'fight', 3, false, 'icons/magic/life/heart-cross-green.webp'],
+  'Zahlenreihe': ['Zahlenmystik', 'fight', 1, false, 'icons/magic/symbols/runes-carved-stone-yellow.webp'],
+  'Zauber des Reichtums': ['Hellsicht, Zahlenmystik, Hermetik', 'story', 0, false, 'icons/magic/symbols/circled-gem-pink.webp'],
+  'Zukunft vorhersagen': ['Hellsicht', 'story', 0, false, 'icons/magic/perception/third-eye-blue-red.webp']
+};
 
 export function registerZauber(api) {
   if (!api.gear?.environment) return;
@@ -65,26 +103,44 @@ export function registerZauber(api) {
   const givenUp = (actor, spell) => day(actor).locked === spell;
   const remember = (actor, spell, free) => E.addEffect(actor, '§Zaubertag', {
     ...day(actor), name: '§Zaubertag', free: num(day(actor).free) + (free ? 1 : 0), cast: [...new Set([...(day(actor).cast ?? []), spell])], keep: true});
-  const spellsOf = (actor) => [...new Set([...(actor?.items ?? [])].map((i) => String(i.name ?? '')).filter((n) => n.startsWith(PREFIX)).map((n) => n.slice(PREFIX.length)))];
+  /** the automation key of a spell item (typed items: system.key or the name; old items: the name after the prefix) */
+  const keyOf = (item) => (item?.type === SPELL_TYPE ? String(item.system?.key ?? '').trim() || item.name : (String(item?.name ?? '').startsWith(PREFIX) ? item.name.slice(PREFIX.length) : ''));
+  const spellsOf = (actor) => [...new Set([...(actor?.items ?? [])].map(keyOf).filter(Boolean))];
+  /** the hunter's item for this spell: a typed spell item first, else an old "Zauber: X" item */
+  const spellItem = (actor, key) => {
+    const items = [...(actor?.items ?? [])];
+    return items.find((i) => i.type === SPELL_TYPE && keyOf(i) === key) ?? items.find((i) => i.name === `${PREFIX}${key}`) ?? null;
+  };
+  /** the fields of a typed spell item that replace the defaults of the automation */
+  const own = (item) => (item?.type === SPELL_TYPE ? item.system : null);
 
   /**
    * A spell. `forms(actor, combat)` lists the ways it can be cast right now, each `{key, label, roll, mod, needs,
    * input, quint, ap}`; `run` gets the form's key. Every form is offered for Quintessence and, while one is left,
    * as a free cast of the day.
    */
-  const spell = (spellName, {when = 'fight', ap = 3, roll = true, hint = null, forms = null, run}) => P(`${PREFIX}${spellName}`, {
+  const freeWord = () => L('free cast of the day', 'freier Zauber des Tages');
+  const spell = (spellName, {when = 'fight', ap = 3, roll = true, hint = null, forms = null, run}) => {
+    api.spells?.define?.(spellName, {hint: hint ?? (() => '')});
+    return P(`${PREFIX}${spellName}`, {
     actions: ({actor, combat}) => {
       const inFight = fight(combat);
       if (givenUp(actor, spellName) || (when === 'fight' && !inFight) || (when === 'calm' && inFight)) return null;
+      const item = spellItem(actor, spellName);
+      const mine = own(item);
       const list = forms ? forms(actor, combat) : [{key: ''}];
       const out = [];
       for (const f of list ?? []) {
-        const quint = f.quint ?? 1;
-        const base = {label: f.label ?? L('cast', 'wirken'), ...(f.roll ?? (roll ? MW : null) ? {roll: f.roll ?? MW} : {}), ...(f.mod ? {mod: Math.max(-5, Math.min(5, num(f.mod)))} : {}),
-          ...(f.needs ? {needs: f.needs} : {}), ...(f.input ? {input: f.input} : {}), hint: hint ? hint() : ''};
-        const time = inFight && (f.ap ?? ap) > 0 ? {ap: f.ap ?? ap} : {};
+        // what the item says wins over the defaults (a house rule is entered on the spell)
+        const quint = f.quint ?? (mine ? num(mine.cost) : 1);
+        const apNow = f.ap ?? (mine && f.ap === undefined && ap > 0 ? num(mine.ap) : ap);
+        const skill = f.roll ?? (roll ? (mine?.skill || MW) : null);
+        const mod = num(f.mod) + (f.roll ? 0 : num(mine?.modifier));
+        const base = {label: f.label ?? L('cast', 'wirken'), form: f.label ?? '', spell: item?.uuid ?? null, ...(skill ? {roll: skill} : {}),
+          ...(mod ? {mod: Math.max(-5, Math.min(5, mod))} : {}), ...(f.needs ? {needs: f.needs} : {}), ...(f.input ? {input: f.input} : {}), hint: hint ? hint() : ''};
+        const time = inFight && apNow > 0 ? {ap: apNow} : {};
         if (quint < 1 || res(actor, 'quintessenz') >= quint) out.push({id: `cast:${f.key}`, ...base, cost: {...time, ...(quint > 0 ? {quintessenz: quint} : {})}});
-        if (quint > 0 && freeLeft(actor) > 0) out.push({id: `free:${f.key}`, ...base, label: `${base.label} – ${L('free cast of the day', 'freier Zauber des Tages')}`, cost: time});
+        if (quint > 0 && freeLeft(actor) > 0) out.push({id: `free:${f.key}`, ...base, label: `${base.label} – ${freeWord()}`, form: [f.label, freeWord()].filter(Boolean).join(' – '), cost: time});
       }
       return out;
     },
@@ -95,7 +151,8 @@ export function registerZauber(api) {
       await remember(actor, spellName, m[1] === 'free');
       await run({actor, key: m[2], targets: targets ?? [], value, successes: Math.max(0, num(successes)), combat, notes});
     }
-  });
+    });
+  };
 
   P('§Zaubertag', {
     actions: ({actor, combat}) => (!fight(combat) ? {id: 'newday', label: L('a night\'s rest: your spells are fresh', 'eine Nachtruhe: deine Zauber sind wieder frisch'), cost: {},
@@ -108,6 +165,47 @@ export function registerZauber(api) {
       notes.push(`${label(actor)}: ${L('a new day – every learned spell can be cast again, and the free casts are back.', 'ein neuer Tag – jeder gelernte Zauber ist wieder wirkbar, und die freien Zauber sind zurück.')}`);
     }
   });
+  if (typeof api.spells?.define === 'function') {
+    api.spells.dayOf = (actor) => ({started: !!effectOf(actor, '§Zaubertag'), freeCasts: freeCasts(actor), freeLeft: freeLeft(actor),
+      cast: day(actor).cast ?? [], locked: day(actor).locked ?? null});
+    for (const [key, [teachings, time, ap, corruption, img]] of Object.entries(CATALOGUE)) {
+      api.spells.define(key, {teachings, time, ap, cost: 1, corruption, img, source: SOURCE});
+    }
+  }
+
+  // Spells nobody wrote automation for (home-made ones, or spells of other books): costs, test and the chat card come
+  // from the item; the day is kept like for every other spell.
+  const loose = (actor) => [...(actor?.items ?? [])].filter((i) => i.type === SPELL_TYPE && !api.spells?.automated?.(keyOf(i)));
+  api.registerVirtualPowers((actor) => (A.isHunter(actor) && loose(actor).length ? ['§Zauberbuch'] : []));
+  P('§Zauberbuch', {
+    actions: ({actor, combat}) => {
+      const inFight = fight(combat);
+      return loose(actor).flatMap((item) => {
+        const s = item.system;
+        const key = keyOf(item);
+        if (givenUp(actor, key)) return [];
+        if (['fight', 'reaction'].includes(s.time) && !inFight) return [];
+        if (['story', 'downtime'].includes(s.time) && inFight) return [];
+        const time = inFight && num(s.ap) > 0 ? {ap: num(s.ap)} : {};
+        const quint = num(s.cost);
+        const base = {label: name(item.name), form: '', spell: item.uuid, ...(s.skill ? {roll: s.skill} : {}),
+          ...(num(s.modifier) ? {mod: Math.max(-5, Math.min(5, num(s.modifier)))} : {}), hint: L('a spell without automation: the card shows the test', 'ein Zauber ohne Automatisierung: die Karte zeigt die Probe')};
+        const out = [];
+        if (quint < 1 || res(actor, 'quintessenz') >= quint) out.push({id: `cast:${item.id}`, ...base, cost: {...time, ...(quint > 0 ? {quintessenz: quint} : {})}});
+        if (quint > 0 && freeLeft(actor) > 0) out.push({id: `free:${item.id}`, ...base, label: `${base.label} – ${freeWord()}`, form: freeWord(), cost: time});
+        return out;
+      });
+    },
+    async act({id, actor}) {
+      const m = String(id).match(/^(cast|free):(.+)$/);
+      const item = m ? actor.items.get(m[2]) : null;
+      if (!item) return;
+      const key = keyOf(item);
+      if (givenUp(actor, key) || (m[1] === 'free' && freeLeft(actor) < 1)) return;
+      await remember(actor, key, m[1] === 'free');
+    }
+  });
+
   for (const known of ['Mystische Tradition', 'Grundlegendes Zauberwissen', 'Fortgeschrittenes Zauberwissen', 'Initiation', 'Adept der Mystik', 'Magister der Mystik', 'Mystisches Studium', 'Variabler Zauberkundiger']) P(known, {});
 
   P('Mystischer Experte', {
@@ -287,11 +385,13 @@ export function registerZauber(api) {
   });
 
   // --- Lebensraub: a touch that drinks
+  api.spells?.define?.('Lebensraub', {hint: () => L('cast with a Fausthieb attack: tick its box in the roll dialog. 2 buffer LP for every LP the touch takes', 'mit einem Fausthieb-Angriff gewirkt: setze das Kästchen im Würfeldialog. 2 Puffer-Lep für jeden Lep, den die Berührung raubt')});
   P(`${PREFIX}Lebensraub`, {
     options: ({actor, mode, skillName}) => {
       if (mode !== 'attack' || skillName !== 'Fausthieb' || givenUp(actor, 'Lebensraub')) return null;
       const hint = L('2 buffer LP for every LP this touch takes', '2 Puffer-Lep für jeden Lep, den diese Berührung raubt');
-      return [{id: 'Lebensraub', label: name(`${PREFIX}Lebensraub`), cost: {quintessenz: 1}, max: 1, hint},
+      const quint = own(spellItem(actor, 'Lebensraub')) ? num(own(spellItem(actor, 'Lebensraub')).cost) : 1;
+      return [{id: 'Lebensraub', label: name(`${PREFIX}Lebensraub`), cost: quint > 0 ? {quintessenz: quint} : {}, max: 1, hint},
         ...(freeLeft(actor) > 0 ? [{id: 'Lebensraub frei', label: `${name(`${PREFIX}Lebensraub`)} – ${L('free cast of the day', 'freier Zauber des Tages')}`, cost: {}, max: 1, hint}] : [])];
     },
     async postDamage({side, actor, ctx, result, notes, first}) {

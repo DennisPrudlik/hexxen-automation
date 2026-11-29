@@ -60,6 +60,7 @@ import {registerRerolls} from './rerolls.mjs';
 import {registerTerraItalica} from './powers/terra-italica.mjs';
 import {registerZauber} from './powers/zauber.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
+import {registerSpellType, registerSpellHooks} from './spells.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
 import {registerCombatHooks, processIni0} from './combat.mjs';
@@ -325,6 +326,7 @@ export function onInit() {
     beforeDefeat, afterDefeat, defeatMob, isUsed, effects, openActionPanel, listActions, countItem, consume,
     bloodDice: dice.bloodDice, elixirDice: dice.elixirDice, janusBonus: dice.janusBonus, hexxenDie: dice.hexxenDie, hexxenPool: dice.hexxenPool
   };
+  registerSpellType(api);
   game.modules.get(MODULE_ID).api = api;
   globalThis.hexxenAutomation = api;
 }
@@ -340,6 +342,7 @@ export async function onReady() {
   registerDialogHooks();
   registerEnricherTracking();
   registerActionHooks();
+  registerSpellHooks();
   registerActionTest(game.modules.get(MODULE_ID).api);
   registerBonds(game.modules.get(MODULE_ID).api);
   registerRerolls(game.modules.get(MODULE_ID).api);
