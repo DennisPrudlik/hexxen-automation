@@ -925,6 +925,23 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - A bound enemy that shoots is noted on the card.
 - Other packs read `api.bonds` (`of`, `count`, `isFree`, `bound`, `bind`, `unbind`, `free`, `line`).
 
+**Rerolls** (`scripts/rerolls.mjs`)
+
+- Ambition: after an attack or a defensive reaction the result card has a button that spends 1 Ambition and rolls
+  up to two HeXXen dice of that roll again – blank faces first, then a single esprit star that makes no pair; a
+  success is never touched. The card is worked out again with the new dice. Once per test, for the attacker's roll
+  and for the defender's.
+- Four dice on attacks with Waffenambition or Dämonenbann, and on an insidious attack with Verstecke
+  auskundschaften. Vielseitiger Zorn adds a second button that spends Rage and rolls at least three.
+- A plain skill test has no result card: the last one is remembered on the hunter for ten minutes, and the action
+  panel offers the reroll and says the new total.
+- Verwirren: for 1 Idea a leader's attack or comparative power is rolled again with as many dice; the second
+  result stands. The hunter who was attacked and every companion with the power get the button.
+- Other packs use `api.rerolls` (`candidates`, `roll`, `whole`, `worth`); a roll's dice are in `ctx.faces`
+  (`raven`, `esprit`, `blank`) and `ctx.pool`.
+- By hand as before: rerolling a blessing die, a blood die (Anatomische Kenntnisse) or a whole test of one's own
+  (luck point, Loa-Orakel, Fehlerfrei und fehlerhaft).
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's

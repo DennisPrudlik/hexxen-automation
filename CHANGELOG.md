@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.42.0
+Rerolls.
+
+- Ambition rerolls are buttons on the result card, for the attacker's roll and for a defensive reaction; the card is
+  worked out again with the new dice.
+- Waffenambition, Dämonenbann and Verstecke auskundschaften (four dice), Vielseitiger Zorn (Rage, three dice).
+- The last plain skill test can be rerolled from the action panel.
+- Verwirren makes a leader roll its attack or power again.
+- A context now carries what the HeXXen dice showed (`ctx.faces`, `ctx.pool`); a re-resolution can change the
+  defence (`defenseDelta`).
+
 ## 0.41.0
 More powers read the bonds.
 
