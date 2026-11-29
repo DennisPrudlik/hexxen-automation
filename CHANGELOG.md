@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.33.0
+Archiv des Wächterbundes II and III.
+
+- The professions Henker and Sappeur, the Henker's objects, skin glyphs.
+- Enemy traits and conditions of both volumes; environment effects of their adventures.
+- First-edition attack riders are read with their number and condition (they counted one level per success).
+- An armour breaker written with a minus sign ignores armour (it ignored none).
+- Hex growth per hunter who carries a named mark.
+- Creatures that cannot be destroyed also survive damage that is not an attack.
+- English names for both volumes (names only).
+
 ## 0.32.0
 Archiv des Wächterbundes VI.
 

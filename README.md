@@ -734,6 +734,35 @@ A first-edition book; the pack applies the conversion to the second edition.
 - By hand: who is bound to whom, the form change of a werecat (Verwandlung), placing the mobs, and the
   obstacles of the burning house.
 
+**Archiv des Wächterbundes II and III** (first edition, converted)
+
+- Henker: Hals durchtrennen (a button after a hit with a blunt weapon or sword: one level of outer damage for
+  every full 5 LP, against an enemy with a neck), Im Leben und im Tod (+3 on Erste Hilfe, a box for examining a
+  body), and Körper verwerten: ingredients of three kinds are a store on the hunter, booked from the action
+  panel and turned into the eleven objects of the profession (the finished object is added to the sheet by
+  hand). Schwarzmarkt and Zweitverwertung are roll actions.
+- The Henker's objects as items: Henkersmaske, Knochenflöte, Knochenwürfelset, Schädelpulver, Schmerzsalbe (an
+  armour elixir), Teufelsamulett, Zahnkette. Totenhand was already in.
+- Skin glyphs, for hunters and for creatures: Glyphe der Arkanen Macht, Rüstungsglyphe, Glyphe der Raserei,
+  Glyphe des Schattenwandelns.
+- Sappeur: Gesichertes Lager is built from the action panel (walls, trip wires, stakes, workshop, sally port,
+  a fitted camp, everything to hand – a Coup each, and entrenching tools may give it back). When a fight starts
+  in the camp the Sappeur says so and the camp does its work. Blockade brechen (esprit stars count as successes
+  with blunt weapons; more stars than armour add outer damage).
+- Items: Zimmermannsaxt, Ballkleidung, Pestmaske (boxes in the roll dialog).
+- Enemies: Kopflose Unsterblichkeit (ghost form instead of death), Todesmal (a marker that grows with the
+  days and feeds the creature's Hex), Aufbäumen, Reittier aus der Hölle, Blutabnahme, Schadensverteilung,
+  Verfallender Körper, Vergeltung des Unheils, Pestaura, Verzweiflung des Beschützers, Fungusregeneration, and
+  the conditions Leichenstarre, Tanzwut, Unheilfluch and Pilzinfektion with their own rules.
+- Environment effects: Lyra greift ein, Verbarrikadieren with Unerwartete Ereignisse, Die Vettelnemesis
+  verbannen, Blutiges Schicksal, Heiliger Boden, Kampf anpassen, Nachschub, Der Brunnen in die Hölle with Die
+  Vogelscheuche greift ein, Gesang der Wigbolde, Kräuterqualm, Das Götzenbild, and as reminders Kilian
+  erscheint, Den Täter schützen, Letzte Worte and Geteilter Kampf.
+- Engine: first-edition riders ("je 2, Blutung") are read with their number and condition; an armour breaker
+  written with a minus sign counts; Hex growth "for every hunter with <mark>" counts hunters who carry that
+  mark; damage that is not an attack can now be survived by creatures that cannot be destroyed.
+- By hand: oaths, banishing paints, severe illness, the form of a goat, who is bound to whom.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -799,7 +828,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

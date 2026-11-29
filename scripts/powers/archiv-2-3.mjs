@@ -618,7 +618,7 @@ export function registerArchiv23(api) {
       attack.successes = num(attack.successes) + stars;
       const over = stars - num(target?.armor);
       if (over > 0) attack.effects = [...(attack.effects ?? []), {type: 'outerDamage', text: 'Blockade brechen', value: over, per: 1, successBased: false, onLepLoss: false, condition: null}];
-      notes.push(`${name('Blockade brechen')}: +${stars} ${L('successes', 'Erfolge')}${over > 0 ? `, +${over} ${influence('outerDamage')}` : ''}`);
+      notes.push(`${name('Blockade brechen')}: +${many(stars, L('success', 'Erfolg'), L('successes', 'Erfolge'))}${over > 0 ? `, +${over} ${influence('outerDamage')}` : ''}`);
     }
   });
 
@@ -767,7 +767,7 @@ export function registerArchiv23(api) {
       const more = await dice(ctx, 'despair', attackerActor, n);
       if (more < 1) return;
       attack.successes = num(attack.successes) + more;
-      notes.push(`${name('Verzweiflung des Beschützers')}: +${more} ${L('successes', 'Erfolge')}`);
+      notes.push(`${name('Verzweiflung des Beschützers')}: +${many(more, L('success', 'Erfolg'), L('successes', 'Erfolge'))}`);
     },
     async ini0({actor, notes}) {
       const n = Math.floor(slain() / 10);
