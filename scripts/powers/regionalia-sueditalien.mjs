@@ -575,7 +575,7 @@ export function registerRegionaliaSueditalien(api) {
       const armour = num(shadow.system?.armorValue);
       if (isLeader(shadow) && armour > 0) {
         await shadow.update({'system.armorValue': 0});
-        await E.addEffect(shadow, '§Gebannt', {restore: {path: 'system.armorValue', delta: armour}});
+        await E.addEffect(shadow, '§Schatten gebannt', {restore: {path: 'system.armorValue', delta: armour}});
       }
     }
     notes.push(`${name('Exorzismus')}: ${L(`the ban is complete. ${shadow ? label(shadow) : 'The shadow'} is not beaten, but it loses its ethereal body and has armour 0.`, `der Bann ist vollendet. ${shadow ? label(shadow) : 'Der Schatten'} ist nicht besiegt, verliert aber seinen Ätherischen Körper und hat Pw 0.`)}`);
@@ -593,5 +593,5 @@ export function registerRegionaliaSueditalien(api) {
       else await ban(1, notes);
     }
   });
-  P('§Gebannt', {});
+  P('§Schatten gebannt', {});
 }
