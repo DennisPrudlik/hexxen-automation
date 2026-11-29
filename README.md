@@ -408,6 +408,41 @@ A first-edition GM book. Its comparative powers are read from the notes as usual
   taking back life points gained under Dem Tode nahe (the module only says so), whether a creature is "at home in
   the icy north" for the Eispickel.
 
+**Environment effects of the core rules**
+
+- A creature of the bestiary that names a typical environment effect brings up a GM card at the start of the
+  fight. Every effect on it is a switch: on, and off again when the story ends it.
+- Automated: Alchemistisches Labor (Janus die on every attack of 2 AP or more, a button for other actions),
+  Attentäter (the second AP for a defence in round 1), Fluchtweg, Glutofen, Heilende Umgebung, Heulende Hallen,
+  Höllenportal, Leichenberg, Menschenmasse, Miasma, Morast, Nachtkampf, Nebelbank, Schattennukleus, Sturmwind,
+  Verdorbenes Land, Wasserkampf (dive and surface), Zauberball and Zauberwald. Begleiter, Horde and Zirkel say what
+  to place, with the numbers worked out for the group.
+- What the hunters can end, they end from the action panel: a group test (every roll for 2 AP adds its successes)
+  or, for Heulende Hallen, Blessings.
+- Tests the rules ask for are buttons in the action panel; their penalty is built into the roll ("Akrobatik at
+  −3"), so nobody has to type it.
+- By hand: placing new mobs, the order of initiative (Attentäter, Nachtkampf), movement costs in the water.
+
+**Geheimnisse des Ewigen Eises**
+
+- Environment effects Eisfläche, Erdbeben, Eiswüste, Lawine and Schneesturm. An avalanche rolls its damage at the
+  start of the round; a hunter's dodge takes 1 off per success, the rest lands at Ini 0 at the latest.
+- Umgebung verändern: a GM card with the effects the stat block names; the new one is in force from the next
+  round, replaces the creature's last one, and what the hunters ended does not come back.
+- Comparative powers: Decke aus Eis (both effects), Fluch des Versagens (a generic resource is locked: actions,
+  reactions and roll options that cost it are not available; the GM can name another resource on the card), Fluch
+  der Rache, Schadensspitze.
+- GM cards: Einigeln, Gift verschlingen, Hornstoß, Markierung der Schwäche (kept up for 1 Hex each round),
+  Pilzwolke, Störung des Äthers (the resource is emptied and cannot be gained through the module), Totem der
+  Schwäche, Totem des Frostes.
+- Traits: Aura der Unheiligkeit, Kettenexplosion, Macht aus Schmerz, Verderbnisgespür and Bewegungsbeschwörung (a
+  reminder) work by themselves; Ausweichschritt, Deckung fallenlassen, Panzerrisse and Zukunft berechnen are GM
+  buttons on the result card.
+- Riders: Bewegungsentzug, Jägerwurf (a button for the hunter who is landed on), Maximalstufe, Überwältigen,
+  Verderbnisbonus, Versetzung (a note), Wille der Götter.
+- By hand: who is bound to whom (Pilzwolke: target the bound hunters first), the LP of totems, the extra attack
+  of mobs called by Hornstoß, resources a hunter gains or spends on the sheet itself while cursed.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -473,7 +508,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger des Ewigen Eises (`ewiges-eis.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.19.0
+Geheimnisse des Ewigen Eises, and the environment effects of the core rules.
+
+- The environment effects of the core rules (Buch der Regeln 2, appendix C): creatures of the bestiary that name
+  one now bring up their GM card, and the card switches each effect on and off.
+- The book's own environment effects Eisfläche, Erdbeben, Eiswüste, Lawine and Schneesturm, and Umgebung
+  verändern.
+- The enemy powers, traits and riders of the book's appendix.
+- Tests started from the action panel carry their bonus or penalty into the roll dialog.
+- A curse can lock a resource (Fluch des Versagens) or keep it from being gained (Störung des Äthers).
+- Parser: two effects joined by "und" in a comparative power, the spelling "Ap0-Vorteil", and linked names in a
+  creature's notes.
+- English names for the book and the environment effects (names only).
+
 ## 0.18.0
 Jäger des Ewigen Eises.
 
