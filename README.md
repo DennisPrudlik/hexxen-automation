@@ -850,8 +850,8 @@ power that frees, binds or needs a downtime action is a button that does what fo
 - Tunnelpionier: Tunnelkampf (the ceiling comes down on everyone).
 - Wunderheiler: the three superior elixirs, Aus der Praxis lernen, Studium der Heimtücke.
 - Diplomat: Goldene Zunge (successes to spend on freeing and binding, with the reward for binding to yourself).
-- Nachtwächter: Genau hinschauen, Alarmsignal (rising cost; a +2 box on melee attacks for the round), Festnahme
-  (no immunities, no shedding of influence levels while it lasts).
+- Nachtwächter: Genau hinschauen, Alarmsignal (rising cost; for the round a +2 box on melee attacks or a button
+  to break away), Festnahme (an enemy two hunters are bound to has no immunities and sheds no influence levels).
 - Bänkelsänger: Musizieren, Lernen durch Gesang, Koordinierter Angriff.
 - Bannmaler: Bannzeichnung (ban points that hurt at every Ini 0), Kreaturengemälde (painting points that focus a
   test, with the Janus die), Verbannung.
@@ -883,7 +883,7 @@ Most enemy powers of the book are reprints from the Regionalia volumes and the c
 - Goliardi: Beste Freunde (name a friend once a fight; whatever the friend can do from the panel for AP can be
   copied for the same AP and is then in the Goliardi's panel until the fight ends), Freiheit (a +5 box for locks).
 - Korsarenjäger: Ritter zur See (a choice of buffer LP, Blessings or Coups at the start of a fight).
-- Venturiero: Hiergeblieben!, Schlachterfahrung (a box that counts the enemies bound to you), Solddienst.
+- Venturiero: Hiergeblieben!, Schlachterfahrung (counts the enemies bound to you), Solddienst.
 - Mercorellista: Wurfsteine aus weissem Kalk (thrown weapons have base damage 4), Salentinische Seide,
   Ambrosia-Honig.
 - Hexenstreiter: Verhexte Waffe (Quintessence at 5 successes; with 4 Quintessence no leader sheds influence levels
@@ -897,6 +897,26 @@ Most enemy powers of the book are reprints from the Regionalia volumes and the c
   Hex-Reaktion.
 - Environment effects: Kakophonie (with ear protection), Überraschung, Spinnenweben (the AP, the free test, the
   group test); the allies Yannis Cordella and Vittorio Borghese with one favour at every Ini 0.
+
+**Bonds** (`scripts/bonds.mjs`)
+
+Who is in melee with whom is tracked for every fight and shown in the combat tracker (a line under each
+combatant) and at the top of a hunter's bond buttons in the action panel.
+
+- A melee attack between a hunter and an enemy binds the two – not an insidious attack, not an area attack, not
+  an enemy whose traits say it cannot be bound. Whoever falls loses its bonds.
+- A hunter who attacks an enemy that companions are bound to gets a button per companion on the result card: that
+  companion steps back (relieving, pushing in between).
+- The action panel sets and ends bonds by hand: go into melee with the targeted enemy, no longer bound to it, stand
+  free again, and for the GM "the targeted enemy stands free". Nothing is ever refused because of a bond.
+- A bound hunter who shoots is reminded of what the weapon needs (a free shooter for thrown weapons, crossbows and
+  muskets; a free target for muskets).
+- Core powers that now act by themselves: Wegstoßen, Abtauchen, Deckung (one enemy at most until Ini 0), Leibgarde,
+  Verhöhnen and Winken (they check that the enemy stands free), the rider Wegstoßen, Nebelbombe, Chaotisches
+  Verhalten (the new target is drawn by lot), Versetzung, Jägerwurf, Feindmagnet.
+- Newer books: Schlachterfahrung counts the bound enemies itself, Festnahme holds whoever two hunters are bound to
+  (no button any more), Hiergeblieben!, Magnetbola, Augen zu und durch and Alarmsignal set or end bonds.
+- Other packs read `api.bonds` (`of`, `count`, `isFree`, `bound`, `bind`, `unbind`, `free`, `line`).
 
 **Comparative powers**
 

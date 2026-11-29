@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.40.0
+Bonds.
+
+- The module tracks who is bound to whom: melee attacks bind, the fallen are freed, the combat tracker and the
+  action panel show it, and the panel corrects it by hand.
+- Relieving a companion is a button on the result card of the hunter who steps in.
+- Reminders when a bound hunter shoots a weapon that needs a free shooter or a free target.
+- Wegstoßen, Abtauchen, Deckung, Leibgarde, Verhöhnen and Winken of the core rules; Nebelbombe, Chaotisches
+  Verhalten, Versetzung, Jägerwurf and Feindmagnet now change bonds themselves.
+- Schlachterfahrung and Festnahme work from the bonds instead of a box and a button.
+
 ## 0.39.0
 Terra Italica.
 

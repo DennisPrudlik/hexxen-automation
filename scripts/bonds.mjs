@@ -24,6 +24,7 @@ const num = (v) => Math.trunc(Number(v) || 0);
 export function registerBonds(api) {
   const P = api.registerPower;
   const A = api.actor;
+  const E = api.effects;
   const name = (n) => api.displayName(n);
   const label = (actor) => A.actorLabel(actor);
   const isNpc = (actor) => A.isNpc(actor);
@@ -60,6 +61,8 @@ export function registerBonds(api) {
     if (!game.combat?.started || !isNpc(npc) || !isHunter(hunter) || !standing(npc) || !standing(hunter)) return false;
     if (!inFight(npc) || !inFight(hunter) || bound(npc, hunter)) return false;
     if (!force && unbindable(npc)) return false;
+    // Deckung: a hunter in cover has one enemy at most until the round ends
+    if (!force && E.hasEffect(hunter, '§In Deckung') && count(hunter) >= 1) return false;
     await save([...pairs(), [npc, hunter]]);
     return true;
   }
@@ -113,7 +116,10 @@ export function registerBonds(api) {
       }
       if (!melee(ctx) || (hunterAttacks && ctx.dialog?.insidious) || !first('bond')) return;
       const [npc, hunter] = hunterAttacks ? [targetActor, actor] : [actor, targetActor];
-      if (!(await bind(npc, hunter))) return;
+      if (!(await bind(npc, hunter))) {
+        if (!bound(npc, hunter) && E.hasEffect(hunter, '§In Deckung')) notes.push(L(`${label(hunter)} is in cover: ${label(npc)} does not get bound.`, `${label(hunter)} ist in Deckung: ${label(npc)} wird nicht gebunden.`));
+        return;
+      }
       notes.push(L(`${label(hunter)} and ${label(npc)} are bound to each other.`, `${label(hunter)} und ${label(npc)} sind aneinander gebunden.`));
       notes.push(...crowded(npc, hunter));
     },
@@ -199,7 +205,14 @@ export function registerBonds(api) {
       if (id !== 'cover') return;
       const kept = of(actor).find((f) => (targets ?? []).some((t) => t.uuid === f.uuid)) ?? of(actor)[0] ?? null;
       const gone = await free(actor, {only: of(actor).filter((f) => f.uuid !== kept?.uuid)});
+      await E.addEffect(actor, '§In Deckung', {});
       notes.push(`${name('Deckung')}: ${label(actor)} – ${kept ? L(`only ${label(kept)} stays bound`, `nur ${label(kept)} bleibt gebunden`) : L('stands free', 'steht frei')}${gone ? ` (−${gone})` : ''}. ${L('No second enemy can bind this hunter before the round ends.', 'Bis zum Ende der Runde kann kein zweiter Gegner diesen Jäger binden.')}`);
+    }
+  });
+
+  P('§In Deckung', {
+    async ini0({actor}) {
+      await E.removeEffect(actor, '§In Deckung');
     }
   });
 
@@ -218,20 +231,22 @@ export function registerBonds(api) {
   // --- Verhöhnen and Winken: a free enemy is told where to go
   P('Verhöhnen', {
     actions: ({actor, combat}) => (combat?.started && isHunter(actor) ? {id: 'taunt', label: L('taunt the targeted enemy (it must stand free)', 'den markierten Gegner verhöhnen (er muss freistehen)'), cost: {ideen: 1}, needs: 'npc'} : null),
-    act({id, actor, targets, notes}) {
+    async act({id, actor, targets, notes}) {
       const foe = (targets ?? []).find((t) => isNpc(t) && standing(t));
       if (id !== 'taunt' || !foe) return;
-      notes.push(`${name('Verhöhnen')}: ${isFree(foe) ? L(`in its next phase ${label(foe)} must aim every attack and power at ${label(actor)} – as the first target where a power has several.`, `in seiner nächsten Phase muss ${label(foe)} alle Angriffe und Kräfte gegen ${label(actor)} richten – als erstes Ziel, wenn eine Kraft mehrere hat.`) : L(`${label(foe)} is bound (${line(foe)}) – the taunt only works on an enemy that stands free.`, `${label(foe)} ist gebunden (${line(foe)}) – das Verhöhnen wirkt nur auf einen freistehenden Gegner.`)}`);
+      if (!isFree(foe)) await api.gainResource(actor, 'ideen', 1, {overMax: true});
+      notes.push(`${name('Verhöhnen')}: ${isFree(foe) ? L(`in its next phase ${label(foe)} must aim every attack and power at ${label(actor)} – as the first target where a power has several.`, `in seiner nächsten Phase muss ${label(foe)} alle Angriffe und Kräfte gegen ${label(actor)} richten – als erstes Ziel, wenn eine Kraft mehrere hat.`) : L(`${label(foe)} is bound (${line(foe)}) – the taunt only works on an enemy that stands free. The Idea is back.`, `${label(foe)} ist gebunden (${line(foe)}) – das Verhöhnen wirkt nur auf einen freistehenden Gegner. Die Idee ist zurück.`)}`);
     }
   });
   P('Winken', {
     actions: ({actor, combat}) => (combat?.started && isHunter(actor) ? {id: 'beckon', label: L('beckon the targeted enemy (it must stand free)', 'den markierten Gegner heranwinken (er muss freistehen)'), cost: {ideen: 1}, needs: 'npc'} : null),
-    act({id, targets, notes}) {
+    async act({id, actor, targets, notes}) {
       const foe = (targets ?? []).find((t) => isNpc(t) && standing(t));
       if (id !== 'beckon' || !foe) return;
+      if (!isFree(foe)) await api.gainResource(actor, 'ideen', 1, {overMax: true});
       const list = fighters().filter((a) => isHunter(a) && standing(a));
       const prey = list[Math.floor(Math.random() * list.length)];
-      notes.push(`${name('Winken')}: ${isFree(foe) && prey ? L(`at its next chance ${label(foe)} must go into melee – by lot with ${label(prey)}. A leader takes the place of a mob there if the hunter is full.`, `bei nächster Gelegenheit muss ${label(foe)} in den Nahkampf gehen – per Los mit ${label(prey)}. Ein Anführer verdrängt dort einen Bandengegner, wenn der Jäger voll ist.`) : L(`${label(foe)} is bound – beckoning only works on an enemy that stands free.`, `${label(foe)} ist gebunden – Winken wirkt nur auf einen freistehenden Gegner.`)}`);
+      notes.push(`${name('Winken')}: ${isFree(foe) && prey ? L(`at its next chance ${label(foe)} must go into melee – by lot with ${label(prey)}. A leader takes the place of a mob there if the hunter is full.`, `bei nächster Gelegenheit muss ${label(foe)} in den Nahkampf gehen – per Los mit ${label(prey)}. Ein Anführer verdrängt dort einen Bandengegner, wenn der Jäger voll ist.`) : L(`${label(foe)} is bound – beckoning only works on an enemy that stands free. The Idea is back.`, `${label(foe)} ist gebunden – Winken wirkt nur auf einen freistehenden Gegner. Die Idee ist zurück.`)}`);
     }
   });
 
