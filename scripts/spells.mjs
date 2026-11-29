@@ -371,9 +371,7 @@ function rowHTML(actor, item, entries, day) {
   return `<div class="item-tile hxa-spell-row" data-item-id="${item.id}" draggable="true">
       <div class="hxa-spell-name"><img src="${esc(item.img)}" alt="">
         <div><a class="hxa-spell-title" data-hxa-spell="toggle">${esc(spellTitle(item))}</a>${label ? `<div class="hxa-spell-label">${esc(label)}</div>` : ''}</div></div>
-      <div>${esc(timeLabel(d))}</div>
-      <div>${esc(costText(d))}</div>
-      <div>${esc(testLabel(d))}</div>
+      <div class="hxa-spell-info"><div>${esc(timeLabel(d))} · ${esc(costText(d))}</div><div>${esc(testLabel(d))}</div></div>
       <div class="hxa-spell-controls">${controls}</div>
     </div>
     <div class="hxa-spell-desc" data-item-id="${item.id}" hidden></div>`;
@@ -388,8 +386,8 @@ function fillTab(actor, pane) {
   const fightItems = items.filter((i) => FIGHT_TIMES.includes(spellData(i).time));
   const calmItems = items.filter((i) => !FIGHT_TIMES.includes(spellData(i).time));
   const group = (title, list) => (list.length ? `<div class="hxa-spell-group">
-      <div class="item-tile-header hxa-spell-row"><div class="header-main-col">${esc(title)}</div><div>${esc(t('spell.time'))}</div>
-        <div>${esc(t('spell.cost'))}</div><div>${esc(t('spell.test'))}</div><div></div></div>
+      <div class="item-tile-header hxa-spell-row"><div class="header-main-col">${esc(title)}</div>
+        <div class="hxa-spell-info">${esc(t('spell.time'))} · ${esc(t('spell.cost'))}<br>${esc(t('spell.test'))}</div><div></div></div>
       ${list.map((i) => rowHTML(actor, i, entries, day)).join('')}</div>` : '');
   const chips = [
     `<span class="hxa-spell-chip"><i class="fas fa-flask"></i> ${esc(t('resource.quintessenz'))}: <strong>${num(actor.system?.resources?.quintessenz)}</strong></span>`,
