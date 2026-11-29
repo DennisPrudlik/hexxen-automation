@@ -334,13 +334,14 @@ export function registerReisefuehrer(api) {
 
   const tune = (actor) => !api.isUsed(actor, 'Musizieren', 'combat') || (num(actor.system?.health?.value) < 0 && !api.isUsed(actor, 'Musizieren:zwei', 'combat'));
   P('Musizieren', {
-    actions: ({actor, combat}) => (fight(combat) && tune(actor) ? [
-      {id: 'play', label: L('play for the group', 'für die Gruppe aufspielen'), cost: {ap: 3}, roll: 'Fingerfertigkeit', hint: L('an Ambition per success, shared out evenly, you first. Once a fight – and once more when your LP have fallen below 0', 'eine Ambition pro Erfolg, gleichmäßig verteilt, du zuerst. Einmal pro Kampf – und ein weiteres Mal, wenn deine Lep unter 0 gefallen sind')},
-      ...(api.hasPower(actor, 'Lernen durch Gesang') ? [{id: 'play:after', label: L('play right after an effect of your sermon', 'direkt nach einem Effekt deiner Predigt aufspielen'), cost: {ap: 1}, roll: 'Fingerfertigkeit'}] : [])
+    actions: ({actor, combat}) => (fight(combat) ? [
+      ...(tune(actor) ? [{id: 'play', label: L('play for the group', 'für die Gruppe aufspielen'), cost: {ap: 3}, roll: 'Fingerfertigkeit', hint: L('an Ambition per success, shared out evenly, you first. Once a fight – and once more when your LP have fallen below 0', 'eine Ambition pro Erfolg, gleichmäßig verteilt, du zuerst. Einmal pro Kampf – und ein weiteres Mal, wenn deine Lep unter 0 gefallen sind')}] : []),
+      // Lernen durch Gesang: a use of its own, outside the limit of the power
+      ...(api.hasPower(actor, 'Lernen durch Gesang') ? [{id: 'play:after', label: L('play right after an effect of your sermon', 'direkt nach einem Effekt deiner Predigt aufspielen'), cost: {ap: 1}, roll: 'Fingerfertigkeit', hint: L('instead of the Ambition of Lernen durch Gesang', 'anstelle der Ambition aus Lernen durch Gesang')}] : [])
     ] : null),
     async act({id, actor, successes, notes}) {
-      if ((id !== 'play' && id !== 'play:after') || !tune(actor)) return;
-      await api.once(actor, api.isUsed(actor, 'Musizieren', 'combat') ? 'Musizieren:zwei' : 'Musizieren', 'combat');
+      if (id !== 'play:after' && !(id === 'play' && tune(actor))) return;
+      if (id === 'play') await api.once(actor, api.isUsed(actor, 'Musizieren', 'combat') ? 'Musizieren:zwei' : 'Musizieren', 'combat');
       const dealt = await deal([actor, ...others(actor)], num(successes), (who) => api.gainResource(who, 'ambition', 1));
       notes.push(`${name('Musizieren')}: ${word('ambition')} – ${dealt || L('nobody', 'niemand')}`);
     }
@@ -701,7 +702,7 @@ export function registerReisefuehrer(api) {
         return;
       }
       await kp(who, num(successes), notes, name('Verwertbare Teile'));
-      notes.push(`${label(actor)} – ${name('Verwertbare Teile')}: ${num(successes)} ${word('kp')} ${L('for', 'für')} ${label(who)}`);
+      if (typeof G.gainKp !== 'function' || who.uuid !== actor.uuid) notes.push(`${label(actor)} – ${name('Verwertbare Teile')}: ${L('the parts go to', 'die Teile gehen an')} ${label(who)}`);
     }
   });
   P('Diagnose-Einheit', {
@@ -840,7 +841,7 @@ export function registerReisefuehrer(api) {
     async act({id, actor, notes}) {
       if (id === 'estate:gold') notes.push(`${label(actor)} – ${name('Rittergut')}: ${Math.max(50, 50 * rating(actor, 'Akademisches Wissen'))} ${L('Gulden – add them to the sheet.', 'Gulden – trage sie auf dem Bogen ein.')}`);
       else if (id === 'estate:men') {
-        const come = await F.add(actor, {source: 'Rittergut', name: 'Gefolge', level: 1, count: Math.max(1, rating(actor, 'Redekunst')), max: rating(actor, 'Redekunst') + 2});
+        const come = await F.add(actor, {source: 'Rittergut', name: 'Gefolge', level: 1, count: rating(actor, 'Redekunst'), max: rating(actor, 'Redekunst') + 2});
         notes.push(`${label(actor)} – ${name('Rittergut')}: +${num(come)} (${F.count(actor, 'Rittergut')} / ${rating(actor, 'Redekunst') + 2})`);
       } else if (id === 'estate:news') notes.push(`${label(actor)} – ${name('Rittergut')}: ${L('news from home – the GM tells them.', 'Nachrichten aus der Heimat – die HeXXenmeisterin erzählt sie.')}`);
     }
@@ -851,20 +852,25 @@ export function registerReisefuehrer(api) {
     async act({id, actor, value, targets, notes}) {
       const key = String(id).match(/^front:(ideen|coups)$/)?.[1];
       const friend = (targets ?? []).find((t) => A.isHunter(t) && t.uuid !== actor.uuid);
-      const n = Math.min(Math.floor(num(actor.system?.power?.value) / 2), Math.max(1, num(value)));
-      if (!key || !friend || n < 1) return;
+      if (!key || !friend) return;
+      const n = Math.min(Math.floor(num(actor.system?.power?.value) / 2), Math.max(1, num(value)), Math.max(0, baseOf(friend, key) - res(friend, key)));
+      if (n < 1) {
+        notes.push(`${label(friend)}: ${word(key)} ${L('cannot rise any further.', 'kann nicht weiter steigen.')}`);
+        return;
+      }
       await actor.update({'system.power.value': num(actor.system.power.value) - 2 * n});
       notes.push(`${label(actor)}: −${2 * n} ${L('buffer LP', 'Puffer-Lep')}; ${label(friend)} +${await api.gainResource(friend, key, n)} ${word(key)}`);
     }
   });
   P('Schutz durch Gefolge', {
-    reactions: ({actor, summary}) => (A.isHunter(actor) && summary.hit && !summary.opposed && num(summary.total) > 0 && F.active(actor) > 0
-      ? {id: 'Schutz durch Gefolge', label: name('Schutz durch Gefolge'), cost: {}, hint: L('a HeXXen die for every point of damage; each esprit star lets one mob friend die for you: 3 less damage', 'ein HeXXenwürfel für jeden Schadenspunkt; jeder Espritstern lässt einen Bandenfreund für dich sterben: 3 Schaden weniger')} : null),
+    reactions: ({actor, summary}) => (A.isHunter(actor) && summary.hit && !summary.opposed && num(summary.lepLost) + num(summary.bufferLost) > 0 && F.active(actor) > 0
+      ? {id: 'Schutz durch Gefolge', label: name('Schutz durch Gefolge'), cost: {}, hint: L('a HeXXen die for every LP this hit costs you; each esprit star lets one mob friend die for you: 3 less damage', 'ein HeXXenwürfel für jeden Lep, den dich dieser Treffer kostet; jeder Espritstern lässt einen Bandenfreund für dich sterben: 3 Schaden weniger')} : null),
     async react({id, actor, summary, reresolve, notes}) {
       if (id !== 'Schutz durch Gefolge') return;
+      const suffered = num(summary?.lepLost) + num(summary?.bufferLost);
       let starsRolled = 0;
-      for (let i = 0; i < num(summary?.total); i++) if ((await api.hexxenDie()) === 'esprit') starsRolled += 1;
-      let need = Math.min(starsRolled, Math.ceil(num(summary?.total) / 3), F.active(actor));
+      for (let i = 0; i < suffered; i++) if ((await api.hexxenDie()) === 'esprit') starsRolled += 1;
+      let need = Math.min(starsRolled, Math.ceil(suffered / 3), F.active(actor));
       let died = 0;
       for (const g of F.groups(actor)) {
         if (need < 1) break;
