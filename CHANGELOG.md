@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.32.0
+Archiv des Wächterbundes VI.
+
+- The professions Waffenmeister and Teufelsgeiger.
+- Musical instruments, Laute der Herrlichkeit, the hexed orchestra instrument, the Teufelstriller-Sonate and
+  the book on the fire devils as items.
+- The optional sway of a werecat as a GM card.
+- Environment effects of the volume's adventures.
+- A frenzy trait with one text for several thresholds is read correctly.
+- English names for the volume (names only).
+
 ## 0.31.0
 Archiv des Wächterbundes V.
 

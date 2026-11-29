@@ -711,6 +711,29 @@ A first-edition book; the pack applies the conversion to the second edition.
   Menschen retten, and as reminders Mama Hata erscheint, Blutdurst and Luzifers Drachendiener.
 - By hand: EH and MH boxes, the skill of Shanty der Fertigkeit (agreed at the table), placing the mobs.
 
+**Archiv des Wächterbundes VI** (second edition)
+
+- Waffenmeister: Fehdehandschuh werfen (Redekunst against the leader's level; the mobs targeted with him are
+  driven off), Fechtlektionen (+1 on attacks with one melee weapon skill after an attack with 5 or more
+  successes, growing once a round), and the Fechtschule: setting up the school (Coup maximum +1 while it
+  stands), Rekruten (up to five students as level-1 mob friends), Schüler retten, Schaukampf, Gemeinsamer
+  Angriff and Gemeinsame Verteidigung (a box in the roll dialog: buffer LP for every student), Ernstfall (up to
+  five mob friends at a leader, a blood die of pain damage each) and Lehren der Schlacht.
+- Teufelsgeiger: Höllenweise (an attack on Fingerfertigkeit with Corruption as base damage, armour ignored),
+  Kraft der Musik (markers that add to base damage, spent once a fight for 3 pain damage each) and Teuflische
+  Techniken (mobs become mob friends, a success per level).
+- Instruments as items: a box in the roll dialog for a performance (+1 to +5). Laute der Herrlichkeit (a day
+  without music may cost −2 on all tests), the hexed orchestra instrument (it stores what it takes from the
+  player and removes mob levels in a fight), the Teufelstriller-Sonate (practised over days; demons leave the
+  player be until they attack one), and the book on the fire devils (+1 on Mystisches Wissen).
+- Enemies: the optional sway of a werecat – add a trait line "Aura der Katzenherrschaft" to the creature and
+  the GM card counts the points for the targeted hunters; a hunter who has fallen under it is at −3 while a
+  werecat is in the fight. A frenzy trait that names several thresholds with one text now reads cleanly.
+- Environment effects: Einstürzendes Gebäude, König beschützen, Arbeiter beschützen, Ruhmespunkte, Unerwartete
+  Hilfe, Blutfluss, Verstärkung, Wasserschlacht, Bannritual and Amulett des Wassers.
+- By hand: who is bound to whom, the form change of a werecat (Verwandlung), placing the mobs, and the
+  obstacles of the burning house.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -776,7 +799,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
