@@ -7191,6 +7191,234 @@
   },
   "Das Götzenbild": {
    "name": "The Idol"
+  },
+  "Alchemistische Lampe": {
+   "name": "Alchemical Lamp"
+  },
+  "Aura der Lust": {
+   "name": "Aura of Lust"
+  },
+  "Ausgehärtet": {
+   "name": "Hardened"
+  },
+  "Aushärten": {
+   "name": "Hardening"
+  },
+  "Austreibungsöl": {
+   "name": "Oil of Banishing"
+  },
+  "Baalsmünze": {
+   "name": "Baal's Coin"
+  },
+  "Becher erlischt": {
+   "name": "Cup Fading"
+  },
+  "Beengter Raum": {
+   "name": "Cramped Room"
+  },
+  "Belebte Umgebung": {
+   "name": "Animated Surroundings"
+  },
+  "Bergungshilfen": {
+   "name": "Salvage Tools"
+  },
+  "Beruhigungsmittel": {
+   "name": "Sedative"
+  },
+  "Blendender Glanz": {
+   "name": "Blinding Glare"
+  },
+  "Blutende Heide": {
+   "name": "Bleeding Heath"
+  },
+  "Blutpfütze": {
+   "name": "Puddle of Blood"
+  },
+  "Blutpfützen": {
+   "name": "Puddles of Blood"
+  },
+  "Blutrausch": {
+   "name": "Blood Frenzy"
+  },
+  "Chaos allenthalben": {
+   "name": "Chaos Everywhere"
+  },
+  "Das Portal schließen": {
+   "name": "Closing the Portal"
+  },
+  "Delomelanicon": {
+   "name": "Delomelanicon"
+  },
+  "Dämonengalgen": {
+   "name": "Demon Gallows"
+  },
+  "Einsturzgefährdet": {
+   "name": "In Danger of Collapse"
+  },
+  "Elektrumplatte": {
+   "name": "Electrum Plate"
+  },
+  "Erntehelfer": {
+   "name": "Harvest Helper"
+  },
+  "Es werde Licht": {
+   "name": "Let There Be Light"
+  },
+  "Exorzismus-Rüstzeug": {
+   "name": "Exorcism Harness"
+  },
+  "Fleischerjacke": {
+   "name": "Butcher's Jacket"
+  },
+  "Fluch der Frosthexe": {
+   "name": "Curse of the Frost Witch"
+  },
+  "Forzas Bann": {
+   "name": "Forza's Ban"
+  },
+  "Fratzen des Baal": {
+   "name": "Faces of Baal"
+  },
+  "Früchte der Sünde": {
+   "name": "Fruit of Sin"
+  },
+  "Früchte getragen": {
+   "name": "Fruit Carried"
+  },
+  "Getönte Brille": {
+   "name": "Tinted Glasses"
+  },
+  "Glassplitter": {
+   "name": "Glass Shards"
+  },
+  "Goldene Äpfel": {
+   "name": "Golden Apples"
+  },
+  "Goldruf": {
+   "name": "Call of Gold"
+  },
+  "Grabtuch Christi": {
+   "name": "Shroud of Christ"
+  },
+  "Gulden der ewigen Gier": {
+   "name": "Guilders of Eternal Greed"
+  },
+  "Im Blutrausch": {
+   "name": "In a Blood Frenzy"
+  },
+  "In der Brandung": {
+   "name": "In the Surf"
+  },
+  "Judaslohn": {
+   "name": "Judas' Wages"
+  },
+  "Kampfhabit": {
+   "name": "Battle Habit"
+  },
+  "Kokkinopilzkugel": {
+   "name": "Kokkino Mushroom Ball"
+  },
+  "Lanze des Longinus": {
+   "name": "Lance of Longinus"
+  },
+  "Lazarusklapper": {
+   "name": "Lazarus Clapper"
+  },
+  "Lazaruskleid": {
+   "name": "Lazarus Robe"
+  },
+  "Lockruf": {
+   "name": "Luring Call"
+  },
+  "Luziferdolch": {
+   "name": "Lucifer Dagger"
+  },
+  "Myrmidonenbann": {
+   "name": "Myrmidon Ward"
+  },
+  "Nexusfinder": {
+   "name": "Nexus Finder"
+  },
+  "Oktaeder des Rausches": {
+   "name": "Octahedron of Rapture"
+  },
+  "Pantomimus-Maske": {
+   "name": "Pantomimus Mask"
+  },
+  "Pestdoktorengewand": {
+   "name": "Plague Doctor's Garb"
+  },
+  "Peststab": {
+   "name": "Plague Staff"
+  },
+  "Schierlingsbecher": {
+   "name": "Hemlock Cup"
+  },
+  "Schleichender Wahn": {
+   "name": "Creeping Madness"
+  },
+  "Schlepphaken": {
+   "name": "Tow Hook"
+  },
+  "Schutzbrief der Baphomet": {
+   "name": "Baphomet's Letter of Protection"
+  },
+  "Schutzkleidung gegen Säure": {
+   "name": "Acid-Proof Clothing"
+  },
+  "Schweisstuch der Berenike": {
+   "name": "Veil of Berenice"
+  },
+  "Schweißtuch der Berenike": {
+   "name": "Veil of Berenice"
+  },
+  "Schädel des Märtyrers": {
+   "name": "Martyr's Skull"
+  },
+  "Seelenkäfig": {
+   "name": "Soul Cage"
+  },
+  "Siegelring der Schatten": {
+   "name": "Signet Ring of Shadows"
+  },
+  "Sorbonnische Atemmaske": {
+   "name": "Sorbonnic Breathing Mask"
+  },
+  "Sorbonnische Lampe": {
+   "name": "Sorbonnic Lamp"
+  },
+  "Säureschutz": {
+   "name": "Acid Protection"
+  },
+  "Unheilige Lanze": {
+   "name": "Unholy Lance"
+  },
+  "Verstärkung durch das Portal": {
+   "name": "Reinforcements through the Portal"
+  },
+  "Widerspiegelung": {
+   "name": "Reflection"
+  },
+  "Wiederbelebung": {
+   "name": "Reanimation"
+  },
+  "Zwischen den Sphären": {
+   "name": "Between the Spheres"
+  },
+  "Berührt: Unheilige Lanze": {
+   "name": "Tainted: Unholy Lance"
+  },
+  "Berührt: Lanze des Longinus": {
+   "name": "Tainted: Lance of Longinus"
+  },
+  "Berührt: Grabtuch Christi": {
+   "name": "Tainted: Shroud of Christ"
+  },
+  "Berührt: Judaslohn": {
+   "name": "Tainted: Judas' Wages"
+  },
+  "Berührt: Luziferdolch": {
+   "name": "Tainted: Lucifer Dagger"
   }
  }
 }
