@@ -261,7 +261,7 @@ export function registerMobFriends(api) {
       let budget = how === 'safe' ? Math.floor(levels / 2) : levels;
       const mobs = (targets ?? []).filter((m) => isMob(m) && alive(m)).sort((a, b) => level(b) - level(a));
       if (budget < 1 || !mobs.some((m) => level(m) <= budget)) {
-        notes.push(`${label(actor)}: ${L(`${levelsWord(budget)} are not enough for any of the targeted mobs – nobody was sent.`, `${levelsWord(budget)} ${budget === 1 ? 'reicht' : 'reichen'} für keinen der markierten Bandengegner – niemand wurde eingesetzt.`)}`);
+        notes.push(`${label(actor)}: ${L(`${levelsWord(budget)} ${budget === 1 ? 'is' : 'are'} not enough for any of the targeted mobs – nobody was sent.`, `${levelsWord(budget)} ${budget === 1 ? 'reicht' : 'reichen'} für keinen der markierten Bandengegner – niemand wurde eingesetzt.`)}`);
         return;
       }
       const down = [];
@@ -276,8 +276,8 @@ export function registerMobFriends(api) {
       for (const c of chosen) await spend(actor, c.g.id, c.n, how === 'safe' ? 'spent' : 'hurt');
       const who = chosen.map((c) => `${c.n} × ${name(c.g.name)}`).join(', ');
       notes.push(`${label(actor)} – ${who} (${how === 'safe' ? L('safe', 'sicher') : L('risky', 'riskant')}): ${L('defeated', 'besiegt')} ${down.join(', ') || '–'}${budget > 0 ? ` (${L('levels unused', 'Stufen ungenutzt')}: ${budget})` : ''}. ${how === 'safe'
-        ? L('They sit out the rest of the fight and survive it.', 'Sie setzen für den Rest des Kampfes aus und überleben ihn.')
-        : L('They are hurt and out of this fight; a die decides about each of them afterwards.', 'Sie sind verletzt und für diesen Kampf ausgefallen; über jeden entscheidet danach ein Würfel.')}`);
+        ? L('Those sent sit out the rest of the fight and survive it.', 'Die Eingesetzten setzen für den Rest des Kampfes aus und überleben ihn.')
+        : L('Those sent are hurt and out of this fight; afterwards a die decides for each whether it is lost.', 'Die Eingesetzten sind verletzt und für diesen Kampf ausgefallen; danach entscheidet für jeden ein Würfel, ob er verloren ist.')}`);
       await sent(actor, removed, notes);
     },
     async combatStart({actor}) {
@@ -298,7 +298,7 @@ export function registerMobFriends(api) {
           else lived += 1;
         }
         if (num(g.hurt) || num(g.doomed)) {
-          notes.push(`${label(actor)} – ${name(g.name)}: ${fallen > 0 ? L(`${fallen} lost`, `${fallen} verloren`) : L('none lost', 'keiner verloren')}${num(g.hurt) ? ` (${many(num(g.hurt), L('die', 'Würfel'), L('dice', 'Würfel'))}: ${L(`${lived} live`, `${lived} überleben`)})` : ''}`);
+          notes.push(`${label(actor)} – ${name(g.name)}: ${fallen > 0 ? L(`${fallen} lost`, `${fallen} verloren`) : L('none lost', 'keiner verloren')}${num(g.hurt) ? ` (${many(num(g.hurt), L('die', 'Würfel'), L('dice', 'Würfel'))}, ${L('survived', 'überlebt')}: ${lived})` : ''}`);
         }
         if (g.until === 'fight') continue;
         const left = Math.max(0, num(g.count) - fallen);
@@ -348,7 +348,7 @@ export function registerMobFriends(api) {
     restock: () => L('refilled in a settlement, with a downtime action that is not used up', 'in einer Siedlung aufgefüllt, mit einer Freizeitaktion, die nicht verbraucht wird')});
 
   const recruit = (power, {hint, after}) => P(power, {
-    actions: ({actor, combat}) => (fight(combat) ? null : {id: 'recruit', label: `${name(power)} (${count(actor, power)} / ${rating(actor, 'Redekunst') * 2})`, cost: {}, roll: 'Redekunst', hint: hint()}),
+    actions: ({actor, combat}) => (fight(combat) ? null : {id: 'recruit', label: `${L('recruit', 'anwerben')} (${count(actor, power)} / ${rating(actor, 'Redekunst') * 2})`, cost: {}, roll: 'Redekunst', hint: hint()}),
     async act({id, actor, successes, notes}) {
       if (id !== 'recruit') return;
       const come = await add(actor, {source: power, name: power, level: 1, count: num(successes), max: rating(actor, 'Redekunst') * 2});
@@ -365,7 +365,7 @@ export function registerMobFriends(api) {
   });
 
   P('Räuberbande', {
-    actions: ({actor, combat}) => (fight(combat) ? null : {id: 'band', label: `${name('Räuberbande')} (${count(actor, 'Räuberbande')} / ${rating(actor, 'Praktisches Wissen') * 2})`, cost: {},
+    actions: ({actor, combat}) => (fight(combat) ? null : {id: 'band', label: `${L('who joins, who leaves', 'wer kommt, wer geht')} (${count(actor, 'Räuberbande')} / ${rating(actor, 'Praktisches Wissen') * 2})`, cost: {},
       hint: L('whenever you gain a downtime action, once a day: an elixir die of level-1 mob friends join, then a blood die of your level-1 friends leave', 'immer wenn du eine Freizeitaktion erhältst, einmal pro Tag: Elixierwürfel Bandenfreunde der Stufe 1 kommen, danach gehen Blutwürfel deiner Bandenfreunde der Stufe 1')}),
     async act({id, actor, notes}) {
       if (id !== 'band') return;

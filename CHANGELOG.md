@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.22.0
+Mob friends, and Die Bannreiterei.
+
+- Mob friends by the core rule: groups on the hunter, sent the risky or the safe way from the action panel, dice
+  for the hurt ones at the end of the fight. Treuer Hund, Missioniertes Gefolge, Aufwiegeln, Einfaches Gefolge,
+  Räuberbande and Schlachtgetümmel; an item "Bandenfreunde" for friends the story brings.
+- Powers of earlier books that grant mob friends now add them to that count; the safe use of Albentiere follows
+  the rule.
+- Die Bannreiterei: the Hundeführer with his pack, Bannketten and Jagdeifer.
+- Packs can give a hunter powers that are not on the sheet (`registerVirtualPowers`).
+- English names for the article and the mob-friend powers (names only).
+
 ## 0.21.0
 Von den Wundern der Welt 1 and 2, converted to the second edition.
 

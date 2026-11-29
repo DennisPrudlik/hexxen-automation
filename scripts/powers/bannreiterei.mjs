@@ -101,7 +101,7 @@ export function registerBannreiterei(api) {
   // --- Verbeißen: up to three hounds hang on to a leader
   P('Verbeißen', {
     actions: ({actor, combat}) => (fight(combat) && readyHounds(actor) > 0
-      ? {id: 'bite', label: `${name('Verbeißen')} (${houndsWord(readyHounds(actor))})`, cost: {}, input: {min: 1, max: Math.min(3, readyHounds(actor))}, needs: 'npc',
+      ? {id: 'bite', label: `${L('set hounds on a leader', 'Hunde auf einen Anführer hetzen')} (${houndsWord(readyHounds(actor))} ${L('ready', 'bereit')})`, cost: {}, input: {min: 1, max: Math.min(3, readyHounds(actor))}, needs: 'npc',
         hint: L('enter how many hounds: a blood die each of penalty levels and as much pain damage for the targeted leader; the hounds sit out the rest of the fight', 'Anzahl der Hunde eintragen: je ein Blutwürfel Malusstufen und ebenso viel Schmerzschaden für den markierten Anführer; die Hunde setzen für den Rest des Kampfes aus')} : null),
     async act({id, actor, value, targets, notes}) {
       if (id !== 'bite') return;
@@ -125,7 +125,7 @@ export function registerBannreiterei(api) {
   const fallen = (actor) => num(F.group(actor, PACK)?.lost);
   P('Hundeheilung', {
     actions: ({actor, combat}) => (!fight(combat) && fallen(actor) > 0 && res(actor, 'coups') > 0
-      ? {id: 'mend', label: `${name('Hundeheilung')} (${houndsWord(fallen(actor))} ${L('fell in the last fight', 'im letzten Kampf gefallen')})`, costPer: {coups: 1}, input: {min: 1, max: Math.min(fallen(actor), res(actor, 'coups'))},
+      ? {id: 'mend', label: `${L('save a hound', 'einen Hund retten')} (${houndsWord(fallen(actor))} ${L('fell in the last fight', 'im letzten Kampf gefallen')})`, costPer: {coups: 1}, input: {min: 1, max: Math.min(fallen(actor), res(actor, 'coups'))},
         hint: L('1 Coup per hound: it lives after all', '1 Coup pro Hund: er lebt doch weiter')} : null),
     async act({id, actor, value, notes}) {
       if (id !== 'mend') return;

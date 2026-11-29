@@ -499,6 +499,35 @@ damage, the grades of conditions are gone).
   the +1 a branch gives on a mass questioning, what an artefact does once it is owned, Albenstich where it is
   written as a power.
 
+**Mob friends (Buch der Regeln 1)**
+
+- A hunter's mob friends are kept as groups (name, level, number). The action panel sends them against the
+  targeted mobs: the risky way (a level for a level; after the fight a HeXXen die decides for each one sent whether
+  it is lost) or the safe way (their levels count half, all survive), one group or all together. Whoever was sent
+  sits out the rest of the fight.
+- An item named "Bandenfreunde" on a hunter adds friends the story brings (level 1 to 3). Out of a fight, groups
+  can be sent away.
+- Core powers: Treuer Hund (level 2) and Missioniertes Gefolge (lost only on an esprit star) are always there and
+  are filled up from the action panel; Aufwiegeln and Einfaches Gefolge recruit with a Redekunst test, Räuberbande
+  rolls who joins and who leaves; Schlachtgetümmel opens a pool of buffer LP for all hunters.
+- Powers of other books that used to announce their mob friends now add them: Tiere beschwören, Beschwörung der
+  Ahnen, Rache der Halbtoten, Schrumpfkopfbeißer, Gift der Todesstarre, Pulsierender Buckel, Macht des Erzdämons,
+  Flatterwürmer and Flatterschrecken beschwören, Verzweifelter Pakt, Autorität des Kommissars, Albanit-Zügel.
+  Albentiere keep their own count; their safe use now follows the same rule.
+- By hand: that friends act in the hunter's own phase, money for hiring and upkeep, how long they stay.
+
+**Die Bannreiterei**
+
+- Hundeführer: the hounds are mob friends of level 1 – as many as the rating in Praktisches Wissen, +1 each for
+  Hundestaffel I and II – read from an item or effect named "Meute" or the power "Hundestaffel". Spürhund (bonus
+  on Aufmerksamkeit and Recherche), Kampfhund (a box on one attack per round), Helferhund (Coups or Ideas at the
+  start of a fight, to take or to give), Verbeißen (up to three hounds: blood dice of penalty levels and pain
+  damage for a leader), Angriff der Meute (two hounds, 2 AP and 2 Coups: a leader loses an action – announced, the
+  GM takes it away), Hundeheilung (after the fight, a Coup saves a fallen hound).
+- Bannketten (the Hex loss at 5 penalty levels once per round for the group) and Jagdeifer (Rage for a hit of 5 or
+  more; with full Rage the point can be passed on).
+- By hand: Hundemacht.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -564,7 +593,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 ## What it does not do yet
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
-  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
+  `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`). Left to the table: powers about bonds and movement (Deckung, Verhöhnen, Winken, Wegstoßen, Abtauchen,
   Leibgarde, …), rerolls, crafting and downtime powers. The other books follow pack by pack.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
