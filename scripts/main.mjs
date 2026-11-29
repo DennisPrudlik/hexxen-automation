@@ -58,6 +58,7 @@ import {registerReisefuehrer} from './powers/reisefuehrer.mjs';
 import {registerBonds} from './bonds.mjs';
 import {registerRerolls} from './rerolls.mjs';
 import {registerTerraItalica} from './powers/terra-italica.mjs';
+import {registerZauber} from './powers/zauber.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
@@ -384,6 +385,7 @@ export async function onReady() {
   registerHavelland(game.modules.get(MODULE_ID).api);
   registerReisefuehrer(game.modules.get(MODULE_ID).api);
   registerTerraItalica(game.modules.get(MODULE_ID).api);
+  registerZauber(game.modules.get(MODULE_ID).api);
   await initTranslation();
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

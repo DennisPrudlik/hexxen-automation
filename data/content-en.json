@@ -8181,6 +8181,135 @@
   },
   "Letzte Probe": {
    "name": "Last Test"
+  },
+  "Zauber: Ableitung": {
+   "name": "Spell: Grounding"
+  },
+  "Zauber: Aura der Spirituellen Führung": {
+   "name": "Spell: Aura of Spiritual Guidance"
+  },
+  "Zauber: Ausspähen": {
+   "name": "Spell: Scrying"
+  },
+  "Zauber: Blut reinigen": {
+   "name": "Spell: Cleanse the Blood"
+  },
+  "Zauber: Dämonenpakt": {
+   "name": "Spell: Demon Pact"
+  },
+  "Zauber: Dämonische Aura": {
+   "name": "Spell: Demonic Aura"
+  },
+  "Zauber: Exorzismus": {
+   "name": "Spell: Exorcism"
+  },
+  "Zauber: Fesseln lösen": {
+   "name": "Spell: Loosen Bonds"
+  },
+  "Zauber: Fest der Götter": {
+   "name": "Spell: Feast of the Gods"
+  },
+  "Zauber: Gleißendes Licht": {
+   "name": "Spell: Blazing Light"
+  },
+  "Zauber: Glückszauber": {
+   "name": "Spell: Luck Charm"
+  },
+  "Zauber: Göttermahl": {
+   "name": "Spell: Meal of the Gods"
+  },
+  "Zauber: Lebensraub": {
+   "name": "Spell: Life Theft"
+  },
+  "Zauber: Mit Toten sprechen": {
+   "name": "Spell: Speak with the Dead"
+  },
+  "Zauber: Naturverbindung": {
+   "name": "Spell: Bond with Nature"
+  },
+  "Zauber: Person ergründen": {
+   "name": "Spell: Fathom a Person"
+  },
+  "Zauber: Rauschkampf": {
+   "name": "Spell: Trance Battle"
+  },
+  "Zauber: Rettung vor dem sicheren Tod": {
+   "name": "Spell: Rescue from Certain Death"
+  },
+  "Zauber: Ritual der Hast": {
+   "name": "Spell: Ritual of Haste"
+  },
+  "Zauber: Schicksal formen": {
+   "name": "Spell: Shape Fate"
+  },
+  "Zauber: Schutz vor Bösem": {
+   "name": "Spell: Protection from Evil"
+  },
+  "Zauber: Segensraub": {
+   "name": "Spell: Blessing Theft"
+  },
+  "Zauber: Todesstarre": {
+   "name": "Spell: Death Rigor"
+  },
+  "Zauber: Verbannung": {
+   "name": "Spell: Banishment"
+  },
+  "Zauber: Vertreibung der Untoten": {
+   "name": "Spell: Turn the Undead"
+  },
+  "Zauber: Wiedererweckung": {
+   "name": "Spell: Reanimation"
+  },
+  "Zauber: Wunden heilen": {
+   "name": "Spell: Heal Wounds"
+  },
+  "Zauber: Zahlenreihe": {
+   "name": "Spell: Number Sequence"
+  },
+  "Zauber: Zauber des Reichtums": {
+   "name": "Spell: Spell of Wealth"
+  },
+  "Zauber: Zukunft vorhersagen": {
+   "name": "Spell: Foretell the Future"
+  },
+  "Zaubertag": {
+   "name": "Spells of the Day"
+  },
+  "Dem Tod entronnen": {
+   "name": "Escaped from Death"
+  },
+  "Geraubter Segen": {
+   "name": "Stolen Blessing"
+  },
+  "Abschreckung": {
+   "name": "Deterrence"
+  },
+  "Paktpunkte": {
+   "name": "Pact Points"
+  },
+  "Glückswürfel": {
+   "name": "Lucky Dice"
+  },
+  "Aura der Spirituellen Führung": {
+   "name": "Aura of Spiritual Guidance"
+  },
+  "Göttermahl": {
+   "name": "Meal of the Gods"
+  },
+  "Naturverbindung": {
+   "name": "Bond with Nature"
+  },
+  "Ritual der Hast": {
+   "name": "Ritual of Haste"
+  },
+  "Schutz vor Bösem": {
+   "name": "Protection from Evil"
+  },
+  "Todesstarre": {
+   "name": "Death Rigor"
+  },
+  "Zahlenreihe": {
+   "name": "Number Sequence"
   }
  }
 }
