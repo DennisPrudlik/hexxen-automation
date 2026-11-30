@@ -177,6 +177,10 @@
         "name": "Kräfte kosten ihre Freizeitaktion",
         "hint": "Aktionen in der Leiste, die laut Regeln eine Freizeitaktion brauchen (Herstellen, Üben, Reparieren), werden von den Freizeitaktionen des Jägers bezahlt und ohne eine verweigert. Aus: sie kosten wie bisher nichts."
       },
+      "fibelTabs": {
+        "name": "Reiter der Jägerakte reagieren auf Klicks",
+        "hint": "Foundry 14 behandelt Klicks auf Reiter selbst und ruft die Behandlung von hexxen-fibel nie auf, deshalb wechseln die Reiter der Jägerakte nicht. An: Der Klick wird weitergereicht. Sobald hexxen-fibel den Klick selbst behandelt, tritt das von allein zurück."
+      },
       "factions": {
         "name": "Fraktionen",
         "label": "Fraktionen bearbeiten",

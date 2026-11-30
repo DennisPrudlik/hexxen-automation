@@ -177,6 +177,10 @@
         "name": "Powers cost their downtime action",
         "hint": "Actions in the panel that take a downtime action by the rules (producing, practising, repairing) are paid from the hunter's downtime actions and are refused without one. Off: they cost nothing, as before."
       },
+      "fibelTabs": {
+        "name": "The hunter file's tabs answer clicks",
+        "hint": "Foundry 14 handles tab clicks itself and never calls hexxen-fibel's own handler, so the tabs of its hunter file do not switch. On: the click is passed on. It steps aside by itself once hexxen-fibel handles the click."
+      },
       "factions": {
         "name": "Factions",
         "label": "Edit the factions",

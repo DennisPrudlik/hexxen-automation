@@ -366,7 +366,7 @@ function grantHTML(d) {
     d.kind !== 'custom' ? esc(t('downtime.newDay')) : ''
   ].filter(Boolean).join(' · ');
   const rows = (d.rows ?? []).map((r) => `<div class="hxa-money-row"><div class="hxa-money-line"><span class="hxa-money-name">${esc(r.name)}</span><strong>${esc(t('downtime.actions', {n: r.n}))}</strong></div>
-      <div class="hxa-money-line hxa-money-sub"><span>${r.lost ? esc(t('downtime.lost', {n: r.lost})) : ''}${r.duty?.length ? ` ${esc(t('downtime.duties', {list: r.duty.map((id) => faction(id).name).join(', ')}))}` : ''}</span>
+      <div class="hxa-money-line hxa-money-sub"><span>${r.lost ? esc(t('downtime.lost', {n: r.lost})) : ''}${r.duty?.length ? ` ${esc(t('downtime.duties', {list: [...new Set(r.duty)].map((id) => `${displayName(faction(id).name)}${r.duty.filter((d) => d === id).length > 1 ? ' ×2' : ''}`).join(', ')}))}` : ''}</span>
       ${d.n > 0 ? `<button type="button" data-hxa-downtime="${esc(r.uuid)}">${esc(t('downtime.spend'))}</button>` : ''}</div></div>`).join('');
   return `<div class="hxa-card hxa-money hxa-downtime-card hxa-notranslate"><header><i class="fas ${d.kind === 'travel' ? 'fa-route' : 'fa-mug-hot'}"></i> ${esc(title)}</header>
     ${sub ? `<div class="hxa-dim">${sub}</div>` : ''}<div class="hxa-money-rows">${rows}</div>

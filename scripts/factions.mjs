@@ -347,6 +347,8 @@ export async function afterAction(actor, notes) {
 /*  The power every member has                  */
 /* -------------------------------------------- */
 
+const ONE = {coups: () => L('a Coup', '1 Coup'), ideen: () => L('an Idea', '1 Idee')};
+
 function registerFactionPowers(apiRef) {
   apiRef.registerVirtualPowers((actor) => (isHunter(actor) && fibel() && entries(actor).some(([, v]) => v?.status) ? [POWER] : []));
   apiRef.registerPower(POWER, {
@@ -357,7 +359,7 @@ function registerFactionPowers(apiRef) {
         const use = dutyOf(id)?.use;
         if (n < 1 || !use) continue;
         const label = `${displayName(faction(id).punkte ?? 'Punkte')} (${n})`;
-        if (use.kind === 'swap') for (const key of use.keys ?? []) out.push({id: `pt:${id}:${key}`, label: `${label}: ${L('1 for', '1 gegen')} 1 ${game.i18n.localize(`HXA.resource.${key}`)}`, cost: {}, hint: factionName(id)});
+        if (use.kind === 'swap') for (const key of use.keys ?? []) out.push({id: `pt:${id}:${key}`, label: `${label}: ${L('1 for', '1 gegen')} ${ONE[key]()}`, cost: {}, hint: factionName(id)});
         else if (use.kind === 'rescue') out.push({id: `pt:${id}:rescue`, label: `${label}: ${L('a failed test succeeds', 'eine misslungene Probe gelingt')}`, cost: {}, hint: L('Outside a fight: the test counts one success.', 'In Erzählzeit: Die Probe gelingt mit 1 Erfolg.')});
         else out.push({id: `pt:${id}:success`, label: `${label}: ${L('+1 success', '+1 Erfolg')}`, cost: {},
           hint: L(`After ${use.what?.() ?? `a test on ${(use.skills ?? []).map((s) => displayName(s)).join(', ') || 'a fitting skill'}`}.`, `Nach ${use.what?.() ?? `einer Probe auf ${(use.skills ?? []).join(', ') || 'eine passende Fertigkeit'}`}.`)});
@@ -375,7 +377,7 @@ function registerFactionPowers(apiRef) {
           notes.push(L(`${who} cannot take any more of that.`, `${who} kann davon nichts mehr aufnehmen.`));
           return false;
         }
-        notes.push(L(`${who} trades 1 of the ${label} for 1 ${game.i18n.localize(`HXA.resource.${what}`)}.`, `${who} tauscht 1 der ${label} gegen 1 ${game.i18n.localize(`HXA.resource.${what}`)}.`));
+        notes.push(L(`${who} trades 1 of the ${label} for ${ONE[what]()}.`, `${who} tauscht 1 der ${label} gegen ${ONE[what]()}.`));
       } else if (what === 'rescue') notes.push(L(`${who} spends 1 of the ${label}: the failed test succeeds with one success.`, `${who} löst 1 der ${label} ein: Die misslungene Probe gelingt mit 1 Erfolg.`));
       else notes.push(L(`${who} spends 1 of the ${label}: one more success on the test just made.`, `${who} löst 1 der ${label} ein: 1 zusätzlicher Erfolg auf die eben abgelegte Probe.`));
       await setPoints(actor, fid, pointsOf(actor, fid) - 1);
@@ -537,7 +539,7 @@ function windowClass() {
         else if (b.dataset.faction === 'remove') {
           const members = game.actors.filter((a) => a.flags?.[FIBEL]?.akte?.fraktionen?.[b.dataset.key]?.status).map((a) => a.name);
           const ok = await foundry.applications.api.DialogV2.confirm({window: {title: L('Remove the faction', 'Fraktion entfernen')},
-            content: `<p>${esc(members.length ? L(`${members.join(', ')} carry it in their hunter file. It stays there unseen and comes back if you add the faction again.`, `${members.join(', ')} führen sie in der Jägerakte. Dort bleibt sie unsichtbar stehen und ist wieder da, wenn du die Fraktion erneut aufnimmst.`)
+            content: `<p>${esc(members.length ? L(`It is in the hunter file of: ${members.join(', ')}. There it stays unseen and comes back if you add the faction again.`, `Sie steht in der Jägerakte von: ${members.join(', ')}. Dort bleibt sie unsichtbar stehen und ist wieder da, wenn du die Fraktion erneut aufnimmst.`)
               : L('Remove this faction from the list?', 'Diese Fraktion aus der Liste nehmen?'))}</p>`});
           if (ok) await save(list.filter((e) => e.id !== b.dataset.key));
         }
@@ -569,7 +571,31 @@ export function openFactions() {
   return app;
 }
 
+/**
+ * Foundry 14 handles clicks on `data-action="tab"` itself and never calls an application's own `tab` action, so the
+ * tabs of hexxen-fibel's windows do not switch. While the world setting is on and hexxen-fibel has no `_onClickTab`
+ * of its own, the click is passed on to its handler.
+ */
+function passTabClicks() {
+  const f = fibel();
+  for (const cls of [f?.Jaegerakte, f?.Quartiere]) {
+    if (typeof cls !== 'function' || Object.hasOwn(cls.prototype, '_onClickTab')) continue;
+    const base = cls.prototype._onClickTab;
+    cls.prototype._onClickTab = function onFibelTab(event) {
+      const link = event.target?.closest?.('[data-action="tab"][data-tab]');
+      const handler = this.options?.actions?.tab;
+      let on = true;
+      try {
+        on = game.settings.get(MODULE_ID, 'fibelTabs') !== false;
+      } catch (e) { /* not registered: leave it on */ }
+      if (on && link && !link.dataset.group && typeof handler === 'function') return handler.call(this, event, link);
+      return base?.call(this, event);
+    };
+  }
+}
+
 export function registerFactionSettings() {
+  game.settings.register(MODULE_ID, 'fibelTabs', {name: 'HXA.settings.fibelTabs.name', hint: 'HXA.settings.fibelTabs.hint', scope: 'world', config: true, type: Boolean, default: true});
   game.settings.register(MODULE_ID, 'factions', {scope: 'world', config: false, type: Array, default: [], onChange: () => syncFactions()});
   game.settings.registerMenu(MODULE_ID, 'factionsMenu', {name: 'HXA.settings.factions.name', label: 'HXA.settings.factions.label', hint: 'HXA.settings.factions.hint', icon: 'fa-solid fa-people-group', restricted: true,
     type: class extends foundry.applications.api.ApplicationV2 {
@@ -585,6 +611,11 @@ export function registerFactions(apiRef) {
     syncFactions();
   } catch (e) {
     warn('factions could not be merged', e);
+  }
+  try {
+    passTabClicks();
+  } catch (e) {
+    warn('hexxen-fibel tabs', e);
   }
   registerFactionPowers(apiRef);
   Hooks.on('chatMessage', function onFactionChat(log, text) {
