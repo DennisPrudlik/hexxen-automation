@@ -1377,8 +1377,10 @@ A GM must be connected: all changes to actors are made by the GM's client.
   hunter makes a fourth attack.
 - Summoned creatures are announced, not placed. Transformations, invisibility and other states of an enemy are
   left to the GM.
-- Rule summaries in English: the file `data/content-en.json` holds names only. Add `"summary"` to an entry to show
-  an English summary on the item sheet.
+- Rule summaries in English: the file `data/content-en.json` holds names only. A world can keep its own summaries
+  in `worlds/<world id>/hexxen-automation/content-en.json` (`{"<German name>": {"summary": "…", "source": "book,
+  page"}}`); the module reads that file when the world loads and shows the summary on item sheets and on top of the
+  system's tooltips of powers and items. The file belongs to the world and is not part of this repository.
 
 ## Install
 

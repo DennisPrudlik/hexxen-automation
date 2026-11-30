@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.60.1
+- English rule summaries can live with the world: `worlds/<world id>/hexxen-automation/content-en.json` is read
+  when the world loads; summaries are shown on item sheets and on top of the system's tooltips.
+- Ready-made hunters: skill names are matched more carefully.
+
 ## 0.60.0
 - Creating a hunter the short way: the rule book's ready-made hunters, read from its journal in the world and
   filled in with one click (level, role, attributes, skills, powers, gear and consumables, money, languages).

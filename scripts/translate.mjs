@@ -11,6 +11,7 @@ import {MODULE_ID, setting, warn} from './const.mjs';
 const dict = new Map();
 const patterns = [];
 const items = new Map();
+const byEnglish = new Map();
 const bases = new Map();
 let active = false;
 let observer = null;
@@ -58,7 +59,10 @@ export function registerItems(entries) {
   for (const [de, value] of Object.entries(entries ?? {})) {
     const entry = typeof value === 'string' ? {name: value} : value;
     if (!entry) continue;
-    items.set(norm(de), entry);
+    // later files add to earlier ones (a world's private summaries to the public names)
+    const merged = {...(items.get(norm(de)) ?? {}), ...entry};
+    items.set(norm(de), merged);
+    if (merged.name) byEnglish.set(norm(merged.name), merged);
     if (entry.name && entry.name !== de) dict.set(norm(de), entry.name);
     // "Ätherischer Körper (X)" also answers to "Ätherischer Körper" and to "Ätherischer Körper (-3)"
     const tail = /\s*\([^)]*\)\s*$/;
@@ -70,7 +74,25 @@ export function registerItems(entries) {
 }
 
 export function itemEntry(name) {
-  return items.get(norm(name ?? '')) ?? null;
+  return items.get(norm(name ?? '')) ?? byEnglish.get(norm(name ?? '')) ?? null;
+}
+
+/** "summary (source)" as shown on sheets and in tooltips. */
+const summaryText = (entry) => `${entry.summary}${entry.source ? ` (${entry.source})` : ''}`;
+
+/**
+ * The system's tooltips of powers and items (`.hexxen-tooltip` with the name in its header) get the English summary
+ * on top, when one is known.
+ */
+function addTooltipSummary(root) {
+  const tip = root.matches?.('.hexxen-tooltip') ? root : root.querySelector?.('.hexxen-tooltip');
+  if (!tip || tip.querySelector('.hxa-summary')) return;
+  const entry = itemEntry(tip.querySelector('.tooltip-header h3')?.textContent);
+  if (!entry?.summary) return;
+  const box = document.createElement('p');
+  box.className = 'hxa-summary hxa-notranslate';
+  box.textContent = summaryText(entry);
+  (tip.querySelector('.tooltip-body') ?? tip).prepend(box);
 }
 
 /** English display name of a German term; unchanged when translation is off or the term is unknown. */
@@ -160,6 +182,7 @@ export function translateElement(root) {
   }
   if (root.nodeType !== Node.ELEMENT_NODE) return;
   if (root.closest?.(SKIP)) return;
+  addTooltipSummary(root);
   translateAttributes(root);
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
   let node = walker.nextNode();
@@ -224,7 +247,7 @@ function onRenderItemSheet(app, element) {
   const title = document.createElement('strong');
   title.textContent = entry.name ?? doc.name;
   const body = document.createElement('p');
-  body.textContent = entry.summary;
+  body.textContent = summaryText(entry);
   box.append(title, body);
   host.prepend(box);
 }
@@ -240,6 +263,10 @@ export async function initTranslation() {
   // Optional, not part of the public repository: translated game content.
   const content = await loadJson(`${base}/content-en.json`);
   if (content) registerItems(content.items ?? content);
+  // A world's own file, kept beside the world and never in the repository: own-words English summaries of the
+  // rule texts, `{"<German name>": {"summary": "…", "source": "book, page"}}`.
+  const own = await loadJson(`worlds/${game.world.id}/${MODULE_ID}/content-en.json`);
+  if (own) registerItems(own.items ?? own);
   Hooks.callAll(`${MODULE_ID}.registerTranslations`, {registerDictionary, registerPatterns, registerItems});
   if (!active) return;
   translateElement(document.body);
