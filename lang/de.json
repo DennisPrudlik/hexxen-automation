@@ -426,6 +426,8 @@
         "metropolis": "Großstadt"
       },
       "use": {
+        "show": "Vorführung mit einem Tier",
+        "animalcare": "Tiere versorgen",
         "visit": "Quartier besuchen",
         "quarter": "Im Quartier",
         "earn": "Geld verdienen",
@@ -511,6 +513,10 @@
       "port": "Im Hafen",
       "workshop": "Werkstatt",
       "quarters": "Quartiere",
+      "animals": "Tiere",
+      "careOwed": "Tiere: {n} Aktion(en) Pflege fällig.",
+      "helperOf": "Gehilfe von {name}: Handwerk oder Geld verdienen.",
+      "helperNote": "Ein Gehilfe: eine Aktion je zwei der Jäger, für Handwerk oder zum Geldverdienen – das Geld geht an {name}.",
       "lotLeft": "Zu verteilen: {n} {unit}",
       "lotNoRecipe": "Dafür hast du noch kein Rezept gelernt – sie warten hier, bis es so weit ist.",
       "lotFor": "für",

@@ -62,7 +62,7 @@ export function registerMobFriends(api) {
       } catch (e) {
         size = 0;
       }
-      if (size > 0) list.push({id: source, source, name: def.name ?? source, level: def.level ?? 1, count: size, standing: true, esprit: !!def.esprit, virtual: true});
+      if (size > 0) list.push({id: source, source, name: def.name ?? source, level: typeof def.level === 'function' ? Math.max(1, num(def.level(actor))) : def.level ?? 1, count: size, standing: true, esprit: !!def.esprit, virtual: true});
     }
     return list;
   }
@@ -150,9 +150,10 @@ export function registerMobFriends(api) {
    * A group that belongs to a power. `has(actor)` and `size(actor)` are read from the sheet and must not ask for
    * the actor's powers through the module (use the names given to `powers`).
    */
-  function standing(source, {name: groupName = null, level: lvl = 1, size, powers = [source], esprit = false, restock: restockLabel = null} = {}) {
+  function standing(source, {name: groupName = null, level: lvl = 1, size, powers = [source], esprit = false, restock: restockLabel = null, has: hasOwn = null} = {}) {
     const names = new Set(powers);
-    const has = (actor) => {
+    // `has` may be handed in for groups that do not come from a power (a fighting animal); `level` may be a function of the actor
+    const has = hasOwn ?? ((actor) => {
       for (const item of actor.items ?? []) {
         if (names.has(item.name) && item.system?.isEnabled !== false) return true;
         if (item.type !== 'role' && item.type !== 'profession') continue;
@@ -163,7 +164,7 @@ export function registerMobFriends(api) {
         }
       }
       return false;
-    };
+    });
     STANDING.set(source, {name: groupName ?? source, level: lvl, size, has, esprit});
     for (const power of names) {
       P(power, {

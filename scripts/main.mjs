@@ -64,6 +64,7 @@ import {registerCrafting} from './crafting.mjs';
 import {registerCreation, openCreation} from './creation.mjs';
 import {registerFactions, registerFactionSettings} from './factions.mjs';
 import {registerQuarters, registerQuarterSettings} from './quarters.mjs';
+import {registerCompanions} from './companions.mjs';
 import {registerTerraItalica} from './powers/terra-italica.mjs';
 import {registerZauber} from './powers/zauber.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
@@ -400,6 +401,8 @@ export async function onReady() {
   registerAberglaubeAlchemie(game.modules.get(MODULE_ID).api);
   registerWunderDerWelt(game.modules.get(MODULE_ID).api);
   registerMobFriends(game.modules.get(MODULE_ID).api);
+  // animal companions and helpers (hexxen-fibel): the fighting animal is a mob friend, so after the pack above
+  registerCompanions(game.modules.get(MODULE_ID).api);
   registerBannreiterei(game.modules.get(MODULE_ID).api);
   registerRegionaliaMarschen(game.modules.get(MODULE_ID).api);
   registerRegionaliaKoblenz(game.modules.get(MODULE_ID).api);

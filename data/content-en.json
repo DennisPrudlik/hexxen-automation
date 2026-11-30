@@ -8808,6 +8808,45 @@
   },
   "Vorrat genutzt": {
    "name": "Supplies used today"
+  },
+  "Jagdhund": {
+   "name": "Hunting Dog"
+  },
+  "Hütehund": {
+   "name": "Herding Dog"
+  },
+  "Wachhund": {
+   "name": "Guard Dog"
+  },
+  "Schoßhund": {
+   "name": "Lapdog"
+  },
+  "Hauskatze": {
+   "name": "House Cat"
+  },
+  "Marder": {
+   "name": "Marten"
+  },
+  "Raubvogel": {
+   "name": "Bird of Prey"
+  },
+  "Brieftauben": {
+   "name": "Carrier Pigeons"
+  },
+  "Papagei": {
+   "name": "Parrot"
+  },
+  "Tanzbär": {
+   "name": "Dancing Bear"
+  },
+  "Äffchen": {
+   "name": "Little Monkey"
+  },
+  "Kampftier": {
+   "name": "Fighting Animal"
+  },
+  "Tiergefährten": {
+   "name": "Animal Companions"
   }
  }
 }

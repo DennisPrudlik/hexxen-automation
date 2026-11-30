@@ -30,6 +30,7 @@ import {needsSeaRepair, shipRepair, shipHelp, PORT_USES, portBlocked, portRows, 
 import {craftRows, craftLots, craftSkill, craftLabel, crafted, craftRecipients} from './crafting.mjs';
 import * as factions from './factions.mjs';
 import * as quarters from './quarters.mjs';
+import * as companions from './companions.mjs';
 import {craftNeedsLab} from './crafting.mjs';
 
 const num = (v) => Math.trunc(Number(v) || 0);
@@ -134,7 +135,10 @@ const USES = {
   craft: {cost: 1, roll: 'craft'},
   // quarters of hexxen-fibel: the visit costs nothing, a facility's use one action
   visit: {cost: 0},
-  quarter: {cost: 1}
+  quarter: {cost: 1},
+  // animal companions of hexxen-fibel: a show for money, the care every animal beyond the first asks for
+  show: {cost: 1, roll: 'Abrichten'},
+  animalcare: {cost: 1}
 };
 
 function useLabel(c) {
@@ -169,7 +173,8 @@ async function spend(actor, c, successes, notes) {
     notes.push(t('downtime.noneLeft', {name: actorLabel(actor)}));
     return;
   }
-  if (c.kind !== 'duty' && left - (s.duty ?? []).length < cost) {
+  if (c.kind === 'animalcare' && num(s.care) < 1) return;
+  if (!['duty', 'animalcare'].includes(c.kind) && left - (s.duty ?? []).length - num(s.care) < cost) {
     notes.push(t('downtime.dutyFirst'));
     return;
   }
@@ -194,11 +199,21 @@ async function spend(actor, c, successes, notes) {
   let used = cost;
   switch (c.kind) {
     case 'earn': {
-      const n = Math.max(0, num(successes)) * Math.max(1, num(c.rate));
-      if (n) await addAssets(actor, n);
-      notes.push(t('downtime.earned', {name, n, skill: displayName(c.skill), rate: num(c.rate)}));
+      // a helper lives in a large city and earns for the hunter he helps
+      const rate = s.helper ? 10 : Math.max(1, num(c.rate));
+      const purse = (s.helper && game.actors.get(s.patron)) || actor;
+      const n = Math.max(0, num(successes)) * rate;
+      if (n) await addAssets(purse, n);
+      notes.push(t('downtime.earned', {name, n, skill: displayName(c.skill), rate}) + (purse !== actor ? ` → ${purse.name}` : ''));
       break;
     }
+    case 'show':
+      if (!(await companions.showDone(actor, successes, notes))) return;
+      break;
+    case 'animalcare':
+      next.care = Math.max(0, num(s.care) - 1);
+      notes.push(`${name}: ${t('downtime.use.animalcare')}.`);
+      break;
     case 'ask':
       notes.push(t('downtime.asked', {name, n: Math.max(0, num(successes))}));
       break;
@@ -354,7 +369,8 @@ export async function grant(n, {kind = 'custom', reason = '', group = party(), h
     dayNotes.push(...await factions.settleDuties(h, before, {rest: kind === 'rest' || kind === 'long'}));
     const duty = n >= 3 ? factions.dutiesFor(h) : [];
     if (n >= 3) await quarters.newHandout(h);
-    if (n > 0) await addEffect(h, FZA, {value: n, from: kind, duty, owed: [...new Set(duty)], handed: n, stamp, keep: true});
+    const care = n >= 3 ? companions.careOwed(h) : 0;
+    if (n > 0) await addEffect(h, FZA, {value: n, from: kind, duty, owed: [...new Set(duty)], care, handed: n, stamp, keep: true});
     else if (before) await removeEffect(h, FZA);
     // a new day: at least one night has passed (an indulged vice wears off, spells are fresh, a bipolar mood is rolled)
     if (kind !== 'custom') {
@@ -362,7 +378,14 @@ export async function grant(n, {kind = 'custom', reason = '', group = party(), h
       await toll.newDayToll(h, dayNotes);
     }
     if (heal) await fullHeal(h);
-    rows.push({uuid: h.uuid, name: h.name, n, lost, duty});
+    rows.push({uuid: h.uuid, name: h.name, n, lost, duty, extra: care ? t('downtime.careOwed', {n: care}) : ''});
+  }
+  // hunter helpers: one action for every two of the hunters, for crafting or earning
+  const share = Math.floor(n / 2);
+  for (const {helper, patron} of share > 0 ? companions.helpersFor(group) : []) {
+    const lost = num(state(helper)?.value);
+    await addEffect(helper, FZA, {value: share, from: kind, duty: [], owed: [], handed: 0, stamp, helper: true, patron: patron.id, keep: true});
+    rows.push({uuid: helper.uuid, name: helper.name, n: share, lost, duty: [], extra: t('downtime.helperOf', {name: patron.name})});
   }
   const downtime = {kind, n, reason, heal, travel, rows, notes: dayNotes};
   await ChatMessage.create({content: grantHTML(downtime), speaker: {alias: t('card.title')}, flags: {[MODULE_ID]: {downtime}}});
@@ -382,8 +405,8 @@ function grantHTML(d) {
     d.kind !== 'custom' ? esc(t('downtime.newDay')) : ''
   ].filter(Boolean).join(' · ');
   const rows = (d.rows ?? []).map((r) => `<div class="hxa-money-row"><div class="hxa-money-line"><span class="hxa-money-name">${esc(r.name)}</span><strong>${esc(t('downtime.actions', {n: r.n}))}</strong></div>
-      <div class="hxa-money-line hxa-money-sub"><span>${r.lost ? esc(t('downtime.lost', {n: r.lost})) : ''}${r.duty?.length ? ` ${esc(t('downtime.duties', {list: [...new Set(r.duty)].map((id) => `${displayName(faction(id).name)}${r.duty.filter((d) => d === id).length > 1 ? ' ×2' : ''}`).join(', ')}))}` : ''}</span>
-      ${d.n > 0 ? `<button type="button" data-hxa-downtime="${esc(r.uuid)}">${esc(t('downtime.spend'))}</button>` : ''}</div></div>`).join('');
+      <div class="hxa-money-line hxa-money-sub"><span>${r.lost ? esc(t('downtime.lost', {n: r.lost})) : ''}${r.duty?.length ? ` ${esc(t('downtime.duties', {list: [...new Set(r.duty)].map((id) => `${displayName(faction(id).name)}${r.duty.filter((d) => d === id).length > 1 ? ' ×2' : ''}`).join(', ')}))}` : ''}${r.extra ? ` ${esc(r.extra)}` : ''}</span>
+      ${num(r.n ?? d.n) > 0 ? `<button type="button" data-hxa-downtime="${esc(r.uuid)}">${esc(t('downtime.spend'))}</button>` : ''}</div></div>`).join('');
   return `<div class="hxa-card hxa-money hxa-downtime-card hxa-notranslate"><header><i class="fas ${d.kind === 'travel' ? 'fa-route' : 'fa-mug-hot'}"></i> ${esc(title)}</header>
     ${sub ? `<div class="hxa-dim">${sub}</div>` : ''}<div class="hxa-money-rows">${rows}</div>
     ${(d.notes ?? []).map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}<p class="hxa-dim">${esc(t('downtime.spendNow'))}</p></div>`;
@@ -479,7 +502,10 @@ function windowClass() {
         if (PORT_USES.includes(kind)) return portBlocked(kind);
         return '';
       };
+      // a helper only crafts or earns money
+      const helper = !!s.helper;
       const row = (kind, extra = '', label = null, hint = null, block = '') => {
+        if (helper && !['earn', 'craft'].includes(kind)) return '';
         const why = block || needs(kind);
         const fixed = USES[kind].roll && !['chosen', 'optional', 'care', 'craft'].includes(USES[kind].roll);
         return `<div class="hxa-downtime-row" data-kind="${kind}">
@@ -504,8 +530,10 @@ function windowClass() {
         html.push(row('duty', `<input type="hidden" data-note value="${esc(id)}"><div class="hxa-downtime-fields"><select data-skill><option value="">${esc(t('downtime.noTest'))}</option>${skillOptions}</select></div>`,
           `${t('downtime.use.duty')}: ${factionLabel(id)}`, f.effekt || t('downtime.rule.duty')));
       }
+      if (helper) html.push(`<p class="hxa-dim">${esc(t('downtime.helperNote', {name: game.actors.get(s.patron)?.name ?? '–'}))}</p>`);
       html.push(`<h3>${esc(t('downtime.core'))}</h3>`);
-      html.push(row('earn', `<div class="hxa-downtime-fields"><select data-skill>${skillOptions}</select>
+      if (helper) html.push(row('earn', `<div class="hxa-downtime-fields"><select data-skill>${skillOptions}</select></div>`));
+      else html.push(row('earn', `<div class="hxa-downtime-fields"><select data-skill>${skillOptions}</select>
         <select data-rate>${places.map(([v, k]) => `<option value="${v}"${v === 5 ? ' selected' : ''}>${esc(t(`downtime.place.${k}`))} (${v})</option>`).join('')}</select></div>`));
       html.push(row('ask'));
       html.push(row('recover'));
@@ -515,7 +543,7 @@ function windowClass() {
       html.push(row('power', `<input type="text" data-note placeholder="${esc(t('downtime.whichPower'))}">`));
       html.push(row('scrape'));
       html.push(row('other', `<input type="text" data-note placeholder="${esc(t('downtime.what'))}">`));
-      if (fibel()) {
+      if (fibel() && !helper) {
         html.push(`<h3>${esc(t('downtime.fibel'))}</h3>`);
         html.push(row('scout'));
         html.push(row('indulge'));
@@ -525,7 +553,11 @@ function windowClass() {
         html.push(row('weapons'));
       }
       html.push(...this.#tollRows(row, s));
-      if (needsSeaRepair()) html.push(`<h3>${esc(t('downtime.ship'))}</h3>`, row('shiprepair'), row('shiphelp'));
+      // animal companions (hexxen-fibel): care owed, a show, the hunting animals
+      const pets = helper ? [] : companions.animalRows(actor, s);
+      if (pets.length) html.push(`<h3>${esc(t('downtime.animals'))}</h3>`);
+      for (const r of pets) html.push(r.note ? `<p class="hxa-dim">${esc(r.note)}</p>` : row(r.kind, r.extra, r.label, r.hint, r.block));
+      if (needsSeaRepair() && !helper) html.push(`<h3>${esc(t('downtime.ship'))}</h3>`, row('shiprepair'), row('shiphelp'));
       // the workshop: what the hunter's production powers make, and what is still to be handed out
       const crafts = craftRows(actor);
       const lots = craftLots(actor);
@@ -548,7 +580,7 @@ function windowClass() {
       const atHome = quarters.quarterRows(actor, s);
       if (atHome.length) html.push(`<h3>${esc(t('downtime.quarters'))}</h3>`);
       for (const r of atHome) html.push(r.note ? `<p class="hxa-dim">${esc(r.note)}</p>` : row(r.kind, r.extra, r.label, r.hint, r.block));
-      const inPort = portRows();
+      const inPort = helper ? [] : portRows();
       if (inPort.length) html.push(`<h3>${esc(t('downtime.port'))}</h3>`, ...inPort.map((r) => row(r.kind, r.extra, null, r.hint)));
       root.innerHTML = html.join('');
       return root;
@@ -656,7 +688,7 @@ function registerDowntimePowers(api) {
     actions: ({actor}) => {
       const c = choiceOf(actor);
       if (!c || inFight(actor) || fzaLeft(actor) < 1) return null;
-      const mod = c.skill ? toll.downtimeMod(actor) + downtimeSeaMod(c) + (c.kind === 'duty' ? factions.dutyMod(actor, c) : 0) + quarters.downtimeMod(actor, c, state(actor), {lab: c.kind === 'craft' && craftNeedsLab(c.note)}) : 0;
+      const mod = c.skill ? toll.downtimeMod(actor) + downtimeSeaMod(c) + (c.kind === 'duty' ? factions.dutyMod(actor, c) : 0) + companions.downtimeMod(actor, c) + quarters.downtimeMod(actor, c, state(actor), {lab: c.kind === 'craft' && craftNeedsLab(c.note)}) : 0;
       return {id: 'spend', label: useLabel(c), cost: {}, ...(c.skill ? {roll: c.skill} : {}), ...(mod ? {mod} : {})};
     },
     async act({id, actor, successes, notes}) {
