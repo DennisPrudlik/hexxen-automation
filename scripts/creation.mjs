@@ -171,18 +171,19 @@ function windowClass() {
 
       // 2 – powers
       const jp = budget(actor, 'calculateHunterPoints');
-      step(ok(jp), L('Powers (hunter points)', 'Jägerkräfte (Jägerpunkte)'), `${esc(points(jp))}<br>${esc(L('A general power costs 2, an effect of an Ausbaukraft 1 (root effect first, two of a tier before the next), an esprit power 3. Points may be kept for later. Buy them on the sheet.',
-        'Eine allgemeine Kraft kostet 2, ein Effekt einer Ausbaukraft 1 (zuerst der Stammeffekt, je zwei einer Stufe vor der nächsten), eine Espritkraft 3. Punkte dürfen aufgespart werden. Gekauft wird auf dem Bogen.'))}`);
+      const fresh = level <= 1;
+      step(ok(jp), L('Powers (hunter points)', 'Jägerkräfte (Jägerpunkte)'), `${esc(points(jp))}<br>${esc(L('A general power costs 2, an esprit power 3, and each effect of a power tree (Ausbaukraft) 1: the root effect first, then two journeyman effects before an expert one, two expert effects before a master one. Points may be kept for later. Buy them on the sheet.',
+        'Eine allgemeine Kraft kostet 2, eine Espritkraft 3, jeder Effekt einer Ausbaukraft 1: zuerst der Stammeffekt, dann zwei Geselleneffekte vor einem Experteneffekt und zwei Experteneffekte vor einem Meistereffekt. Punkte dürfen aufgespart werden. Gekauft wird auf dem Bogen.'))}`);
 
       // 3 – skills
       const fp = budget(actor, 'calculateSkillPoints');
       const high = level <= 1 ? actor.items.filter((i) => i.type === 'skill' && num(i.system?.value) > 4).map((i) => displayName(i.name)) : [];
-      step(ok(fp) && !high.length, L('Skills (skill points)', 'Fertigkeiten (Fertigkeitspunkte)'), `${esc(points(fp))}<br>${esc(L('Raising a skill costs its new rating (1, 2, 3, 4); no skill above 4.', 'Eine Steigerung kostet den neuen Wert (1, 2, 3, 4); keine Fertigkeit über 4.'))}${high.length ? `<br><span class="hxa-warn">${esc(L(`Above 4: ${high.join(', ')}`, `Über 4: ${high.join(', ')}`))}</span>` : ''}`);
+      step(ok(fp) && !high.length, L('Skills (skill points)', 'Fertigkeiten (Fertigkeitspunkte)'), `${esc(points(fp))}<br>${esc(fresh ? L('Raising a skill costs its new rating (1, 2, 3, 4); no skill above 4 at creation.', 'Eine Steigerung kostet den neuen Wert (1, 2, 3, 4); bei der Erschaffung keine Fertigkeit über 4.') : L('Raising a skill costs its new rating.', 'Eine Steigerung kostet den neuen Wert.'))}${high.length ? `<br><span class="hxa-warn">${esc(L(`Above 4: ${high.join(', ')}`, `Über 4: ${high.join(', ')}`))}</span>` : ''}`);
 
       // 4 – attributes
       const at = budget(actor, 'calculateAttributesIncrease');
       const six = level <= 1 ? Object.entries(actor.system?.attributes ?? {}).filter(([, a]) => num(a?.value) >= 6).map(([k, a]) => displayName(a?.label ?? k)) : [];
-      step(ok(at) && !six.length, L('Attributes', 'Attribute'), `${esc(points(at))}<br>${esc(L('Every attribute starts at 2; nine more points, and none may reach 6 at creation.', 'Jedes Attribut beginnt bei 2; neun weitere Punkte, und bei der Erschaffung darf keines 6 erreichen.'))}${six.length ? `<br><span class="hxa-warn">${esc(L(`At 6 already: ${six.join(', ')}`, `Schon auf 6: ${six.join(', ')}`))}</span>` : ''}`);
+      step(ok(at) && !six.length, L('Attributes', 'Attribute'), `${esc(points(at))}${fresh ? `<br>${esc(L('Every attribute starts at 2; nine more points, and none may reach 6 at creation.', 'Jedes Attribut beginnt bei 2; neun weitere Punkte, und bei der Erschaffung darf keines 6 erreichen.'))}` : ''}${six.length ? `<br><span class="hxa-warn">${esc(L(`At 6 already: ${six.join(', ')}`, `Schon auf 6: ${six.join(', ')}`))}</span>` : ''}`);
 
       // derived values, for the eye
       html.push(`<div class="hxa-creation-values">${[[L('LP', 'Lep'), safe(() => actor.lepMaxTotal)], ['Coups', safe(() => actor.maxCoupsTotal)], [L('Ideas', 'Ideen'), safe(() => actor.maxIdeasTotal)], ['Ini', safe(() => actor.ini)],

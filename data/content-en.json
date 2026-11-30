@@ -8478,6 +8478,102 @@
   },
   "Kästchen gespart": {
    "name": "Box spared"
+  },
+  "Bürgerliche Kleidung (Frau)": {
+   "name": "Burgher's Clothes (Woman)"
+  },
+  "Bürgerliche Kleidung (Mann)": {
+   "name": "Burgher's Clothes (Man)"
+  },
+  "Gardeuniform (Mann/Frau)": {
+   "name": "Guard Uniform (Man/Woman)"
+  },
+  "Gelehrtenkleidung (Mann/Frau)": {
+   "name": "Scholar's Clothes (Man/Woman)"
+  },
+  "Handwerkerkleidung (Mann/Frau)": {
+   "name": "Craftsman's Clothes (Man/Woman)"
+  },
+  "Kriegeruntergewand (Mann/Frau)": {
+   "name": "Arming Garment (Man/Woman)"
+  },
+  "Liturgisches Gewand (Mann/Frau)": {
+   "name": "Liturgical Vestments (Man/Woman)"
+  },
+  "Musketierkleidung (Mann/Frau)": {
+   "name": "Musketeer's Clothes (Man/Woman)"
+  },
+  "Reisekleidung (Frau)": {
+   "name": "Travelling Clothes (Woman)"
+  },
+  "Reisekleidung (Mann)": {
+   "name": "Travelling Clothes (Man)"
+  },
+  "Transportables Laboratorium": {
+   "name": "Portable Laboratory"
+  },
+  "Werkzeugkiste": {
+   "name": "Toolbox"
+  },
+  "Abtrünnig": {
+   "name": "Renegade"
+  },
+  "Aufopferungsvoll": {
+   "name": "Self-Sacrificing"
+  },
+  "Dominant": {
+   "name": "Domineering"
+  },
+  "Fanatisch": {
+   "name": "Fanatical"
+  },
+  "Fürsorglich": {
+   "name": "Caring"
+  },
+  "Gebeutelt": {
+   "name": "Beaten Down"
+  },
+  "Gelangweilt": {
+   "name": "Bored"
+  },
+  "Gesandter": {
+   "name": "Envoy"
+  },
+  "Geschäftstüchtig": {
+   "name": "Enterprising"
+  },
+  "Gottesfürchtig": {
+   "name": "God-Fearing"
+  },
+  "Heimatvertrieben": {
+   "name": "Driven from Home"
+  },
+  "Hoffnungsvoll": {
+   "name": "Hopeful"
+  },
+  "Kontaktfreudig": {
+   "name": "Sociable"
+  },
+  "Neugierig": {
+   "name": "Curious"
+  },
+  "Profilierungssüchtig": {
+   "name": "Glory-Seeking"
+  },
+  "Rebellisch": {
+   "name": "Rebellious"
+  },
+  "Umherziehend": {
+   "name": "Wandering"
+  },
+  "Unbeugsam": {
+   "name": "Unbending"
+  },
+  "Verbissen": {
+   "name": "Dogged"
+  },
+  "Wachsam": {
+   "name": "Watchful"
   }
  }
 }
