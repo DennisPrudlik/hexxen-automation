@@ -1016,6 +1016,22 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand: taking the insidious bonus off again, enemy attacks aimed at a horse without a rider, a horse's own place
   in the initiative.
 
+**Wounds and healing** (`scripts/healing.mjs`), Buch der Regeln 1
+
+- First aid: every hunter with a rating in Erste Hilfe has it in the action panel, for themselves or the targeted
+  hunter (3 AP in a fight). 1 LP per success; an EH box of the patient is crossed off when it healed, none when the
+  test failed. The action is only offered while the patient is hurt and has an EH box left.
+- Help with lasting influences, in a fight for 2 AP: Erste Hilfe against outer and inner damage (no EH box),
+  Redekunst against penalty levels, Muskelspiel against paralysis – a level less per success, for oneself or the
+  targeted hunter. Offered while someone in the fight carries that influence.
+- Elixirs are magical healing: drinking one crosses off an MH box of the drinker, and with none left the elixir
+  stays in its bottle (the AP come back). Sakrale Elixiere, Elixiereinspritzer and Mondtrank spare the box.
+- A hunter at −11 LP has dropped out: first aid and elixirs refuse during that fight; at its end they come to at −10.
+- `/night [sky|tent|bed|inn|die|N]` (GM): a night's rest for the group – 1, 2, 3 or 4 LP (inn when nothing is said),
+  an elixir die or a number; every EH and MH box comes back and a new day begins.
+- By hand: the EH and MH boxes that powers of the other books ask for (their cards say when), and healing of a
+  dropped-out hunter by a power that says it can.
+
 **The ship, sea travel and sea battles** (`scripts/sea.mjs`), from Mare Monstrum and Mare Monstrum Obscura
 
 Both books are first edition. Converted for the second: the navigator tests Seefahrt, the lookout Recherche, the

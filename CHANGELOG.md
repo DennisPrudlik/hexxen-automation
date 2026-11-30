@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.53.0
+Wounds and healing without spells (Buch der Regeln 1).
+
+- First aid from the action panel, for oneself or another hunter, with the EH boxes.
+- Help with lasting influences in a fight (Erste Hilfe, Redekunst, Muskelspiel).
+- Elixirs cross off an MH box of the drinker and refuse when none is left; three powers that spare the box do so.
+- Dropped-out hunters cannot be healed during the fight and come to at −10 LP afterwards.
+- `/night`: a night's rest with LP by the place slept in, all boxes back, a new day.
+
 ## 0.52.0
 Named ports and goods for the trade by ship – a house rule on top of Mare Monstrum, in the manner of WFRP4e.
 
