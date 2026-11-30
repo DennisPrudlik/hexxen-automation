@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.60.0
+- Creating a hunter the short way: the rule book's ready-made hunters, read from its journal in the world and
+  filled in with one click (level, role, attributes, skills, powers, gear and consumables, money, languages).
+- Five more faction suggestions: Imperial Knighthood, Bannreiterei, Frederiksgarde, Rosicrucians, Brethren of the
+  Coast.
+
 ## 0.59.0
 Animal companions and hunter helpers (Fibel modules 16 and 5, with hexxen-fibel).
 

@@ -1089,9 +1089,11 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
   circles, exclusion, hunter path, the duty and what it brings (Gulden, points, a +1, or the member's choice
   between points and the +1), what a point is good for.
   They are merged into hexxen-fibel's list on every client, so its hunter file, fee and paths treat them like the
-  Fibel's. Two suggestions come along as house rules, not from a book: the Knights Hospitaller (one order; the
-  duty is either the hospital – points for Erste Hilfe – or a caravan – +1 on a weapon skill or Seefahrt) and the
-  Teutonic Order.
+  Fibel's. Seven suggestions come along as house rules, not from a book: the Knights Hospitaller (one order; the
+  duty is either the hospital – points for Erste Hilfe – or a caravan – +1 on a weapon skill or Seefahrt), the
+  Teutonic Order, the Imperial Knighthood (favour for a Coup), the Bannreiterei and the Frederiksgarde (a +1 from
+  patrol or night watch), the Rosicrucians (secrets for Mystisches Wissen) and the Brethren of the Coast (a share
+  of the prize in Gulden).
 - Foundry 14 swallows the clicks on the tabs of hexxen-fibel's hunter file; a world setting (on by default) passes
   them on to its handler and steps aside once hexxen-fibel handles them itself.
 - By hand: joining and leaving, the status after an exclusion, double prices for the disgraced, the box that only
@@ -1113,8 +1115,13 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - 100 Gulden starting money, once. German and French as languages when the field is empty.
 - Starting gear the hunter does not want sells from the same window at half its list price.
 - Starting gear and starting money can be taken by the player up to level 1; later only the GM hands them out.
-- By hand: buying powers, skills and attributes (on the sheet), the ready-made packages of the roles, origin,
-  factions and paths (hexxen-fibel's hunter file, linked from the window), starting at level 2 with a profession.
+- The short way: one of the rule book's ready-made hunters (one or two per role). The window reads them from the
+  rule book's journal in the world – nothing of them is in this module – and fills in level 1, the role,
+  attributes, skills, powers, the role's gear with the package's consumables, starting money and languages.
+  Offered as long as nothing was bought; everything can be changed afterwards. Needs the official module of
+  Buch der Regeln 1.
+- By hand: buying powers, skills and attributes one by one (on the sheet), origin, factions and paths
+  (hexxen-fibel's hunter file, linked from the window), starting at level 2 with a profession.
 
 **Wounds and healing** (`scripts/healing.mjs`), Buch der Regeln 1
 
