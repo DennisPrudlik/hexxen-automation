@@ -236,7 +236,9 @@ async function applyPackage(actor, key, cuts) {
   lines.push(`${L('Attributes', 'Attribute')}: ${Object.entries(pkg.attributes).map(([k, v]) => `${k} ${v}`).join(', ')}`);
   const set = [];
   for (const sk of pkg.skills) {
-    const item = actor.items.find((i) => i.type === 'skill' && (same(i.name, sk.name) || i.name.toLowerCase().startsWith(sk.name.toLowerCase().slice(0, 5))));
+    // the loose match first ("Muskete" is Musketen, not Muskelspiel); then the first letters ("Armbrust" – Armbrüste)
+    const skillItems = actor.items.filter((i) => i.type === 'skill');
+    const item = skillItems.find((i) => same(i.name, sk.name)) ?? skillItems.find((i) => i.name.toLowerCase().startsWith(sk.name.toLowerCase().slice(0, 5)));
     if (!item) {
       missing.push(sk.name);
       continue;
