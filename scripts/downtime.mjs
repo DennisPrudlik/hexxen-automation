@@ -25,6 +25,7 @@ import {addEffect, removeEffect, effectsOf} from './effects.mjs';
 import {party, assets, addAssets, openMarket, upkeepCard} from './money.mjs';
 import {request} from './chat.mjs';
 import * as toll from './afflictions.mjs';
+import {travelMode} from './pack.mjs';
 
 const num = (v) => Math.trunc(Number(v) || 0);
 const FZA = '§Freizeit';
@@ -323,6 +324,7 @@ function grantHTML(d) {
     : t('downtime.grantTitle', {n: d.n, kind: t(`downtime.kind.${d.kind}`)});
   const sub = [
     d.reason ? esc(d.reason) : '',
+    d.kind === 'travel' && d.travel?.mode ? esc(t(`downtime.travelMode.${d.travel.mode}`) + (d.travel.read ? ` (${t('downtime.travelRead')})` : '')) : '',
     d.kind === 'travel' ? esc(t('downtime.travelUpkeep', {done: num(d.travel?.due), carried: num(d.travel?.carried), every: num(d.travel?.every)})) : '',
     d.heal ? esc(t('downtime.healed')) : '',
     d.kind !== 'custom' ? esc(t('downtime.newDay')) : ''
@@ -359,12 +361,15 @@ export async function travel(stagesArg, mount = '') {
   if (/^(die|würfel|w|elixir)/i.test(String(stagesArg))) stages = await elixirDie();
   else if (/^(avg|schnitt|average)/i.test(String(stagesArg))) stages = 3;
   stages = Math.max(1, Math.min(5, stages || 3));
-  const every = /^(riding|reit|horses|pferde)/i.test(mount) ? 5 : /^(pack|last)/i.test(mount) ? 4 : 3;
+  // how the group travels: said by the GM, else read from the animals on the sheets
+  const said = /^(riding|reit|horses|pferde)/i.test(mount) ? 'riding' : /^(pack|last)/i.test(mount) ? 'pack' : /^(foot|fuß|fuss|walk)/i.test(mount) ? 'foot' : '';
+  const mode = said || travelMode(party()) || 'foot';
+  const every = mode === 'riding' ? 5 : mode === 'pack' ? 4 : 3;
   const carried = num(game.settings.get(MODULE_ID, 'travelStages'));
   const total = carried + stages;
   const due = Math.floor(total / every);
   await game.settings.set(MODULE_ID, 'travelStages', total % every);
-  return grant(stages, {kind: 'travel', heal: true, upkeep: due, travel: {stages, every, due, carried: total % every}});
+  return grant(stages, {kind: 'travel', heal: true, upkeep: due, travel: {stages, every, due, carried: total % every, mode, read: !said}});
 }
 
 /* -------------------------------------------- */

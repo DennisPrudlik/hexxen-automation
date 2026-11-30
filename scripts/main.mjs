@@ -64,6 +64,7 @@ import {registerSpellType, registerSpellHooks} from './spells.mjs';
 import {registerMoney, registerMoneySettings, openMarket} from './money.mjs';
 import {registerDowntime, registerDowntimeSettings, openDowntime} from './downtime.mjs';
 import {registerToll} from './afflictions.mjs';
+import {registerPack, openPack, reachable, isConsumable, atHandOf, stowedOf} from './pack.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
 import {registerCombatHooks, processIni0} from './combat.mjs';
@@ -236,15 +237,19 @@ async function once(actor, key, scope = 'round') {
 /** How many of a carried item (elixir, poison vial, projectile …) a hunter has left. */
 function countItem(actor, name) {
   let total = 0;
-  for (const item of actor?.items ?? []) if (item.name === name) total += Math.max(0, num(item.system?.quantity ?? 1));
+  // what is stowed on animals or in vehicles is out of reach in a fight (pack.mjs)
+  for (const item of actor?.items ?? []) if (item.name === name) total += reachable(item, actor);
   return total;
 }
 
 /** Use up one of a carried item. The entry stays on the sheet with quantity 0. Returns false when there is none. */
 async function consume(actor, name) {
-  const item = [...(actor?.items ?? [])].find((i) => i.name === name && num(i.system?.quantity ?? 1) > 0);
+  const mine = [...(actor?.items ?? [])].filter((i) => i.name === name && reachable(i, actor) > 0);
+  // what is at hand goes first; outside a fight the stowed ones can be fetched
+  const item = mine.find((i) => !isConsumable(i) || atHandOf(i) > 0) ?? mine[0];
   if (!item) return false;
-  await item.update({'system.quantity': num(item.system?.quantity ?? 1) - 1});
+  const left = num(item.system?.quantity ?? 1) - 1;
+  await item.update({'system.quantity': left, ...(isConsumable(item) && stowedOf(item) > left ? {[`flags.${MODULE_ID}.stowed`]: left} : {})});
   // powers that react to a consumable being used (the Loa Ogoun)
   const notes = [];
   await callTrigger('consumed', [{actor, side: 'self'}], {itemName: name, notes});
@@ -352,6 +357,7 @@ export async function onReady() {
   registerMoney(game.modules.get(MODULE_ID).api);
   registerDowntime(game.modules.get(MODULE_ID).api);
   registerToll(game.modules.get(MODULE_ID).api);
+  registerPack(game.modules.get(MODULE_ID).api);
   registerBonds(game.modules.get(MODULE_ID).api);
   registerRerolls(game.modules.get(MODULE_ID).api);
   registerCorePowers(game.modules.get(MODULE_ID).api);
@@ -447,6 +453,7 @@ Hooks.on('getHeaderControlsApplicationV2', (app, controls) => {
     controls.push({action: 'hxaActions', icon: 'fa-solid fa-bolt', label: 'HXA.actions.title', onClick: () => openActionPanel(doc)});
     controls.push({action: 'hxaMarket', icon: 'fa-solid fa-scale-balanced', label: 'HXA.money.marketTitle', onClick: () => openMarket(doc)});
     controls.push({action: 'hxaDowntime', icon: 'fa-solid fa-mug-hot', label: 'HXA.downtime.title', onClick: () => openDowntime(doc)});
+    controls.push({action: 'hxaPack', icon: 'fa-solid fa-suitcase', label: 'HXA.pack.title', onClick: () => openPack(doc)});
   }
   if (!game.user.isGM) return;
   if (doc.documentName === 'Item') {

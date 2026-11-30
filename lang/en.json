@@ -305,10 +305,11 @@
         "loot": "GM: the loot of the current fight",
         "market": "open the market for your hunter",
         "downtime": "GM: hand out downtime (day, dayoff, rest, long or a number); player: open your downtime window",
-        "travel": "GM: a journey of N stages (die = an elixir die, avg = 3), add pack or riding",
+        "travel": "GM: a journey of N stages (die = an elixir die, avg = 3); horses and pack animals are read from the sheets, or say foot, pack or riding",
         "scar": "GM: war scars for the targeted or selected hunters (a number for more than one)",
         "corruption": "GM: corruption for the targeted or selected hunters, with a number and a kind if you like",
-        "madness": "GM: a traumatic event for the targeted or selected hunters, or N levels of madness"
+        "madness": "GM: a traumatic event for the targeted or selected hunters, or N levels of madness",
+        "pack": "open the baggage of your hunter (consumables at hand, what the money rides on)"
       },
       "marketTitle": "Market",
       "buyTab": "Buy",
@@ -336,7 +337,8 @@
       "sold": "{name} sells {qty} × {item} for {n} Gulden",
       "sellTime": "Selling takes a downtime action.",
       "haggledOne": "1 success, {pct} %",
-      "marketDay": "Market day: all sales in this town are covered."
+      "marketDay": "Market day: all sales in this town are covered.",
+      "over": "{n} Gulden more than fits – see Baggage"
     },
     "downtime": {
       "title": "Downtime",
@@ -461,7 +463,13 @@
       "treatFirst": "One treatment alongside each downtime action spent – spend one first.",
       "ownRemedy": "own remedy (power, elixir)",
       "treatButton": "Treat",
-      "donateButton": "Donate"
+      "donateButton": "Donate",
+      "travelMode": {
+        "foot": "On foot",
+        "pack": "With pack animals",
+        "riding": "On horseback"
+      },
+      "travelRead": "read from the sheets"
     },
     "toll": {
       "title": {
@@ -562,6 +570,39 @@
       "helplessLoss": "{name} sinks into helplessness: −1 Idea and −1 Coup. +1 on Geistesstärke in the next fight.",
       "helplessNone": "{name} keeps going. +1 on Geistesstärke in the next fight.",
       "noFibel": "Needs the hexxen-fibel module (hunter file)."
+    },
+    "pack": {
+      "title": "Baggage",
+      "atHand": "At hand {n} of {max}",
+      "stowed": "Stowed {n}",
+      "wealth": "Wealth {n} of {max}",
+      "tooMany": "{n} consumable(s) too many at hand: stow them on an animal or in a vehicle.",
+      "tooManyNoStowage": "{n} consumable(s) more than a hunter can carry, and nobody in the group has an animal or vehicle to load.",
+      "tooRich": "{n} Gulden more than fits – a horse, a vehicle or a chest is needed.",
+      "tooRichShared": "{n} Gulden more than fits here, but the companions can still carry it.",
+      "inFight": "In a fight nothing is reloaded: what is stowed is out of reach.",
+      "consumables": "Consumables",
+      "none": "No elixirs, poisons or missiles.",
+      "split": "at hand {hand} · stowed {stowed}",
+      "stowOne": "Stow one",
+      "stowAll": "Stow all",
+      "takeOne": "Take one back",
+      "takeAll": "Take all back",
+      "noStowage": "Nobody in the group has an animal or vehicle, so nothing can be stowed.",
+      "wealthTitle": "Wealth",
+      "onBody": "On the body (twice the upkeep, 100 to 300)",
+      "canCarry": "Fits in all",
+      "has": "Has: {assets} Gulden and {loot} loot",
+      "group": "The whole group: wealth / room",
+      "rule": "Animals and vehicles are the items of those names on the sheet. An animal that pulls a vehicle carries nothing itself; a vehicle without its animals carries nothing either.",
+      "pulling": "pulls: {name}",
+      "ship": "limited mobility; holds loot by the load",
+      "needs": {
+        "riding": "needs {n} riding horse(s)",
+        "pack": "needs {n} pack animal(s)"
+      },
+      "others": "Count other things as consumables",
+      "startTooMany": "{name} has {n} consumables at hand – {max} is the limit (Baggage in the sheet menu)."
     }
   }
 }

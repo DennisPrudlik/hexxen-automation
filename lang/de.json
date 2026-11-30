@@ -305,10 +305,11 @@
         "loot": "Spielleitung: das Beutegut des laufenden Kampfes",
         "market": "den Markt für deinen Jäger öffnen",
         "downtime": "SL: Freizeitaktionen vergeben (day, dayoff, rest, long oder eine Zahl); Spieler: das eigene Freizeitfenster öffnen",
-        "travel": "SL: eine Reise über N Etappen (die = Elixierwürfel, avg = 3), dazu pack oder riding",
+        "travel": "SL: eine Reise über N Etappen (die = Elixierwürfel, avg = 3); Pferde und Lasttiere werden von den Bögen abgelesen, oder foot, pack bzw. riding angeben",
         "scar": "SL: Kriegsnarben für die anvisierten oder ausgewählten Jäger (eine Zahl für mehrere)",
         "corruption": "SL: Verderbnis für die anvisierten oder ausgewählten Jäger, wahlweise mit Zahl und Art",
-        "madness": "SL: ein traumatisches Erlebnis für die anvisierten oder ausgewählten Jäger, oder N Wahnsinnsstufen"
+        "madness": "SL: ein traumatisches Erlebnis für die anvisierten oder ausgewählten Jäger, oder N Wahnsinnsstufen",
+        "pack": "das Gepäck des eigenen Jägers öffnen (Verbrauchsgüter am Körper, wo das Geld unterkommt)"
       },
       "marketTitle": "Markt",
       "buyTab": "Kaufen",
@@ -336,7 +337,8 @@
       "sold": "{name} verkauft {qty} × {item} für {n} Gulden",
       "sellTime": "Der Verkauf kostet eine Freizeitaktion.",
       "haggledOne": "1 Erfolg, {pct} %",
-      "marketDay": "Markttag: alle Verkäufe in diesem Ort sind abgedeckt."
+      "marketDay": "Markttag: alle Verkäufe in diesem Ort sind abgedeckt.",
+      "over": "{n} Gulden mehr, als unterkommt – siehe Gepäck"
     },
     "downtime": {
       "title": "Freizeit",
@@ -461,7 +463,13 @@
       "treatFirst": "Eine Behandlung neben jeder genutzten Freizeitaktion – zuerst eine nutzen.",
       "ownRemedy": "eigenes Mittel (Kraft, Elixier)",
       "treatButton": "Behandeln",
-      "donateButton": "Spenden"
+      "donateButton": "Spenden",
+      "travelMode": {
+        "foot": "Zu Fuß",
+        "pack": "Mit Lasttieren",
+        "riding": "Zu Pferde"
+      },
+      "travelRead": "von den Bögen abgelesen"
     },
     "toll": {
       "title": {
@@ -562,6 +570,39 @@
       "helplessLoss": "{name} versinkt in Hilflosigkeit: −1 Idee und −1 Coup. +1 auf Geistesstärke im nächsten Kampf.",
       "helplessNone": "{name} hält durch. +1 auf Geistesstärke im nächsten Kampf.",
       "noFibel": "Braucht das Modul hexxen-fibel (Jägerakte)."
+    },
+    "pack": {
+      "title": "Gepäck",
+      "atHand": "Am Körper {n} von {max}",
+      "stowed": "Verstaut {n}",
+      "wealth": "Vermögen {n} von {max}",
+      "tooMany": "{n} Verbrauchsgut/-güter zu viel am Körper: auf einem Tier oder in einem Fahrzeug verstauen.",
+      "tooManyNoStowage": "{n} Verbrauchsgut/-güter mehr, als ein Jäger tragen kann, und niemand in der Gruppe hat ein Tier oder Fahrzeug zum Beladen.",
+      "tooRich": "{n} Gulden mehr, als unterkommt – ein Pferd, ein Fahrzeug oder eine Truhe muss her.",
+      "tooRichShared": "{n} Gulden mehr, als hier unterkommt, aber die Gefährten können es noch tragen.",
+      "inFight": "Im Kampf wird nicht umgeladen: Verstautes ist außer Reichweite.",
+      "consumables": "Verbrauchsgüter",
+      "none": "Keine Elixiere, Gifte oder Geschosse.",
+      "split": "am Körper {hand} · verstaut {stowed}",
+      "stowOne": "Eines verstauen",
+      "stowAll": "Alle verstauen",
+      "takeOne": "Eines zurückholen",
+      "takeAll": "Alle zurückholen",
+      "noStowage": "Niemand in der Gruppe hat ein Tier oder Fahrzeug, also lässt sich nichts verstauen.",
+      "wealthTitle": "Vermögen",
+      "onBody": "Am Körper (doppelter Unterhalt, 100 bis 300)",
+      "canCarry": "Platz insgesamt",
+      "has": "Besitzt: {assets} Gulden und {loot} Beutegut",
+      "group": "Die ganze Gruppe: Vermögen / Platz",
+      "rule": "Tiere und Fahrzeuge sind die gleichnamigen Gegenstände auf dem Bogen. Ein Tier, das ein Fahrzeug zieht, trägt selbst nichts; ein Fahrzeug ohne seine Zugtiere trägt ebenfalls nichts.",
+      "pulling": "zieht: {name}",
+      "ship": "eingeschränkt beweglich; fasst Beutegut ladungsweise",
+      "needs": {
+        "riding": "braucht {n} Reitpferd(e)",
+        "pack": "braucht {n} Lasttier(e)"
+      },
+      "others": "Anderes als Verbrauchsgut zählen",
+      "startTooMany": "{name} hat {n} Verbrauchsgüter am Körper – {max} sind die Grenze (Gepäck im Bogenmenü)."
     }
   }
 }

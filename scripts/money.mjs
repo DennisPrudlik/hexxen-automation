@@ -17,6 +17,7 @@ import {noteCard, request} from './chat.mjs';
 import {useAction} from './actions.mjs';
 import {displayName} from './translate.mjs';
 import {addEffect, removeEffect, effectsOf} from './effects.mjs';
+import {capacity} from './pack.mjs';
 
 const num = (v) => Math.trunc(Number(v) || 0);
 const flagOf = (message) => message?.flags?.[MODULE_ID]?.money ?? null;
@@ -132,7 +133,8 @@ function cardHTML(m) {
       : r.short ? `<span class="hxa-money-short">${esc(t('money.short', {n: r.short}))}</span>` : '';
     const button = r.done ? '' : `<button type="button" data-hxa-money="row" data-index="${i}">${esc(t(BUTTON[m.kind]))}</button>`;
     const info = m.kind === 'upkeep' ? `<span class="hxa-dim">${esc(t('money.has', {n: r.assets ?? 0}))}</span>` : '';
-    const second = [info, state].filter(Boolean).join(' ');
+    const over = r.done && num(r.over) > 0 ? `<span class="hxa-money-short">${esc(t('money.over', {n: num(r.over)}))}</span>` : '';
+    const second = [info, state, over].filter(Boolean).join(' ');
     return `<div class="hxa-money-row" data-index="${i}"><div class="hxa-money-line"><span class="hxa-money-name">${esc(r.name)}</span><strong>${esc(G(r.amount))}</strong></div>
       ${second || button ? `<div class="hxa-money-line hxa-money-sub"><span>${second}</span>${button}</div>` : ''}</div>`;
   }).join('');
@@ -189,10 +191,10 @@ async function settle(m, row) {
     case 'credit':
       if (m.asLoot) await addLoot(actor, row.amount);
       else await addAssets(actor, row.amount);
-      return {...row, done: true};
+      return {...row, done: true, over: capacity(actor).over};
     case 'loot':
       await addLoot(actor, row.amount);
-      return {...row, done: true};
+      return {...row, done: true, over: capacity(actor).over};
     case 'pay':
     case 'upkeep': {
       const have = assets(actor);
@@ -330,7 +332,7 @@ export async function runCommand(cmd, text) {
     case 'hxa':
     default:
       return ChatMessage.create({whisper: [game.user.id], speaker: {alias: t('card.title')},
-        content: `<div class="hxa-card hxa-info"><header><i class="fas fa-terminal"></i> ${esc(t('money.helpTitle'))}</header>${['credit', 'pay', 'give', 'upkeep', 'loot', 'market', 'downtime', 'travel', 'scar', 'corruption', 'madness']
+        content: `<div class="hxa-card hxa-info"><header><i class="fas fa-terminal"></i> ${esc(t('money.helpTitle'))}</header>${['credit', 'pay', 'give', 'upkeep', 'loot', 'market', 'downtime', 'travel', 'scar', 'corruption', 'madness', 'pack']
           .map((c) => `<div class="hxa-line"><code>/${c}</code> – ${esc(t(`money.help.${c}`))}</div>`).join('')}</div>`});
   }
 }
