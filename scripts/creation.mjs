@@ -196,8 +196,15 @@ const variantLabel = (variant) => {
   return displayName(String(variant).replace(/^Spezialisierung\s+/i, ''));
 };
 /** Names in the packages are written loosely ("Fechtwaffe", "4 Heil-Elixiere", "einfache Waffengifte"). */
-const loose = (name) => String(name ?? '').toLowerCase().split(/\s+/).map((w) => (w.length > 4 ? w.replace(/(es|en|e|n|s)$/, '') : w)).join(' ');
-const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase() || loose(a) === loose(b);
+const sameWord = (a, b) => {
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  return long.startsWith(short) && long.length - short.length <= 2 && short.length >= 4;
+};
+const same = (a, b) => {
+  const x = String(a ?? '').toLowerCase().trim().split(/\s+/);
+  const y = String(b ?? '').toLowerCase().trim().split(/\s+/);
+  return x.length === y.length && x.every((w, k) => w === y[k] || sameWord(w, y[k]));
+};
 async function findItemName(name) {
   for (const pack of game.packs.filter((p) => p.documentName === 'Item').sort((a, b) => (a.collection === 'hexxen-1733.items-2e' ? -1 : 0) - (b.collection === 'hexxen-1733.items-2e' ? -1 : 0))) {
     const hit = pack.index.find((i) => !['skill', 'role', 'profession', 'ability', 'abilityEffect', 'motivation', 'npc-power', 'state'].includes(i.type) && same(i.name, name));
