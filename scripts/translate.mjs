@@ -254,8 +254,10 @@ function onRenderItemSheet(app, element) {
   const entry = creature ? creatureEntry(doc) : itemEntry(doc.name);
   if (!entry?.summary) return;
   const root = element instanceof HTMLElement ? element : element?.[0];
-  const host = root?.querySelector('.window-content');
-  if (!host || host.querySelector('.hxa-summary')) return;
+  // An NPC sheet's content is a grid; the summary goes into its main column, above the notes.
+  const notes = creature ? root?.querySelector('.actor-main .npc-notes') : null;
+  const host = notes?.parentElement ?? (creature ? root?.querySelector('.actor-main') : null) ?? root?.querySelector('.window-content');
+  if (!host || root.querySelector('.hxa-summary')) return;
   const box = document.createElement('div');
   box.className = 'hxa-summary hxa-notranslate';
   const title = document.createElement('strong');
@@ -263,7 +265,8 @@ function onRenderItemSheet(app, element) {
   const body = document.createElement('p');
   body.textContent = summaryText(entry);
   box.append(title, body);
-  host.prepend(box);
+  if (notes) notes.before(box);
+  else host.prepend(box);
 }
 
 export async function initTranslation() {
