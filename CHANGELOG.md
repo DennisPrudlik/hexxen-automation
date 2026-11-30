@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.48.0
+Baggage: what a hunter can carry.
+
+- A baggage window per hunter (sheet menu, `/pack`): 15 consumables at hand, the rest stowed on animals or in vehicles
+  and out of reach in a fight; elixir, poison and missile actions respect it.
+- Wealth against what the body, animals, vehicles and chests can take; money cards say when a claim is more than fits.
+- `/travel` reads horses and pack animals from the sheets.
+
 ## 0.47.0
 War scars, corruption and madness, written into the hexxen-fibel hunter file.
 

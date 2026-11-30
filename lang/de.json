@@ -602,7 +602,8 @@
         "pack": "braucht {n} Lasttier(e)"
       },
       "others": "Anderes als Verbrauchsgut zählen",
-      "startTooMany": "{name} hat {n} Verbrauchsgüter am Körper – {max} sind die Grenze (Gepäck im Bogenmenü)."
+      "startTooMany": "{name} hat {n} Verbrauchsgüter am Körper – {max} sind die Grenze (Gepäck im Bogenmenü).",
+      "upkeep": "Unterhalt für Tiere und Fahrzeuge (beim Unterhalt auf dem Bogen eintragen, falls noch nicht geschehen)"
     }
   }
 }

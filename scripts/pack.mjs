@@ -75,7 +75,9 @@ export function transports(actor) {
   for (const item of actor?.items ?? []) {
     const def = transportOf(item);
     if (!def) continue;
-    for (let i = 0; i < Math.max(1, qty(item)); i++) units.push({...def, name: item.name, item, capacity: def.capacity, note: ''});
+    // the item's own text names its upkeep ("Unterhalt: +10 Gulden")
+    const upkeep = num(String(item.system?.description ?? '').replace(/<[^>]+>/g, ' ').match(/Unterhalt:\s*\+?\s*(\d+)/i)?.[1]);
+    for (let i = 0; i < Math.max(1, qty(item)); i++) units.push({...def, name: item.name, item, capacity: def.capacity, note: '', upkeep});
   }
   // vehicles take their draft animals first (the biggest vehicle first); an animal in harness carries nothing
   const free = (kind) => units.filter((u) => u.kind === kind && !u.pulling);
@@ -215,6 +217,8 @@ function windowClass() {
       html.push(`<div class="hxa-pack-line hxa-pack-sum"><span>${esc(t('pack.canCarry'))}</span><strong>${cap.total}</strong></div>`);
       html.push(`<div class="hxa-pack-line"><span>${esc(t('pack.has', {assets: assets(actor), loot: loot(actor)}))}</span><strong class="${cap.over ? 'hxa-pack-over' : ''}">${cap.wealth}</strong></div>`);
       if (party().length > 1) html.push(`<div class="hxa-pack-line"><span>${esc(t('pack.group'))}</span><strong class="${grp.over ? 'hxa-pack-over' : ''}">${grp.wealth} / ${grp.total}</strong></div>`);
+      const keep = units.reduce((s, u) => s + num(u.upkeep), 0);
+      if (keep > 0) html.push(`<div class="hxa-pack-line"><span>${esc(t('pack.upkeep'))}</span><strong>+${keep}</strong></div>`);
       html.push(`<p class="hxa-dim">${esc(t('pack.rule'))}</p>`);
 
       // other things with a count can be marked as consumables (herbs, vials, special ammunition kept as equipment)

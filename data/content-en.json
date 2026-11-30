@@ -8415,6 +8415,45 @@
   },
   "Gepäck": {
    "name": "Baggage"
+  },
+  "Lasttier (Esel, Ochse)": {
+   "name": "Pack animal (donkey, ox)"
+  },
+  "Lasttier": {
+   "name": "Pack animal"
+  },
+  "Reitpferd": {
+   "name": "Riding horse"
+  },
+  "Schlachtross": {
+   "name": "War horse"
+  },
+  "Kutsche, 1-Achser": {
+   "name": "Coach, one axle"
+  },
+  "Kutsche, 2-Achser": {
+   "name": "Coach, two axles"
+  },
+  "Kutsche, einachsig": {
+   "name": "Coach, one axle"
+  },
+  "Kutsche, zweiachsig": {
+   "name": "Coach, two axles"
+  },
+  "Wagen, 1-Achser": {
+   "name": "Wagon, one axle"
+  },
+  "Wagen, 2-Achser": {
+   "name": "Wagon, two axles"
+  },
+  "Flussschiff": {
+   "name": "River boat"
+  },
+  "Truhe mit Schloss (mit Schlüssel)": {
+   "name": "Chest with lock (and key)"
+  },
+  "Truhe": {
+   "name": "Chest"
   }
  }
 }

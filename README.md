@@ -994,6 +994,22 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand: what a mass questioning reveals, producing things with powers, which weapons were cared for, a hunting
   companion's bonus (entered in the roll dialog), whether a big purchase needs an action.
 
+**Baggage** (`scripts/pack.mjs`), HeXXen's answer to encumbrance
+
+- Sheet menu "Baggage" or `/pack`. HeXXen has no weights; two things are limited.
+- Consumables: elixirs, poisons and missiles (grenades, special bullets, mighty powder), 15 units at hand. The window
+  moves units between "at hand" and "stowed" (on an animal or in a vehicle of the hunter or a companion), not during
+  a fight. Stowed units are out of reach in a fight: the module's elixir, poison and missile actions do not count or
+  use them. Other things with a count can be marked as consumables. A hunter who starts a fight with more than 15 at
+  hand gets a line on the start card.
+- Wealth (Gulden and loot): twice the upkeep on the body (100 to 300), plus what the animals, vehicles and chests on
+  the sheet take (items named Lasttier, Reitpferd, Schlachtross, Kutsche, Wagen, Truhe, Flussschiff). Animals that pull
+  a vehicle carry nothing, a vehicle without its animals neither. The window shows the hunter's and the group's room;
+  a money card says when a claim brings more than fits.
+- `/travel` reads from the sheets how the group travels (all with a horse: upkeep every 5 stages; all with a horse or
+  pack animal: every 4), unless the GM says `foot`, `pack` or `riding`.
+- By hand: who carries whose surplus, loot loads of a river boat, the upkeep of animals and vehicles (shown as a sum).
+
 **War scars, corruption and madness** (`scripts/afflictions.mjs`), written into the hunter file of hexxen-fibel
 
 - Works only with the hexxen-fibel module (its hunter file, "Jägerakte", keeps the books); each part follows that

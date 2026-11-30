@@ -602,7 +602,8 @@
         "pack": "needs {n} pack animal(s)"
       },
       "others": "Count other things as consumables",
-      "startTooMany": "{name} has {n} consumables at hand – {max} is the limit (Baggage in the sheet menu)."
+      "startTooMany": "{name} has {n} consumables at hand – {max} is the limit (Baggage in the sheet menu).",
+      "upkeep": "Upkeep of animals and vehicles (enter it under upkeep on the sheet if it is not there yet)"
     }
   }
 }
