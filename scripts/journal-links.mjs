@@ -5,6 +5,7 @@
  * the links exist only in the page as it is displayed.
  */
 import {MODULE_ID} from './const.mjs';
+import {itemEntry} from './translate.mjs';
 
 const SETTING = 'journalLinks';
 /** Item types worth linking: what a sheet takes when it is dropped. Powers belong to their role and are left out. */
@@ -75,6 +76,11 @@ export function resetJournalLinks() {
   pattern = null;
 }
 
+/** The full name of the item a short name stands for ("Lederkoller" → "Lederkoller (mittlere Panzerung)"). */
+function fromIndexName(entry) {
+  return entry.pack ? game.packs.get(entry.pack)?.index.get(entry.id)?.name : entry.name;
+}
+
 function linkFor(entry, text) {
   const a = document.createElement('a');
   a.className = 'content-link hxa-jlink';
@@ -84,7 +90,10 @@ function linkFor(entry, text) {
   a.dataset.type = 'Item';
   if (entry.id) a.dataset.id = entry.id;
   if (entry.pack) a.dataset.pack = entry.pack;
-  a.dataset.tooltip = game.i18n.localize('HXA.journalLinks.tooltip');
+  // a world's own English summary, where there is one, is the tooltip
+  const known = itemEntry(entry.name) ?? itemEntry(fromIndexName(entry));
+  const hint = game.i18n.localize('HXA.journalLinks.tooltip');
+  a.dataset.tooltip = known?.summary ? `${known.name ?? entry.name}: ${known.summary} – ${hint}` : hint;
   a.textContent = text;
   return a;
 }

@@ -1092,8 +1092,9 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
   Fibel's. Seven suggestions come along as house rules, not from a book: the Knights Hospitaller (one order; the
   duty is either the hospital – points for Erste Hilfe – or a caravan – +1 on a weapon skill or Seefahrt), the
   Teutonic Order, the Imperial Knighthood (favour for a Coup), the Bannreiterei and the Frederiksgarde (a +1 from
-  patrol or night watch), the Rosicrucians (secrets for Mystisches Wissen) and the Brethren of the Coast (a share
-  of the prize in Gulden).
+  patrol or night watch), the Rosicrucians (secrets for Mystisches Wissen), the Brethren of the Coast (a share
+  of the prize in Gulden), and four for Sweden: the Hats and the Caps (the two parties of the Riksdag: Gulden for
+  the one, backing for speeches for the other), the Church of Sweden and the Aschenritter.
 - Foundry 14 swallows the clicks on the tabs of hexxen-fibel's hunter file; a world setting (on by default) passes
   them on to its handler and steps aside once hexxen-fibel handles them itself.
 - By hand: joining and leaving, the status after an exclusion, double prices for the disgraced, the box that only
@@ -1380,7 +1381,13 @@ A GM must be connected: all changes to actors are made by the GM's client.
 - Rule summaries in English: the file `data/content-en.json` holds names only. A world can keep its own summaries
   in `worlds/<world id>/hexxen-automation/content-en.json` (`{"<German name>": {"summary": "…", "source": "book,
   page"}}`); the module reads that file when the world loads and shows the summary on item sheets and on top of the
-  system's tooltips of powers and items. The file belongs to the world and is not part of this repository.
+  system's tooltips of powers and items, and on the sheets of creatures above their notes. The file belongs to the
+  world and is not part of this repository.
+- Links in journals: when a journal page is shown, names of gear, elixirs, weapons, clothing, roles, professions,
+  motivations and spells that exist in an item compendium become links – click to open, drag onto a sheet (a hunter
+  sheet takes drops in edit mode). Each name once per paragraph; weapon categories such as "Schwert" only in lists
+  and tables. Second-edition compendia come first, items in the sidebar are left out, and nothing is written to
+  the journal. Where the world has an English summary, it is the link's tooltip. Client setting, on by default.
 
 ## Install
 

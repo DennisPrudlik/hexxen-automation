@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.61.0
+- Links in journals: names of gear, elixirs, weapons, clothing, roles, professions, motivations and spells that
+  exist in an item compendium become links when a journal page is shown – click to open, drag onto a sheet. Nothing
+  is written to the journal; a client setting switches it off.
+- A world's English summaries are also shown on the sheets of creatures, above their notes.
+- Four faction suggestions for Sweden: the Hats, the Caps, the Church of Sweden, the Aschenritter.
+
 ## 0.60.1
 - English rule summaries can live with the world: `worlds/<world id>/hexxen-automation/content-en.json` is read
   when the world loads; summaries are shown on item sheets and on top of the system's tooltips.
