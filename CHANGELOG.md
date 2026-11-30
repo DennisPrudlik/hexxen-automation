@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.51.0
+Ports, passages and trade by ship (Mare Monstrum; converted to the second edition).
+
+- The GM names the port the group lies in (window "Ship"); its size modifies asking around.
+- Downtime "In port": find a passage (passage points for `/passage`, spent by themselves on detour and fare), find
+  cargo, find buyers.
+- A hold of the ship's size in ship loads of 1000 Gulden; buying, selling and one haggling test per lot in the
+  ship's window, with payment and reward cards for the group.
+- `/sail` carries the cargo: the stages count as a bonus when buyers are sought.
+
 ## 0.50.0
 The ship, sea travel and sea battles (Mare Monstrum, Mare Monstrum Obscura; converted to the second edition).
 

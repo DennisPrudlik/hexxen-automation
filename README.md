@@ -1031,7 +1031,16 @@ charts Akademisches Wissen.
   (upkeep every 3 stages, everyone healed), and the ship's own upkeep is announced every 15 stages.
 - `/passage N [crew] [direct]` (GM): the group as passengers. The ship's route adds a blood die of stages unless
   `direct`; a payment card asks for the fare (cabin, or the crew's bunks for less money and half the downtime
-  actions), then the journey card.
+  actions), then the journey card. Passage points are spent by themselves: first on the detour, the rest on the fare.
+- Ports: the GM names the kind of port in the window (five sizes, −5 to +5 on asking around). While the group lies
+  in one, the downtime window has "In port": find a passage (Praktisches Wissen; a success finds a ship, further
+  ones are passage points), and with a ship of one's own find cargo (each success is a ship load on offer at 1000
+  Gulden, once a stay) and find buyers (bonus = the stages the cargo was carried, each success a buyer for one
+  load).
+- Cargo: the hold takes the ship's size in ship loads. Buying and selling is done in the ship's window; one
+  Redekunst test haggles over a whole lot (5 % a success, the merchant of the market setting). Buying posts a
+  payment card for the group, selling a reward card. A journey with `/sail` adds its stages to what is aboard; the
+  GM corrects the distance, the loads and the passage points in the window and can stow a load by hand.
 - A sea battle is started in the window by the GM: the enemy (type or size, navigator dice), high sea or coast,
   distance and environment (rolled when left empty) and the distance beyond which a flight succeeds. Each round the
   window shows whose manoeuvre it is and offers what is possible: ahead and fast ahead on the high sea, weaving and
@@ -1049,8 +1058,8 @@ charts Akademisches Wissen.
 - Repairs: while the ship is disabled the downtime window offers "repair the ship" (Handwerken; successes gather,
   the ship's size in successes mends a hit) and "lend a hand" (+1 on the next repair test). The dry dock in the
   window mends everything and names the price.
-- By hand: placing the enemy crew, sea monsters and special ships, cannon types, cargo and trade, passage points,
-  paying the dock and the ship's upkeep (`/pay`).
+- By hand: placing the enemy crew, sea monsters and special ships, cannon types, turning loot packages into ship
+  loads, favours bought with passage points, paying the dock and the ship's upkeep (`/pay`).
 
 **Baggage** (`scripts/pack.mjs`), HeXXen's answer to encumbrance
 
@@ -1222,7 +1231,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
   `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`), Condemnatio and Schaurige Stätten (`condemnatio-staetten.mjs`), Finstere Herzen (`finstere-herzen.mjs`), Unter Wölfen (`unter-woelfen.mjs`), Das Geheimnis der Inseln and Geisterhafter Rhein (`geheimnis-der-inseln.mjs`), Havelland (`havelland.mjs`), Reiseführer der Deutschen Lande (`reisefuehrer.mjs`), Terra Italica (`terra-italica.mjs`), the spells of the Fibel (`zauber.mjs`). Left to the table: movement, horses as fighters, crafting powers, sea
-  monsters and trade by ship.
+  monsters.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
 - Skills rated 0 produce no roll in the system, so nothing happens after the roll dialog.
