@@ -233,7 +233,8 @@ export function registerSorbonnik(api) {
       ? {cost: {kp: 1}, hint: L('with an elixir you drink yourself: no MH box is crossed off; once per fight', 'zu einem Elixier, das du selbst trinkst: kein MH-Kästchen wird durchgestrichen; einmal pro Kampf')} : null),
     async act({actor, notes}) {
       await api.once(actor, 'Elixiereinspritzer', 'combat');
-      notes.push(L('This elixir costs no MH box.', 'Dieses Elixier kostet kein MH-Kästchen.'));
+      await api.boxes?.spare?.(actor);
+      notes.push(L('Your next elixir costs no MH box.', 'Dein nächstes Elixier kostet kein MH-Kästchen.'));
     }
   });
 

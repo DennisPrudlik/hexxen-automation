@@ -91,6 +91,7 @@ export function registerArchiv4(api) {
     const line = (text) => api.note(`<div class="hxa-line hxa-note"><i class="fas fa-circle-info"></i> ${foundry.utils.escapeHTML(`${name('Sakrale Elixiere')}: ${text}`)}</div>`);
     if (await api.janusBonus(1)) {
       await line(L('the Janus symbol – no MH box is used.', 'das Janussymbol – es wird kein MH-Kästchen verbraucht.'));
+      await api.boxes?.spare?.(actor);
       return rolled;
     }
     const second = await api.elixirDice(1);

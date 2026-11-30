@@ -76,6 +76,7 @@ export function registerRegionaliaSueditalien(api) {
       ? {id: 'moon', label: L('drink together with another elixir', 'zusammen mit einem anderen Elixier trinken'), cost: fight(combat) ? {ap: 1} : {}, hint: L('take the other elixir right after (its own AP): neither crosses off an MH box; needs one unused MH or EH box', 'nimm das andere Elixier gleich danach (eigene Ap): keines der beiden streicht ein MH-Kästchen; ein unverbrauchtes MH- oder EH-Kästchen ist nötig')} : null),
     async act({id, actor, item, notes}) {
       if (id !== 'moon' || !(await api.consume(actor, item?.name ?? 'Mondtrank'))) return;
+      await api.boxes?.spare?.(actor);
       notes.push(`${label(actor)}: ${L('now take the other elixir – no MH box is crossed off for either of them.', 'nimm jetzt das andere Elixier – für keines der beiden wird ein MH-Kästchen gestrichen.')}`);
     }
   });

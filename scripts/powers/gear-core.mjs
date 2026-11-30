@@ -137,8 +137,17 @@ export function registerCoreGear(api) {
         {id: 'give', label: L('give to the targeted hunter', 'dem markierten Jäger einflößen'), cost: fight ? {ap: api.hasPower(actor, 'Wundertäter') ? 1 : 2} : {}, needs: 'hunter'}
       ];
     },
-    async act({id, actor, targets, notes}) {
+    async act({id, actor, targets, notes, combat}) {
       const who = id === 'give' ? targets.find((a) => A.isHunter(a) && a.uuid !== actor.uuid) : actor;
+      // an elixir is magical healing: it needs a free MH box of the one who drinks it (Sakrale Elixiere may yet save it)
+      const hallowed = api.effects.hasEffect(actor, '§Sakrales Elixier');
+      const why = who ? api.boxes?.magicBlocked?.(who, actor) ?? '' : '';
+      if (why && !(hallowed && !api.boxes.out(who))) {
+        const ap = combat?.started ? (id === 'give' ? (api.hasPower(actor, 'Wundertäter') ? 1 : 2) : 1) : 0;
+        if (ap) await actor.update({'system.encounter.ap.remaining': num(actor.system.encounter?.ap?.remaining) + ap});
+        notes.push(`${why} ${L('The elixir stays in its bottle.', 'Das Elixier bleibt in der Flasche.')}`);
+        return false;
+      }
       if (!who || !(await api.consume(actor, item))) {
         notes.push(L('None left.', 'Keines mehr vorhanden.'));
         return;
@@ -146,6 +155,13 @@ export function registerCoreGear(api) {
       const die = await alchemyDie('elixir', 'elixir', {actor});
       const rolled = die + (api.hasPower(actor, 'Elixiermeister') ? 1 : 0);
       notes.push(`${L('Elixir die', 'Elixierwürfel')}: ${rolled}`);
+      const blocked = api.boxes?.magicBlocked?.(who, actor) ?? '';
+      if (blocked) {
+        notes.push(`${blocked} ${L('The elixir is wasted.', 'Das Elixier ist vergeudet.')}`);
+        return;
+      }
+      const box = (await api.boxes?.magic?.(who, actor)) ?? '';
+      if (box) notes.push(`${label(who)}${box}`);
       await effect(who, rolled, notes);
       await remember(actor, die >= 5, (extra, more) => effect(who, extra, more));
     }

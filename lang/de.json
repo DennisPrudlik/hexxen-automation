@@ -307,6 +307,7 @@
         "market": "den Markt für deinen Jäger öffnen",
         "downtime": "SL: Freizeitaktionen vergeben (day, dayoff, rest, long oder eine Zahl); Spieler: das eigene Freizeitfenster öffnen",
         "travel": "SL: eine Reise über N Etappen (die = Elixierwürfel, avg = 3); Pferde und Lasttiere werden von den Bögen abgelesen, oder foot, pack bzw. riding angeben",
+        "night": "SL: Nachtruhe für die Gruppe (sky, tent, bed, inn, die oder eine Zahl Lep); alle EH- und MH-Kästchen kehren zurück",
         "scar": "SL: Kriegsnarben für die anvisierten oder ausgewählten Jäger (eine Zahl für mehrere)",
         "corruption": "SL: Verderbnis für die anvisierten oder ausgewählten Jäger, wahlweise mit Zahl und Art",
         "madness": "SL: ein traumatisches Erlebnis für die anvisierten oder ausgewählten Jäger, oder N Wahnsinnsstufen",
