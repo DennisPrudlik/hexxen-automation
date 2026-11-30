@@ -12,14 +12,19 @@
  *
  * EH and MH boxes: the system counts the used ones (`system.resources.eh`, 2 boxes; `mh`, 4 boxes).
  *
+ * With hexxen-fibel's hunter file the window also offers the recovery from war scars, corruption and disorders
+ * (`afflictions.mjs` does the work) and keeps to the optional rules that limit downtime.
+ *
  * Chat commands: /downtime [day|dayoff|rest|long|N] (GM; a player opens their window), /travel <N|die|avg> [pack|riding].
  */
 import {MODULE_ID, t, esc, warn} from './const.mjs';
-import {isHunter, actorLabel} from './actor-io.mjs';
+import {isHunter, actorLabel, hunterCount} from './actor-io.mjs';
 import {useAction, openActionPanel} from './actions.mjs';
 import {displayName} from './translate.mjs';
 import {addEffect, removeEffect, effectsOf} from './effects.mjs';
 import {party, assets, addAssets, openMarket, upkeepCard} from './money.mjs';
+import {request} from './chat.mjs';
+import * as toll from './afflictions.mjs';
 
 const num = (v) => Math.trunc(Number(v) || 0);
 const FZA = '§Freizeit';
@@ -32,11 +37,21 @@ const fibel = () => !!game.modules.get('hexxen-fibel')?.active;
 /* -------------------------------------------- */
 
 export const BOXES = {eh: 2, mh: 4};
+/** hexxen-fibel may add boxes (an EH box for a depression, with its optional rules). */
+export function boxMax(actor, key) {
+  let extra = 0;
+  try {
+    if (game.modules.get('hexxen-fibel')?.active) extra = num(game.modules.get('hexxen-fibel').api?.boniOf?.(actor)?.[key]);
+  } catch (e) {
+    extra = 0;
+  }
+  return BOXES[key] + Math.max(0, extra);
+}
 export const boxesUsed = (actor, key) => num(actor?.system?.resources?.[key]);
-export const boxesFree = (actor, key) => Math.max(0, BOXES[key] - boxesUsed(actor, key));
+export const boxesFree = (actor, key) => Math.max(0, boxMax(actor, key) - boxesUsed(actor, key));
 
 export async function crossBox(actor, key, n = 1) {
-  const value = Math.min(BOXES[key], boxesUsed(actor, key) + num(n));
+  const value = Math.min(boxMax(actor, key), boxesUsed(actor, key) + num(n));
   await actor.update({[`system.resources.${key}`]: value});
   return value;
 }
@@ -100,7 +115,12 @@ const USES = {
   hunt: {cost: 1, roll: 'Heimlichkeit', fibel: true},
   horses: {cost: 1, fibel: true},
   practice: {cost: 1, fibel: true},
-  weapons: {cost: 1, roll: 'Handwerken', fibel: true}
+  weapons: {cost: 1, roll: 'Handwerken', fibel: true},
+  // recovery of the hunter file (hexxen-fibel)
+  surgeon: {cost: 3, toll: 'scars'},
+  care: {cost: 1, roll: 'care', toll: true},
+  pilgrim: {cost: 1, toll: 'corruption'},
+  nature: {cost: 2, toll: 'corruption'}
 };
 
 function useLabel(c) {
@@ -108,6 +128,16 @@ function useLabel(c) {
   if (c.kind === 'earn') return `${what}: ${displayName(c.skill)}`;
   if (c.kind === 'duty') return `${what}: ${factionLabel(c.note)}`;
   if (c.kind === 'practice') return `${what}: ${t(`resource.${c.note === 'ideen' ? 'ideen' : 'coups'}`)}`;
+  if (c.kind === 'care') {
+    const [uuid, id] = String(c.note ?? '').split('|');
+    let patient = null;
+    try {
+      patient = fromUuidSync(uuid);
+    } catch (e) {
+      patient = null;
+    }
+    return `${what}: ${patient?.name ?? '?'} (${toll.careName(id)})`;
+  }
   return c.note ? `${what}: ${c.note}` : what;
 }
 
@@ -126,8 +156,18 @@ async function spend(actor, c, successes, notes) {
     return;
   }
   if (c.kind === 'duty' && !(s.duty ?? []).includes(c.note)) return;
-  const next = {...s, value: left - cost};
   const name = actorLabel(actor);
+  // optional rules: mania shuts out recovery; weak organs may leave nothing but recovery
+  if ((c.kind === 'recover' || c.kind === 'fullrecover') && toll.manic(actor)) {
+    notes.push(t('downtime.manic', {name}));
+    return;
+  }
+  if (c.kind !== 'recover' && c.kind !== 'fullrecover' && cost > 0 && await toll.organsGiveOut(actor)) {
+    notes.push(t('downtime.organs', {name, use: useLabel(c)}));
+    c = {kind: 'recover'};
+  }
+  const next = {...s, value: left - cost};
+  let used = cost;
   switch (c.kind) {
     case 'earn': {
       const n = Math.max(0, num(successes)) * Math.max(1, num(c.rate));
@@ -208,6 +248,21 @@ async function spend(actor, c, successes, notes) {
       notes.push(t(n ? 'downtime.weapons' : 'downtime.weaponsNone', {name, n}));
       break;
     }
+    case 'surgeon':
+      used = await toll.surgeon(actor, notes);
+      next.value = left - used;
+      break;
+    case 'care': {
+      const [uuid, id] = String(c.note ?? '').split('|');
+      await toll.care(actor, uuid, id, successes, notes);
+      break;
+    }
+    case 'pilgrim':
+      await toll.pilgrimage(actor, notes);
+      break;
+    case 'nature':
+      notes.push(t('downtime.nature', {name}));
+      break;
     case 'power':
       notes.push(t('downtime.worked', {name}));
       break;
@@ -218,9 +273,11 @@ async function spend(actor, c, successes, notes) {
     default:
       notes.push(t('downtime.done', {name}));
   }
-  // a market day covers the sales of the rest of the stay, even when no action is left
-  if (next.value > 0 || next.duty?.length || next.market) await addEffect(actor, FZA, next);
-  else await removeEffect(actor, FZA);
+  // kept until the next handout, also at 0: a market day covers the sales of the rest of the stay, and treatments go
+  // alongside the actions spent
+  next.spent = num(s.spent) + used;
+  await addEffect(actor, FZA, next);
+  await toll.behaviourFades(actor, used, notes);
   notes.push(t('downtime.left', {n: Math.max(0, next.value)}));
 }
 
@@ -239,18 +296,22 @@ async function newDay(actor) {
 export async function grant(n, {kind = 'custom', reason = '', group = party(), heal = false, upkeep = 0, travel = null} = {}) {
   n = Math.max(0, num(n));
   const rows = [];
+  const dayNotes = [];
   for (const h of group) {
     const before = state(h);
     const lost = num(before?.value);
     const duty = n >= 3 ? factionsOf(h) : [];
     if (n > 0) await addEffect(h, FZA, {value: n, from: kind, duty, keep: true});
     else if (before) await removeEffect(h, FZA);
-    // a new day: at least one night has passed (an indulged vice wears off, spells are fresh)
-    if (kind !== 'custom') await newDay(h);
+    // a new day: at least one night has passed (an indulged vice wears off, spells are fresh, a bipolar mood is rolled)
+    if (kind !== 'custom') {
+      await newDay(h);
+      await toll.newDayToll(h, dayNotes);
+    }
     if (heal) await fullHeal(h);
     rows.push({uuid: h.uuid, name: h.name, n, lost, duty});
   }
-  const downtime = {kind, n, reason, heal, travel, rows};
+  const downtime = {kind, n, reason, heal, travel, rows, notes: dayNotes};
   await ChatMessage.create({content: grantHTML(downtime), speaker: {alias: t('card.title')}, flags: {[MODULE_ID]: {downtime}}});
   if (upkeep > 0) await upkeepCard(group, upkeep, t(kind === 'travel' ? 'downtime.upkeepTravel' : kind === 'long' ? 'downtime.upkeepLong' : 'downtime.upkeepRest'));
   return downtime;
@@ -270,7 +331,8 @@ function grantHTML(d) {
       <div class="hxa-money-line hxa-money-sub"><span>${r.lost ? esc(t('downtime.lost', {n: r.lost})) : ''}${r.duty?.length ? ` ${esc(t('downtime.duties', {list: r.duty.map((id) => faction(id).name).join(', ')}))}` : ''}</span>
       ${d.n > 0 ? `<button type="button" data-hxa-downtime="${esc(r.uuid)}">${esc(t('downtime.spend'))}</button>` : ''}</div></div>`).join('');
   return `<div class="hxa-card hxa-money hxa-downtime-card hxa-notranslate"><header><i class="fas ${d.kind === 'travel' ? 'fa-route' : 'fa-mug-hot'}"></i> ${esc(title)}</header>
-    ${sub ? `<div class="hxa-dim">${sub}</div>` : ''}<div class="hxa-money-rows">${rows}</div><p class="hxa-dim">${esc(t('downtime.spendNow'))}</p></div>`;
+    ${sub ? `<div class="hxa-dim">${sub}</div>` : ''}<div class="hxa-money-rows">${rows}</div>
+    ${(d.notes ?? []).map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}<p class="hxa-dim">${esc(t('downtime.spendNow'))}</p></div>`;
 }
 
 /** The "Spend downtime" buttons open the window of that hunter for its owner. */
@@ -349,13 +411,14 @@ function windowClass() {
         const u = USES[kind];
         if (inFight(actor)) return t('downtime.notInFight');
         if (kind !== 'duty' && free < u.cost) return duty.length && left >= u.cost ? t('downtime.dutyFirst') : t('downtime.notEnough');
-        if (u.roll && !['chosen', 'optional'].includes(u.roll) && skill(actor, u.roll) < 1) return t('downtime.needsSkill', {skill: displayName(u.roll)});
+        if (u.roll && !['chosen', 'optional', 'care'].includes(u.roll) && skill(actor, u.roll) < 1) return t('downtime.needsSkill', {skill: displayName(u.roll)});
         if (kind === 'practice' && s.practised) return t('downtime.practisedAlready', {name: actor.name});
+        if ((kind === 'recover' || kind === 'fullrecover') && toll.manic(actor)) return t('downtime.manicShort');
         return '';
       };
       const row = (kind, extra = '', label = null, hint = null) => {
         const why = needs(kind);
-        const fixed = USES[kind].roll && !['chosen', 'optional'].includes(USES[kind].roll);
+        const fixed = USES[kind].roll && !['chosen', 'optional', 'care'].includes(USES[kind].roll);
         return `<div class="hxa-downtime-row" data-kind="${kind}">
           <div class="hxa-downtime-text"><strong>${esc(label ?? t(`downtime.use.${kind}`))}</strong>${fixed ? ` <span class="hxa-dim">(${esc(displayName(USES[kind].roll))})</span>` : ''}
             <div class="hxa-dim">${esc(hint ?? t(`downtime.rule.${kind}`, ruleData()))}</div>${extra}</div>
@@ -365,7 +428,7 @@ function windowClass() {
       const html = [];
       html.push(`<div class="hxa-downtime-head"><span class="hxa-downtime-count">${esc(t('downtime.leftNow', {n: left}))}</span>
         ${s.from ? `<span class="hxa-dim">${esc(t(`downtime.kind.${s.from}`))}</span>` : ''}
-        <span class="hxa-dim">${esc(t('money.assets'))}: ${assets(actor)} · EH ${boxesFree(actor, 'eh')}/${BOXES.eh} · MH ${boxesFree(actor, 'mh')}/${BOXES.mh}</span></div>`);
+        <span class="hxa-dim">${esc(t('money.assets'))}: ${assets(actor)} · EH ${boxesFree(actor, 'eh')}/${boxMax(actor, 'eh')} · MH ${boxesFree(actor, 'mh')}/${boxMax(actor, 'mh')}</span></div>`);
       if (!left) html.push(`<p class="hxa-dim">${esc(t('downtime.none'))}</p>`);
       const skillOptions = skills.map((i) => `<option value="${esc(i.name)}">${esc(displayName(i.name))} (${num(i.system.value)})</option>`).join('');
       for (const id of duty) {
@@ -393,12 +456,20 @@ function windowClass() {
         html.push(row('practice', `<div class="hxa-downtime-fields"><select data-note><option value="coups">${esc(t('resource.coups'))}</option><option value="ideen">${esc(t('resource.ideen'))}</option></select></div>`));
         html.push(row('weapons'));
       }
+      html.push(...this.#tollRows(row, s));
       root.innerHTML = html.join('');
       return root;
     }
 
     _replaceHTML(result, content) {
       content.replaceChildren(result);
+      result.querySelectorAll('button[data-toll]').forEach((b) => b.addEventListener('click', (event) => {
+        event.preventDefault();
+        const r = b.closest('.hxa-downtime-row');
+        b.disabled = true;
+        request('toll', {op: b.dataset.toll, uuid: this.actor.uuid, id: r.querySelector('[data-scar]')?.value ?? '',
+          own: !!r.querySelector('[data-own]')?.checked, amount: num(r.querySelector('[data-amount]')?.value)});
+      }));
       result.querySelectorAll('button[data-spend]').forEach((b) => b.addEventListener('click', (event) => {
         event.preventDefault();
         const r = b.closest('.hxa-downtime-row');
@@ -410,10 +481,52 @@ function windowClass() {
       }));
     }
 
+    /** The recovery of the hunter file (hexxen-fibel): only what the hunter has, only parts that are switched on. */
+    #tollRows(row, s) {
+      const actor = this.actor;
+      const out = [];
+      if (toll.tollOn('scars')) {
+        const treat = toll.TREATABLE.filter((id) => toll.count(actor, 'scars', id) > 0);
+        if (treat.length) {
+          const why = inFight(actor) ? t('downtime.notInFight') : num(s.spent) <= num(s.treated) ? t('downtime.treatFirst') : '';
+          out.push(`<div class="hxa-downtime-row" data-kind="treat"><div class="hxa-downtime-text"><strong>${esc(t('downtime.use.treat'))}</strong>
+            <div class="hxa-dim">${esc(t('downtime.rule.treat'))}</div>
+            <div class="hxa-downtime-fields"><select data-scar>${treat.map((id) => `<option value="${id}">${esc(toll.scarName(id))}</option>`).join('')}</select>
+              <label class="hxa-downtime-check"><input type="checkbox" data-own> ${esc(t('downtime.ownRemedy'))}</label></div></div>
+            <button type="button" data-toll="treat"${why ? ` disabled data-tooltip="${esc(why)}"` : ''}>${esc(t('downtime.treatButton'))}</button></div>`);
+        }
+        if (toll.count(actor, 'scars', 'knochen') > 0) out.push(row('surgeon'));
+      }
+      const patients = [];
+      for (const p of party()) {
+        if (p.id === actor.id) continue;
+        for (const [id, c] of Object.entries(toll.CARE)) {
+          if (toll.tollOn(c.part) && toll.count(p, c.part, id) > 0) patients.push(`<option value="${esc(`${p.uuid}|${id}`)}">${esc(p.name)}: ${esc(toll.careName(id))} (${esc(displayName(c.helper))})</option>`);
+        }
+      }
+      if (patients.length) out.push(row('care', `<div class="hxa-downtime-fields"><select data-note>${patients.join('')}</select></div>`));
+      if (toll.tollOn('corruption')) {
+        const akte = toll.akteOf(actor);
+        if (toll.count(actor, 'corruption', 'suende') > 0 && !num(akte?.verderbnis?.zaehler?.suende)) out.push(row('pilgrim'));
+        if (toll.count(actor, 'corruption', 'korruption') > 0) {
+          out.push(`<div class="hxa-downtime-row" data-kind="donate"><div class="hxa-downtime-text"><strong>${esc(t('downtime.use.donate'))}</strong>
+            <div class="hxa-dim">${esc(t('downtime.rule.donate', {step: hunterCount() * 100, sum: num(akte?.verderbnis?.zaehler?.korruption)}))}</div>
+            <div class="hxa-downtime-fields"><input type="number" data-amount min="1" step="10" value="100"></div></div>
+            <button type="button" data-toll="donate"${inFight(actor) ? ` disabled data-tooltip="${esc(t('downtime.notInFight'))}"` : ''}>${esc(t('downtime.donateButton'))}</button></div>`);
+        }
+        if (toll.count(actor, 'corruption', 'vorsatz') > 0) out.push(row('nature'));
+      }
+      return out.length ? [`<h3>${esc(t('downtime.toll'))}</h3>`, ...out] : [];
+    }
+
     async #use(kind, {skill: chosen, rate, note}) {
       const actor = this.actor;
       const u = USES[kind];
-      const roll = ['chosen', 'optional'].includes(u.roll) ? chosen : u.roll ?? '';
+      let roll = ['chosen', 'optional'].includes(u.roll) ? chosen : u.roll ?? '';
+      if (u.roll === 'care') {
+        roll = toll.CARE[String(note).split('|')[1]]?.helper ?? '';
+        if (skill(actor, roll) < 1) return ui.notifications.warn(t('downtime.needsSkill', {skill: displayName(roll)}));
+      }
       if (u.roll === 'chosen' && !roll) return ui.notifications.warn(t('downtime.pickSkill'));
       await addEffect(actor, CHOICE, {kind, skill: roll, rate, note});
       await new Promise((r) => setTimeout(r, 250));
@@ -443,7 +556,8 @@ function registerDowntimePowers(api) {
     actions: ({actor}) => {
       const c = choiceOf(actor);
       if (!c || inFight(actor) || fzaLeft(actor) < 1) return null;
-      return {id: 'spend', label: useLabel(c), cost: {}, ...(c.skill ? {roll: c.skill} : {})};
+      const mod = c.skill ? toll.downtimeMod(actor) : 0;
+      return {id: 'spend', label: useLabel(c), cost: {}, ...(c.skill ? {roll: c.skill} : {}), ...(mod ? {mod} : {})};
     },
     async act({id, actor, successes, notes}) {
       if (id !== 'spend') return;
@@ -537,5 +651,5 @@ export function registerDowntime(api) {
   Hooks.on('chatMessage', onDowntimeChat);
   Hooks.on('updateActor', onDowntimeActor);
   api.downtime = {grant, travel, openDowntime, fzaLeft, run: runDowntimeCommand};
-  api.boxes = {max: BOXES, used: boxesUsed, free: boxesFree, cross: crossBox, restore: restoreBox, fullHeal};
+  api.boxes = {max: BOXES, maxOf: boxMax, used: boxesUsed, free: boxesFree, cross: crossBox, restore: restoreBox, fullHeal};
 }

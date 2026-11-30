@@ -5,6 +5,7 @@ import {displayName} from './translate.mjs';
 import {handleAction, currentTargets} from './workflow.mjs';
 import {decorateMoneyCard} from './money.mjs';
 import {decorateDowntimeCard} from './downtime.mjs';
+import {decorateTollCard} from './afflictions.mjs';
 
 const flag = (message) => message?.flags?.[MODULE_ID] ?? {};
 const TYPE_KEYS = {normal: 'damage.normal', pain: 'damage.pain', mind: 'damage.mind'};
@@ -257,6 +258,7 @@ export function onRenderChatMessage(message, html) {
   if (f.ctx && setting('enabled')) decorateRoll(message, root, f.ctx);
   if (f.money) decorateMoneyCard(message, root);
   if (f.downtime) decorateDowntimeCard(message, root);
+  if (f.toll) decorateTollCard(message, root);
   if (f.prompt) {
     const card = root.querySelector('.hxa-prompt');
     if (f.prompt.state !== 'pending') {

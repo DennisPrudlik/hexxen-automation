@@ -305,7 +305,10 @@
         "loot": "Spielleitung: das Beutegut des laufenden Kampfes",
         "market": "den Markt für deinen Jäger öffnen",
         "downtime": "SL: Freizeitaktionen vergeben (day, dayoff, rest, long oder eine Zahl); Spieler: das eigene Freizeitfenster öffnen",
-        "travel": "SL: eine Reise über N Etappen (die = Elixierwürfel, avg = 3), dazu pack oder riding"
+        "travel": "SL: eine Reise über N Etappen (die = Elixierwürfel, avg = 3), dazu pack oder riding",
+        "scar": "SL: Kriegsnarben für die anvisierten oder ausgewählten Jäger (eine Zahl für mehrere)",
+        "corruption": "SL: Verderbnis für die anvisierten oder ausgewählten Jäger, wahlweise mit Zahl und Art",
+        "madness": "SL: ein traumatisches Erlebnis für die anvisierten oder ausgewählten Jäger, oder N Wahnsinnsstufen"
       },
       "marketTitle": "Markt",
       "buyTab": "Kaufen",
@@ -412,7 +415,13 @@
         "hunt": "Jagen",
         "horses": "Pferde pflegen",
         "practice": "Übung",
-        "weapons": "Waffen pflegen"
+        "weapons": "Waffen pflegen",
+        "treat": "Narbe behandeln (nebenbei)",
+        "surgeon": "Der Chirurg",
+        "care": "Einen Gefährten pflegen",
+        "pilgrim": "Pilgerreise",
+        "nature": "Sein Wesen ändern",
+        "donate": "Spenden (keine Aktion)"
       },
       "rule": {
         "earn": "Eine Probe auf die gewählte Fertigkeit: jeder Erfolg bringt Gulden nach Größe des Ortes.",
@@ -430,14 +439,129 @@
         "hunt": "Eine Probe: 3 Gulden pro Erfolg. Ein Tiergefährte für die Jagd gibt deinen Wert in {training} dazu (als Bonus im Würfeldialog).",
         "horses": "+1 auf Reitproben ({riding}) im nächsten Kampf, solange du beritten bist.",
         "practice": "1 Coup oder 1 Idee, auch über das Maximum; einmal pro Vergabe.",
-        "weapons": "Eine Probe (mit Werkstatt oder Werkzeugkiste): so viele Waffen geben +1 auf Angriffe im nächsten Kampf."
+        "weapons": "Eine Probe (mit Werkstatt oder Werkzeugkiste): so viele Waffen geben +1 auf Angriffe im nächsten Kampf.",
+        "treat": "Wund- und Brandnarbe: eine Salbe; Organschwäche: ein innerlich wirkendes Mittel. 10 Gulden oder ein eigenes Mittel; ab der sechsten Behandlung jedes Mal ein Blutwürfel, die leere Seite nimmt eine.",
+        "surgeon": "Knochenbruch: 200 Gulden und Freizeitaktionen in Höhe eines Blutwürfels am Stück (es müssen noch 3 da sein); bei der leeren Seite ist das Geld weg, die Aktionen nicht.",
+        "care": "Deine Probe (Fertigkeit in Klammern) gegen den Wurf des Patienten: jeder Nettoerfolg ist ein Tag ohne Nachteile und ein Punkt; 10 minus sein Fertigkeitswert heilt eine.",
+        "pilgrim": "Sünde: 50 Gulden und ein HeXXenwürfel – der Espritstern nimmt einen Punkt. Nur einmal im Jägerleben.",
+        "nature": "Vorsatz: zwei Aktionen, die Motivation wird aufgegeben; beim nächsten Stufenaufstieg eine neue, und ein Punkt geht.",
+        "donate": "Korruption: insgesamt {step} Gulden nehmen einen Punkt (bisher gespendet: {sum})."
       },
       "noTest": "(keine Probe)",
       "dutyRolled": "{name} erfüllt die Pflicht: {faction} – {skill}, {n} Erfolg(e).",
       "weaponsNone": "{name} findet nichts, was sich lohnt: keine Waffe wird gepflegt.",
       "worked": "{name} arbeitet mit einer Kraft.",
       "scraped": "{name} schlägt sich einen Tag lang durch.",
-      "done": "{name} verbringt die Zeit wie notiert."
+      "done": "{name} verbringt die Zeit wie notiert.",
+      "toll": "Jägerakte: Genesung",
+      "manic": "{name} kann nicht ruhen: die Manie lässt es nicht zu.",
+      "manicShort": "Nicht in der Manie.",
+      "organs": "{name}: die Organe machen nicht mit – statt „{use}“ bleibt nur die Regeneration.",
+      "nature": "{name} gibt die Motivation samt ihren Vorteilen auf; beim nächsten Stufenaufstieg kommt eine neue, und 1 Verderbnis (Vorsatz) geht (von Hand).",
+      "treatFirst": "Eine Behandlung neben jeder genutzten Freizeitaktion – zuerst eine nutzen.",
+      "ownRemedy": "eigenes Mittel (Kraft, Elixier)",
+      "treatButton": "Behandeln",
+      "donateButton": "Spenden"
+    },
+    "toll": {
+      "title": {
+        "scar": "Kriegsnarbe: {name}",
+        "corruption": "Verderbnis: {name}",
+        "madness": "Wahnsinn: {name}",
+        "trauma": "Ein traumatisches Erlebnis? {name}"
+      },
+      "open": {
+        "scar": "{n} Kriegsnarbe(n) zu vergeben.",
+        "corruption": "{n} Verderbnis ohne Art.",
+        "madness": "{n} Wahnsinnsstufe(n), jede mit einer Geistesstörung.",
+        "trauma": "Bringt es Wahnsinn?"
+      },
+      "roll": {
+        "scar": "W6 würfeln",
+        "corruption": "W6 würfeln",
+        "madness": "W8 würfeln"
+      },
+      "limit": {
+        "scars": "Kriegsnarben {value} von {max} (höherer Wert aus Körperkraft und Athletik).",
+        "madness": "Wahnsinn {value} von {max} (Wissen).",
+        "corruption": "Verderbnis {value} von {max} (Willenskraft)."
+      },
+      "beyond": {
+        "scars": "Die Karriere endet: Ruhestand oder ein letzter Heldentod, das entscheidet der Spieler.",
+        "madness": "Der Jäger bricht zusammen und kann nie wieder jagen.",
+        "corruption": "Der Jäger verfällt dem Bösen."
+      },
+      "face": {
+        "raven": "Rabe",
+        "esprit": "Espritstern",
+        "blank": "leer"
+      },
+      "moods": {
+        "manie": "manisch",
+        "ruhig": "ruhig",
+        "depression": "depressiv"
+      },
+      "op": {
+        "treat": "Behandlung: {name}",
+        "donate": "Spende: {name}"
+      },
+      "scarReason": "Im Kampf unter −10 Lep gefallen. Die Art richtet sich nach der Schadensursache, sonst ein W6.",
+      "corruptionReason": "Neue Verderbnis auf dem Bogen. Die Art richtet sich nach den Umständen, ein W6 nur, wenn nichts passt.",
+      "traumaReason": "Ein traumatisches Erlebnis.",
+      "fivePenalty": "Fünf dauerhafte Malusstufen (Trauma oder Furcht).",
+      "suggested": "Vorschlag: {name}.",
+      "negligible": "vernachlässigbar",
+      "priority": "vorrangig",
+      "giveLevel": "1 Stufe",
+      "janus": "Schwer? Januswürfel",
+      "dismiss": "Nicht traumatisch",
+      "notTraumatic": "Nicht traumatisch: kein Wahnsinn.",
+      "janusRolled": "Januswürfel: {n} Stufe(n).",
+      "rolled": "Gewürfelt {n}: {name}.",
+      "scarGiven": "{name} (jetzt {n}×).",
+      "kindGiven": "{kind} (jetzt {n}).",
+      "ignored": "{kind} ist für diesen Jäger vernachlässigbar: ignoriert, der Punkt geht wieder ab.",
+      "priorityDie": "vorrangige Art, HeXXenwürfel {face}: {n}",
+      "disorderGiven": "{name} (jetzt {n}×), Wahnsinnsstufe {level}.",
+      "fallen": "{name} verfällt dem Bösen – für die Gefährten ein traumatisches Erlebnis (/madness).",
+      "tooPoor": "{name} kann {n} Gulden nicht bezahlen.",
+      "paid": "{n} Gulden",
+      "ownRemedy": "eigenes Mittel",
+      "treated": "{name} behandelt {scar} ({paid}), Behandlung {n}.",
+      "treatMore": "Noch {n}, bis der Blutwürfel zählt.",
+      "bloodDrops": "Blutwürfel: {n} Tropfen, die Narbe bleibt.",
+      "scarHealed": "Blutwürfel leer: eine {scar} weniger.",
+      "treatFirst": "{name}: eine Behandlung geht neben einer Freizeitaktion – zuerst eine nutzen.",
+      "surgeonVain": "{name}: die Arbeit des Chirurgen am {scar} war umsonst (Blutwürfel leer) – 200 Gulden bezahlt, keine Aktion verbraucht.",
+      "surgeonDone": "{name}: der Chirurg bricht den Knochen neu – ein {scar} weniger, {n} Freizeitaktion(en) verbraucht, 200 Gulden bezahlt.",
+      "cared": "{helper} pflegt {patient} ({what}): {n} gegen {resist} – {net} netto, {points} von {need} Punkten.",
+      "careHealed": "Geheilt: 1 × {what}.",
+      "pilgrimDone": "{name} war schon auf Pilgerreise.",
+      "pilgrimHealed": "{name} erlebt auf der Pilgerreise ein Wunder: eine {kind} weniger (50 Gulden).",
+      "pilgrimNothing": "{name} pilgert (50 Gulden), HeXXenwürfel {face}: kein Wunder. Das geht nur einmal.",
+      "donated": "{name} spendet {n} Gulden ({sum} von {step} bis zum nächsten Punkt).",
+      "donationHealed": "{n} {kind} weniger.",
+      "behaviourDie": "{name}: HeXXenwürfel für die Verhaltensauffälligkeit – {face}, sie bleibt.",
+      "behaviourHealed": "{name}: die {what} verliert sich – eine weniger, eine Wahnsinnsstufe mit ihr.",
+      "mood": "{name} wacht {mood} auf (Elixierwürfel {n}).",
+      "faceFear": "Der Phobie stellen (−5 für diesen Kampf)",
+      "faceFearHint": "Wer den Kampf übersteht, verliert eine Phobie.",
+      "facing": "{name} stellt sich der Furcht: −5 auf alles für diesen Kampf.",
+      "fearOvercome": "{name} hat den Kampf überstanden: eine {what} weniger, eine Wahnsinnsstufe mit ihr.",
+      "fearNot": "{name} hat den Kampf nicht überstanden: die Phobie bleibt.",
+      "refined": "In gehobenen Kreisen (Narben)",
+      "refinedHint": "Wundnarbe −1, Brandnarbe noch einmal −1",
+      "guiltLoss": "{name} zögert (Schuldgefühl): −1 {what}.",
+      "guiltGain": "{name} will es diesmal besser machen (Schuldgefühl): 2 Coups oder 2 Ideen, in der Aktionsleiste wählen.",
+      "narcissism": "{name} (Narzissmus): {n} Coups oder Ideen, in der Aktionsleiste wählen.",
+      "takeN": "{n} {what} nehmen",
+      "afterFight": "{name}: sobald Coups und Ideen nach dem Kampf zurück sind, hat die Aktionsleiste die Nachwirkungen der Verderbnis.",
+      "wrathCoups": "Zorn: +{n} Coups",
+      "wrathAmbition": "Zorn: stattdessen +{n} Ambition",
+      "helplessRoll": "Hilflosigkeit: {n} Blutwürfel",
+      "helplessLoss": "{name} versinkt in Hilflosigkeit: −1 Idee und −1 Coup. +1 auf Geistesstärke im nächsten Kampf.",
+      "helplessNone": "{name} hält durch. +1 auf Geistesstärke im nächsten Kampf.",
+      "noFibel": "Braucht das Modul hexxen-fibel (Jägerakte)."
     }
   }
 }

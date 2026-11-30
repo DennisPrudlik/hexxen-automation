@@ -330,7 +330,7 @@ export async function runCommand(cmd, text) {
     case 'hxa':
     default:
       return ChatMessage.create({whisper: [game.user.id], speaker: {alias: t('card.title')},
-        content: `<div class="hxa-card hxa-info"><header><i class="fas fa-terminal"></i> ${esc(t('money.helpTitle'))}</header>${['credit', 'pay', 'give', 'upkeep', 'loot', 'market', 'downtime', 'travel']
+        content: `<div class="hxa-card hxa-info"><header><i class="fas fa-terminal"></i> ${esc(t('money.helpTitle'))}</header>${['credit', 'pay', 'give', 'upkeep', 'loot', 'market', 'downtime', 'travel', 'scar', 'corruption', 'madness']
           .map((c) => `<div class="hxa-line"><code>/${c}</code> – ${esc(t(`money.help.${c}`))}</div>`).join('')}</div>`});
   }
 }

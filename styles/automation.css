@@ -124,3 +124,11 @@
 .hxa-downtime .hxa-downtime-row button { width: auto; flex: 0 0 auto; height: 1.7rem; padding: 0 0.6rem; line-height: 1; white-space: nowrap; }
 .hxa-downtime .hxa-downtime-row button:disabled { opacity: 0.45; }
 .hxa-downtime-card .hxa-money-sub button { width: auto; height: 1.5rem; padding: 0 0.5rem; line-height: 1; margin-left: auto; }
+
+/* Hunter file: war scars, corruption, madness */
+.hxa-toll .hxa-toll-buttons { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.3rem 0; }
+.hxa-toll .hxa-toll-buttons button { flex: 1 1 45%; width: auto; min-height: 1.6rem; line-height: 1.1; padding: 0.15rem 0.3rem; font-size: 0.85em; }
+.hxa-toll .hxa-toll-buttons button.hxa-toll-suggested { border: 2px solid #8a1c1c; font-weight: bold; }
+.hxa-toll .hxa-toll-warn { color: #8a1c1c; }
+.hxa-downtime .hxa-downtime-check { display: flex; align-items: center; gap: 0.2rem; white-space: nowrap; font-size: 0.85em; }
+.hxa-downtime .hxa-downtime-fields input[type="number"] { width: 6rem; flex: 0 0 auto; }

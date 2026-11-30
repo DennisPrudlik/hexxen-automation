@@ -305,7 +305,10 @@
         "loot": "GM: the loot of the current fight",
         "market": "open the market for your hunter",
         "downtime": "GM: hand out downtime (day, dayoff, rest, long or a number); player: open your downtime window",
-        "travel": "GM: a journey of N stages (die = an elixir die, avg = 3), add pack or riding"
+        "travel": "GM: a journey of N stages (die = an elixir die, avg = 3), add pack or riding",
+        "scar": "GM: war scars for the targeted or selected hunters (a number for more than one)",
+        "corruption": "GM: corruption for the targeted or selected hunters, with a number and a kind if you like",
+        "madness": "GM: a traumatic event for the targeted or selected hunters, or N levels of madness"
       },
       "marketTitle": "Market",
       "buyTab": "Buy",
@@ -412,7 +415,13 @@
         "hunt": "Hunting",
         "horses": "Tending the horses",
         "practice": "Practice",
-        "weapons": "Caring for weapons"
+        "weapons": "Caring for weapons",
+        "treat": "Treat a scar (alongside)",
+        "surgeon": "The surgeon",
+        "care": "Care for a companion",
+        "pilgrim": "Pilgrimage",
+        "nature": "Change one's nature",
+        "donate": "Donate (no action)"
       },
       "rule": {
         "earn": "A test of the chosen skill: each success earns Gulden by the size of the place.",
@@ -430,14 +439,129 @@
         "hunt": "A test: 3 Gulden per success. A hunting companion adds your {training} rating (as a bonus in the roll dialog).",
         "horses": "+1 on riding tests ({riding}) in the next fight while mounted.",
         "practice": "1 Coup or 1 Idea, also above the maximum; once per handout.",
-        "weapons": "A test (with a workshop or toolbox): that many weapons give +1 on attacks in the next fight."
+        "weapons": "A test (with a workshop or toolbox): that many weapons give +1 on attacks in the next fight.",
+        "treat": "Wound and burn scars: a salve; weak organs: an inner remedy. 10 Gulden or an own remedy; from the sixth treatment on a blood die each time, the blank takes one.",
+        "surgeon": "Broken bones: 200 Gulden and a blood die of actions at once (needs 3 left); on the blank the money is gone, the actions are not.",
+        "care": "Your test (the skill in brackets) against the patient's pool: each net success is a day free of the drawbacks and a point; 10 minus the patient's rating heals one.",
+        "pilgrim": "Sin: 50 Gulden and a HeXXen die – the esprit star takes one point. Only once in a hunter's life.",
+        "nature": "Intent: two actions, the motivation is given up; at the next level-up a new one, and one point goes.",
+        "donate": "Corruption: {step} Gulden in all take one point (given so far: {sum})."
       },
       "noTest": "(no test)",
       "dutyRolled": "{name} fulfils the duty: {faction} – {skill}, {n} success(es).",
       "weaponsNone": "{name} finds nothing worth mending: no weapon is cared for.",
       "worked": "{name} works with a power.",
       "scraped": "{name} scrapes by for a day.",
-      "done": "{name} spends the time as noted."
+      "done": "{name} spends the time as noted.",
+      "toll": "Hunter file: recovery",
+      "manic": "{name} cannot rest: the mania will not allow it.",
+      "manicShort": "Not while manic.",
+      "organs": "{name}: the weak organs give out – instead of \"{use}\" only recovery is left.",
+      "nature": "{name} gives up the motivation and its advantages; at the next level-up a new one is chosen and one point of intent goes (by hand).",
+      "treatFirst": "One treatment alongside each downtime action spent – spend one first.",
+      "ownRemedy": "own remedy (power, elixir)",
+      "treatButton": "Treat",
+      "donateButton": "Donate"
+    },
+    "toll": {
+      "title": {
+        "scar": "War scar: {name}",
+        "corruption": "Corruption: {name}",
+        "madness": "Madness: {name}",
+        "trauma": "A traumatic event? {name}"
+      },
+      "open": {
+        "scar": "{n} war scar(s) to give.",
+        "corruption": "{n} point(s) of corruption without a kind.",
+        "madness": "{n} level(s) of madness, each with a disorder.",
+        "trauma": "Does it bring madness?"
+      },
+      "roll": {
+        "scar": "Roll a d6",
+        "corruption": "Roll a d6",
+        "madness": "Roll a d8"
+      },
+      "limit": {
+        "scars": "War scars {value} of {max} (higher of Körperkraft and Athletik).",
+        "madness": "Madness {value} of {max} (Wissen).",
+        "corruption": "Corruption {value} of {max} (Willenskraft)."
+      },
+      "beyond": {
+        "scars": "The career ends: retirement or a last heroic death, the player decides.",
+        "madness": "The hunter breaks down and can never hunt again.",
+        "corruption": "The hunter falls to evil."
+      },
+      "face": {
+        "raven": "raven",
+        "esprit": "esprit star",
+        "blank": "blank"
+      },
+      "moods": {
+        "manie": "manic",
+        "ruhig": "calm",
+        "depression": "depressive"
+      },
+      "op": {
+        "treat": "Treatment: {name}",
+        "donate": "Donation: {name}"
+      },
+      "scarReason": "Dropped below −10 LP in the fight. The kind follows the cause of the damage, or a d6.",
+      "corruptionReason": "New corruption on the sheet. The kind follows the circumstances, or a d6 when nothing fits.",
+      "traumaReason": "A traumatic experience.",
+      "fivePenalty": "Five lasting penalty levels (trauma or fear).",
+      "suggested": "Suggested: {name}.",
+      "negligible": "negligible",
+      "priority": "priority",
+      "giveLevel": "1 level",
+      "janus": "Heavy? Janus die",
+      "dismiss": "Not traumatic",
+      "notTraumatic": "Not traumatic: no madness.",
+      "janusRolled": "Janus die: {n} level(s).",
+      "rolled": "Rolled {n}: {name}.",
+      "scarGiven": "{name} (now {n}×).",
+      "kindGiven": "{kind} (now {n}).",
+      "ignored": "{kind} is negligible for this hunter: ignored, the point comes off again.",
+      "priorityDie": "priority kind, HeXXen die {face}: {n}",
+      "disorderGiven": "{name} (now {n}×), madness level {level}.",
+      "fallen": "{name} falls to evil – for the companions a traumatic event (/madness).",
+      "tooPoor": "{name} cannot pay {n} Gulden.",
+      "paid": "{n} Gulden",
+      "ownRemedy": "own remedy",
+      "treated": "{name} treats {scar} ({paid}), treatment {n}.",
+      "treatMore": "{n} more before the blood die counts.",
+      "bloodDrops": "Blood die: {n} drop(s), the scar stays.",
+      "scarHealed": "Blood die blank: one {scar} less.",
+      "treatFirst": "{name}: a treatment goes alongside a downtime action – spend one first.",
+      "surgeonVain": "{name}: the surgeon's work on the {scar} was in vain (blood die blank) – 200 Gulden paid, no action used.",
+      "surgeonDone": "{name}: the surgeon breaks the bone anew – one {scar} less, {n} downtime action(s) used, 200 Gulden paid.",
+      "cared": "{helper} cares for {patient} ({what}): {n} against {resist} – {net} net, {points} of {need} points.",
+      "careHealed": "One {what} less.",
+      "pilgrimDone": "{name} has made the pilgrimage before.",
+      "pilgrimHealed": "{name} sees a miracle on the pilgrimage: one {kind} less (50 Gulden).",
+      "pilgrimNothing": "{name} makes the pilgrimage (50 Gulden), HeXXen die {face}: no miracle. It cannot be repeated.",
+      "donated": "{name} donates {n} Gulden ({sum} of {step} towards the next point).",
+      "donationHealed": "{n} {kind} less.",
+      "behaviourDie": "{name}: HeXXen die for the odd behaviour – {face}, it stays.",
+      "behaviourHealed": "{name}: the {what} fades – one less, a level of madness with it.",
+      "mood": "{name} wakes {mood} (elixir die {n}).",
+      "faceFear": "Face the phobia (−5 for this fight)",
+      "faceFearHint": "Lasting the fight out takes one phobia away.",
+      "facing": "{name} faces the fear: −5 on everything for this fight.",
+      "fearOvercome": "{name} lasted the fight out: one {what} less, a level of madness with it.",
+      "fearNot": "{name} did not last the fight out: the phobia stays.",
+      "refined": "In refined company (scars)",
+      "refinedHint": "wound scar −1, burn scar one more",
+      "guiltLoss": "{name} hesitates (guilt): −1 {what}.",
+      "guiltGain": "{name} wants to make it right this time (guilt): 2 Coups or 2 Ideas, chosen in the action panel.",
+      "narcissism": "{name} (narcissism): {n} Coups or Ideas, chosen in the action panel.",
+      "takeN": "Take {n} {what}",
+      "afterFight": "{name}: once Coups and Ideas are back after the fight, the action panel has the corruption's after-effects.",
+      "wrathCoups": "Wrath: +{n} Coups",
+      "wrathAmbition": "Wrath: +{n} Ambition instead",
+      "helplessRoll": "Helplessness: {n} blood dice",
+      "helplessLoss": "{name} sinks into helplessness: −1 Idea and −1 Coup. +1 on Geistesstärke in the next fight.",
+      "helplessNone": "{name} keeps going. +1 on Geistesstärke in the next fight.",
+      "noFibel": "Needs the hexxen-fibel module (hunter file)."
     }
   }
 }

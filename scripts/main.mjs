@@ -63,6 +63,7 @@ import {openActionPanel, listActions, registerActionHooks, registerActionTest} f
 import {registerSpellType, registerSpellHooks} from './spells.mjs';
 import {registerMoney, registerMoneySettings, openMarket} from './money.mjs';
 import {registerDowntime, registerDowntimeSettings, openDowntime} from './downtime.mjs';
+import {registerToll} from './afflictions.mjs';
 import * as effects from './effects.mjs';
 import {onRenderChatMessage, registerSocket, noteCard, request} from './chat.mjs';
 import {registerCombatHooks, processIni0} from './combat.mjs';
@@ -350,6 +351,7 @@ export async function onReady() {
   registerActionTest(game.modules.get(MODULE_ID).api);
   registerMoney(game.modules.get(MODULE_ID).api);
   registerDowntime(game.modules.get(MODULE_ID).api);
+  registerToll(game.modules.get(MODULE_ID).api);
   registerBonds(game.modules.get(MODULE_ID).api);
   registerRerolls(game.modules.get(MODULE_ID).api);
   registerCorePowers(game.modules.get(MODULE_ID).api);

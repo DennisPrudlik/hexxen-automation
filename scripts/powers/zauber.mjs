@@ -450,6 +450,7 @@ export function registerZauber(api) {
   P('§Dem Tod entronnen', {
     async combatEnd({actor, notes}) {
       if (num(actor.system?.health?.value) > -11) return;
+      api.toll?.hintCorruption(actor, 'vorsatz', `${name(`${PREFIX}Rettung vor dem sicheren Tod`)}`);
       await actor.update({'system.health.value': -10, 'system.vitiation.value': corruption(actor) + 1});
       notes.push(`${label(actor)} – ${name('Dem Tod entronnen')}: ${L('wakes at −10 LP once the enemies are gone. Corruption +1.', 'kommt mit −10 Lep zu sich, sobald die Gegner fort sind. Verderbnis +1.')}`);
     }

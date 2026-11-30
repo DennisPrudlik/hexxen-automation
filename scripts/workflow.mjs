@@ -903,6 +903,11 @@ export async function handleAction(action, data, userId) {
       await handleMoney(data, user);
       break;
     }
+    case 'toll': {
+      const {handleToll} = await import('./afflictions.mjs');
+      await handleToll(data, user);
+      break;
+    }
     default:
       warn('unknown action', action);
   }
