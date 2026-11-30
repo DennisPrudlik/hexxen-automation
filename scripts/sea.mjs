@@ -16,6 +16,11 @@
  *   one of six jobs aboard, each once a battle; the round's end may change the conditions. Boarding hands over to an
  *   ordinary fight with the crews as mob friends and enemies in waves of five.
  * - Repairs: in downtime with Handwerken while the ship is disabled; the dry dock for 25 Gulden × size × hits.
+ * - Ports and cargo: the GM says what kind of port the group lies in (a modifier of −5 to +5 on asking around).
+ *   Downtime actions there: finding a passage (Praktisches Wissen; further successes are passage points that `/passage`
+ *   spends on the detour and the fare), finding cargo (successes = ship loads on offer at 1000 Gulden, once a stay,
+ *   the hold takes the ship's size in loads) and finding buyers in another port (bonus = stages the cargo was
+ *   carried). One Redekunst test haggles over a whole lot, as on the market.
  *
  * State: world settings `ship` and `seaBattle` (objects), changed only by the GM's client (`request('sea', …)`).
  */
@@ -49,7 +54,7 @@ export const SHIP_TYPES = {
 const blank = (v) => v === null || v === undefined || v === '';
 export const agilityOf = (s) => (blank(s?.agility) ? 6 - num(s?.size) : num(s.agility));
 export const speedOf = (s) => (blank(s?.speed) ? num(s?.size) - 6 : num(s.speed));
-const SHIP_DEFAULT = {name: '', size: 0, agility: null, speed: null, hits: 0, sailed: 0, navigator: '', pool: 6, repair: 0, help: 0, voyage: null};
+const SHIP_DEFAULT = {name: '', size: 0, agility: null, speed: null, hits: 0, sailed: 0, navigator: '', pool: 6, repair: 0, help: 0, voyage: null, port: null, cargo: [], pp: 0};
 export const ship = () => ({...SHIP_DEFAULT, ...(game.settings.get(MODULE_ID, 'ship') ?? {})});
 export const hasShip = () => num(ship().size) > 0;
 const saveShip = (data) => game.settings.set(MODULE_ID, 'ship', {...ship(), ...data});
@@ -113,7 +118,7 @@ async function startVoyage(stages) {
     weather.push(mod);
     names.push(text());
   }
-  await saveShip({voyage: {stages: n, at: 0, ok: 0, weather, names}});
+  await saveShip({voyage: {stages: n, at: 0, ok: 0, weather, names}, port: null});
   const nav = navigator();
   await say(L(`Under sail: ${n} stage(s)`, `Unter Segeln: ${n} Etappe(n)`), [
     L(`${ship().name || 'The ship'} sets out. Each stage the navigator tests ${displayName('Seefahrt')}: a success brings every hunter a downtime action.`,
@@ -139,8 +144,11 @@ async function resolveStage(successes) {
   // landfall: downtime actions, upkeep of the hunters, and the ship's own upkeep every 15 stages
   const sailed = num(s.sailed) + v.stages;
   const due = Math.floor(sailed / 15);
-  await saveShip({voyage: null, sailed: sailed % 15});
+  const carried = cargo(s).map((l) => ({...l, dist: num(l.dist) + v.stages}));
+  await saveShip({voyage: null, sailed: sailed % 15, cargo: carried});
   lines.push(L(`Landfall after ${v.stages} stage(s): ${next.ok} downtime action(s) each.`, `Ankunft nach ${v.stages} Etappe(n): je ${next.ok} Freizeitaktion(en).`));
+  if (carried.length) lines.push(L(`The cargo has come ${v.stages} stage(s) further (only the direct distance counts – the GM corrects it in the window "Ship").`, `Die Fracht ist ${v.stages} Etappe(n) weiter gekommen (es zählt nur die direkte Entfernung – die SL korrigiert sie im Fenster „Schiff“).`));
+  lines.push(L('In a port? The GM names its size in the window "Ship".', 'In einem Hafen? Die SL gibt seine Größe im Fenster „Schiff“ an.'));
   if (due > 0) lines.push(L(`The ship's upkeep is due: ${due * 100 * num(s.size)} Gulden (100 × size, every 15 stages) – /pay.`, `Der Unterhalt des Schiffs ist fällig: ${due * 100 * num(s.size)} Gulden (100 × Größe, alle 15 Etappen) – /pay.`));
   else lines.push(L(`Ship's upkeep: ${sailed % 15} of 15 stages sailed.`, `Schiffsunterhalt: ${sailed % 15} von 15 Etappen gefahren.`));
   await say(L('Under sail', 'Unter Segeln'), lines);
@@ -152,17 +160,24 @@ async function passage(text) {
   const base = Math.max(1, Math.min(9, num(words[0]) || 1));
   const crew = words.some((w) => /^(crew|bunks|kojen|mannschaft)/i.test(w));
   const direct = words.some((w) => /^(direct|direkt)/i.test(w));
-  const extra = direct ? 0 : await dice.bloodDice(1);
+  // passage points first take stages off the detour, the rest lowers the fare by 5 % each
+  const pp = num(ship().pp);
+  const rolled = direct ? 0 : await dice.bloodDice(1);
+  const off = Math.min(pp, rolled);
+  const extra = rolled - off;
+  const rebate = Math.min(50, (pp - off) * 5);
   const total = base + extra;
-  const fee = (crew ? 3 : 15) * total;
+  const fee = Math.round((crew ? 3 : 15) * total * (100 - rebate) / 100);
   const fza = crew ? Math.ceil(total / 2) : total;
   await say(L(`Passage: ${total} stage(s)`, `Passage: ${total} Etappe(n)`), [
     direct ? L('A ship on the direct route.', 'Ein Schiff auf direkter Route.')
-      : L(`The ship's own route adds ${extra} stage(s) (blood die). Passage points take them off again – then use "/passage ${base} direct".`, `Die Route des Schiffs kostet ${extra} Etappe(n) mehr (Blutwürfel). Passagepunkte nehmen sie wieder – dann „/passage ${base} direct“.`),
+      : L(`The ship's own route adds ${rolled} stage(s) (blood die)${off ? `; ${off} passage point(s) take ${off} of them off` : ''}.`, `Die Route des Schiffs kostet ${rolled} Etappe(n) mehr (Blutwürfel)${off ? `; ${off} Passagepunkt(e) nehmen ${off} davon wieder` : ''}.`),
+    rebate ? L(`${pp - off} passage point(s) left: the fare is ${rebate} % lower.`, `${pp - off} Passagepunkt(e) übrig: die Überfahrt kostet ${rebate} % weniger.`) : '',
     crew ? L(`In the crew's bunks: ${fee} Gulden each, half the downtime actions (${fza}).`, `In den Kojen der Mannschaft: je ${fee} Gulden, halbe Freizeitaktionen (${fza}).`)
-      : L(`In a cabin: ${fee} Gulden each (15 a stage), ${fza} downtime action(s).`, `In einer Kabine: je ${fee} Gulden (15 pro Etappe), ${fza} Freizeitaktion(en).`)
+      : L(`In a cabin: ${fee} Gulden each, ${fza} downtime action(s).`, `In einer Kabine: je ${fee} Gulden, ${fza} Freizeitaktion(en).`)
   ]);
-  await moneyCommand('pay', `${fee} ${L('Passage', 'Passage')}`);
+  await saveShip({pp: 0, port: null});
+  if (fee > 0) await moneyCommand('pay', `${fee} ${L('Passage', 'Passage')}`);
   await journey(total, {fza, mode: 'sea'});
 }
 
@@ -193,6 +208,141 @@ export async function shipHelp(actor, notes) {
   if (!needsSeaRepair()) return;
   await saveShip({help: num(ship().help) + 1});
   notes.push(L(`${actorLabel(actor)} lends a hand with the repairs: +1 on the next repair test.`, `${actorLabel(actor)} packt bei der Reparatur mit an: +1 auf die nächste Reparaturprobe.`));
+}
+
+/* -------------------------------------------- */
+/*  Ports, passages and cargo                   */
+/* -------------------------------------------- */
+
+const LOAD = 1000;
+const PORTS = [[-5, () => L('small fishing place', 'kleiner Fischerort')], [-3, () => L('minor harbour', 'Nebenhafen')], [0, () => L('main harbour', 'Haupthafen')],
+  [3, () => L('large port', 'große Hafenstadt')], [5, () => L('very large port', 'sehr große Hafenstadt')]];
+const portName = (size) => (PORTS.find(([v]) => v === num(size)) ?? PORTS[2])[1]();
+export const port = () => ship().port ?? null;
+/** The lots in the hold: `{id, n, dist}` – ship loads and the stages they were carried. */
+export const cargo = (s = ship()) => (Array.isArray(s.cargo) ? s.cargo : []).filter((l) => num(l?.n) > 0);
+const cargoCount = (s = ship()) => cargo(s).reduce((a, l) => a + num(l.n), 0);
+const cargoFree = (s = ship()) => Math.max(0, num(s.size) - cargoCount(s));
+const sellable = () => {
+  const p = port();
+  return p ? cargo().filter((l) => num(l.dist) >= 1 && !p.sales?.[l.id]) : [];
+};
+const lotLabel = (l) => L(`${num(l.n)} ship load(s), carried ${num(l.dist)} stage(s)`, `${num(l.n)} Schiffsladung(en), ${num(l.dist)} Etappe(n) weit gebracht`);
+const priceOf = (pct, sign) => Math.round(LOAD * (100 + sign * Math.min(50, Math.max(0, num(pct)))) / 100);
+
+export const PORT_USES = ['passagefind', 'cargobuy', 'cargosell'];
+/** Why a downtime action of the port cannot be taken ('' when it can). */
+export function portBlocked(kind) {
+  const p = port();
+  if (!p) return L('the group is not in a port', 'die Gruppe liegt in keinem Hafen');
+  if (kind === 'passagefind') return '';
+  if (!hasShip()) return L('no ship of your own', 'kein eigenes Schiff');
+  if (kind === 'cargobuy') {
+    if (p.bought) return L('cargo was already sought during this stay', 'bei diesem Aufenthalt wurde schon Fracht gesucht');
+    if (cargoFree() < 1) return L('the hold is full', 'der Laderaum ist voll');
+  }
+  if (kind === 'cargosell' && !sellable().length) return L('nothing in the hold that was carried here and is still unsold', 'nichts im Laderaum, das hierher gebracht und noch nicht angeboten wurde');
+  return '';
+}
+/** The rows of the downtime window while the group lies in a port: `{kind, extra, hint}`. */
+export function portRows() {
+  const p = port();
+  if (!p) return [];
+  const pw = displayName('Praktisches Wissen');
+  const rows = [{kind: 'passagefind', extra: '', hint: L(`${pw} ${signed(p.size)}: one success finds a ship, every further one is a passage point (now ${num(ship().pp)}).`, `${pw} ${signed(p.size)}: ein Erfolg findet ein Schiff, jeder weitere ist ein Passagepunkt (derzeit ${num(ship().pp)}).`)}];
+  if (hasShip()) {
+    rows.push({kind: 'cargobuy', extra: '', hint: L(`${pw} ${signed(p.size)}: each success is a ship load on offer at ${LOAD} Gulden; once a stay. Hold: ${cargoFree()} of ${num(ship().size)} free.`, `${pw} ${signed(p.size)}: jeder Erfolg ist eine angebotene Schiffsladung zu ${LOAD} Gulden; einmal pro Aufenthalt. Laderaum: ${cargoFree()} von ${num(ship().size)} frei.`)});
+    if (cargo().length) rows.push({kind: 'cargosell', extra: sellable().length ? `<div class="hxa-downtime-fields"><select data-note>${sellable().map((l) => `<option value="${esc(l.id)}">${esc(lotLabel(l))} (${signed(clamp5(l.dist))})</option>`).join('')}</select></div>` : '',
+      hint: L(`${pw}, + the stages the cargo was carried: each success is a buyer for one ship load at ${LOAD} Gulden.`, `${pw}, + die Etappen, die die Fracht gebracht wurde: jeder Erfolg ist ein Abnehmer für eine Schiffsladung zu ${LOAD} Gulden.`)});
+  }
+  return rows;
+}
+/** The modifier the ship or the port gives a downtime test. */
+export function downtimeSeaMod(c) {
+  if (c?.kind === 'shiprepair') return repairMod();
+  const p = port();
+  if (!p) return 0;
+  if (c?.kind === 'passagefind' || c?.kind === 'cargobuy') return clamp5(p.size);
+  if (c?.kind === 'cargosell') return clamp5(cargo().find((l) => l.id === c.note)?.dist);
+  return 0;
+}
+/** Downtime in a port, carried out on the GM's client. Returns false when nothing came of it and no action is spent. */
+export async function portSpend(actor, c, successes, notes) {
+  const why = portBlocked(c.kind);
+  if (why) {
+    notes.push(`${actorLabel(actor)}: ${why}.`);
+    return false;
+  }
+  const p = port();
+  const n = Math.max(0, num(successes));
+  const who = actorLabel(actor);
+  if (c.kind === 'passagefind') {
+    if (n < 1) notes.push(L(`${who} asks around the harbour: no ship that goes the right way.`, `${who} hört sich im Hafen um: kein Schiff, das in die richtige Richtung fährt.`));
+    else {
+      const pp = Math.max(num(ship().pp), n - 1);
+      await saveShip({pp, port: {...p, passage: true}});
+      notes.push(L(`${who} finds a ship that takes passengers${pp ? ` – ${pp} passage point(s): each takes a stage off the detour or 5 % off the fare (/passage)` : ''}.`, `${who} findet ein Schiff, das Passagiere mitnimmt${pp ? ` – ${pp} Passagepunkt(e): jeder nimmt eine Etappe vom Umweg oder 5 % von der Überfahrt (/passage)` : ''}.`));
+    }
+    return true;
+  }
+  if (c.kind === 'cargobuy') {
+    await saveShip({port: {...p, bought: true, offer: n, buyPct: 0, buyHaggled: false}});
+    notes.push(n ? L(`${who} finds cargo: ${n} ship load(s) on offer at ${LOAD} Gulden each (window "Ship": haggle and buy; the hold has room for ${cargoFree()}).`, `${who} findet Fracht: ${n} Schiffsladung(en) zu je ${LOAD} Gulden im Angebot (Fenster „Schiff“: feilschen und kaufen; im Laderaum ist Platz für ${cargoFree()}).`)
+      : L(`${who} finds no cargo worth the hold during this stay.`, `${who} findet bei diesem Aufenthalt keine lohnende Fracht.`));
+    return true;
+  }
+  if (c.kind === 'cargosell') {
+    const lot = sellable().find((l) => l.id === c.note) ?? sellable()[0];
+    await saveShip({port: {...p, sales: {...(p.sales ?? {}), [lot.id]: {buyers: n, pct: 0, haggled: false}}}});
+    notes.push(n ? L(`${who} finds buyers for ${Math.min(n, num(lot.n))} of ${num(lot.n)} ship load(s) at ${LOAD} Gulden each (window "Ship": haggle and sell).`, `${who} findet Abnehmer für ${Math.min(n, num(lot.n))} von ${num(lot.n)} Schiffsladung(en) zu je ${LOAD} Gulden (Fenster „Schiff“: feilschen und verkaufen).`)
+      : L(`${who} finds nobody here who wants the cargo.`, `${who} findet hier niemanden, der die Fracht haben will.`));
+    return true;
+  }
+  return false;
+}
+/** One Redekunst test moves the price of a whole lot: 5 % a success, 50 % at most (GM). */
+async function haggled(actor, what, successes) {
+  const p = port();
+  if (!p) return;
+  const pct = Math.min(50, 5 * Math.max(0, num(successes)));
+  if (what === 'buy') {
+    if (p.buyHaggled || num(p.offer) < 1) return;
+    await saveShip({port: {...p, buyPct: pct, buyHaggled: true}});
+    await say(L('Cargo', 'Fracht'), [L(`${actorLabel(actor)} haggles: ${num(successes)} success(es) – ${priceOf(pct, -1)} Gulden a ship load.`, `${actorLabel(actor)} feilscht: ${num(successes)} Erfolg(e) – ${priceOf(pct, -1)} Gulden pro Schiffsladung.`)], 'fa-boxes-stacked');
+    return;
+  }
+  const sale = p.sales?.[what];
+  if (!sale || sale.haggled || num(sale.buyers) < 1) return;
+  await saveShip({port: {...p, sales: {...p.sales, [what]: {...sale, pct, haggled: true}}}});
+  await say(L('Cargo', 'Fracht'), [L(`${actorLabel(actor)} haggles: ${num(successes)} success(es) – ${priceOf(pct, 1)} Gulden a ship load.`, `${actorLabel(actor)} feilscht: ${num(successes)} Erfolg(e) – ${priceOf(pct, 1)} Gulden pro Schiffsladung.`)], 'fa-boxes-stacked');
+}
+async function cargoBuy(count) {
+  const p = port();
+  const n = Math.min(num(count), num(p?.offer), cargoFree());
+  if (!p || n < 1) return;
+  const unit = priceOf(p.buyPct, -1);
+  const lots = cargo().map((l) => ({...l}));
+  const fresh = lots.find((l) => num(l.dist) === 0);
+  if (fresh) fresh.n = num(fresh.n) + n;
+  else lots.push({id: foundry.utils.randomID(6), n, dist: 0});
+  await saveShip({cargo: lots, port: {...p, offer: num(p.offer) - n}});
+  const group = party();
+  await say(L('Cargo', 'Fracht'), [L(`${n} ship load(s) come aboard for ${unit * n} Gulden (${unit} each). Hold: ${cargoCount()} of ${num(ship().size)}.`, `${n} Schiffsladung(en) kommen für ${unit * n} Gulden an Bord (je ${unit}). Laderaum: ${cargoCount()} von ${num(ship().size)}.`),
+    group.length ? '' : L('No group to bill: /pay.', 'Keine Gruppe für die Rechnung: /pay.')], 'fa-boxes-stacked');
+  if (group.length) await moneyCommand('pay', `${Math.ceil(unit * n / group.length)} ${L('Cargo', 'Fracht')}`);
+}
+async function cargoSell(id, count) {
+  const p = port();
+  const sale = p?.sales?.[id];
+  const lots = cargo().map((l) => ({...l}));
+  const lot = lots.find((l) => l.id === id);
+  const n = Math.min(num(count), num(sale?.buyers), num(lot?.n));
+  if (!p || !lot || n < 1) return;
+  const unit = priceOf(sale.pct, 1);
+  lot.n = num(lot.n) - n;
+  await saveShip({cargo: lots.filter((l) => num(l.n) > 0), port: {...p, sales: {...p.sales, [id]: {...sale, buyers: num(sale.buyers) - n}}}});
+  await say(L('Cargo', 'Fracht'), [L(`${n} ship load(s) sold for ${unit * n} Gulden (${unit} each). Hold: ${cargoCount()} of ${num(ship().size)}.`, `${n} Schiffsladung(en) für ${unit * n} Gulden verkauft (je ${unit}). Laderaum: ${cargoCount()} von ${num(ship().size)}.`)], 'fa-boxes-stacked');
+  if (party().length) await moneyCommand('credit', `${unit * n} ${L('Cargo', 'Fracht')}`);
 }
 
 /* -------------------------------------------- */
@@ -449,6 +599,39 @@ export async function handleSea(data, user) {
         await saveBattle({...b, condition, charts: false});
         return say(L('Sea battle', 'Seegefecht'), [L(`The charted course pays off: ${condName(condition)}.`, `Der Kurs aus den Karten geht auf: ${condName(condition)}.`)]);
       }
+      case 'port': {
+        if (!user?.isGM) return;
+        const size = (PORTS.find(([v]) => v === num(data.size)) ?? PORTS[2])[0];
+        await saveShip({port: {size, bought: false, offer: 0, buyPct: 0, buyHaggled: false, sales: {}}});
+        return say(L('In port', 'Im Hafen'), [L(`The group lies in a ${portName(size)}: asking around for a passage or for cargo is at ${signed(size)} (downtime window).`, `Die Gruppe liegt in einem Hafen (${portName(size)}): die Suche nach einer Passage oder nach Fracht ist um ${signed(size)} modifiziert (Freizeitfenster).`)], 'fa-anchor');
+      }
+      case 'leave':
+        if (!user?.isGM) return;
+        return saveShip({port: null});
+      case 'cargoBuy':
+        if (!ownSide(user)) return;
+        return cargoBuy(data.n);
+      case 'cargoSell':
+        if (!ownSide(user)) return;
+        return cargoSell(data.lot, data.n);
+      case 'cargoSet': {
+        // the GM's corrections: loot stowed as cargo, a prize, the direct distance
+        if (!user?.isGM) return;
+        const lots = cargo().map((l) => ({...l}));
+        if (data.add) {
+          if (cargoFree() < 1) return;
+          lots.push({id: foundry.utils.randomID(6), n: 1, dist: 0});
+        } else {
+          const lot = lots.find((l) => l.id === data.lot);
+          if (!lot) return;
+          if (data.field === 'dist') lot.dist = Math.max(0, num(lot.dist) + num(data.delta));
+          else lot.n = Math.max(0, Math.min(num(lot.n) + num(data.delta), num(lot.n) + (num(data.delta) > 0 ? cargoFree() : 0)));
+        }
+        return saveShip({cargo: lots.filter((l) => num(l.n) > 0)});
+      }
+      case 'pp':
+        if (!user?.isGM) return;
+        return saveShip({pp: Math.max(0, num(ship().pp) + num(data.delta))});
       case 'set': {
         // the GM's corrections
         if (!b || !user?.isGM) return;
@@ -517,6 +700,44 @@ function windowClass() {
         html.push(`<div class="hxa-sea-line">${L('Size', 'Größe')} <strong>${num(s.size)}</strong> · ${L('agility', 'Wendigkeit')} <strong>${signed(agilityOf(s))}</strong> · ${L('speed', 'Schnelligkeit')} <strong>${signed(speedOf(s))}</strong> · ${L('hits', 'Treffer')} <strong class="${st !== 'ok' ? 'hxa-sea-bad' : ''}">${num(s.hits)}/${num(s.size)}</strong> (${stateText(st)})</div>
           <div class="hxa-sea-line hxa-dim">${L('At the helm', 'Am Ruder')}: ${nav ? `${esc(nav.name)} (${esc(displayName('Seefahrt'))} ${rating(nav, 'Seefahrt')})` : `${L('a crew member', 'ein Crewmitglied')} (${num(s.pool)} ${L('dice', 'Würfel')})`} · ${L('upkeep', 'Unterhalt')} ${100 * num(s.size)} G ${L('every 15 stages', 'alle 15 Etappen')} (${num(s.sailed)}/15)</div>`);
       } else html.push(`<p class="hxa-dim">${L('No ship yet. The GM enters a size (1–11) or picks a type.', 'Noch kein Schiff. Die SL trägt eine Größe (1–11) ein oder wählt einen Typ.')}</p>`);
+
+      // --- the port and the hold
+      const p = s.port;
+      const lots = cargo(s);
+      if (!s.voyage && !b) {
+        const sizes = PORTS.map(([v, name]) => `<option value="${v}"${p ? (num(p.size) === v ? ' selected' : '') : (v === 0 ? ' selected' : '')}>${esc(name())} (${signed(v)})</option>`).join('');
+        const ppAdj = gm ? ` <a data-sea="pp" data-delta="-1">−</a><a data-sea="pp" data-delta="1">+</a>` : '';
+        if (p || gm || num(s.pp)) html.push(`<h3>${L('Port', 'Hafen')}</h3>`);
+        if (p) html.push(`<div class="hxa-sea-line">${L('In port', 'Im Hafen')}: <strong>${esc(portName(p.size))}</strong> (${L('asking around', 'Umhören')} ${signed(p.size)}) · ${L('passage points', 'Passagepunkte')} <strong>${num(s.pp)}</strong>${ppAdj}</div>
+          <div class="hxa-sea-line hxa-dim">${L('Finding a passage, cargo or buyers takes a downtime action each (downtime window).', 'Eine Passage, Fracht oder Abnehmer zu finden kostet je eine Freizeitaktion (Freizeitfenster).')}</div>`);
+        else if (num(s.pp) || gm) html.push(`<div class="hxa-sea-line hxa-dim">${L('Not in a port', 'In keinem Hafen')} · ${L('passage points', 'Passagepunkte')} ${num(s.pp)}${ppAdj}</div>`);
+        if (gm) html.push(`<div class="hxa-sea-form" data-form="port"><label>${L('Port', 'Hafen')} <select name="size">${sizes}</select></label>${btn('data-sea="port"', p ? L('A new stay', 'Neuer Aufenthalt') : L('Make port', 'Einlaufen'))}${p ? btn('data-sea="leave"', L('Leave port', 'Auslaufen')) : ''}</div>`);
+      }
+      if (hasShip() && (lots.length || p || gm)) {
+        const traders = party().filter((h) => h.isOwner && rating(h, 'Redekunst') >= 1);
+        const haggle = (what, done) => btn(`data-sea="haggle" data-what="${esc(what)}"`, `${L('Haggle', 'Feilschen')} (${esc(displayName('Redekunst'))})`,
+          done ? L('already haggled over', 'darum wurde schon gefeilscht') : !traders.length ? L('none of your hunters has Redekunst', 'keiner deiner Jäger hat Redekunst') : '');
+        html.push(`<h3>${L('Hold', 'Laderaum')}: ${cargoCount(s)}/${num(s.size)} ${L('ship loads', 'Schiffsladungen')}</h3>`);
+        if (!lots.length) html.push(`<p class="hxa-dim">${L('Empty. A ship load is goods worth 1000 Gulden (or ten loot packages).', 'Leer. Eine Schiffsladung sind Waren im Wert von 1000 Gulden (oder zehn Beutegut-Pakete).')}</p>`);
+        for (const l of lots) {
+          const adj = (field) => (gm ? ` <a data-sea="cargoSet" data-lot="${esc(l.id)}" data-field="${field}" data-delta="-1">−</a><a data-sea="cargoSet" data-lot="${esc(l.id)}" data-field="${field}" data-delta="1">+</a>` : '');
+          html.push(`<div class="hxa-sea-line"><strong>${num(l.n)}</strong> ${L('ship load(s)', 'Schiffsladung(en)')}${adj('n')} · ${L('carried', 'gebracht über')} <strong>${num(l.dist)}</strong> ${L('stage(s)', 'Etappe(n)')}${adj('dist')}</div>`);
+          const sale = p?.sales?.[l.id];
+          if (sale) {
+            const n = Math.min(num(sale.buyers), num(l.n));
+            html.push(n > 0 ? `<div class="hxa-sea-form" data-form="sell-${esc(l.id)}"><label>${L('Buyers for', 'Abnehmer für')} ${n} ${L('at', 'zu')} <strong>${priceOf(sale.pct, 1)}</strong> G${num(sale.pct) ? ` (+${num(sale.pct)} %)` : ''}: <input type="number" name="n" min="1" max="${n}" value="${n}"></label>
+              ${btn(`data-sea="cargoSell" data-lot="${esc(l.id)}"`, L('Sell', 'Verkaufen'), mine ? '' : L('not your ship', 'nicht euer Schiff'))}${haggle(l.id, sale.haggled)}</div>`
+              : `<div class="hxa-sea-line hxa-dim">${L('No (more) buyers for this lot here.', 'Hier keine Abnehmer (mehr) für diesen Posten.')}</div>`);
+          }
+        }
+        if (p && num(p.offer) > 0) {
+          const n = Math.min(num(p.offer), cargoFree(s));
+          html.push(`<div class="hxa-sea-form" data-form="buy"><label>${L('On offer', 'Im Angebot')}: ${num(p.offer)} ${L('at', 'zu')} <strong>${priceOf(p.buyPct, -1)}</strong> G${num(p.buyPct) ? ` (−${num(p.buyPct)} %)` : ''}: <input type="number" name="n" min="1" max="${Math.max(1, n)}" value="${Math.max(1, n)}"></label>
+            ${btn('data-sea="cargoBuy"', L('Buy', 'Kaufen'), !mine ? L('not your ship', 'nicht euer Schiff') : n < 1 ? L('the hold is full', 'der Laderaum ist voll') : '')}${haggle('buy', p.buyHaggled)}</div>`);
+        } else if (p?.bought) html.push(`<div class="hxa-sea-line hxa-dim">${L('Cargo was sought during this stay; nothing (more) on offer.', 'Bei diesem Aufenthalt wurde Fracht gesucht; nichts (mehr) im Angebot.')}</div>`);
+        if (traders.length > 1) html.push(`<label class="hxa-sea-line">${L('Who haggles', 'Wer feilscht')}: <select data-trader>${traders.map((h) => `<option value="${esc(h.uuid)}">${esc(h.name)} (${rating(h, 'Redekunst')})</option>`).join('')}</select></label>`);
+        if (gm && cargoFree(s) > 0) html.push(`<div class="hxa-sea-buttons">${btn('data-sea="cargoSet" data-add="1"', L('Stow a ship load (loot, a prize)', 'Eine Schiffsladung verstauen (Beute, Prise)'))}</div>`);
+      }
 
       // --- a journey
       if (s.voyage) {
@@ -608,6 +829,13 @@ function windowClass() {
           case 'undo': return request('sea', {op: 'undo'});
           case 'charts': return request('sea', {op: 'charts'});
           case 'set': return request('sea', {op: 'set', field: d.field, delta: num(d.delta)});
+          case 'port': return request('sea', {op: 'port', size: num(form('port').size)});
+          case 'leave': return request('sea', {op: 'leave'});
+          case 'pp': return request('sea', {op: 'pp', delta: num(d.delta)});
+          case 'cargoSet': return request('sea', d.add ? {op: 'cargoSet', add: true} : {op: 'cargoSet', lot: d.lot, field: d.field, delta: num(d.delta)});
+          case 'cargoBuy': return request('sea', {op: 'cargoBuy', n: num(form('buy').n) || 1});
+          case 'cargoSell': return request('sea', {op: 'cargoSell', lot: d.lot, n: num(form(`sell-${d.lot}`).n) || 1});
+          case 'haggle': return this.#haggle(d.what, result.querySelector('[data-trader]')?.value);
           case 'manoeuvre': return this.#manoeuvre(d.side, d.kind, d.dir);
           case 'job': return this.#job(d.kind, result.querySelector('[data-who]')?.value);
           default: return null;
@@ -639,6 +867,15 @@ function windowClass() {
       request('sea', {op: 'manoeuvre', side, kind, dir});
     }
 
+    /** One Redekunst test for the whole lot, against the merchant of the market setting. */
+    async #haggle(what, uuid) {
+      const traders = party().filter((h) => h.isOwner && rating(h, 'Redekunst') >= 1);
+      const actor = traders.find((h) => h.uuid === uuid) ?? traders[0];
+      if (!actor) return;
+      const set = num(game.settings.get(MODULE_ID, 'marketMalus'));
+      await this.#roll(actor, {kind: 'haggle', what, malus: set >= 0 ? set : Math.ceil(Math.random() * 6)}, 'Redekunst');
+    }
+
     async #job(kind, uuid) {
       const actor = party().find((h) => h.uuid === uuid && h.isOwner);
       if (!actor) return;
@@ -658,6 +895,8 @@ export function openSea() {
 const refresh = () => {
   const app = foundry.applications.instances.get('hxa-sea');
   if (app?.rendered) app.render();
+  // the downtime windows show what the port offers
+  for (const w of foundry.applications.instances.values()) if (String(w.id).startsWith('hxa-downtime-') && w.rendered) w.render();
 };
 
 /* -------------------------------------------- */
@@ -676,16 +915,17 @@ export function registerSea(api) {
     if (c.kind === 'stage') return stageMod();
     if (c.kind === 'manoeuvre') return b ? manoeuvreMod(b, 'own', c.what) : 0;
     if (c.kind === 'job') return clamp5(JOBS[c.what].mod(ship()) + (seafarer(actor) ? 2 : 0));
+    if (c.kind === 'haggle') return -Math.min(5, num(c.malus));
     return 0;
   };
-  const labelOf = (c) => (c.kind === 'stage' ? L('a stage under sail', 'eine Etappe unter Segeln') : c.kind === 'manoeuvre' ? MANOEUVRES[c.what].name() : JOBS[c.what].name());
+  const labelOf = (c) => (c.kind === 'stage' ? L('a stage under sail', 'eine Etappe unter Segeln') : c.kind === 'haggle' ? L('haggling over cargo', 'Feilschen um Fracht') : c.kind === 'manoeuvre' ? MANOEUVRES[c.what].name() : JOBS[c.what].name());
 
   // the pending test of the navigator or of a hunter with a job aboard
   api.registerPower(CHOICE, {
     actions: ({actor}) => {
       const c = choiceOf(actor);
       if (!c) return null;
-      const skill = c.kind === 'job' ? JOBS[c.what].skill : 'Seefahrt';
+      const skill = c.kind === 'job' ? JOBS[c.what].skill : c.kind === 'haggle' ? 'Redekunst' : 'Seefahrt';
       const mod = modOf(actor, c);
       return {id: 'roll', label: labelOf(c), cost: {}, roll: skill, ...(mod ? {mod} : {})};
     },
@@ -696,6 +936,7 @@ export function registerSea(api) {
       if (c.kind === 'stage') await resolveStage(successes);
       else if (c.kind === 'manoeuvre') await manoeuvre('own', c.what, c.dir, successes);
       else if (c.kind === 'job') await job(actor, c.what, successes);
+      else if (c.kind === 'haggle') await haggled(actor, c.what, successes);
       // the outcome has its own card
       return 'silent';
     }
@@ -781,5 +1022,5 @@ export function registerSea(api) {
     return false;
   });
 
-  api.sea = {ship, battle, hasShip, types: SHIP_TYPES, agilityOf, speedOf, manoeuvreMod, turnOf, open: openSea, needsSeaRepair, shipRepair, shipHelp};
+  api.sea = {ship, battle, hasShip, types: SHIP_TYPES, agilityOf, speedOf, manoeuvreMod, turnOf, open: openSea, needsSeaRepair, shipRepair, shipHelp, port, cargo, portBlocked, portRows};
 }

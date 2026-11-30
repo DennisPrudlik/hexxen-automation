@@ -430,7 +430,10 @@
         "nature": "Change one's nature",
         "donate": "Donate (no action)",
         "shiprepair": "Repair the ship",
-        "shiphelp": "Lend a hand with the repairs"
+        "shiphelp": "Lend a hand with the repairs",
+        "passagefind": "Find a passage",
+        "cargobuy": "Find cargo",
+        "cargosell": "Find buyers for the cargo"
       },
       "rule": {
         "earn": "A test of the chosen skill: each success earns Gulden by the size of the place.",
@@ -456,7 +459,10 @@
         "nature": "Intent: two actions, the motivation is given up; at the next level-up a new one, and one point goes.",
         "donate": "Corruption: {step} Gulden in all take one point (given so far: {sum}).",
         "shiprepair": "The carpenter's test: successes gather, the ship's size in successes mends one hit – until she can manoeuvre again.",
-        "shiphelp": "+1 on the next repair test."
+        "shiphelp": "+1 on the next repair test.",
+        "passagefind": "Asking around the harbour for a ship that takes passengers.",
+        "cargobuy": "Asking around for goods worth the hold; once a stay.",
+        "cargosell": "Asking around for buyers; the further the cargo has come, the better."
       },
       "noTest": "(no test)",
       "dutyRolled": "{name} fulfils the duty: {faction} – {skill}, {n} success(es).",
@@ -480,7 +486,8 @@
         "sea": "By sea"
       },
       "travelRead": "read from the sheets",
-      "ship": "The ship"
+      "ship": "The ship",
+      "port": "In port"
     },
     "toll": {
       "title": {

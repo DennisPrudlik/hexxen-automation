@@ -26,7 +26,7 @@ import {party, assets, addAssets, openMarket, upkeepCard} from './money.mjs';
 import {request} from './chat.mjs';
 import * as toll from './afflictions.mjs';
 import {travelMode} from './pack.mjs';
-import {needsSeaRepair, repairMod, shipRepair, shipHelp} from './sea.mjs';
+import {needsSeaRepair, shipRepair, shipHelp, PORT_USES, portBlocked, portRows, portSpend, downtimeSeaMod} from './sea.mjs';
 
 const num = (v) => Math.trunc(Number(v) || 0);
 const FZA = '§Freizeit';
@@ -125,11 +125,16 @@ const USES = {
   nature: {cost: 2, toll: 'corruption'},
   // the group's ship (sea.mjs)
   shiprepair: {cost: 1, roll: 'Handwerken'},
-  shiphelp: {cost: 1}
+  shiphelp: {cost: 1},
+  // in a port (sea.mjs)
+  passagefind: {cost: 1, roll: 'Praktisches Wissen'},
+  cargobuy: {cost: 1, roll: 'Praktisches Wissen'},
+  cargosell: {cost: 1, roll: 'Praktisches Wissen'}
 };
 
 function useLabel(c) {
   const what = t(`downtime.use.${c.kind}`);
+  if (PORT_USES.includes(c.kind)) return what;
   if (c.kind === 'earn') return `${what}: ${displayName(c.skill)}`;
   if (c.kind === 'duty') return `${what}: ${factionLabel(c.note)}`;
   if (c.kind === 'practice') return `${what}: ${t(`resource.${c.note === 'ideen' ? 'ideen' : 'coups'}`)}`;
@@ -270,6 +275,13 @@ async function spend(actor, c, successes, notes) {
       break;
     case 'shiphelp':
       await shipHelp(actor, notes);
+      break;
+    case 'passagefind':
+    case 'cargobuy':
+    case 'cargosell':
+      // nothing is spent when it cannot be done (any more)
+      used = (await portSpend(actor, c, successes, notes)) === false ? 0 : cost;
+      next.value = left - used;
       break;
     case 'nature':
       notes.push(t('downtime.nature', {name}));
@@ -434,6 +446,7 @@ function windowClass() {
         if (u.roll && !['chosen', 'optional', 'care'].includes(u.roll) && skill(actor, u.roll) < 1) return t('downtime.needsSkill', {skill: displayName(u.roll)});
         if (kind === 'practice' && s.practised) return t('downtime.practisedAlready', {name: actor.name});
         if ((kind === 'recover' || kind === 'fullrecover') && toll.manic(actor)) return t('downtime.manicShort');
+        if (PORT_USES.includes(kind)) return portBlocked(kind);
         return '';
       };
       const row = (kind, extra = '', label = null, hint = null) => {
@@ -478,6 +491,8 @@ function windowClass() {
       }
       html.push(...this.#tollRows(row, s));
       if (needsSeaRepair()) html.push(`<h3>${esc(t('downtime.ship'))}</h3>`, row('shiprepair'), row('shiphelp'));
+      const inPort = portRows();
+      if (inPort.length) html.push(`<h3>${esc(t('downtime.port'))}</h3>`, ...inPort.map((r) => row(r.kind, r.extra, null, r.hint)));
       root.innerHTML = html.join('');
       return root;
     }
@@ -577,7 +592,7 @@ function registerDowntimePowers(api) {
     actions: ({actor}) => {
       const c = choiceOf(actor);
       if (!c || inFight(actor) || fzaLeft(actor) < 1) return null;
-      const mod = c.skill ? toll.downtimeMod(actor) + (c.kind === 'shiprepair' ? repairMod() : 0) : 0;
+      const mod = c.skill ? toll.downtimeMod(actor) + downtimeSeaMod(c) : 0;
       return {id: 'spend', label: useLabel(c), cost: {}, ...(c.skill ? {roll: c.skill} : {}), ...(mod ? {mod} : {})};
     },
     async act({id, actor, successes, notes}) {

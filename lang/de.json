@@ -430,7 +430,10 @@
         "nature": "Sein Wesen ändern",
         "donate": "Spenden (keine Aktion)",
         "shiprepair": "Das Schiff reparieren",
-        "shiphelp": "Bei der Reparatur helfen"
+        "shiphelp": "Bei der Reparatur helfen",
+        "passagefind": "Eine Passage suchen",
+        "cargobuy": "Fracht suchen",
+        "cargosell": "Abnehmer für die Fracht suchen"
       },
       "rule": {
         "earn": "Eine Probe auf die gewählte Fertigkeit: jeder Erfolg bringt Gulden nach Größe des Ortes.",
@@ -456,7 +459,10 @@
         "nature": "Vorsatz: zwei Aktionen, die Motivation wird aufgegeben; beim nächsten Stufenaufstieg eine neue, und ein Punkt geht.",
         "donate": "Korruption: insgesamt {step} Gulden nehmen einen Punkt (bisher gespendet: {sum}).",
         "shiprepair": "Die Probe des Zimmermanns: Erfolge sammeln sich, je Schiffsgröße an Erfolgen wird ein Treffer behoben – bis es wieder manövrierfähig ist.",
-        "shiphelp": "+1 auf die nächste Reparaturprobe."
+        "shiphelp": "+1 auf die nächste Reparaturprobe.",
+        "passagefind": "Im Hafen nach einem Schiff fragen, das Passagiere mitnimmt.",
+        "cargobuy": "Nach Waren fragen, die den Laderaum lohnen; einmal pro Aufenthalt.",
+        "cargosell": "Nach Abnehmern fragen; je weiter die Fracht gereist ist, desto besser."
       },
       "noTest": "(keine Probe)",
       "dutyRolled": "{name} erfüllt die Pflicht: {faction} – {skill}, {n} Erfolg(e).",
@@ -480,7 +486,8 @@
         "sea": "Über See"
       },
       "travelRead": "von den Bögen abgelesen",
-      "ship": "Das Schiff"
+      "ship": "Das Schiff",
+      "port": "Im Hafen"
     },
     "toll": {
       "title": {
