@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.50.0
+The ship, sea travel and sea battles (Mare Monstrum, Mare Monstrum Obscura; converted to the second edition).
+
+- A window "Ship" (sheet menu, `/ship`): the group's ship with size, agility, speed, hits and navigator.
+- `/sail N`: a journey on the own ship with weather and a navigator's test per stage, downtime actions for the
+  stages that succeed, upkeep of hunters and ship.
+- `/passage N [crew] [direct]`: travelling as passengers, with fare, detour and downtime actions.
+- Sea battles in the window: distance, high sea or coast, environment; six manoeuvres for both ships, six jobs
+  aboard for the hunters, changing conditions at the end of a round, hits, disabled and sunk ships.
+- Boarding leads into an ordinary fight: the crew joins as mob friends in waves, hidden hunters start at +10 Ini.
+- Repairs at sea as downtime actions, the dry dock with its price.
+- An action that posts its own result card no longer adds an empty action card.
+
 ## 0.49.1
 - Fix: with 0.49.0 the browser froze as soon as the powers of a hunter without a horse on the sheet were looked up (a
   roll dialog, the action panel, the start of a fight). The look-up of "can this hunter ride" asked for the hunter's

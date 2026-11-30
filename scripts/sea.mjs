@@ -285,7 +285,7 @@ async function manoeuvre(side, kind, dir, successes, pool = null) {
   const who = sideName(b, side);
   if (m.test) {
     const ok = num(successes) >= 1;
-    const head = `${who} – ${m.name()} (${signed(manoeuvreMod(b, side, kind))}${pool === null ? '' : `, ${L('crew at the helm', 'Crew am Ruder')}: ${pool} ${L('dice', 'Würfel')}`}): ${num(successes)} ${L('success(es)', 'Erfolg(e)')}`;
+    const head = `${who} – ${m.name()} (${signed(manoeuvreMod(b, side, kind))}${pool === null ? '' : `, ${L('crew at the helm', 'Crew am Ruder')}: ${pool} ${pool === 1 ? L('die', 'Würfel') : L('dice', 'Würfel')}`}): ${num(successes)} ${L('success(es)', 'Erfolg(e)')}`;
     if (ok) {
       b.distance = Math.max(0, num(b.distance) + sign * m.step);
       lines.push(`${head} – ${L('distance', 'Distanz')} ${b.distance}.`);

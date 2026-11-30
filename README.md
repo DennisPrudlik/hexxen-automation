@@ -1016,6 +1016,42 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand: taking the insidious bonus off again, enemy attacks aimed at a horse without a rider, a horse's own place
   in the initiative.
 
+**The ship, sea travel and sea battles** (`scripts/sea.mjs`), from Mare Monstrum and Mare Monstrum Obscura
+
+Both books are first edition. Converted for the second: the navigator tests Seefahrt, the lookout Recherche, the
+charts Akademisches Wissen.
+
+- Sheet menu "Ship" or `/ship` opens the ship's window for everyone. The GM enters the group's ship: name, a type
+  from the list or a size of 1–11 (agility and speed follow from the size unless entered), hits, and who steers – a
+  hunter, or a crew member with a number of dice. A ship is disabled when its hits reach its size and sunk at twice
+  that; every hit is −1 on its tests.
+- `/sail N` (GM): a journey of N stages on the own ship. Every stage has its weather, and the navigator rolls from
+  the window (a hunter's own roll dialog with the modifier filled in; +1 for every other hunter who knows Seefahrt).
+  A stage that succeeds brings each hunter a downtime action. On landfall the journey card of `/travel` follows
+  (upkeep every 3 stages, everyone healed), and the ship's own upkeep is announced every 15 stages.
+- `/passage N [crew] [direct]` (GM): the group as passengers. The ship's route adds a blood die of stages unless
+  `direct`; a payment card asks for the fare (cabin, or the crew's bunks for less money and half the downtime
+  actions), then the journey card.
+- A sea battle is started in the window by the GM: the enemy (type or size, navigator dice), high sea or coast,
+  distance and environment (rolled when left empty) and the distance beyond which a flight succeeds. Each round the
+  window shows whose manoeuvre it is and offers what is possible: ahead and fast ahead on the high sea, weaving and
+  daring weaving near the coast (each closer or away), a firing position at distance 2 or less (a broadside: 1 hit),
+  closing and boarding at distance 0. The risky ones cost a hit when they fail. The GM plays the enemy with the same
+  buttons; a crew member's dice are rolled by the module.
+- Jobs aboard: one hunter a round, each job once a battle – a quick repair, rousing the crew, readying the guns,
+  keeping a lookout, studying the charts, hiding below deck. Seafarers get +2. The window rolls the test and keeps the
+  result: an ignored hit, sailors of level 2, a stronger first broadside, lookout points that undo a change of
+  conditions, one switch between high sea and coast, hunters who start the fight on deck at +10 Ini.
+- The end of a round: with a die (wind and current may shift, the chase may reach or leave the coast) or without.
+- Boarding hands over to an ordinary fight. Start it as usual: the first hunter's action panel brings the own crew
+  as mob friends in waves of up to five (the roused ones at level 2) and counts down the enemy's waves; those who
+  hid get their +10 Ini at the start.
+- Repairs: while the ship is disabled the downtime window offers "repair the ship" (Handwerken; successes gather,
+  the ship's size in successes mends a hit) and "lend a hand" (+1 on the next repair test). The dry dock in the
+  window mends everything and names the price.
+- By hand: placing the enemy crew, sea monsters and special ships, cannon types, cargo and trade, passage points,
+  paying the dock and the ship's upkeep (`/pay`).
+
 **Baggage** (`scripts/pack.mjs`), HeXXen's answer to encumbrance
 
 - Sheet menu "Baggage" or `/pack`. HeXXen has no weights; two things are limited.
@@ -1186,7 +1222,7 @@ A GM must be connected: all changes to actors are made by the GM's client.
 
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
   `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`), Condemnatio and Schaurige Stätten (`condemnatio-staetten.mjs`), Finstere Herzen (`finstere-herzen.mjs`), Unter Wölfen (`unter-woelfen.mjs`), Das Geheimnis der Inseln and Geisterhafter Rhein (`geheimnis-der-inseln.mjs`), Havelland (`havelland.mjs`), Reiseführer der Deutschen Lande (`reisefuehrer.mjs`), Terra Italica (`terra-italica.mjs`), the spells of the Fibel (`zauber.mjs`). Left to the table: movement, horses as fighters, crafting powers, sea
-  travel and ship battles.
+  monsters and trade by ship.
 - Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
   panel shows what they add up to.
 - Skills rated 0 produce no roll in the system, so nothing happens after the roll dialog.
