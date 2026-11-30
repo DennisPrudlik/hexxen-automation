@@ -193,3 +193,20 @@
 .hxa-creation .hxa-creation-sale { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
 .hxa-creation .hxa-warn { color: #a33; font-weight: bold; }
 .hxa-creation select { width: auto; }
+
+/* The GM's factions */
+.hxa-factions .window-content { overflow-y: auto; }
+.hxa-factions .hxa-factions-body { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.5rem 0.75rem; }
+.hxa-factions .hxa-factions-body > p { margin: 0; }
+.hxa-factions h3 { margin: 0.5rem 0 0; font-size: 1.05em; border-bottom: 1px solid var(--color-border-light-tertiary, #999); }
+.hxa-factions .hxa-factions-preset { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.25rem 0; }
+.hxa-factions .hxa-factions-preset .hxa-dim { font-size: 0.88em; }
+.hxa-factions .hxa-factions-entry { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.5rem; border: 1px solid var(--color-border-light-tertiary, #999); border-radius: 4px; }
+.hxa-factions .hxa-factions-line { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: flex-end; justify-content: space-between; }
+.hxa-factions .hxa-factions-line label { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.88em; }
+.hxa-factions .hxa-factions-line label.wide { flex: 1 1 60%; }
+.hxa-factions .hxa-factions-col { display: flex; flex-direction: column; gap: 0.3rem; }
+.hxa-factions input[type="number"] { width: 5rem; }
+.hxa-factions select[multiple] { height: auto; min-height: 6.2em; }
+.hxa-factions textarea { min-height: 3em; resize: vertical; }
+.hxa-factions button { width: auto; flex: 0 0 auto; line-height: 1.6; }

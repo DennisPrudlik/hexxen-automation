@@ -8574,6 +8574,156 @@
   },
   "Wachsam": {
    "name": "Watchful"
+  },
+  "Kriminelle Kreise": {
+   "name": "Criminal Circles"
+  },
+  "Landvolk": {
+   "name": "Country Folk"
+  },
+  "Handwerkszunft": {
+   "name": "Craft Guild"
+  },
+  "Militär": {
+   "name": "Military"
+  },
+  "Kulturelle Kreise (Kunstschaffender)": {
+   "name": "Cultural Circles (Artist)"
+  },
+  "Kulturelle Kreise (Mäzen)": {
+   "name": "Cultural Circles (Patron)"
+  },
+  "Akademische Kreise": {
+   "name": "Academic Circles"
+  },
+  "Kirche und Kloster": {
+   "name": "Church and Cloister"
+  },
+  "Bürgertum": {
+   "name": "Burghers"
+  },
+  "Adel": {
+   "name": "Nobility"
+  },
+  "Wächterbund": {
+   "name": "Wächterbund"
+  },
+  "Faust-Gesellschaft": {
+   "name": "Faust Society"
+  },
+  "Berge- und Hebe-Union": {
+   "name": "Salvage and Recovery Union"
+  },
+  "Inquisition": {
+   "name": "Inquisition"
+  },
+  "Waffengift": {
+   "name": "Weapon Poison"
+  },
+  "Landarbeit": {
+   "name": "Field Work"
+  },
+  "Zunftarbeit": {
+   "name": "Guild Work"
+  },
+  "Manöver": {
+   "name": "Manoeuvres"
+  },
+  "Kunst schaffen": {
+   "name": "Making Art"
+  },
+  "Kunst fördern": {
+   "name": "Patronage"
+  },
+  "Forschung": {
+   "name": "Research"
+  },
+  "Gottesdienst": {
+   "name": "Divine Service"
+  },
+  "Investition": {
+   "name": "Investment"
+  },
+  "Cour": {
+   "name": "Court"
+  },
+  "Archivierung": {
+   "name": "Archiving"
+  },
+  "Seelenlicht-Forschung": {
+   "name": "Soul-Light Research"
+  },
+  "Expeditionen": {
+   "name": "Expeditions"
+  },
+  "Ermittlungen": {
+   "name": "Investigations"
+  },
+  "Forschungspunkte": {
+   "name": "Research points"
+  },
+  "Glaubenspunkte": {
+   "name": "Faith points"
+  },
+  "Cour-Punkte": {
+   "name": "Court points"
+  },
+  "Erkenntnispunkte": {
+   "name": "Insight points"
+  },
+  "Einsichtspunkte": {
+   "name": "Discernment points"
+  },
+  "Verpönt": {
+   "name": "Disgraced"
+  },
+  "Geächtet": {
+   "name": "Outlawed"
+  },
+  "Fahnenflüchtig": {
+   "name": "Deserter"
+  },
+  "Pfad des Reisenden": {
+   "name": "Path of the Traveller"
+  },
+  "Pfad des Arbeiters": {
+   "name": "Path of the Labourer"
+  },
+  "Pfad des Handwerkers": {
+   "name": "Path of the Craftsman"
+  },
+  "Pfad des Kriegers": {
+   "name": "Path of the Warrior"
+  },
+  "Pfad des Künstlers": {
+   "name": "Path of the Artist"
+  },
+  "Pfad des Gelehrten": {
+   "name": "Path of the Scholar"
+  },
+  "Pfad des Wirtschafters": {
+   "name": "Path of the Steward"
+  },
+  "Pfad des Klerikers": {
+   "name": "Path of the Cleric"
+  },
+  "Pfad des Kaufmanns": {
+   "name": "Path of the Merchant"
+  },
+  "Pfad der Führung": {
+   "name": "Path of Leadership"
+  },
+  "Pfad des Mystikers": {
+   "name": "Path of the Mystic"
+  },
+  "Fraktionen": {
+   "name": "Factions"
+  },
+  "Fraktionsdienst": {
+   "name": "Service to a faction"
+  },
+  "Expedition": {
+   "name": "Expedition"
   }
  }
 }

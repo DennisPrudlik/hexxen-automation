@@ -176,6 +176,11 @@
       "chargeDowntime": {
         "name": "Kräfte kosten ihre Freizeitaktion",
         "hint": "Aktionen in der Leiste, die laut Regeln eine Freizeitaktion brauchen (Herstellen, Üben, Reparieren), werden von den Freizeitaktionen des Jägers bezahlt und ohne eine verweigert. Aus: sie kosten wie bisher nichts."
+      },
+      "factions": {
+        "name": "Fraktionen",
+        "label": "Fraktionen bearbeiten",
+        "hint": "Fraktionen neben den vierzehn der Fibel (Ritterorden und dergleichen). Sie werden in die Jägerakte von hexxen-fibel eingefügt; auch über /factions."
       }
     },
     "dialog": {
@@ -315,6 +320,7 @@
         "travel": "SL: eine Reise über N Etappen (die = Elixierwürfel, avg = 3); Pferde und Lasttiere werden von den Bögen abgelesen, oder foot, pack bzw. riding angeben",
         "night": "SL: Nachtruhe für die Gruppe (sky, tent, bed, inn, die oder eine Zahl Lep); alle EH- und MH-Kästchen kehren zurück",
         "creation": "die Checkliste für einen neuen Jäger: Punkte, Startausrüstung, Startgeld, Sprachen",
+        "factions": "SL: Fraktionen neben denen der Fibel (Ritterorden und dergleichen)",
         "scar": "SL: Kriegsnarben für die anvisierten oder ausgewählten Jäger (eine Zahl für mehrere)",
         "corruption": "SL: Verderbnis für die anvisierten oder ausgewählten Jäger, wahlweise mit Zahl und Art",
         "madness": "SL: ein traumatisches Erlebnis für die anvisierten oder ausgewählten Jäger, oder N Wahnsinnsstufen",

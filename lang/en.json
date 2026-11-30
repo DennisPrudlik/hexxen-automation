@@ -176,6 +176,11 @@
       "chargeDowntime": {
         "name": "Powers cost their downtime action",
         "hint": "Actions in the panel that take a downtime action by the rules (producing, practising, repairing) are paid from the hunter's downtime actions and are refused without one. Off: they cost nothing, as before."
+      },
+      "factions": {
+        "name": "Factions",
+        "label": "Edit the factions",
+        "hint": "Factions beside the Fibel's fourteen (knightly orders and the like). They are merged into the hunter file of hexxen-fibel; also /factions."
       }
     },
     "dialog": {
@@ -315,6 +320,7 @@
         "travel": "GM: a journey of N stages (die = an elixir die, avg = 3); horses and pack animals are read from the sheets, or say foot, pack or riding",
         "night": "GM: a night's rest for the group (sky, tent, bed, inn, die or a number of LP); every EH and MH box comes back",
         "creation": "the checklist for a new hunter: points, starting gear, starting money, languages",
+        "factions": "GM: factions beside the Fibel's (knightly orders and the like)",
         "scar": "GM: war scars for the targeted or selected hunters (a number for more than one)",
         "corruption": "GM: corruption for the targeted or selected hunters, with a number and a kind if you like",
         "madness": "GM: a traumatic event for the targeted or selected hunters, or N levels of madness",

@@ -28,6 +28,7 @@ import * as toll from './afflictions.mjs';
 import {travelMode} from './pack.mjs';
 import {needsSeaRepair, shipRepair, shipHelp, PORT_USES, portBlocked, portRows, portSpend, downtimeSeaMod} from './sea.mjs';
 import {craftRows, craftLots, craftSkill, craftLabel, crafted, craftRecipients} from './crafting.mjs';
+import * as factions from './factions.mjs';
 
 const num = (v) => Math.trunc(Number(v) || 0);
 const FZA = '§Freizeit';
@@ -90,16 +91,12 @@ function faction(id) {
   const list = game.modules.get('hexxen-fibel')?.api?.regeln?.fraktionen ?? [];
   return list.find((f) => f.id === id) ?? {id, name: id, pflicht: '', effekt: ''};
 }
-const factionLabel = (id) => {
-  const f = faction(id);
-  return f.pflicht ? `${f.name} (${f.pflicht})` : f.name;
+/** A duty's note is the faction's id, with what was picked after a bar ("militaer|Schwerter"). */
+const dutyId = (note) => String(note ?? '').split('|')[0];
+const factionLabel = (note) => {
+  const f = faction(dutyId(note));
+  return f.pflicht ? `${displayName(f.name)} (${displayName(f.pflicht)})` : displayName(f.name);
 };
-
-/** Factions the hunter is a member of (hexxen-fibel's Jägerakte). */
-function factionsOf(actor) {
-  const list = actor?.flags?.['hexxen-fibel']?.akte?.fraktionen ?? {};
-  return Object.entries(list).filter(([, v]) => v?.status === 'mitglied').map(([id]) => id);
-}
 
 /** What each use needs; `roll` is the skill of its test. */
 const USES = {
@@ -169,8 +166,14 @@ async function spend(actor, c, successes, notes) {
     notes.push(t('downtime.dutyFirst'));
     return;
   }
-  if (c.kind === 'duty' && !(s.duty ?? []).includes(c.note)) return;
+  if (c.kind === 'duty' && !(s.duty ?? []).includes(dutyId(c.note))) return;
   const name = actorLabel(actor);
+  // a deserter may lose the action to hiding
+  if (cost > 0 && await factions.actionLost(actor, notes)) {
+    await addEffect(actor, FZA, {...s, value: left - 1, spent: num(s.spent) + 1});
+    notes.push(t('downtime.left', {n: Math.max(0, left - 1)}));
+    return;
+  }
   // optional rules: mania shuts out recovery; weak organs may leave nothing but recovery
   if ((c.kind === 'recover' || c.kind === 'fullrecover') && toll.manic(actor)) {
     notes.push(t('downtime.manic', {name}));
@@ -211,7 +214,8 @@ async function spend(actor, c, successes, notes) {
       notes.push(t('downtime.bigPurchase', {name}));
       break;
     case 'duty': {
-      next.duty = (s.duty ?? []).filter((d, i) => i !== (s.duty ?? []).indexOf(c.note));
+      next.duty = (s.duty ?? []).filter((d, i) => i !== (s.duty ?? []).indexOf(dutyId(c.note)));
+      if (await factions.dutyDone(actor, c, successes, notes)) break;
       notes.push(successes === null ? t('downtime.dutyDone', {name, faction: factionLabel(c.note)})
         : t('downtime.dutyRolled', {name, faction: factionLabel(c.note), n: Math.max(0, num(successes)), skill: displayName(c.skill)}));
       break;
@@ -308,6 +312,7 @@ async function spend(actor, c, successes, notes) {
   next.spent = num(s.spent) + used;
   await addEffect(actor, FZA, next);
   await toll.behaviourFades(actor, used, notes);
+  if (used > 0) await factions.afterAction(actor, notes);
   notes.push(t('downtime.left', {n: Math.max(0, next.value)}));
 }
 
@@ -330,8 +335,10 @@ export async function grant(n, {kind = 'custom', reason = '', group = party(), h
   for (const h of group) {
     const before = state(h);
     const lost = num(before?.value);
-    const duty = n >= 3 ? factionsOf(h) : [];
-    if (n > 0) await addEffect(h, FZA, {value: n, from: kind, duty, keep: true});
+    // what the last handout asked of the hunter's factions and was not done; a rest phase ends faction points
+    dayNotes.push(...await factions.settleDuties(h, before, {rest: kind === 'rest' || kind === 'long'}));
+    const duty = n >= 3 ? factions.dutiesFor(h) : [];
+    if (n > 0) await addEffect(h, FZA, {value: n, from: kind, duty, owed: [...new Set(duty)], keep: true});
     else if (before) await removeEffect(h, FZA);
     // a new day: at least one night has passed (an indulged vice wears off, spells are fresh, a bipolar mood is rolled)
     if (kind !== 'custom') {
@@ -473,6 +480,11 @@ function windowClass() {
       const skillOptions = skills.map((i) => `<option value="${esc(i.name)}">${esc(displayName(i.name))} (${num(i.system.value)})</option>`).join('');
       for (const id of duty) {
         const f = faction(id);
+        const known = factions.dutyRow(actor, id);
+        if (known) {
+          html.push(row('duty', known.extra, `${t('downtime.use.duty')}: ${factionLabel(id)}`, known.hint || t('downtime.rule.duty')));
+          continue;
+        }
         html.push(row('duty', `<input type="hidden" data-note value="${esc(id)}"><div class="hxa-downtime-fields"><select data-skill><option value="">${esc(t('downtime.noTest'))}</option>${skillOptions}</select></div>`,
           `${t('downtime.use.duty')}: ${factionLabel(id)}`, f.effekt || t('downtime.rule.duty')));
       }
@@ -624,7 +636,7 @@ function registerDowntimePowers(api) {
     actions: ({actor}) => {
       const c = choiceOf(actor);
       if (!c || inFight(actor) || fzaLeft(actor) < 1) return null;
-      const mod = c.skill ? toll.downtimeMod(actor) + downtimeSeaMod(c) : 0;
+      const mod = c.skill ? toll.downtimeMod(actor) + downtimeSeaMod(c) + (c.kind === 'duty' ? factions.dutyMod(actor, c) : 0) : 0;
       return {id: 'spend', label: useLabel(c), cost: {}, ...(c.skill ? {roll: c.skill} : {}), ...(mod ? {mod} : {})};
     },
     async act({id, actor, successes, notes}) {
