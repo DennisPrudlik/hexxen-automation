@@ -1029,8 +1029,12 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - A hunter at −11 LP has dropped out: first aid and elixirs refuse during that fight; at its end they come to at −10.
 - `/night [sky|tent|bed|inn|die|N]` (GM): a night's rest for the group – 1, 2, 3 or 4 LP (inn when nothing is said),
   an elixir die or a number; every EH and MH box comes back and a new day begins.
-- By hand: the EH and MH boxes that powers of the other books ask for (their cards say when), and healing of a
-  dropped-out hunter by a power that says it can.
+- Powers and items of the other books that cost, need or give back a box do so by themselves: a box as a price is
+  crossed off and the action is not offered while none is free ("EH or MH" takes an EH box while one is free –
+  swap it on the sheet if you would rather give the other); magical healing and remedies ask for an MH box of the
+  patient and hand the costs back when there is none; boxes that return are freed on the sheet.
+- By hand: Tiefschlafsaft's extra EH box, the MH box a hell artefact holds, the choice of Shanty der Moral and
+  Fernheilung, and healing of a dropped-out hunter by a power that says it can.
 
 **The ship, sea travel and sea battles** (`scripts/sea.mjs`), from Mare Monstrum and Mare Monstrum Obscura
 

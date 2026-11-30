@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.54.0
+EH and MH boxes in the powers and items of the other books.
+
+- About forty powers, remedies and artefacts that only said "cross off a box" now do it: Hexenjagd, Teufelsbann,
+  Fibel, Karibik, Ewiges Eis, Britische Inseln, Sorbonnik, Archiv II–V, Aberglaube und Alchemie, Condemnatio,
+  Koblenz, Rom, Reiseführer, Terra Italica, Unter Wölfen, Hexenzorn, and the spell Fest der Götter.
+- A box as a price is checked before the action is offered; magical healing without a free MH box is refused and
+  what was paid comes back; boxes that return are freed.
+- Mächtige Heilung adds its +1 per EH box to the roll by itself; Libellentrank notes its Corruption; Flügelschuhe
+  free the bonds.
+
 ## 0.53.0
 Wounds and healing without spells (Buch der Regeln 1).
 
