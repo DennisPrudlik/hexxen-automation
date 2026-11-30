@@ -153,10 +153,11 @@ export function registerRiding(api) {
   const wounded = (actor) => [...(actor?.items ?? [])].filter((i) => Object.values(KINDS).some((k) => k.test.test(i.name) && lostOf(i) > 0 && lostOf(i) < k.lep));
   const tended = (actor) => num(E.effectsOf(actor).find((e) => e.name === '§Pferd versorgt')?.value);
 
-  api.registerVirtualPowers((actor) => {
+  // (the list of the actor's other powers is handed in: asking for the powers from in here would never end)
+  api.registerVirtualPowers((actor, list = []) => {
     if (!A.isHunter(actor) || mounted(actor)) return [];
     const has = [...(actor.items ?? [])].some((i) => Object.values(KINDS).some((k) => k.test.test(i.name)));
-    return has || riderPower(actor) ? ['§Reiten'] : [];
+    return has || list.some((i) => RIDER_POWERS.includes(i.name)) ? ['§Reiten'] : [];
   });
 
   P('§Reiten', {
