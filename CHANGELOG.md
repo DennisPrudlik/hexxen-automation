@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.56.0
+Creating a hunter (Buch der Regeln 1).
+
+- A "Creation" window per hunter (sheet menu, `/creation`): the steps of the checklist with their state, the
+  points as the sheet counts them, level 0 → 1 with one click, role and motivation through the system's dialogs.
+- The first role's starting gear with one click: items, clothing in the cut chosen, counts, 10 CP, extra money;
+  the ten consumables of choice are picked in the downtime window's workshop from the hunter's recipes.
+- 100 Gulden starting money, the two standard languages, selling unwanted starting gear at half price.
+- English names for the clothing of the roles, the laboratory, the toolbox and the twenty motivations.
+
 ## 0.55.0
 Crafting in downtime (Buch der Regeln 1).
 

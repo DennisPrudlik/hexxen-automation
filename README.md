@@ -1033,6 +1033,25 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand: the +2 of the root effects (Grundwissen der Alchemie, Fingerspitzengefühl) as with all passive bonuses,
   Labor des Elixiermischers, building Unikate (one per level, picked on the sheet), selling what was made.
 
+**Creating a hunter** (`scripts/creation.mjs`), Buch der Regeln 1
+
+- "Creation" in the sheet menu of a new hunter (for the GM on any hunter), or `/creation` with the token selected:
+  a checklist of the steps with their state. The points come from the sheet itself (hunter points, skill points,
+  attribute increases, roles), so hexxen-stufenkonto's budgets are the ones shown.
+- A sheet fresh from the sidebar stands at level 0: one button raises it to level 1. Role and motivation open the
+  system's own dialogs.
+- Warnings at creation: a skill above 4, an attribute at 6.
+- "Take the starting gear" puts what the first role lists on the sheet: the linked items (clothing that comes in
+  two cuts asks which), a count for the item before it (three vials of weapon poison), 10 CP, the priest's extra
+  100 Gulden. "Ten consumables of your choice" become a lot in the downtime window's workshop – free picks among
+  the hunter's own recipes of the crafts the role names, no test and no downtime action. Without a recipe the lot
+  waits.
+- 100 Gulden starting money, once. German and French as languages when the field is empty.
+- Starting gear the hunter does not want sells from the same window at half its list price.
+- Starting gear and starting money can be taken by the player up to level 1; later only the GM hands them out.
+- By hand: buying powers, skills and attributes (on the sheet), the ready-made packages of the roles, origin,
+  factions and paths (hexxen-fibel's hunter file, linked from the window), starting at level 2 with a profession.
+
 **Wounds and healing** (`scripts/healing.mjs`), Buch der Regeln 1
 
 - First aid: every hunter with a rating in Erste Hilfe has it in the action panel, for themselves or the targeted

@@ -172,7 +172,7 @@ function windowClass() {
       // 2 – powers
       const jp = budget(actor, 'calculateHunterPoints');
       const fresh = level <= 1;
-      step(ok(jp), L('Powers (hunter points)', 'Jägerkräfte (Jägerpunkte)'), `${esc(points(jp))}<br>${esc(L('A general power costs 2, an esprit power 3, and each effect of a power tree (Ausbaukraft) 1: the root effect first, then two journeyman effects before an expert one, two expert effects before a master one. Points may be kept for later. Buy them on the sheet.',
+      step(ok(jp), L('Powers (hunter points)', 'Jägerkräfte (Jägerpunkte)'), `${esc(points(jp))}<br>${esc(L('A general power costs 2, an esprit power 3, and each effect of an upgrade power (Ausbaukraft) 1: the root effect first, then two journeyman effects before an expert one, two expert effects before a master one. Points may be kept for later. Buy them on the sheet.',
         'Eine allgemeine Kraft kostet 2, eine Espritkraft 3, jeder Effekt einer Ausbaukraft 1: zuerst der Stammeffekt, dann zwei Geselleneffekte vor einem Experteneffekt und zwei Experteneffekte vor einem Meistereffekt. Punkte dürfen aufgespart werden. Gekauft wird auf dem Bogen.'))}`);
 
       // 3 – skills
