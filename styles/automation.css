@@ -211,3 +211,7 @@
 .hxa-factions select[multiple] { height: auto; min-height: 6.2em; }
 .hxa-factions textarea { min-height: 3em; resize: vertical; }
 .hxa-factions button { width: auto; flex: 0 0 auto; line-height: 1.6; }
+
+/* names in journals that the module turned into links: quieter than a link the author set */
+a.content-link.hxa-jlink { background: none; border: none; border-bottom: 1px dotted currentColor; border-radius: 0; padding: 0; color: inherit; white-space: normal; }
+a.content-link.hxa-jlink:hover { text-shadow: none; border-bottom-style: solid; }

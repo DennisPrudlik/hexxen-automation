@@ -185,6 +185,10 @@
         "name": "Factions",
         "label": "Edit the factions",
         "hint": "Factions beside the Fibel's fourteen (knightly orders and the like). They are merged into the hunter file of hexxen-fibel; also /factions."
+      },
+      "journalLinks": {
+        "name": "Links in journals",
+        "hint": "Names of gear, elixirs, weapons, clothing, roles, professions, motivations and spells that exist in a compendium become links when a journal page is shown: click to open, drag onto a sheet. Nothing is written to the journal. Weapon categories are only linked in lists and tables."
       }
     },
     "dialog": {
@@ -662,6 +666,9 @@
     },
     "sea": {
       "title": "Ship"
+    },
+    "journalLinks": {
+      "tooltip": "Item – click to open, drag onto a sheet"
     }
   }
 }

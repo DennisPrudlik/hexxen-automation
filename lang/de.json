@@ -185,6 +185,10 @@
         "name": "Fraktionen",
         "label": "Fraktionen bearbeiten",
         "hint": "Fraktionen neben den vierzehn der Fibel (Ritterorden und dergleichen). Sie werden in die Jägerakte von hexxen-fibel eingefügt; auch über /factions."
+      },
+      "journalLinks": {
+        "name": "Verknüpfungen in Journalen",
+        "hint": "Namen von Ausrüstung, Elixieren, Waffen, Kleidung, Rollen, Professionen, Motivationen und Zaubern, die es in einem Kompendium gibt, werden beim Anzeigen einer Journalseite zu Verknüpfungen: anklicken zum Öffnen, auf einen Bogen ziehen. Am Journal selbst wird nichts geändert. Waffengattungen werden nur in Listen und Tabellen verknüpft."
       }
     },
     "dialog": {
@@ -662,6 +666,9 @@
     },
     "sea": {
       "title": "Schiff"
+    },
+    "journalLinks": {
+      "tooltip": "Gegenstand – anklicken zum Öffnen, auf einen Bogen ziehen"
     }
   }
 }
