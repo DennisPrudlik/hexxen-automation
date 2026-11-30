@@ -1016,6 +1016,23 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand: taking the insidious bonus off again, enemy attacks aimed at a horse without a rider, a horse's own place
   in the initiative.
 
+**Crafting in downtime** (`scripts/crafting.mjs`), Buch der Regeln 1
+
+- The downtime window has a "Workshop" for hunters with a production power: Elixiere herstellen (Mystisches
+  Wissen), Wurfgeschosse herstellen (Handwerken), Gifte herstellen (Fingerfertigkeit), Schießpulver herstellen
+  (Handwerken). One downtime action and the test; every success is one unit among the recipes the hunter's effects
+  have taught (Elixiere der Heilung: Heil-Elixier and Gegengift, and so on).
+- After the test the window lists what is still to hand out: how many, what, and for whom (the maker or a comrade).
+  The GM's client raises the count on that sheet or copies the item from the item compendium. With a single recipe
+  (powder) the units go straight to the sheet.
+- The window says whether a laboratory is on the sheet; it does not refuse without one (there may be one in town).
+- A downtime action as a price: panel actions of the other books that take one by the rules (making CP, mead,
+  voodoo medicine, dolls, shrunken heads, curse tablets, Seelenschnaps; practising, repairing, recruiting, a
+  fencing school, rituals) now cost one of the hunter's downtime actions and say so when none is left. The world
+  setting "Powers cost their downtime action" turns that off.
+- By hand: the +2 of the root effects (Grundwissen der Alchemie, Fingerspitzengefühl) as with all passive bonuses,
+  Labor des Elixiermischers, building Unikate (one per level, picked on the sheet), selling what was made.
+
 **Wounds and healing** (`scripts/healing.mjs`), Buch der Regeln 1
 
 - First aid: every hunter with a rating in Erste Hilfe has it in the action panel, for themselves or the targeted

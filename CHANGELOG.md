@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.55.0
+Crafting in downtime (Buch der Regeln 1).
+
+- A "Workshop" in the downtime window: elixirs, missiles, poisons and mighty powder with the powers that make
+  them – a downtime action, the test, then what to make and for whom; the items go onto the sheets.
+- Panel actions of the other books that need a downtime action by the rules now cost one (about thirty: making CP,
+  mead, voodoo medicine, practising, repairing, recruiting …). New world setting to switch that off.
+- An action that is refused for want of a downtime action says so before any dice are rolled.
+
 ## 0.54.0
 EH and MH boxes in the powers and items of the other books.
 
