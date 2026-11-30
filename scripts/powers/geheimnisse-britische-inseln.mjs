@@ -409,7 +409,7 @@ export function registerGeheimnisseBritischeInseln(api) {
     },
     actions: ({actor, combat}) => [
       {id: 'wear', label: L('it wore out: −1 on every further shot', 'verschlissen: −1 auf jeden weiteren Schuss'), cost: {}, hint: L(`now −${wear(actor)}; it stays after the fight`, `derzeit −${wear(actor)}; bleibt nach dem Kampf bestehen`)},
-      ...(!fight(combat) && wear(actor) > 0 ? [{id: 'repair', label: L('repair', 'reparieren'), cost: {}, roll: 'Handwerken', hint: L('one leisure action: one point less per success', 'eine Freizeitaktion: pro Erfolg ein Punkt weniger')}] : [])
+      ...(!fight(combat) && wear(actor) > 0 ? [{id: 'repair', label: L('repair', 'reparieren'), cost: {fza: 1}, roll: 'Handwerken', hint: L('one leisure action: one point less per success', 'eine Freizeitaktion: pro Erfolg ein Punkt weniger')}] : [])
     ],
     async act({id, actor, successes, notes}) {
       await setWear(actor, id === 'repair' ? Math.max(0, wear(actor) - num(successes)) : wear(actor) + 1);

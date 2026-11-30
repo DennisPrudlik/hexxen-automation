@@ -174,3 +174,5 @@
 .hxa-sea .hxa-sea-job { display: flex; align-items: center; gap: 0.5rem; }
 .hxa-sea .hxa-sea-job button { flex: 0 0 auto; font-size: 0.85em; }
 .hxa-sea .hxa-sea-job .hxa-dim { font-size: 0.85em; }
+.hxa-downtime .hxa-downtime-lot .hxa-downtime-fields { align-items: center; }
+.hxa-downtime .hxa-downtime-lot .hxa-downtime-fields input[type="number"] { width: 3.2rem; }

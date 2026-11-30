@@ -322,7 +322,7 @@ export function registerArchiv5(api) {
 
   P('Lieder erfinden', {
     actions: ({actor, combat}) => (fight(combat) ? null : [
-      {id: 'compose', label: L('a downtime action: write new songs', 'eine Freizeitaktion: neue Lieder schreiben'), cost: {}, hint: L('an elixir die of Ideas, above the maximum; only while you hold no more Ideas than your base', 'Elixierwürfel Ideen, auch über das Maximum; nur, solange du nicht mehr Ideen als deinen Grundwert hältst')},
+      {id: 'compose', label: L('a downtime action: write new songs', 'eine Freizeitaktion: neue Lieder schreiben'), cost: {fza: 1}, hint: L('an elixir die of Ideas, above the maximum; only while you hold no more Ideas than your base', 'Elixierwürfel Ideen, auch über das Maximum; nur, solange du nicht mehr Ideen als deinen Grundwert hältst')},
       ...(res(actor, 'ideen') > 0 ? [{id: 'verse', label: L('give 1 Idea to the targeted hunter', '1 Idee an den markierten Jäger abgeben'), cost: {ideen: 1}, needs: 'hunter'}] : [])
     ]),
     async act({id, actor, targets, notes}) {

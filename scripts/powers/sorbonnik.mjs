@@ -95,7 +95,7 @@ export function registerSorbonnik(api) {
     if (!KP_POWERS.includes(power)) KP_POWERS.push(power);
     P(power, {
       actions: ({actor, combat}) => (!fight(combat) && KP_POWERS.find((p) => api.hasPower(actor, p)) === power
-        ? {id: 'kp', label: L('make CP', 'Kp erzeugen'), cost: {}, roll: 'Handwerken',
+        ? {id: 'kp', label: L('make CP', 'Kp erzeugen'), cost: {fza: 1}, roll: 'Handwerken',
           hint: L('one leisure action and a tool chest or workshop: 1 CP per success', 'eine Freizeitaktion und Werkzeugkiste oder Werkstatt: 1 Kp pro Erfolg')} : null),
       async act({id, actor, successes, esprit, ctx, notes}) {
         if (id !== 'kp') return;
@@ -727,7 +727,7 @@ export function registerSorbonnik(api) {
     ini0: sober, roundStart: sober, combatStart: sober, combatEnd: sober
   });
   P('Geisterdestille', {
-    actions: ({combat}) => (!fight(combat) ? {cost: {}, roll: 'Praktisches Wissen', hint: L('one leisure action: one Seelenschnaps per success', 'eine Freizeitaktion: ein Seelenschnaps pro Erfolg')} : null),
+    actions: ({combat}) => (!fight(combat) ? {cost: {fza: 1}, roll: 'Praktisches Wissen', hint: L('one leisure action: one Seelenschnaps per success', 'eine Freizeitaktion: ein Seelenschnaps pro Erfolg')} : null),
     async act({actor, successes, notes}) {
       const n = Math.max(0, num(successes));
       if (n > 0) {

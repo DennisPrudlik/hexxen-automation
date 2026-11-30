@@ -68,7 +68,7 @@ export function registerRegionaliaKoblenz(api) {
   for (const power of TABLET_POWERS) {
     P(power, {
       actions: ({actor, combat, power: asked}) => (fight(combat) || asked !== TABLET_POWERS.find((n) => api.hasPower(actor, n)) ? null : [
-        {id: 'tablets:make', label: `${name('Fluchtafeln')} (${tablets(actor)} / 15): ${L('look for some (1 downtime action)', 'welche beschaffen (1 Freizeitaktion)')}`, cost: {}, roll: 'Akademisches Wissen', hint: L('one per success', 'eine pro Erfolg')},
+        {id: 'tablets:make', label: `${name('Fluchtafeln')} (${tablets(actor)} / 15): ${L('look for some (1 downtime action)', 'welche beschaffen (1 Freizeitaktion)')}`, cost: {fza: 1}, roll: 'Akademisches Wissen', hint: L('one per success', 'eine pro Erfolg')},
         {id: 'tablets:found', label: `${name('Fluchtafeln')}: ${L('found or handed over (enter how many)', 'gefunden oder überreicht (Anzahl eintragen)')}`, cost: {}, input: {min: 1, max: 15}}
       ]),
       async act({id, actor, value, successes, notes}) {

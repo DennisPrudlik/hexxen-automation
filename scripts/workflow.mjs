@@ -913,6 +913,11 @@ export async function handleAction(action, data, userId) {
       await handleSea(data, user);
       break;
     }
+    case 'craft': {
+      const {handleCraft} = await import('./crafting.mjs');
+      await handleCraft(data, user);
+      break;
+    }
     case 'toll': {
       const {handleToll} = await import('./afflictions.mjs');
       await handleToll(data, user);

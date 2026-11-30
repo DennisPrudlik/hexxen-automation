@@ -60,6 +60,7 @@ import {registerRerolls} from './rerolls.mjs';
 import {registerRiding} from './riding.mjs';
 import {registerSea, registerSeaSettings, openSea} from './sea.mjs';
 import {registerHealing} from './healing.mjs';
+import {registerCrafting} from './crafting.mjs';
 import {registerTerraItalica} from './powers/terra-italica.mjs';
 import {registerZauber} from './powers/zauber.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
@@ -364,6 +365,7 @@ export async function onReady() {
   registerPack(game.modules.get(MODULE_ID).api);
   registerSea(game.modules.get(MODULE_ID).api);
   registerHealing(game.modules.get(MODULE_ID).api);
+  registerCrafting(game.modules.get(MODULE_ID).api);
   registerBonds(game.modules.get(MODULE_ID).api);
   registerRerolls(game.modules.get(MODULE_ID).api);
   registerRiding(game.modules.get(MODULE_ID).api);

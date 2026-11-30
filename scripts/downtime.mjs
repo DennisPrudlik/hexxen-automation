@@ -27,6 +27,7 @@ import {request} from './chat.mjs';
 import * as toll from './afflictions.mjs';
 import {travelMode} from './pack.mjs';
 import {needsSeaRepair, shipRepair, shipHelp, PORT_USES, portBlocked, portRows, portSpend, downtimeSeaMod} from './sea.mjs';
+import {craftRows, craftLots, craftSkill, craftLabel, crafted, craftRecipients} from './crafting.mjs';
 
 const num = (v) => Math.trunc(Number(v) || 0);
 const FZA = '§Freizeit';
@@ -129,12 +130,15 @@ const USES = {
   // in a port (sea.mjs)
   passagefind: {cost: 1, roll: 'Praktisches Wissen'},
   cargobuy: {cost: 1, roll: 'Praktisches Wissen'},
-  cargosell: {cost: 1, roll: 'Praktisches Wissen'}
+  cargosell: {cost: 1, roll: 'Praktisches Wissen'},
+  // producing with a power (crafting.mjs); the craft is in the note
+  craft: {cost: 1, roll: 'craft'}
 };
 
 function useLabel(c) {
   const what = t(`downtime.use.${c.kind}`);
   if (PORT_USES.includes(c.kind)) return what;
+  if (c.kind === 'craft') return craftLabel(c.note);
   if (c.kind === 'earn') return `${what}: ${displayName(c.skill)}`;
   if (c.kind === 'duty') return `${what}: ${factionLabel(c.note)}`;
   if (c.kind === 'practice') return `${what}: ${t(`resource.${c.note === 'ideen' ? 'ideen' : 'coups'}`)}`;
@@ -275,6 +279,9 @@ async function spend(actor, c, successes, notes) {
       break;
     case 'shiphelp':
       await shipHelp(actor, notes);
+      break;
+    case 'craft':
+      await crafted(actor, c.note, successes, notes);
       break;
     case 'passagefind':
     case 'cargobuy':
@@ -443,15 +450,15 @@ function windowClass() {
         const u = USES[kind];
         if (inFight(actor)) return t('downtime.notInFight');
         if (kind !== 'duty' && free < u.cost) return duty.length && left >= u.cost ? t('downtime.dutyFirst') : t('downtime.notEnough');
-        if (u.roll && !['chosen', 'optional', 'care'].includes(u.roll) && skill(actor, u.roll) < 1) return t('downtime.needsSkill', {skill: displayName(u.roll)});
+        if (u.roll && !['chosen', 'optional', 'care', 'craft'].includes(u.roll) && skill(actor, u.roll) < 1) return t('downtime.needsSkill', {skill: displayName(u.roll)});
         if (kind === 'practice' && s.practised) return t('downtime.practisedAlready', {name: actor.name});
         if ((kind === 'recover' || kind === 'fullrecover') && toll.manic(actor)) return t('downtime.manicShort');
         if (PORT_USES.includes(kind)) return portBlocked(kind);
         return '';
       };
-      const row = (kind, extra = '', label = null, hint = null) => {
-        const why = needs(kind);
-        const fixed = USES[kind].roll && !['chosen', 'optional', 'care'].includes(USES[kind].roll);
+      const row = (kind, extra = '', label = null, hint = null, block = '') => {
+        const why = block || needs(kind);
+        const fixed = USES[kind].roll && !['chosen', 'optional', 'care', 'craft'].includes(USES[kind].roll);
         return `<div class="hxa-downtime-row" data-kind="${kind}">
           <div class="hxa-downtime-text"><strong>${esc(label ?? t(`downtime.use.${kind}`))}</strong>${fixed ? ` <span class="hxa-dim">(${esc(displayName(USES[kind].roll))})</span>` : ''}
             <div class="hxa-dim">${esc(hint ?? t(`downtime.rule.${kind}`, ruleData()))}</div>${extra}</div>
@@ -491,6 +498,20 @@ function windowClass() {
       }
       html.push(...this.#tollRows(row, s));
       if (needsSeaRepair()) html.push(`<h3>${esc(t('downtime.ship'))}</h3>`, row('shiprepair'), row('shiphelp'));
+      // the workshop: what the hunter's production powers make, and what is still to be handed out
+      const crafts = craftRows(actor);
+      const lots = craftLots(actor);
+      if (crafts.length || lots.length) html.push(`<h3>${esc(t('downtime.workshop'))}</h3>`);
+      for (const c of crafts) html.push(row('craft', `<input type="hidden" data-note value="${esc(c.key)}">`, c.label, c.hint, c.why));
+      if (lots.length) {
+        const who = craftRecipients(actor).map((h) => `<option value="${esc(h.uuid)}">${esc(h.name)}</option>`).join('');
+        for (const l of lots) {
+          html.push(`<div class="hxa-downtime-row hxa-downtime-lot" data-craft="${esc(l.key)}"><div class="hxa-downtime-text"><strong>${esc(t('downtime.lotLeft', {n: l.left, unit: l.unit}))}</strong>
+            <div class="hxa-downtime-fields"><input type="number" data-n min="1" max="${l.left}" value="1"> × <select data-item>${l.recipes.map((r) => `<option value="${esc(r)}">${esc(displayName(r))}</option>`).join('')}</select>
+              ${esc(t('downtime.lotFor'))} <select data-to>${who}</select></div></div>
+            <button type="button" data-craft-take>${esc(t('downtime.lotTake'))}</button></div>`);
+        }
+      }
       const inPort = portRows();
       if (inPort.length) html.push(`<h3>${esc(t('downtime.port'))}</h3>`, ...inPort.map((r) => row(r.kind, r.extra, null, r.hint)));
       root.innerHTML = html.join('');
@@ -505,6 +526,12 @@ function windowClass() {
         b.disabled = true;
         request('toll', {op: b.dataset.toll, uuid: this.actor.uuid, id: r.querySelector('[data-scar]')?.value ?? '',
           own: !!r.querySelector('[data-own]')?.checked, amount: num(r.querySelector('[data-amount]')?.value)});
+      }));
+      result.querySelectorAll('button[data-craft-take]').forEach((b) => b.addEventListener('click', (event) => {
+        event.preventDefault();
+        const r = b.closest('[data-craft]');
+        b.disabled = true;
+        request('craft', {actorUuid: this.actor.uuid, craft: r.dataset.craft, item: r.querySelector('[data-item]')?.value, n: num(r.querySelector('[data-n]')?.value) || 1, toUuid: r.querySelector('[data-to]')?.value});
       }));
       result.querySelectorAll('button[data-spend]').forEach((b) => b.addEventListener('click', (event) => {
         event.preventDefault();
@@ -563,6 +590,7 @@ function windowClass() {
         roll = toll.CARE[String(note).split('|')[1]]?.helper ?? '';
         if (skill(actor, roll) < 1) return ui.notifications.warn(t('downtime.needsSkill', {skill: displayName(roll)}));
       }
+      if (u.roll === 'craft') roll = craftSkill(note);
       if (u.roll === 'chosen' && !roll) return ui.notifications.warn(t('downtime.pickSkill'));
       await addEffect(actor, CHOICE, {kind, skill: roll, rate, note});
       await new Promise((r) => setTimeout(r, 250));
@@ -674,6 +702,7 @@ function onDowntimeChat(log, text) {
 
 export function registerDowntimeSettings() {
   game.settings.register(MODULE_ID, 'travelStages', {scope: 'world', config: false, type: Number, default: 0});
+  game.settings.register(MODULE_ID, 'chargeDowntime', {name: 'HXA.settings.chargeDowntime.name', hint: 'HXA.settings.chargeDowntime.hint', scope: 'world', config: true, type: Boolean, default: true});
 }
 
 /** An open downtime window follows the hunter (actions spent, money, boxes). */

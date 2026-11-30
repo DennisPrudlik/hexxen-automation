@@ -66,7 +66,8 @@
       "quintessenz": "Quintessence",
       "rage": "Rage",
       "other": "Resource",
-      "kp": "CP"
+      "kp": "CP",
+      "fza": "Downtime action"
     },
     "ini0": {
       "title": "Ini 0 – end of round {round}",
@@ -171,6 +172,10 @@
       "lootCard": {
         "name": "Loot card after a fight",
         "hint": "When a fight ends, the GM gets a card with the loot of the beaten enemies to hand out (written in their notes as \"Jz x N Gulden\" or \"N Gulden\")."
+      },
+      "chargeDowntime": {
+        "name": "Powers cost their downtime action",
+        "hint": "Actions in the panel that take a downtime action by the rules (producing, practising, repairing) are paid from the hunter's downtime actions and are refused without one. Off: they cost nothing, as before."
       }
     },
     "dialog": {
@@ -488,7 +493,11 @@
       },
       "travelRead": "read from the sheets",
       "ship": "The ship",
-      "port": "In port"
+      "port": "In port",
+      "workshop": "Workshop",
+      "lotLeft": "To hand out: {n} {unit}",
+      "lotFor": "for",
+      "lotTake": "Take"
     },
     "toll": {
       "title": {

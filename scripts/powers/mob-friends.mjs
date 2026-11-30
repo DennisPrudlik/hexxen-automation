@@ -348,7 +348,7 @@ export function registerMobFriends(api) {
     restock: () => L('refilled in a settlement, with a downtime action that is not used up', 'in einer Siedlung aufgefüllt, mit einer Freizeitaktion, die nicht verbraucht wird')});
 
   const recruit = (power, {hint, after}) => P(power, {
-    actions: ({actor, combat}) => (fight(combat) ? null : {id: 'recruit', label: `${L('recruit', 'anwerben')} (${count(actor, power)} / ${rating(actor, 'Redekunst') * 2})`, cost: {}, roll: 'Redekunst', hint: hint()}),
+    actions: ({actor, combat}) => (fight(combat) ? null : {id: 'recruit', label: `${L('recruit', 'anwerben')} (${count(actor, power)} / ${rating(actor, 'Redekunst') * 2})`, cost: {fza: 1}, roll: 'Redekunst', hint: hint()}),
     async act({id, actor, successes, notes}) {
       if (id !== 'recruit') return;
       const come = await add(actor, {source: power, name: power, level: 1, count: num(successes), max: rating(actor, 'Redekunst') * 2});

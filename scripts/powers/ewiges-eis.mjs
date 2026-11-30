@@ -508,7 +508,7 @@ export function registerEwigesEis(api) {
   const setDeeds = (actor, n) => (n > 0 ? E.addEffect(actor, '§Heldentaten', {value: n, keep: true}) : E.removeEffect(actor, '§Heldentaten'));
   P('Mythen und Geschichten', {
     actions: ({actor, combat}) => {
-      if (!fight(combat)) return deeds(actor) < 3 ? {id: 'write', label: L('write down a heroic deed', 'eine Heldentat niederschreiben'), cost: {}, hint: L(`one leisure action (${deeds(actor)} of 3 noted)`, `eine Fza (${deeds(actor)} von 3 notiert)`)} : null;
+      if (!fight(combat)) return deeds(actor) < 3 ? {id: 'write', label: L('write down a heroic deed', 'eine Heldentat niederschreiben'), cost: {fza: 1}, hint: L(`one leisure action (${deeds(actor)} of 3 noted)`, `eine Fza (${deeds(actor)} von 3 notiert)`)} : null;
       return deeds(actor) > 0 ? {id: 'tell', label: L('tell of a heroic deed', 'von einer Heldentat erzählen'), cost: {ap: 2}, hint: L(`every companion takes 3 points of a resource of their choice (${deeds(actor)} deeds left)`, `jeder Mitstreiter nimmt sich 3 Punkte einer Ressource seiner Wahl (${deeds(actor)} Heldentaten übrig)`)} : null;
     },
     async act({id, actor, notes}) {
@@ -537,7 +537,7 @@ export function registerEwigesEis(api) {
   });
 
   P('Met brauen', {
-    actions: ({combat}) => (!fight(combat) ? {cost: {}, roll: 'Handwerken', hint: L('a leisure action: one bottle of mead per success', 'eine Fza: eine Flasche Met pro Erfolg')} : null),
+    actions: ({combat}) => (!fight(combat) ? {cost: {fza: 1}, roll: 'Handwerken', hint: L('a leisure action: one bottle of mead per success', 'eine Fza: eine Flasche Met pro Erfolg')} : null),
     async act({actor, successes, notes}) {
       await addItems(actor, 'Met', num(successes));
       notes.push(`${label(actor)}: +${num(successes)} × ${name('Met')}`);

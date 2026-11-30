@@ -734,7 +734,7 @@ export function registerHexenjagd(api) {
     }
   });
   P('Höheres Blutritual', {
-    actions: ({combat}) => (fight(combat) ? null : {cost: {}, hint: L('one downtime action at a prepared place: all your LP and all EH and MH boxes come back', 'eine Fza an einem präparierten Ort: alle Lep sowie alle EH- und MH-Kästchen kehren zurück')}),
+    actions: ({combat}) => (fight(combat) ? null : {cost: {fza: 1}, hint: L('one downtime action at a prepared place: all your LP and all EH and MH boxes come back', 'eine Fza an einem präparierten Ort: alle Lep sowie alle EH- und MH-Kästchen kehren zurück')}),
     async act({actor, notes}) {
       const healed = await api.heal(actor, 999);
       await api.boxes?.all?.(actor);
@@ -744,7 +744,7 @@ export function registerHexenjagd(api) {
   P('Erleuchtung', {
     actions: ({actor, combat}) => (fight(combat) ? null : (E.hasEffect(actor, '§Erleuchtung')
       ? {id: 'end', label: L('end (night\'s rest)', 'beenden (Nachtruhe)'), cost: {}}
-      : {id: 'start', label: L('seek enlightenment', 'Erleuchtung suchen'), cost: {}, hint: L('one downtime action: +1 on every test until your next night\'s rest', 'eine Fza: +1 auf alle Proben bis zu deiner nächsten Nachtruhe')})),
+      : {id: 'start', label: L('seek enlightenment', 'Erleuchtung suchen'), cost: {fza: 1}, hint: L('one downtime action: +1 on every test until your next night\'s rest', 'eine Fza: +1 auf alle Proben bis zu deiner nächsten Nachtruhe')})),
     async act({id, actor, notes}) {
       if (id === 'end') await E.removeEffect(actor, '§Erleuchtung');
       else await E.addEffect(actor, '§Erleuchtung', {keep: true});
@@ -820,7 +820,7 @@ export function registerHexenjagd(api) {
     }
   });
   P('Kraft der Erde', {
-    actions: ({combat}) => (fight(combat) ? null : {cost: {}, input: {min: 0, max: 5}, hint: L('one downtime action in natural surroundings: Rage to 5; enter your corruption for the buffer LP of the next fight', 'eine Fza in natürlicher Umgebung: Rage auf 5; gib deine Verderbnis für die Puffer-Lep des nächsten Kampfes ein')}),
+    actions: ({combat}) => (fight(combat) ? null : {cost: {fza: 1}, input: {min: 0, max: 5}, hint: L('one downtime action in natural surroundings: Rage to 5; enter your corruption for the buffer LP of the next fight', 'eine Fza in natürlicher Umgebung: Rage auf 5; gib deine Verderbnis für die Puffer-Lep des nächsten Kampfes ein')}),
     async act({actor, value, notes}) {
       await api.gainResource(actor, 'rage', 5);
       const buffer = Math.min(10, num(value) * 2);

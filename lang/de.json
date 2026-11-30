@@ -66,7 +66,8 @@
       "quintessenz": "Quintessenz",
       "rage": "Rage",
       "other": "Ressource",
-      "kp": "Kp"
+      "kp": "Kp",
+      "fza": "Freizeitaktion"
     },
     "ini0": {
       "title": "Ini 0 – Ende von Runde {round}",
@@ -171,6 +172,10 @@
       "lootCard": {
         "name": "Beutekarte nach dem Kampf",
         "hint": "Nach einem Kampf erhält die Spielleitung eine Karte mit dem Beutegut der besiegten Gegner zum Ausgeben (in ihren Notizen als „Jz x N Gulden“ oder „N Gulden“)."
+      },
+      "chargeDowntime": {
+        "name": "Kräfte kosten ihre Freizeitaktion",
+        "hint": "Aktionen in der Leiste, die laut Regeln eine Freizeitaktion brauchen (Herstellen, Üben, Reparieren), werden von den Freizeitaktionen des Jägers bezahlt und ohne eine verweigert. Aus: sie kosten wie bisher nichts."
       }
     },
     "dialog": {
@@ -488,7 +493,11 @@
       },
       "travelRead": "von den Bögen abgelesen",
       "ship": "Das Schiff",
-      "port": "Im Hafen"
+      "port": "Im Hafen",
+      "workshop": "Werkstatt",
+      "lotLeft": "Zu verteilen: {n} {unit}",
+      "lotFor": "für",
+      "lotTake": "Nehmen"
     },
     "toll": {
       "title": {

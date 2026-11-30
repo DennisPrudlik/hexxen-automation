@@ -109,7 +109,7 @@ export function registerArchiv6(api) {
   P('Fechtschule', {
     actions: ({actor, combat}) => (fight(combat) ? null : (school(actor)
       ? {id: 'school', label: L('strike the fencing school (you leave the town)', 'die Fechtschule abbauen (du verlässt die Stadt)'), cost: {}}
-      : {id: 'school', label: L('set up a fencing school', 'eine Fechtschule aufbauen'), cost: {}, hint: L('1 downtime action in a village or anything larger: your Coup maximum is 1 higher while it stands', '1 Freizeitaktion in einem Dorf oder größer: dein Coup-Maximum ist um 1 höher, solange sie steht')})),
+      : {id: 'school', label: L('set up a fencing school', 'eine Fechtschule aufbauen'), cost: {fza: 1}, hint: L('1 downtime action in a village or anything larger: your Coup maximum is 1 higher while it stands', '1 Freizeitaktion in einem Dorf oder größer: dein Coup-Maximum ist um 1 höher, solange sie steht')})),
     async act({id, actor, notes}) {
       if (id !== 'school') return;
       if (school(actor)) {
@@ -157,7 +157,7 @@ export function registerArchiv6(api) {
 
   P('Schaukampf', {
     actions: ({combat}) => (fight(combat) ? null
-      : {id: 'show', cost: {}, roll: WEAPONS, hint: L('the downtime action for earning money, rolled on a weapon skill: 5 Gulden per success whatever the size of the town', 'die Freizeitaktion Geld verdienen, gewürfelt auf eine Waffenfertigkeit: 5 Gulden pro Erfolg, gleich wie groß die Stadt ist')}),
+      : {id: 'show', cost: {fza: 1}, roll: WEAPONS, hint: L('the downtime action for earning money, rolled on a weapon skill: 5 Gulden per success whatever the size of the town', 'die Freizeitaktion Geld verdienen, gewürfelt auf eine Waffenfertigkeit: 5 Gulden pro Erfolg, gleich wie groß die Stadt ist')}),
     async act({id, actor, successes, notes}) {
       if (id !== 'show') return;
       const n = Math.max(0, num(successes));
@@ -332,7 +332,7 @@ export function registerArchiv6(api) {
   // --- Laute der Herrlichkeit: a day without music gnaws at its owner
   P('Laute der Herrlichkeit', {
     actions: ({actor, combat, item}) => (fight(combat) || api.countItem(actor, item?.name ?? 'Laute der Herrlichkeit') < 1 ? null : (E.hasEffect(actor, '§Ruf der Laute')
-      ? {id: 'lute:play', label: L('make music at last', 'endlich musizieren'), cost: {}, hint: L('1 downtime action: the −2 on all tests ends', '1 Freizeitaktion: die −2 auf alle Proben enden')}
+      ? {id: 'lute:play', label: L('make music at last', 'endlich musizieren'), cost: {fza: 1}, hint: L('1 downtime action: the −2 on all tests ends', '1 Freizeitaktion: die −2 auf alle Proben enden')}
       : {id: 'lute:skip', label: L('a day without playing it', 'ein Tag, ohne sie zu spielen'), cost: {}, roll: 'Geistesstärke', hint: L('without a success you are at −2 on all tests until you spend a downtime action on music', 'ohne Erfolg hast du −2 auf alle Proben, bis du eine Freizeitaktion mit Musik verbringst')})),
     async act({id, actor, successes, notes}) {
       if (id === 'lute:play') {
@@ -357,7 +357,7 @@ export function registerArchiv6(api) {
       actions: ({actor, combat, item}) => {
         if (api.countItem(actor, item?.name ?? hexed) < 1) return null;
         const n = stored(actor);
-        if (!fight(combat)) return {id: 'hexed:play', label: `${L('make music on it', 'darauf musizieren')} (${n} / ${level(actor)})`, cost: {}, hint: L('1 downtime action: a blood die of pain damage to you, and as many markers on the instrument (never more than your level)', '1 Freizeitaktion: ein Blutwürfel Schmerzschaden für dich und ebenso viele Marker auf dem Instrument (nie mehr als deine Stufe)')};
+        if (!fight(combat)) return {id: 'hexed:play', label: `${L('make music on it', 'darauf musizieren')} (${n} / ${level(actor)})`, cost: {fza: 1}, hint: L('1 downtime action: a blood die of pain damage to you, and as many markers on the instrument (never more than your level)', '1 Freizeitaktion: ein Blutwürfel Schmerzschaden für dich und ebenso viele Marker auf dem Instrument (nie mehr als deine Stufe)')};
         return n > 0 ? {id: 'hexed:unleash', label: L(`unleash its power on the targeted mobs (${many(n, 'mob level', 'mob levels')})`, `seine Kraft auf die markierten Bandengegner entfesseln (${many(n, 'Bandenstufe', 'Bandenstufen')})`), cost: {ap: 1}, needs: 'mob', hint: L('a reaction: all markers go; a HeXXen die decides whether you gain 1 Corruption', 'eine Reaktion: alle Marker gehen; ein HeXXenwürfel entscheidet, ob du 1 Verderbnis erhältst')} : null;
       },
       async act({id, actor, targets, notes}) {
@@ -392,7 +392,7 @@ export function registerArchiv6(api) {
   P('Teufelstriller-Sonate', {
     actions: ({actor, combat}) => {
       if (fight(combat)) return null;
-      if (!E.hasEffect(actor, '§Sonate erlernt')) return {id: 'sonata:learn', label: `${L('practise the sonata', 'die Sonate üben')} (${num(E.effectValue(actor, '§Sonate geübt'))} / 10)`, cost: {}, roll: 'Fingerfertigkeit', hint: L('1 downtime action per roll; you must play an instrument. With 10 successes it is learned, at the price of 1 Corruption', '1 Freizeitaktion pro Probe; du musst ein Instrument beherrschen. Mit 10 Erfolgen ist sie erlernt, um den Preis von 1 Verderbnis')};
+      if (!E.hasEffect(actor, '§Sonate erlernt')) return {id: 'sonata:learn', label: `${L('practise the sonata', 'die Sonate üben')} (${num(E.effectValue(actor, '§Sonate geübt'))} / 10)`, cost: {fza: 1}, roll: 'Fingerfertigkeit', hint: L('1 downtime action per roll; you must play an instrument. With 10 successes it is learned, at the price of 1 Corruption', '1 Freizeitaktion pro Probe; du musst ein Instrument beherrschen. Mit 10 Erfolgen ist sie erlernt, um den Preis von 1 Verderbnis')};
       return E.hasEffect(actor, '§Teufelstriller') ? null : {id: 'sonata:play', label: L('play the sonata', 'die Sonate spielen'), cost: {}, hint: L('for 24 hours demons do not take you for an enemy – until you attack one yourself', '24 Stunden lang halten Dämonen dich nicht für einen Gegner – bis du selbst einen angreifst')};
     },
     async act({id, actor, successes, notes}) {

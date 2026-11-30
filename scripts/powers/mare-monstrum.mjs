@@ -82,7 +82,7 @@ export function registerMareMonstrum(api) {
   });
   tick('Nautik', {hint: L('+3 on a mental test about ships, crew, weather or sea battles', '+3 auf eine geistige Probe zu Schiffen, Mannschaft, Wetter oder Seeschlachten'), fits: anySkill, bonus: () => 3});
   P('Fischfang', {
-    actions: ({combat}) => (fight(combat) ? null : {cost: {}, roll: ['Praktisches Wissen', 'Seefahrt', 'Land und Leute'], hint: L('one downtime action: seafood worth 10 guilders per success', 'eine Fza: Meeresfrüchte im Wert von 10 Gulden pro Erfolg')}),
+    actions: ({combat}) => (fight(combat) ? null : {cost: {fza: 1}, roll: ['Praktisches Wissen', 'Seefahrt', 'Land und Leute'], hint: L('one downtime action: seafood worth 10 guilders per success', 'eine Fza: Meeresfrüchte im Wert von 10 Gulden pro Erfolg')}),
     act({successes, notes}) {
       notes.push(`${successes * 10} ${L('guilders of catch (loot).', 'Gulden Fang (Beutegut).')}`);
     }

@@ -481,7 +481,7 @@ export function registerAberglaubeAlchemie(api) {
       await E.addEffect(actor, broken, {keep: true});
       notes.push(`${name(item)}: ${label(actor)} – ${L(en, german)}`);
     },
-    actions: ({actor, combat}) => (!fight(combat) && E.hasEffect(actor, broken) ? {id: `fix:${item}`, label: `${name(item)}: ${L('put right again (1 downtime action)', 'wieder instand gesetzt (1 Freizeitaktion)')}`, cost: {}} : null),
+    actions: ({actor, combat}) => (!fight(combat) && E.hasEffect(actor, broken) ? {id: `fix:${item}`, label: `${name(item)}: ${L('put right again (1 downtime action)', 'wieder instand gesetzt (1 Freizeitaktion)')}`, cost: {fza: 1}} : null),
     async act({id, actor, notes}) {
       if (id !== `fix:${item}`) return;
       await E.removeEffect(actor, broken);

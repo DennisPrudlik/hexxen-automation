@@ -87,7 +87,7 @@ export function registerRegionaliaWien(api) {
   });
 
   P('Titel und Wissen', {
-    actions: ({combat}) => (fight(combat) ? null : {id: 'purse', label: `${name('Titel und Wissen')}: ${L('fill your purse (1 downtime action, in a town)', 'die Kasse füllen (1 Freizeitaktion, in einer Stadt)')}`, cost: {}, roll: 'Redekunst', hint: L('15 Gulden per success', '15 Gulden pro Erfolg')}),
+    actions: ({combat}) => (fight(combat) ? null : {id: 'purse', label: `${name('Titel und Wissen')}: ${L('fill your purse (1 downtime action, in a town)', 'die Kasse füllen (1 Freizeitaktion, in einer Stadt)')}`, cost: {fza: 1}, roll: 'Redekunst', hint: L('15 Gulden per success', '15 Gulden pro Erfolg')}),
     async act({id, actor, successes, notes}) {
       if (id === 'purse') notes.push(`${label(actor)}: +${Math.max(0, num(successes)) * 15} ${L('Gulden – add them to the sheet.', 'Gulden – trage sie auf dem Bogen ein.')}`);
     }

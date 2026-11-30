@@ -10,7 +10,7 @@
 import {MODULE_ID, t, esc, warn} from './const.mjs';
 import {isHunter, actorLabel} from './actor-io.mjs';
 import {collect, powerHandlers, actorPowers} from './scripting.mjs';
-import {kpSurcharge, lockedResource, addEffect, removeEffect} from './effects.mjs';
+import {kpSurcharge, lockedResource, addEffect, removeEffect, effectsOf} from './effects.mjs';
 import {passiveBonuses} from './powers/passive.mjs';
 import {displayName} from './translate.mjs';
 
@@ -53,12 +53,34 @@ function totalCost(entry, value) {
 
 export function costLabel(cost, per = null) {
   const name = (k) => (k === 'ap' ? 'AP' : (k === 'hex' ? 'Hex' : t(`resource.${k}`)));
+  if (cost?.fza && !chargesDowntime()) cost = Object.fromEntries(Object.entries(cost).filter(([k]) => k !== 'fza'));
   const parts = Object.entries(cost ?? {}).filter(([, n]) => n).map(([k, n]) => `${name(k)} ${n}`);
   for (const [k, n] of Object.entries(per ?? {})) if (n) parts.push(`${name(k)} ${n}×`);
   return parts.join(', ');
 }
 
-const have = (actor, key) => (key === 'ap' ? num(actor.system.encounter?.ap?.remaining) : (lockedResource(actor, key) ? 0 : num(actor.system.resources?.[key])));
+/**
+ * A downtime action as a price: the cost key `fza` is paid from the hunter's `§Freizeit` (downtime.mjs). With the
+ * world setting `chargeDowntime` off it costs nothing.
+ */
+const FZA = '§Freizeit';
+const chargesDowntime = () => {
+  try {
+    return game.settings.get(MODULE_ID, 'chargeDowntime') !== false;
+  } catch (e) {
+    return true;
+  }
+};
+const downtime = (actor) => effectsOf(actor).find((e) => e.name === FZA) ?? null;
+const setDowntime = async (actor, delta) => {
+  const s = downtime(actor);
+  if (!s && delta <= 0) return;
+  const {name: ignored, ...rest} = s ?? {};
+  await addEffect(actor, FZA, {...rest, value: Math.max(0, num(s?.value) + delta), spent: Math.max(0, num(s?.spent) - delta), keep: true});
+};
+const have = (actor, key) => (key === 'ap' ? num(actor.system.encounter?.ap?.remaining)
+  : key === 'fza' ? (chargesDowntime() ? num(downtime(actor)?.value) : 99)
+    : (lockedResource(actor, key) ? 0 : num(actor.system.resources?.[key])));
 
 function canPay(actor, cost) {
   return Object.entries(cost).every(([key, n]) => have(actor, key) >= n);
@@ -69,7 +91,9 @@ async function pay(actor, cost) {
   for (const [key, n] of Object.entries(cost)) {
     if (!n) continue;
     if (key === 'ap') update['system.encounter.ap.remaining'] = Math.max(0, have(actor, 'ap') - n);
-    else update[`system.resources.${key}`] = Math.max(0, have(actor, key) - n);
+    else if (key === 'fza') {
+      if (chargesDowntime()) await setDowntime(actor, -n);
+    } else update[`system.resources.${key}`] = Math.max(0, have(actor, key) - n);
   }
   if (Object.keys(update).length) await actor.update(update);
 }
@@ -79,7 +103,9 @@ async function unpay(actor, cost) {
   for (const [key, n] of Object.entries(cost ?? {})) {
     if (!n) continue;
     if (key === 'ap') update['system.encounter.ap.remaining'] = num(actor.system.encounter?.ap?.remaining) + n;
-    else update[`system.resources.${key}`] = num(actor.system.resources?.[key]) + n;
+    else if (key === 'fza') {
+      if (chargesDowntime()) await setDowntime(actor, n);
+    } else update[`system.resources.${key}`] = num(actor.system.resources?.[key]) + n;
   }
   if (Object.keys(update).length) await actor.update(update);
 }

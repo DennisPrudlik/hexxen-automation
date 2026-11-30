@@ -211,7 +211,7 @@ export function registerCondemnatioStaetten(api) {
   const lore = (actor) => effectOf(actor, '§Delomelanicon');
   P('Delomelanicon', {
     actions: ({actor, combat, item}) => (!fight(combat) && has(actor, item?.name ?? 'Delomelanicon') && !lore(actor)?.closed
-      ? {id: 'study', label: `${L('study the book', 'das Buch studieren')} (${num(lore(actor)?.progress)} / 10)`, cost: {}, roll: 'Akademisches Wissen', hint: L('1 downtime action per roll. Every 10 successes: 1 Corruption, +1 on Mystisches Wissen for good, and a HeXXen die that may close the book', '1 Freizeitaktion pro Probe. Je 10 Erfolge: 1 Verderbnis, dauerhaft +1 auf Mystisches Wissen und ein HeXXenwürfel, der das Buch schließen kann')} : null),
+      ? {id: 'study', label: `${L('study the book', 'das Buch studieren')} (${num(lore(actor)?.progress)} / 10)`, cost: {fza: 1}, roll: 'Akademisches Wissen', hint: L('1 downtime action per roll. Every 10 successes: 1 Corruption, +1 on Mystisches Wissen for good, and a HeXXen die that may close the book', '1 Freizeitaktion pro Probe. Je 10 Erfolge: 1 Verderbnis, dauerhaft +1 auf Mystisches Wissen und ein HeXXenwürfel, der das Buch schließen kann')} : null),
     async act({id, actor, successes, notes}) {
       if (id !== 'study') return;
       const old = lore(actor) ?? {value: 0, progress: 0};

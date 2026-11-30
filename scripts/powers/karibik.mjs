@@ -446,7 +446,7 @@ export function registerKaribik(api) {
 
   P('Grabesruhe', {
     actions: ({actor, combat}) => (!fight(combat) && q(actor) > 0
-      ? {cost: {quintessenz: 1}, roll: MYSTIK, needs: 'hunter', hint: L('you, the patient and a helper spend a leisure action each: per success 3 LP or one lasting state level less; successes beyond that give 2 resources each', 'du, der Patient und ein Helfer wenden je eine Fza auf: pro Erfolg 3 Lep oder eine dauerhafte Zustandsstufe weniger; überzählige Erfolge geben je 2 Ressourcen')} : null),
+      ? {cost: {quintessenz: 1, fza: 1}, roll: MYSTIK, needs: 'hunter', hint: L('you, the patient and a helper spend a leisure action each: per success 3 LP or one lasting state level less; successes beyond that give 2 resources each', 'du, der Patient und ein Helfer wenden je eine Fza auf: pro Erfolg 3 Lep oder eine dauerhafte Zustandsstufe weniger; überzählige Erfolge geben je 2 Ressourcen')} : null),
     async act({actor, targets, successes, notes}) {
       const who = otherHunter(actor, targets);
       if (!who) return;
@@ -554,7 +554,7 @@ export function registerKaribik(api) {
 
   P('Reinigung der Seele', {
     actions: ({actor, combat}) => (!fight(combat) && q(actor) > 0
-      ? {cost: {quintessenz: 1}, roll: MYSTIK, needs: 'hunter', hint: L('a leisure action for both of you; penalty of 1 per point of Corruption, the patient\'s and your own (at most −5): one success takes 1 Corruption from the patient for good – and 2 of their maximum LP', 'je eine Fza für euch beide; Malus von 1 pro Verderbnis des Patienten und deiner eigenen (höchstens −5): ein Erfolg nimmt dem Patienten dauerhaft 1 Verderbnis – und 2 seiner maximalen Lep')} : null),
+      ? {cost: {quintessenz: 1, fza: 1}, roll: MYSTIK, needs: 'hunter', hint: L('a leisure action for both of you; penalty of 1 per point of Corruption, the patient\'s and your own (at most −5): one success takes 1 Corruption from the patient for good – and 2 of their maximum LP', 'je eine Fza für euch beide; Malus von 1 pro Verderbnis des Patienten und deiner eigenen (höchstens −5): ein Erfolg nimmt dem Patienten dauerhaft 1 Verderbnis – und 2 seiner maximalen Lep')} : null),
     async act({actor, targets, successes, notes}) {
       const who = otherHunter(actor, targets);
       if (!who) return;
@@ -699,7 +699,7 @@ export function registerKaribik(api) {
   P('Voodoo-Puppe', {
     actions: ({actor, combat}) => {
       const state = doll(actor);
-      if (!state) return fight(combat) ? null : {id: 'make', label: L('make a doll', 'eine Puppe herstellen'), cost: {}, hint: L('one leisure action', 'eine Fza')};
+      if (!state) return fight(combat) ? null : {id: 'make', label: L('make a doll', 'eine Puppe herstellen'), cost: {fza: 1}, hint: L('one leisure action', 'eine Fza')};
       if (q(actor) < 1) return null;
       return Object.entries(DOLL).filter(([part]) => !(state.used ?? []).includes(part)).map(([part, text]) => ({
         id: part, label: `${L('needle', 'Nadel')}: ${L(text.en, text.de)}`, cost: inFight(combat, {ap: 1, quintessenz: 1}), roll: MYSTIK, ...(state.target ? {} : {needs: 'npc'}),
@@ -747,7 +747,7 @@ export function registerKaribik(api) {
 
   P('Voodoo-Ritual', {
     actions: ({combat}) => (!fight(combat)
-      ? {cost: {}, hint: L('a leisure action for everyone who joins (target them): each is ridden by a random Loa until it has brought 3 Quintessence; the first time costs 1 Corruption', 'eine Fza für alle Teilnehmer (als Ziel markieren): Jeder wird von einem zufälligen Loa bestiegen, bis dieser 3 Quintessenz gebracht hat; das erste Mal kostet 1 Verderbnis')} : null),
+      ? {cost: {fza: 1}, hint: L('a leisure action for everyone who joins (target them): each is ridden by a random Loa until it has brought 3 Quintessence; the first time costs 1 Corruption', 'eine Fza für alle Teilnehmer (als Ziel markieren): Jeder wird von einem zufälligen Loa bestiegen, bis dieser 3 Quintessenz gebracht hat; das erste Mal kostet 1 Verderbnis')} : null),
     async act({actor, targets, notes}) {
       const dancers = [actor, ...(targets ?? []).filter((a) => A.isHunter(a) && a.uuid !== actor.uuid)];
       for (const who of dancers) {
@@ -772,7 +772,7 @@ export function registerKaribik(api) {
 
   P('Zombifizierung', {
     actions: ({actor, combat}) => (!fight(combat) && q(actor) > 0
-      ? {cost: {quintessenz: 1}, roll: MYSTIK, hint: L('a leisure action at a hearth or laboratory: one dose of Zombiegift per success', 'eine Fza an einer Kochstelle oder im Labor: eine Dosis Zombiegift pro Erfolg')} : null),
+      ? {cost: {quintessenz: 1, fza: 1}, roll: MYSTIK, hint: L('a leisure action at a hearth or laboratory: one dose of Zombiegift per success', 'eine Fza an einer Kochstelle oder im Labor: eine Dosis Zombiegift pro Erfolg')} : null),
     async act({actor, successes, notes}) {
       await addItems(actor, 'Zombiegift', num(successes));
       notes.push(`${label(actor)}: +${num(successes)} × ${name('Zombiegift')}. ${L(`Three doses turn a helpless non-combatant into a corpse zombie, a mob friend of level 2; you can hold ${rating(actor, ...MYSTIK)} half-dead at a time.`, `Drei Dosen machen aus einem wehrlosen Nichtkombattanten einen Leichenzombie, einen Bandenfreund der Stufe 2; du kannst ${rating(actor, ...MYSTIK)} Halbtote gleichzeitig halten.`)}`);
@@ -823,7 +823,7 @@ export function registerKaribik(api) {
       notes.push(`${label(actor)}: +${points} ${L('head points', 'Kopf-Punkte')} (${headPoints(actor)}) – ${L(`${num(tally.leaders)} leaders, ${num(tally.mobs)} mobs; only human-like enemies with an intact scalp count, and only if you have a few minutes`, `${num(tally.leaders)} Anführer, ${num(tally.mobs)} Bandengegner; es zählen nur menschenähnliche Gegner mit intakter Kopfhaut, und nur wenn du einige Minuten Zeit hast`)}`);
     },
     actions: ({actor, combat}) => (!fight(combat) && headPoints(actor) > 0 ? [
-      {id: 'prepare', label: L('prepare shrunken heads', 'Schrumpfköpfe präparieren'), cost: {}, roll: 'Fingerfertigkeit', hint: L(`a leisure action: one head point becomes a shrunken head per success (${headPoints(actor)} head points)`, `eine Fza: pro Erfolg wird aus einem Kopf-Punkt ein Schrumpfkopf (${headPoints(actor)} Kopf-Punkte)`)},
+      {id: 'prepare', label: L('prepare shrunken heads', 'Schrumpfköpfe präparieren'), cost: {fza: 1}, roll: 'Fingerfertigkeit', hint: L(`a leisure action: one head point becomes a shrunken head per success (${headPoints(actor)} head points)`, `eine Fza: pro Erfolg wird aus einem Kopf-Punkt ein Schrumpfkopf (${headPoints(actor)} Kopf-Punkte)`)},
       {id: 'drop', label: L('discard head points', 'Kopf-Punkte streichen'), cost: {}, input: {min: 1, max: headPoints(actor)}, hint: L('for enemies that did not count', 'für Gegner, die nicht zählten')}
     ] : null),
     async act({id, actor, value, successes, notes}) {
@@ -956,7 +956,7 @@ export function registerKaribik(api) {
     options: ({mode, skillName}) => (mode === 'skill' && [...LORE, 'Akademisches Wissen', 'Wissensgebiete'].includes(skillName)
       ? {id: 'Inseldomäne', label: L('About your island domain', 'Betrifft deine Inseldomäne'), cost: {}, max: 1, hint: '+3'} : null),
     rollBonus: ({mode, chosen}) => (mode === 'skill' && num(chosen?.['Inseldomäne']) ? 3 : 0),
-    actions: ({combat}) => (!fight(combat) ? {cost: {}, roll: LORE, hint: L('the leisure action you owe your domain whenever you have three or more at once: 50 Gulden per success, and your retinue is filled up', 'die Fza, die du deiner Domäne schuldest, sobald dir drei oder mehr auf einmal zustehen: 50 Gulden pro Erfolg, und dein Gefolge wird aufgefüllt')} : null),
+    actions: ({combat}) => (!fight(combat) ? {cost: {fza: 1}, roll: LORE, hint: L('the leisure action you owe your domain whenever you have three or more at once: 50 Gulden per success, and your retinue is filled up', 'die Fza, die du deiner Domäne schuldest, sobald dir drei oder mehr auf einmal zustehen: 50 Gulden pro Erfolg, und dein Gefolge wird aufgefüllt')} : null),
     act({actor, successes, notes}) {
       notes.push(`${label(actor)}: ${num(successes) * 50} ${L('Gulden in taxes and dues. Your retinue is back at', 'Gulden an Steuern und Abgaben. Dein Gefolge steht wieder bei')} ${rating(actor, 'Redekunst') * 2} ${L('mob friends of level 1 – loyal, without upkeep, and they stay.', 'Bandenfreunden der Stufe 1 – loyal, ohne Unterhalt, und sie bleiben.')}`);
     }
@@ -1018,7 +1018,7 @@ export function registerKaribik(api) {
     rollBonus: ({mode, skillName}) => (mode === 'skill' && skillName === 'Erste Hilfe' ? 1 : 0),
     actions: ({actor, combat}) => {
       if (fight(combat)) return null;
-      const out = [{id: 'brew', label: L('make voodoo medicine', 'Voodoo-Medizin herstellen'), cost: {}, roll: MYSTIK, hint: L('a leisure action at a hearth or laboratory: one medicine you know the recipe of per success', 'eine Fza an einer Kochstelle oder im Labor: pro Erfolg eine Medizin, deren Rezept du kennst')}];
+      const out = [{id: 'brew', label: L('make voodoo medicine', 'Voodoo-Medizin herstellen'), cost: {fza: 1}, roll: MYSTIK, hint: L('a leisure action at a hearth or laboratory: one medicine you know the recipe of per success', 'eine Fza an einer Kochstelle oder im Labor: pro Erfolg eine Medizin, deren Rezept du kennst')}];
       if (api.hasPower(actor, 'Kraft der Geisterwelt') && q(actor) > 0) {
         out.push({id: 'brewq', label: `${L('make voodoo medicine', 'Voodoo-Medizin herstellen')} (${name('Kraft der Geisterwelt')})`, cost: {}, costPer: {quintessenz: 1}, input: {min: 1, max: Math.min(3, q(actor))}, roll: MYSTIK,
           hint: L('one more success per Quintessence, up to three', 'ein Erfolg mehr pro Quintessenz, höchstens drei')});
