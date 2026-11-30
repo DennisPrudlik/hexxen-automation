@@ -38,27 +38,35 @@ function rank(pack) {
   return 2;
 }
 
-/** Name → {uuid, type, name}. Built once from the compendium indexes (they are loaded at start) and the world's items. */
+/**
+ * Name → {uuid, type, name}. Built once from the compendium indexes (they are loaded at start). Items in the
+ * world's sidebar are left out: they are working copies, and the compendium is where a sheet's items come from.
+ * "Lederkoller (mittlere Panzerung)" also answers to "Lederkoller".
+ */
 function buildIndex() {
   const found = new Map();
+  const listOnly = new Set();
   const add = (name, entry) => {
     const key = fold(name);
     if (key.length < 4 || found.has(key)) return;
     found.set(key, entry);
   };
-  for (const item of game.items ?? []) {
-    if (TYPES.has(item.type)) add(item.name, {uuid: item.uuid, type: item.type, name: item.name});
-  }
   const packs = [...game.packs].filter((p) => p.documentName === 'Item').sort((a, b) => rank(a) - rank(b));
   for (const pack of packs) {
     for (const e of pack.index) {
       if (!TYPES.has(e.type)) continue;
-      add(e.name, {uuid: e.uuid ?? `Compendium.${pack.collection}.Item.${e._id}`, type: e.type, name: e.name, pack: pack.collection, id: e._id});
+      const entry = {uuid: e.uuid ?? `Compendium.${pack.collection}.Item.${e._id}`, type: e.type, name: e.name.trim(), pack: pack.collection, id: e._id};
+      add(e.name, entry);
+      const short = e.name.replace(/\s*\([^)]*\)\s*$/, '').trim();
+      if (short !== e.name.trim()) add(short, {...entry, name: short});
+      if (LIST_ONLY.has(e.type)) listOnly.add(fold(e.name));
     }
   }
+  // a weapon category stays a plain word in running text, whichever pack the link would lead to
+  for (const [key, entry] of found) if (listOnly.has(key)) entry.listOnly = true;
   index = found;
-  const names = [...found.values()].map((e) => e.name.trim()).sort((a, b) => b.length - a.length).map(escape);
-  pattern = names.length ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.join('|')})(?![\\p{L}\\p{N}])`, 'giu') : null;
+  const names = [...found.values()].map((e) => e.name).sort((a, b) => b.length - a.length).map(escape);
+  pattern = names.length ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${[...new Set(names)].join('|')})(?![\\p{L}\\p{N}])`, 'giu') : null;
 }
 
 /** Forget the index, for instance after a compendium changed. */
@@ -106,7 +114,7 @@ function linkContent(root) {
     pattern.lastIndex = 0;
     for (let m = pattern.exec(text); m; m = pattern.exec(text)) {
       const entry = index.get(fold(m[0]));
-      if (!entry || used.has(entry.uuid) || (LIST_ONLY.has(entry.type) && !listed)) continue;
+      if (!entry || used.has(entry.uuid) || (entry.listOnly && !listed)) continue;
       used.add(entry.uuid);
       if (m.index > last) parts.push(document.createTextNode(text.slice(last, m.index)));
       parts.push(linkFor(entry, m[0]));
@@ -157,5 +165,5 @@ export function registerJournalLinks() {
   Hooks.on('renderApplicationV2', onRenderJournal);
   Hooks.on('renderJournalSheet', onRenderJournal);
   Hooks.on('renderJournalPageSheet', onRenderJournal);
-  for (const hook of ['createItem', 'deleteItem', 'updateCompendium']) Hooks.on(hook, resetJournalLinks);
+  Hooks.on('updateCompendium', resetJournalLinks);
 }
