@@ -8724,6 +8724,90 @@
   },
   "Expedition": {
    "name": "Expedition"
+  },
+  "Ballsaal": {
+   "name": "Ballroom"
+  },
+  "Bibliothek": {
+   "name": "Library"
+  },
+  "Dienerkammern": {
+   "name": "Servants' Quarters"
+  },
+  "Garderobe": {
+   "name": "Wardrobe"
+  },
+  "Gästehaus": {
+   "name": "Guest House"
+  },
+  "Geheimlager": {
+   "name": "Hidden Hold"
+  },
+  "Kapelle": {
+   "name": "Chapel"
+  },
+  "Kartenraum": {
+   "name": "Chart Room"
+  },
+  "Kerker": {
+   "name": "Dungeon"
+  },
+  "Küche": {
+   "name": "Kitchen"
+  },
+  "Labor": {
+   "name": "Laboratory"
+  },
+  "Pferdestall": {
+   "name": "Stable"
+  },
+  "Schreibstube": {
+   "name": "Steward's Office"
+  },
+  "Trainingsraum": {
+   "name": "Training Room"
+  },
+  "Verbesserte Bordkanonen": {
+   "name": "Improved Ship's Guns"
+  },
+  "Verbesserte Steuerung": {
+   "name": "Improved Steering"
+  },
+  "Verbesserte Takelung": {
+   "name": "Improved Rigging"
+  },
+  "Vorratslager": {
+   "name": "Storeroom"
+  },
+  "Werkstatt": {
+   "name": "Workshop"
+  },
+  "Wirtschaftsbetriebe": {
+   "name": "Estates and Works"
+  },
+  "Gerüchtepunkte": {
+   "name": "Rumour points"
+  },
+  "Bibliothekspunkte": {
+   "name": "Library points"
+  },
+  "Trainingspunkte": {
+   "name": "Training points"
+  },
+  "Vorratspunkte": {
+   "name": "Supply points"
+  },
+  "Verkleidungserfolge": {
+   "name": "Disguise successes"
+  },
+  "Quartier": {
+   "name": "Quarter"
+  },
+  "Stallpflege": {
+   "name": "Tended in the stable"
+  },
+  "Vorrat genutzt": {
+   "name": "Supplies used today"
   }
  }
 }

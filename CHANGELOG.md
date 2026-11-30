@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.58.0
+Quarters (Fibel module 15, with hexxen-fibel).
+
+- Visiting a quarter from the downtime window (after a handout of three or more actions): old quarter points
+  lapse, the stable tends a horse per level.
+- Every facility with a use is a row: points into the hunter file, Blessings, guests as mob friends, profits, the
+  steward's building fund, supplies for all, a questioned prisoner. "Once a visit" is kept for the group.
+- Laboratory and workshop add their level to crafts done there; chart room and hidden hold work for the ship.
+- Quarter points are spent from the action panel.
+- English names for the facilities and their points.
+
 ## 0.57.1
 - The Knights Hospitaller are one faction, not two: its duty is either the hospital (points) or a caravan (a +1).
   Entries of the two old suggestions are folded into it, memberships and points included.

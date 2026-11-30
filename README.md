@@ -1033,6 +1033,27 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand: the +2 of the root effects (Grundwissen der Alchemie, Fingerspitzengefühl) as with all passive bonuses,
   Labor des Elixiermischers, building Unikate (one per level, picked on the sheet), selling what was made.
 
+**Quarters** (`scripts/quarters.mjs`), Fibel module 15 – needs hexxen-fibel, which keeps the quarters
+
+- hexxen-fibel holds the list of quarters, their facilities and levels, who shares the upkeep, and counters for
+  quarter points in the hunter file. This module plays the visit: a hunter who was handed three or more downtime
+  actions at once may visit a quarter he shares (no action); his old quarter points lapse.
+- The facilities are rows of the downtime window, one action each: ballroom, library, training room and wardrobe
+  write their points into the hunter file; the chapel gives Blessings; the guest house calls mob friends who stay
+  until the next handout of three or more; the steward's office fills a building fund; the storeroom gives
+  everyone supply points; the estates pay out; in the dungeon a prisoner is questioned (+5 against the power
+  named, a box in the roll dialog). "Once a visit" counts for the whole group; the steward is whoever used the
+  office first.
+- Laboratory and workshop add their level to the crafts done during the visit (the laboratory to elixirs, missiles
+  and poisons; the workshop to everything rolled with Handwerken). The stable tends one horse per level:
+  discipline +1 and 10 more LP until the next visit.
+- Quarter points are spent from the action panel: a library point as an Idea, a training point as a Coup, a rumour
+  point or a wardrobe success as a note, a supply point for a recovery once a day.
+- A ship that is a quarter: its chart room adds its level to the navigator's stage tests, its hidden hold a load
+  per level (the ship quarter with the name of the ship of the sea rules, else the only one).
+- By hand, in hexxen-fibel's window: buying, building and paying for it (the building fund is only counted),
+  mothballing, kitchen, servants' quarters, steering, rigging and guns, the prisoner himself.
+
 **Factions** (`scripts/factions.mjs`), Fibel module 3 – needs the module hexxen-fibel, which keeps the hunter file
 
 - hexxen-fibel knows the fourteen factions, who is a member, the fee in the upkeep and the paths they open. This

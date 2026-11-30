@@ -261,7 +261,7 @@ export function quarterRows(actor, state) {
   const mem = noted(here.name);
   const used = mem.stamp === state.stamp ? mem.used ?? {} : {};
   const passive = [['labor', L('laboratory', 'Labor')], ['werkstatt', L('workshop', 'Werkstatt')]].filter(([id]) => level(here, id) > 0).map(([id, name]) => `${name} +${level(here, id)}`);
-  rows.push({note: `${L('At', 'In')} ${here.name}${passive.length ? ` – ${passive.join(', ')} ${L('on the crafts below', 'auf die Arbeiten unten')}` : ''}${num(mem.fund) > 0 ? ` – ${L('building fund', 'Baukasse')}: ${num(mem.fund)} Gulden` : ''}`});
+  rows.push({note: `${L('At', 'In')} ${here.name}${passive.length ? ` – ${passive.join(', ')} ${L('on the crafts done here', 'auf die Arbeiten hier')}` : ''}${num(mem.fund) > 0 ? ` – ${L('building fund', 'Baukasse')}: ${num(mem.fund)} Gulden` : ''}`});
   for (const id of USABLE) {
     const n = level(here, id);
     if (n < 1) continue;
