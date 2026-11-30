@@ -314,6 +314,7 @@
         "downtime": "GM: hand out downtime (day, dayoff, rest, long or a number); player: open your downtime window",
         "travel": "GM: a journey of N stages (die = an elixir die, avg = 3); horses and pack animals are read from the sheets, or say foot, pack or riding",
         "night": "GM: a night's rest for the group (sky, tent, bed, inn, die or a number of LP); every EH and MH box comes back",
+        "creation": "the checklist for a new hunter: points, starting gear, starting money, languages",
         "scar": "GM: war scars for the targeted or selected hunters (a number for more than one)",
         "corruption": "GM: corruption for the targeted or selected hunters, with a number and a kind if you like",
         "madness": "GM: a traumatic event for the targeted or selected hunters, or N levels of madness",
@@ -497,6 +498,7 @@
       "port": "In port",
       "workshop": "Workshop",
       "lotLeft": "To hand out: {n} {unit}",
+      "lotNoRecipe": "You have not learnt a recipe for these yet – they wait here until you have.",
       "lotFor": "for",
       "lotTake": "Take"
     },
@@ -633,6 +635,9 @@
       "others": "Count other things as consumables",
       "startTooMany": "{name} has {n} consumables at hand – {max} is the limit (Baggage in the sheet menu).",
       "upkeep": "Upkeep of animals and vehicles (enter it under upkeep on the sheet if it is not there yet)"
+    },
+    "creation": {
+      "title": "Creation"
     },
     "sea": {
       "title": "Ship"

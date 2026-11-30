@@ -1,0 +1,285 @@
+/**
+ * Creating a hunter (Buch der Regeln 1, "Zusammenfassung: Jägererschaffung").
+ *
+ * The system and hexxen-stufenkonto already keep the budgets (hunter points, skill points, attribute increases,
+ * roles) and work out life points, Coups, Ideas, initiative, AP and armour. This file adds what is left of the
+ * checklist:
+ *
+ * - a window "Creation" per hunter (sheet menu, `/creation`) that shows every step with its state and opens the
+ *   system's own dialogs for role and motivation;
+ * - the starting gear of the first role with one click: the items the role links to (clothing in the cut chosen),
+ *   and its rules – ten consumables of choice from the hunter's recipes (handed out in the downtime window's
+ *   workshop), 10 CP, a count for the item before it, extra starting money;
+ * - the 100 Gulden everyone starts with, and the two standard languages.
+ *
+ * What was taken is kept in `flags.hexxen-automation.creation = {gear, money}` on the actor.
+ */
+import {MODULE_ID, esc, warn} from './const.mjs';
+import {isHunter} from './actor-io.mjs';
+import {displayName} from './translate.mjs';
+import {addEffect, effectsOf} from './effects.mjs';
+import {assets, addAssets, upkeepOf, openMarket} from './money.mjs';
+import {recipesOf, craftsOf} from './crafting.mjs';
+
+const de = () => String(game.i18n.lang ?? 'en').toLowerCase().startsWith('de');
+const L = (en, german) => (de() ? german : en);
+const num = (v) => Math.trunc(Number(v) || 0);
+const START_MONEY = 100;
+const LOTS = '§Werkstücke';
+/** The words of a role's rule for consumables → the crafts they mean. */
+const KINDS = [[/elixier/i, 'elixirs'], [/geschoss/i, 'missiles'], [/gift/i, 'poisons'], [/pulver/i, 'powder']];
+
+const state = (actor) => actor?.flags?.[MODULE_ID]?.creation ?? {};
+const safe = (fn, fallback = null) => {
+  try {
+    return fn();
+  } catch (e) {
+    return fallback;
+  }
+};
+const budget = (actor, method) => safe(() => actor[method]?.(), null);
+const firstRole = (actor) => (actor.roles ?? actor.items.filter((i) => i.type === 'role'))[0] ?? null;
+const gearOf = (role) => Object.values(role?.system?.startingGear ?? {});
+/** "Reisekleidung (Frau)" and "Reisekleidung (Mann)" are one piece in two cuts. */
+const cutOf = (name) => String(name ?? '').match(/^(.*)\s+\((Frau|Mann)\)$/);
+
+/** The starting gear of a role as steps: items (with their cuts), counts and rules. */
+function gearPlan(role) {
+  const plan = [];
+  for (const g of gearOf(role)) {
+    const name = String(g.name ?? '').trim();
+    if (g.uuid) {
+      const cut = cutOf(name);
+      const twin = cut ? plan.find((p) => p.kind === 'item' && p.base === cut[1]) : null;
+      if (twin) twin.cuts.push({label: cut[2], uuid: g.uuid, name});
+      else plan.push({kind: 'item', base: cut ? cut[1] : name, name, uuid: g.uuid, qty: 1, cuts: cut ? [{label: cut[2], uuid: g.uuid, name}] : []});
+      continue;
+    }
+    const last = plan.at(-1);
+    let m;
+    if (/^\d+$/.test(name) && last?.kind === 'item') last.qty = num(name);
+    else if ((m = name.match(/^(\d+)\s+beliebige Verbrauchsmittel\s*(?:\(([^)]*)\))?/i))) plan.push({kind: 'consumables', n: num(m[1]), crafts: KINDS.filter(([re]) => re.test(m[2] ?? '')).map(([, key]) => key), name});
+    else if ((m = name.match(/^(\d+)\s*Kp$/i))) plan.push({kind: 'kp', n: num(m[1]), name});
+    else if ((m = name.match(/^\+?\s*(\d+)\s+Gulden/i))) plan.push({kind: 'money', n: num(m[1]), name});
+    else plan.push({kind: 'note', name});
+  }
+  return plan;
+}
+const planLine = (p) => (p.kind === 'item' ? `${p.qty > 1 ? `${p.qty} × ` : ''}${displayName(p.base)}`
+  : p.kind === 'consumables' ? L(`${p.n} consumables of your choice from your recipes`, `${p.n} Verbrauchsmittel nach Wahl aus deinen Rezepten`)
+    : p.kind === 'kp' ? `${p.n} ${L('CP', 'Kp')}` : p.kind === 'money' ? L(`${p.n} Gulden more starting money`, `${p.n} Gulden mehr Startgeld`) : p.name);
+
+/** Puts the first role's starting gear on the sheet (owner or GM). */
+async function takeGear(actor, cuts) {
+  const role = firstRole(actor);
+  if (!role || state(actor).gear) return;
+  const lines = [];
+  for (const p of gearPlan(role)) {
+    try {
+      if (p.kind === 'item') {
+        const uuid = p.cuts.length ? (p.cuts.find((c) => c.label === cuts[p.base]) ?? p.cuts[0]).uuid : p.uuid;
+        const source = await fromUuid(uuid);
+        if (!source) {
+          lines.push(L(`${p.name}: not found in the compendium – add it by hand.`, `${p.name}: nicht im Kompendium gefunden – bitte von Hand eintragen.`));
+          continue;
+        }
+        const data = source.toObject();
+        delete data._id;
+        if (p.qty > 1) data.system = {...(data.system ?? {}), quantity: p.qty};
+        data.flags = {...(data.flags ?? {}), [MODULE_ID]: {...(data.flags?.[MODULE_ID] ?? {}), starter: true}};
+        await CONFIG.Item.documentClass.create(data, {parent: actor});
+        lines.push(`${p.qty > 1 ? `${p.qty} × ` : ''}${displayName(source.name)}`);
+      } else if (p.kind === 'consumables') {
+        const known = (p.crafts.length ? p.crafts : craftsOf(actor)).flatMap((key) => recipesOf(actor, key));
+        const key = `starter|${p.crafts.join(',')}`;
+        const lots = {...(effectsOf(actor).find((e) => e.name === LOTS)?.lots ?? {})};
+        lots[key] = num(lots[key]) + p.n;
+        await addEffect(actor, LOTS, {lots, keep: true});
+        lines.push(known.length ? L(`${p.n} consumables to choose in the downtime window (workshop).`, `${p.n} Verbrauchsmittel im Freizeitfenster (Werkstatt) auszuwählen.`)
+          : L(`${p.n} consumables to choose in the downtime window – once you have learnt a recipe.`, `${p.n} Verbrauchsmittel im Freizeitfenster auszuwählen – sobald du ein Rezept gelernt hast.`));
+      } else if (p.kind === 'kp') {
+        await actor.update({'system.resources.kp': num(actor.system?.resources?.kp) + p.n});
+        lines.push(`${p.n} ${L('CP', 'Kp')}`);
+      } else if (p.kind === 'money') {
+        await addAssets(actor, p.n);
+        lines.push(`+${p.n} Gulden`);
+      } else lines.push(L(`${p.name}: by hand.`, `${p.name}: von Hand.`));
+    } catch (e) {
+      warn('starting gear failed', e);
+      lines.push(L(`${p.name}: could not be added.`, `${p.name}: konnte nicht eingetragen werden.`));
+    }
+  }
+  await actor.update({[`flags.${MODULE_ID}.creation.gear`]: role.name});
+  await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor}), content: `<div class="hxa-card hxa-info hxa-notranslate"><header><i class="fas fa-box-open"></i> ${esc(L('Starting gear', 'Startausrüstung'))}: ${esc(displayName(role.name))}</header>${lines.map((l) => `<div class="hxa-line">${esc(l)}</div>`).join('')}</div>`});
+}
+
+const halfPrice = (item) => Math.floor(num(item?.system?.cost) / 2);
+/** What came with the starting gear and has a price. */
+const starterItems = (actor) => actor.items.filter((i) => i.flags?.[MODULE_ID]?.starter && halfPrice(i) > 0);
+
+let Window = null;
+function windowClass() {
+  if (Window) return Window;
+  const {ApplicationV2} = foundry.applications.api;
+  Window = class CreationWindow extends ApplicationV2 {
+    static DEFAULT_OPTIONS = {
+      classes: ['hxa-creation'], tag: 'section',
+      window: {icon: 'fa-solid fa-user-plus', resizable: true},
+      position: {width: 520, height: 700}
+    };
+
+    constructor(actor, options = {}) {
+      super({...options, id: `hxa-creation-${actor.id}`});
+      this.actor = actor;
+    }
+
+    get title() {
+      return `${L('Creation', 'Erschaffung')}: ${this.actor.name}`;
+    }
+
+    async _renderHTML() {
+      const actor = this.actor;
+      const s = state(actor);
+      const level = num(actor.system?.level?.value);
+      const role = firstRole(actor);
+      const root = document.createElement('div');
+      root.className = 'hxa-creation-body hxa-notranslate';
+      const html = [];
+      const step = (done, title, body, buttons = '') => html.push(`<div class="hxa-creation-step${done ? ' hxa-done' : ''}"><i class="fas ${done ? 'fa-circle-check' : 'fa-circle'}"></i>
+        <div class="hxa-creation-text"><strong>${esc(title)}</strong><div class="hxa-dim">${body}</div>${buttons ? `<div class="hxa-creation-buttons">${buttons}</div>` : ''}</div></div>`);
+      const btn = (action, label, why = '') => `<button type="button" data-create="${action}"${why ? ` disabled data-tooltip="${esc(why)}"` : ''}>${esc(label)}</button>`;
+      const points = (b) => (b ? L(`${num(b.used)} of ${num(b.max)} spent, ${num(b.available)} left`, `${num(b.used)} von ${num(b.max)} ausgegeben, ${num(b.available)} übrig`) + (num(b.debts) > 0 ? L(` – ${b.debts} too many!`, ` – ${b.debts} zu viel!`) : '') : '–');
+      const ok = (b) => !!b && num(b.available) === 0 && num(b.debts) === 0;
+
+      html.push(`<p class="hxa-dim">${esc(L(`Level ${level}. The sheet keeps the points; this list shows what is still open and hands out what a new hunter starts with.`, `Stufe ${level}. Der Bogen führt die Punkte; diese Liste zeigt, was noch offen ist, und gibt aus, womit ein neuer Jäger beginnt.`))}</p>`);
+
+      // 1 – role
+      const roles = budget(actor, 'calculateRoles');
+      step(!!role, L('Role', 'Rolle'), role ? esc(`${(actor.roles ?? []).map((r) => displayName(r.name)).join(', ')}${roles && num(roles.available) > 0 ? L(` – ${roles.available} more to choose`, ` – noch ${roles.available} zu wählen`) : ''}`)
+        : esc(L('Choose the hunter\'s first role: its five powers and its starting gear.', 'Wähle die erste Rolle des Jägers: ihre fünf Kräfte und ihre Startausrüstung.')), !role || (roles && num(roles.available) > 0) ? btn('role', L('Choose a role', 'Rolle wählen')) : '');
+
+      // 2 – powers
+      const jp = budget(actor, 'calculateHunterPoints');
+      step(ok(jp), L('Powers (hunter points)', 'Jägerkräfte (Jägerpunkte)'), `${esc(points(jp))}<br>${esc(L('A general power costs 2, an effect of an Ausbaukraft 1 (root effect first, two of a tier before the next), an esprit power 3. Points may be kept for later. Buy them on the sheet.',
+        'Eine allgemeine Kraft kostet 2, ein Effekt einer Ausbaukraft 1 (zuerst der Stammeffekt, je zwei einer Stufe vor der nächsten), eine Espritkraft 3. Punkte dürfen aufgespart werden. Gekauft wird auf dem Bogen.'))}`);
+
+      // 3 – skills
+      const fp = budget(actor, 'calculateSkillPoints');
+      const high = level <= 1 ? actor.items.filter((i) => i.type === 'skill' && num(i.system?.value) > 4).map((i) => displayName(i.name)) : [];
+      step(ok(fp) && !high.length, L('Skills (skill points)', 'Fertigkeiten (Fertigkeitspunkte)'), `${esc(points(fp))}<br>${esc(L('Raising a skill costs its new rating (1, 2, 3, 4); no skill above 4.', 'Eine Steigerung kostet den neuen Wert (1, 2, 3, 4); keine Fertigkeit über 4.'))}${high.length ? `<br><span class="hxa-warn">${esc(L(`Above 4: ${high.join(', ')}`, `Über 4: ${high.join(', ')}`))}</span>` : ''}`);
+
+      // 4 – attributes
+      const at = budget(actor, 'calculateAttributesIncrease');
+      const six = level <= 1 ? Object.entries(actor.system?.attributes ?? {}).filter(([, a]) => num(a?.value) >= 6).map(([k, a]) => displayName(a?.label ?? k)) : [];
+      step(ok(at) && !six.length, L('Attributes', 'Attribute'), `${esc(points(at))}<br>${esc(L('Every attribute starts at 2; nine more points, and none may reach 6 at creation.', 'Jedes Attribut beginnt bei 2; neun weitere Punkte, und bei der Erschaffung darf keines 6 erreichen.'))}${six.length ? `<br><span class="hxa-warn">${esc(L(`At 6 already: ${six.join(', ')}`, `Schon auf 6: ${six.join(', ')}`))}</span>` : ''}`);
+
+      // derived values, for the eye
+      html.push(`<div class="hxa-creation-values">${[[L('LP', 'Lep'), safe(() => actor.lepMaxTotal)], ['Coups', safe(() => actor.maxCoupsTotal)], [L('Ideas', 'Ideen'), safe(() => actor.maxIdeasTotal)], ['Ini', safe(() => actor.ini)],
+        ['AP', safe(() => actor.maxAp)], [L('Armour', 'Pw'), safe(() => actor.protectionTotal)], [L('Upkeep', 'Unterhalt'), upkeepOf(actor)], [L('Gulden', 'Gulden'), assets(actor)]]
+        .map(([k, v]) => `<span><em>${esc(k)}</em> <strong>${v ?? '–'}</strong></span>`).join('')}</div>`);
+
+      // 5 – starting gear
+      if (role) {
+        const plan = gearPlan(role);
+        const cuts = plan.filter((p) => p.cuts?.length > 1).map((p) => `<label>${esc(displayName(p.base))}: <select data-cut="${esc(p.base)}">${p.cuts.map((c) => `<option value="${esc(c.label)}">${esc(c.label === 'Frau' ? L('woman\'s cut', 'Frau') : L('man\'s cut', 'Mann'))}</option>`).join('')}</select></label>`).join(' ');
+        step(!!s.gear, L('Starting gear', 'Startausrüstung'), `${esc(displayName(role.name))}: ${esc(plan.map(planLine).join(', ') || '–')}${s.gear ? `<br>${esc(L('Taken.', 'Ausgegeben.'))}` : cuts ? `<br>${cuts}` : ''}`,
+          s.gear ? '' : btn('gear', L('Take the starting gear', 'Startausrüstung nehmen'), plan.length ? '' : L('this role lists none', 'diese Rolle nennt keine')));
+      } else step(false, L('Starting gear', 'Startausrüstung'), esc(L('Comes with the role.', 'Kommt mit der Rolle.')));
+
+      // 6 – motivation
+      const motive = actor.items.find((i) => i.type === 'motivation');
+      step(!!motive, L('Motivation', 'Motivation'), esc(motive ? displayName(motive.name) : L('Free to choose, whatever the role.', 'Frei wählbar, gleich welche Rolle.')), motive ? '' : btn('motivation', L('Choose a motivation', 'Motivation wählen')));
+
+      // 7 – languages
+      const lang = String(actor.system?.languages?.[0]?.value ?? actor.system?.languages?.value ?? '').trim();
+      step(!!lang, L('Languages', 'Sprachen'), esc(lang || L('By default German and French; one more for every rating in Praktisches Wissen, Latin and the like with Akademisches Wissen.', 'Üblicherweise Deutsch und Französisch; je Wert in Praktisches Wissen eine weitere, Latein und dergleichen über Akademisches Wissen.')),
+        lang ? '' : btn('languages', L('German and French', 'Deutsch und Französisch')));
+
+      // 8 – money and shopping
+      step(!!s.money, L('Starting money', 'Startgeld'), esc(s.money ? L(`${START_MONEY} Gulden handed out. Now: ${assets(actor)}.`, `${START_MONEY} Gulden ausgegeben. Jetzt: ${assets(actor)}.`) : L(`Every hunter starts with ${START_MONEY} Gulden.`, `Jeder Jäger beginnt mit ${START_MONEY} Gulden.`)),
+        `${s.money ? '' : btn('money', L(`${START_MONEY} Gulden`, `${START_MONEY} Gulden`))}${btn('market', L('Go shopping', 'Einkaufen'))}`);
+      // starting gear the hunter does not want: half the list price, before play starts
+      const spare = starterItems(actor);
+      if (spare.length) {
+        html.push(`<h3>${esc(L('Sell starting gear you do not need', 'Nicht benötigte Startausrüstung verkaufen'))}</h3><p class="hxa-dim">${esc(L('Before the game starts, at half the list price.', 'Vor Spielbeginn, zum halben Listenpreis.'))}</p>`);
+        for (const i of spare) html.push(`<div class="hxa-creation-sale"><span>${esc(displayName(i.name))}${num(i.system?.quantity) > 1 ? ` (${num(i.system.quantity)})` : ''}</span><button type="button" data-create="sell" data-item="${esc(i.id)}">${esc(L(`Sell one: ${halfPrice(i)} Gulden`, `Eines verkaufen: ${halfPrice(i)} Gulden`))}</button></div>`);
+      }
+      html.push(`<p class="hxa-dim">${esc(L('Animals and vehicles raise the upkeep.', 'Tiere und Fahrzeuge erhöhen den Unterhalt.'))}</p>`);
+      if (game.modules.get('hexxen-fibel')?.active) html.push(`<div class="hxa-creation-buttons">${btn('akte', L('Hunter file (origin, factions, paths)', 'Jägerakte (Herkunft, Fraktionen, Pfade)'))}</div>`);
+      root.innerHTML = html.join('');
+      return root;
+    }
+
+    _replaceHTML(result, content) {
+      content.replaceChildren(result);
+      const actor = this.actor;
+      result.querySelectorAll('[data-create]').forEach((b) => b.addEventListener('click', async (event) => {
+        event.preventDefault();
+        try {
+          switch (b.dataset.create) {
+            case 'role': return actor.addRoleDialog?.render(true);
+            case 'motivation': return actor.addMotivationDialog?.render(true);
+            case 'gear': {
+              b.disabled = true;
+              const cuts = Object.fromEntries([...result.querySelectorAll('[data-cut]')].map((el) => [el.dataset.cut, el.value]));
+              return await takeGear(actor, cuts);
+            }
+            case 'money':
+              if (state(actor).money) return null;
+              b.disabled = true;
+              await actor.update({[`flags.${MODULE_ID}.creation.money`]: true});
+              return await addAssets(actor, START_MONEY);
+            case 'sell': {
+              const item = actor.items.get(b.dataset.item);
+              if (!item?.flags?.[MODULE_ID]?.starter) return null;
+              b.disabled = true;
+              const gain = halfPrice(item);
+              const name = item.name;
+              if (num(item.system?.quantity) > 1) await item.update({'system.quantity': num(item.system.quantity) - 1});
+              else await item.delete();
+              await addAssets(actor, gain);
+              return await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor}), content: `<div class="hxa-card hxa-info hxa-notranslate"><div class="hxa-line"><i class="fas fa-coins"></i> ${esc(L(`${actor.name} sells ${displayName(name)} from the starting gear: +${gain} Gulden.`, `${actor.name} verkauft ${displayName(name)} aus der Startausrüstung: +${gain} Gulden.`))}</div></div>`});
+            }
+            case 'languages': return await actor.update({'system.languages.0.value': L('German, French', 'Deutsch, Französisch')});
+            case 'market': return openMarket(actor);
+            case 'akte': return game.modules.get('hexxen-fibel')?.api?.akte?.(actor);
+            default: return null;
+          }
+        } catch (e) {
+          warn('creation step failed', e);
+          return null;
+        }
+      }));
+    }
+  };
+  return Window;
+}
+
+export function openCreation(actor) {
+  if (!actor || !isHunter(actor)) return null;
+  const Cls = windowClass();
+  const app = foundry.applications.instances.get(`hxa-creation-${actor.id}`) ?? new Cls(actor);
+  app.render(true);
+  return app;
+}
+
+export function registerCreation(api) {
+  const refresh = (actor) => {
+    const app = foundry.applications.instances.get(`hxa-creation-${actor?.id}`);
+    if (app?.rendered) app.render();
+  };
+  Hooks.on('updateActor', function onCreationActor(actor) {
+    refresh(actor);
+  });
+  for (const hook of ['createItem', 'updateItem', 'deleteItem']) Hooks.on(hook, function onCreationItem(item) {
+    if (item?.parent?.documentName === 'Actor') refresh(item.parent);
+  });
+  Hooks.on('chatMessage', function onCreationChat(log, text) {
+    if (!/^\/(creation|erschaffung)\s*$/i.test(String(text ?? '').trim())) return true;
+    const actor = canvas.tokens?.controlled?.map((tk) => tk.actor).find((a) => a && isHunter(a) && a.isOwner) ?? (game.user.character && isHunter(game.user.character) ? game.user.character : null);
+    if (actor) openCreation(actor);
+    else ui.notifications.warn(L('Select your hunter\'s token, or open "Creation" from the sheet\'s menu.', 'Markiere den Token deines Jägers oder öffne „Erschaffung“ im Menü des Bogens.'));
+    return false;
+  });
+  api.creation = {open: openCreation, gearPlan, takeGear};
+}

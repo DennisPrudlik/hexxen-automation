@@ -70,9 +70,24 @@ export function craftRows(actor) {
   });
 }
 
+/**
+ * A lot that was not made but handed out with the starting gear: `starter|elixirs,missiles` – free choice among the
+ * hunter's recipes of the crafts named (of every craft when none is named).
+ */
+const STARTER = /^starter\|/;
+const starterCrafts = (actor, key) => {
+  const named = key.replace(STARTER, '').split(',').filter((k) => CRAFTS[k]);
+  return named.length ? named : craftsOf(actor);
+};
+const lotRecipes = (actor, key) => (STARTER.test(key) ? [...new Set(starterCrafts(actor, key).flatMap((k) => recipesOf(actor, k)))] : recipesOf(actor, key));
+const lotType = (actor, key, itemName) => (STARTER.test(key) ? CRAFTS[starterCrafts(actor, key).find((k) => recipesOf(actor, k).includes(itemName))]?.type ?? 'item' : CRAFTS[key]?.type);
+const lotKnown = (key) => STARTER.test(key) || !!CRAFTS[key];
+
 /** The units still to hand out, for the window: `{key, label, left, recipes}`. */
 export function craftLots(actor) {
-  return Object.entries(lotsOf(actor)).filter(([key, n]) => CRAFTS[key] && num(n) > 0).map(([key, n]) => ({key, label: CRAFTS[key].name(), unit: CRAFTS[key].unit(), left: num(n), recipes: recipesOf(actor, key)}));
+  return Object.entries(lotsOf(actor)).filter(([key, n]) => lotKnown(key) && num(n) > 0).map(([key, n]) => (STARTER.test(key)
+    ? {key, label: L('Starting gear', 'Startausrüstung'), unit: L('consumable(s) of the starting gear', 'Verbrauchsmittel der Startausrüstung'), left: num(n), recipes: lotRecipes(actor, key)}
+    : {key, label: CRAFTS[key].name(), unit: CRAFTS[key].unit(), left: num(n), recipes: recipesOf(actor, key)}));
 }
 
 /** Puts `n` of an item on a hunter's sheet: the count of an entry of that name goes up, else it is copied from a compendium. */
@@ -126,24 +141,23 @@ export async function handleCraft(data, user) {
     const doc = await fromUuid(data.actorUuid);
     const actor = doc?.actor ?? doc;
     if (!actor || !isHunter(actor) || !(user?.isGM || actor.testUserPermission(user, 'OWNER'))) return;
-    const c = CRAFTS[data.craft];
     const lots = lotsOf(actor);
     const left = num(lots[data.craft]);
-    if (!c || left < 1) return;
+    if (!lotKnown(String(data.craft ?? '')) || left < 1) return;
     if (data.drop) {
       lots[data.craft] = 0;
       await saveLots(actor, lots);
       return;
     }
     const itemName = String(data.item ?? '');
-    if (!recipesOf(actor, data.craft).includes(itemName)) return;
+    if (!lotRecipes(actor, data.craft).includes(itemName)) return;
     const n = Math.max(1, Math.min(left, num(data.n) || 1));
     let to = actor;
     if (data.toUuid && data.toUuid !== actor.uuid) {
       const other = await fromUuid(data.toUuid);
       if (other && isHunter(other.actor ?? other)) to = other.actor ?? other;
     }
-    await giveItem(to, itemName, n, c.type);
+    await giveItem(to, itemName, n, lotType(actor, data.craft, itemName));
     lots[data.craft] = left - n;
     await saveLots(actor, lots);
     await noteCard(`<div class="hxa-line"><i class="fas fa-flask"></i> ${esc(L(`${actorLabel(actor)}: ${n} × ${displayName(itemName)}${to.uuid !== actor.uuid ? ` for ${actorLabel(to)}` : ''} (${left - n} left to choose).`,

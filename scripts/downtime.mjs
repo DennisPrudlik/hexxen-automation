@@ -506,6 +506,10 @@ function windowClass() {
       if (lots.length) {
         const who = craftRecipients(actor).map((h) => `<option value="${esc(h.uuid)}">${esc(h.name)}</option>`).join('');
         for (const l of lots) {
+          if (!l.recipes.length) {
+            html.push(`<div class="hxa-downtime-row hxa-downtime-lot"><div class="hxa-downtime-text"><strong>${esc(t('downtime.lotLeft', {n: l.left, unit: l.unit}))}</strong><div class="hxa-dim">${esc(t('downtime.lotNoRecipe'))}</div></div></div>`);
+            continue;
+          }
           html.push(`<div class="hxa-downtime-row hxa-downtime-lot" data-craft="${esc(l.key)}"><div class="hxa-downtime-text"><strong>${esc(t('downtime.lotLeft', {n: l.left, unit: l.unit}))}</strong>
             <div class="hxa-downtime-fields"><input type="number" data-n min="1" max="${l.left}" value="1"> × <select data-item>${l.recipes.map((r) => `<option value="${esc(r)}">${esc(displayName(r))}</option>`).join('')}</select>
               ${esc(t('downtime.lotFor'))} <select data-to>${who}</select></div></div>

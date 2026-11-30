@@ -61,6 +61,7 @@ import {registerRiding} from './riding.mjs';
 import {registerSea, registerSeaSettings, openSea} from './sea.mjs';
 import {registerHealing} from './healing.mjs';
 import {registerCrafting} from './crafting.mjs';
+import {registerCreation, openCreation} from './creation.mjs';
 import {registerTerraItalica} from './powers/terra-italica.mjs';
 import {registerZauber} from './powers/zauber.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
@@ -366,6 +367,7 @@ export async function onReady() {
   registerSea(game.modules.get(MODULE_ID).api);
   registerHealing(game.modules.get(MODULE_ID).api);
   registerCrafting(game.modules.get(MODULE_ID).api);
+  registerCreation(game.modules.get(MODULE_ID).api);
   registerBonds(game.modules.get(MODULE_ID).api);
   registerRerolls(game.modules.get(MODULE_ID).api);
   registerRiding(game.modules.get(MODULE_ID).api);
@@ -464,6 +466,7 @@ Hooks.on('getHeaderControlsApplicationV2', (app, controls) => {
     controls.push({action: 'hxaDowntime', icon: 'fa-solid fa-mug-hot', label: 'HXA.downtime.title', onClick: () => openDowntime(doc)});
     controls.push({action: 'hxaPack', icon: 'fa-solid fa-suitcase', label: 'HXA.pack.title', onClick: () => openPack(doc)});
     controls.push({action: 'hxaSea', icon: 'fa-solid fa-ship', label: 'HXA.sea.title', onClick: () => openSea()});
+    controls.push({action: 'hxaCreation', icon: 'fa-solid fa-user-plus', label: 'HXA.creation.title', onClick: () => openCreation(doc)});
   }
   if (!game.user.isGM) return;
   if (doc.documentName === 'Item') {

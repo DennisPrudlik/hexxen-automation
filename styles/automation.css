@@ -176,3 +176,20 @@
 .hxa-sea .hxa-sea-job .hxa-dim { font-size: 0.85em; }
 .hxa-downtime .hxa-downtime-lot .hxa-downtime-fields { align-items: center; }
 .hxa-downtime .hxa-downtime-lot .hxa-downtime-fields input[type="number"] { width: 3.2rem; }
+
+/* Hunter creation */
+.hxa-creation .window-content { overflow-y: auto; }
+.hxa-creation .hxa-creation-body { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.5rem 0.75rem; }
+.hxa-creation .hxa-creation-body > p { margin: 0; }
+.hxa-creation h3 { margin: 0.5rem 0 0; font-size: 1.05em; border-bottom: 1px solid var(--color-border-light-tertiary, #999); }
+.hxa-creation .hxa-creation-step { display: grid; grid-template-columns: 1.4rem 1fr; gap: 0.4rem; align-items: start; padding: 0.3rem 0; border-bottom: 1px solid var(--color-border-light-tertiary, #999); }
+.hxa-creation .hxa-creation-step > i { margin-top: 0.2rem; opacity: 0.45; }
+.hxa-creation .hxa-creation-step.hxa-done > i { opacity: 1; color: #3d7a3d; }
+.hxa-creation .hxa-creation-text .hxa-dim { font-size: 0.88em; }
+.hxa-creation .hxa-creation-buttons { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.25rem; }
+.hxa-creation .hxa-creation-buttons button, .hxa-creation .hxa-creation-sale button { width: auto; flex: 0 0 auto; line-height: 1.6; }
+.hxa-creation .hxa-creation-values { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; padding: 0.3rem 0; }
+.hxa-creation .hxa-creation-values em { opacity: 0.7; font-style: normal; }
+.hxa-creation .hxa-creation-sale { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.hxa-creation .hxa-warn { color: #a33; font-weight: bold; }
+.hxa-creation select { width: auto; }
