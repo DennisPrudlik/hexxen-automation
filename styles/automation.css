@@ -161,6 +161,7 @@
 .hxa-sea .hxa-sea-form input[type="number"] { width: 3.6rem; }
 .hxa-sea .hxa-sea-form input[type="text"] { width: 11rem; }
 .hxa-sea .hxa-sea-form select { width: auto; max-width: 12rem; }
+.hxa-sea .hxa-sea-line select { width: auto; max-width: 12rem; height: 1.6rem; }
 .hxa-sea button { width: auto; min-height: 1.7rem; padding: 0.1rem 0.5rem; line-height: 1.1; }
 .hxa-sea button:disabled { opacity: 0.4; }
 .hxa-sea .hxa-sea-buttons { display: flex; flex-wrap: wrap; gap: 0.25rem; }
