@@ -142,6 +142,39 @@ const PRESETS = {
     pflicht: ['A share of the prize', 'Anteil an der Prise'], punkte: ['', ''],
     effekt: ['A raid, a cargo run past the customs – Seefahrt or Heimlichkeit: 15 Gulden per success.', 'Ein Beutezug, eine Fahrt am Zoll vorbei – Seefahrt oder Heimlichkeit: je Erfolg 15 Gulden.'],
     duty: {kind: 'gulden', skills: ['Seefahrt', 'Heimlichkeit'], per: 15}
+  },
+  // Sweden (Jäger des Ewigen Eises): the two parties of the Riksdag, the state church, the garrison of the Kohlenburg
+  hattarna: {
+    unterhalt: 40, ausschluss: 'Verpönt', pfadId: 'kaufmann',
+    name: ['The Hats (Sweden)', 'Die Hüte (Schweden)'],
+    kreise: ['officers, merchants and nobles of the Hat party, shipowners and manufacturers', 'Offiziere, Kaufleute und Adlige der Hüte-Partei, Reeder und Manufakturherren'],
+    pflicht: ['Party business', 'Parteigeschäfte'], punkte: ['', ''],
+    effekt: ['Ventures, subsidies and favours among those who want Sweden great again – Redekunst or Praktisches Wissen: 15 Gulden per success.', 'Unternehmungen, Subsidien und Gefälligkeiten unter denen, die Schweden wieder groß sehen wollen – Redekunst oder Praktisches Wissen: je Erfolg 15 Gulden.'],
+    duty: {kind: 'gulden', skills: ['Redekunst', 'Praktisches Wissen'], per: 15}
+  },
+  moessorna: {
+    unterhalt: 30, ausschluss: 'Verpönt', pfadId: 'wirtschafter',
+    name: ['The Caps (Sweden)', 'Die Mützen (Schweden)'],
+    kreise: ['councillors, clergy and landowners of the Cap party, cautious officials', 'Räte, Geistliche und Gutsherren der Mützen-Partei, vorsichtige Beamte'],
+    pflicht: ['Counsel and correspondence', 'Rat und Korrespondenz'], punkte: ['Backing', 'Rückhalt'],
+    effekt: ['Patient work for peace and thrift – Redekunst or Akademisches Wissen: 1 point of backing per success, one more success after a test on Redekunst.', 'Geduldige Arbeit für Frieden und Sparsamkeit – Redekunst oder Akademisches Wissen: je Erfolg 1 Punkt Rückhalt, 1 zusätzlicher Erfolg nach einer Probe auf Redekunst.'],
+    duty: {kind: 'points', skills: ['Redekunst', 'Akademisches Wissen']}, use: {kind: 'success', skills: ['Redekunst']}
+  },
+  schwedische_kirche: {
+    unterhalt: 10, ausschluss: 'Geächtet', pfadId: 'kleriker',
+    name: ['Church of Sweden', 'Schwedische Kirche'],
+    kreise: ['Lutheran clergy and parish folk, the chapter of Uppsala, its envoys to the north', 'lutherische Geistliche und Gemeindeleute, das Domkapitel von Uppsala, seine Gesandten im Norden'],
+    pflicht: ['Service and catechism', 'Gottesdienst und Katechese'], punkte: ['Faith points', 'Glaubenspunkte'],
+    effekt: ['Redekunst or Akademisches Wissen: 1 faith point per success – outside a fight a failed test succeeds with one success.', 'Redekunst oder Akademisches Wissen: je Erfolg 1 Glaubenspunkt – in Erzählzeit gelingt eine misslungene Probe mit 1 Erfolg.'],
+    duty: {kind: 'points', skills: ['Redekunst', 'Akademisches Wissen']}, use: {kind: 'rescue'}
+  },
+  aschenritter: {
+    unterhalt: 15, ausschluss: 'Fahnenflüchtig', pfadId: 'krieger',
+    name: ['Ash Knights', 'Aschenritter'],
+    kreise: ['the garrison of the Kohlenburg, soul-light workers, the watch and the scholars of Uppsala', 'Besatzung der Kohlenburg, Seelenlicht-Arbeiter, Wache und Gelehrte von Uppsala'],
+    pflicht: ['Watch on the Kohlenburg', 'Wache auf der Kohlenburg'], punkte: ['', ''],
+    effekt: ['Nights on the walls against what comes out of the dead ash: +1 on Aufmerksamkeit, Unempfindlichkeit or a weapon skill until the next rest phase.', 'Nächte auf den Mauern gegen das, was aus der toten Esche kommt: +1 auf Aufmerksamkeit, Unempfindlichkeit oder eine Waffenfertigkeit bis zur nächsten Ruhephase.'],
+    duty: {kind: 'bonus', pick: ['Aufmerksamkeit', 'Unempfindlichkeit', ...WEAPONS]}
   }
 };
 const TEXTS = ['name', 'kreise', 'pflicht', 'effekt', 'punkte'];
