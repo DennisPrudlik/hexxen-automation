@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.59.0
+Animal companions and hunter helpers (Fibel modules 16 and 5, with hexxen-fibel).
+
+- The animals of the hunter file work: hunt bonus, buffer LP from a guarding animal, boxes for watch and scouting,
+  a show as a downtime action, a fighting animal as a mob friend that comes back every round, fetching, dog post
+  and pest control from the action panel, care owed for every animal beyond the first.
+- Helpers get one downtime action for every two of the hunters, for crafting or earning for their hunter.
+- English names for the animals.
+
 ## 0.58.0
 Quarters (Fibel module 15, with hexxen-fibel).
 

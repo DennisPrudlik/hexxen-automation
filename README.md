@@ -1033,6 +1033,23 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand: the +2 of the root effects (Grundwissen der Alchemie, Fingerspitzengefühl) as with all passive bonuses,
   Labor des Elixiermischers, building Unikate (one per level, picked on the sheet), selling what was made.
 
+**Animal companions and hunter helpers** (`scripts/companions.mjs`), Fibel modules 16 and 5 – need hexxen-fibel
+
+- hexxen-fibel keeps a hunter's animals and the mark "is a helper" in the hunter file, counts their upkeep and
+  brings the skill Abrichten. This module lets the animals work, by what each kind is good for:
+  hunting animals add the rating in Abrichten to the downtime action "hunt" (+5 at most); a guarding animal gives
+  that many buffer LP when a fight starts; watch and scouting are boxes in the roll dialog of Aufmerksamkeit and
+  Recherche; a show is a downtime action rolled with Abrichten (5 Gulden a success, times two to four by the
+  animal, the size of the place as a bonus); fetching, dog post and pest control are tests from the action panel.
+- A fighting animal is a mob friend of half the rating (rounded up): sent the safe way it is back with the next
+  round, only a risky use can cost it.
+- Every animal beyond the first asks for one downtime action when three or more are handed out; those actions are
+  held back like a faction's duty.
+- A helper (marked in his hunter file, with the name of the hunter he helps) gets one downtime action for every
+  two the group is handed. His window only offers crafting and earning money – ten Gulden a success, paid to the
+  hunter he helps; what he makes is handed over from the workshop rows.
+- By hand: representation, pigeon post, swapping hunter and helper, a helper's level-up.
+
 **Quarters** (`scripts/quarters.mjs`), Fibel module 15 – needs hexxen-fibel, which keeps the quarters
 
 - hexxen-fibel holds the list of quarters, their facilities and levels, who shares the upkeep, and counters for
