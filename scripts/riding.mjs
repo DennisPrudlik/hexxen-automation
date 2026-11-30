@@ -102,7 +102,7 @@ export function registerRiding(api) {
     const fall = await api.bloodDice(3);
     if (fall > 0) await E.addEffect(actor, '§Sturz', {value: fall});
     notes.push(`${label(actor)} ${L('is thrown', 'wird abgeworfen')}${reason ? ` (${reason})` : ''}: ${fall} ${L('pain damage from the fall', 'Schmerzschaden durch den Aufprall')}`
-      + (fall > 0 ? ` – ${L('an Akrobatik test from the action panel takes 1 off per success (else it lands at Ini 0).', 'eine Akrobatik-Probe aus der Aktionsleiste nimmt 1 pro Erfolg (sonst trifft er in Ini 0).')}` : '.'));
+      + (fall > 0 ? ` – ${L(`a test of ${name('Akrobatik')} from the action panel takes 1 off per success (else it lands at Ini 0).`, `eine Probe auf ${name('Akrobatik')} aus der Aktionsleiste nimmt 1 pro Erfolg (sonst trifft er in Ini 0).`)}` : '.'));
   }
 
   /** Damage to the horse a hunter rides (armour taken off unless `direct`). Returns the LP it lost. */
@@ -149,7 +149,8 @@ export function registerRiding(api) {
   /* ------------------------------------------------------------------ */
 
   const riderPower = (actor) => RIDER_POWERS.some((p) => api.hasPower(actor, p));
-  const wounded = (actor) => [...(actor?.items ?? [])].filter((i) => Object.values(KINDS).some((k) => k.test.test(i.name)) && lostOf(i) > 0);
+  // a hurt horse can be tended, a dead one not
+  const wounded = (actor) => [...(actor?.items ?? [])].filter((i) => Object.values(KINDS).some((k) => k.test.test(i.name) && lostOf(i) > 0 && lostOf(i) < k.lep));
   const tended = (actor) => num(E.effectsOf(actor).find((e) => e.name === '§Pferd versorgt')?.value);
 
   api.registerVirtualPowers((actor) => {
@@ -184,7 +185,7 @@ export function registerRiding(api) {
         const freed = inFight(actor) ? await api.bonds?.free(actor) : 0;
         notes.push(`${label(actor)} ${L('is in the saddle', 'sitzt im Sattel')} (${item ? name(item.name) : kindName(key)}).`
           + (freed ? ` ${L(`${freed} bond(s) end: a rider is never bound.`, `${freed} Bindung(en) enden: ein Reiter ist nie gebunden.`)}` : ''));
-        notes.push(L('Dodging is done with Akrobatik, ranged attacks are at −3, no insidious attacks.', 'Ausgewichen wird mit Akrobatik, Fernkampfangriffe mit −3, keine heimtückischen Angriffe.'));
+        notes.push(L(`Dodging is done with ${name('Akrobatik')}, ranged attacks are at −3, no insidious attacks.`, `Ausgewichen wird mit ${name('Akrobatik')}, Fernkampfangriffe mit −3, keine heimtückischen Angriffe.`));
       } else if (what === 'tend') {
         const item = actor.items.get(key);
         if (!item || lostOf(item) < 1) return;

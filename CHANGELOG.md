@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.49.0
+Mounted combat (Buch der Regeln 2).
+
+- Mounting and dismounting from the action panel for hunters with a horse on the sheet; riders are not bound, shoot at
+  −3 and dodge with Akrobatik from the defence card.
+- Halting the horse at Ini 0, riding on, jumping off.
+- The war horse's trample, by itself after its rider's melee attack or from the panel.
+- Horses with LP and armour; hits moved from rider to horse; falls with an Akrobatik test.
+- `/panic N`: discipline tests, bolting horses.
+- Tending a hurt horse; Niederreiten of the Fibel uses the horse's discipline and LP.
+
 ## 0.48.0
 Baggage: what a hunter can carry.
 

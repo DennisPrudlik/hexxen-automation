@@ -994,6 +994,28 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand: what a mass questioning reveals, producing things with powers, which weapons were cared for, a hunting
   companion's bonus (entered in the roll dialog), whether a big purchase needs an action.
 
+**Mounted combat** (`scripts/riding.mjs`), the optional rule of Buch der Regeln 2
+
+- A hunter with a riding horse or war horse on the sheet (items Reitpferd, Schlachtross) and Akrobatik 1 gets "mount"
+  in the action panel (2 AP in a fight); riders of the Fibel without such an item keep their two mount buttons.
+- In the saddle: rider and horse are not bound (bonds end on mounting, melee attacks bind nobody), ranged attacks are
+  at −3, an insidious attack gets a reminder, and the defence card's dodge button rolls Akrobatik (1 AP).
+- "Halt the horse" takes hold at Ini 0: then the rider counts as on foot (can be bound, no −3), gets off for 2 AP and
+  rides on only while unbound. Jumping off a moving horse is a fall.
+- A war horse tramples once a round (8 dice, damage 5 + successes, armour counts): by itself at the target of its
+  rider's melee attack, or from the panel at a targeted enemy.
+- Horses have LP on their item (riding horse 20, war horse 30; armour 1, a war horse in harness 2). A result-card
+  button moves an enemy's hit from the rider to the horse (the GM's call), and "the horse is hit" takes a number. A
+  dead horse throws its rider: 3 blood dice of pain damage, less the successes of an Akrobatik test from the panel
+  (untested it lands at Ini 0).
+- `/panic N` (GM, 0–5): every rider gets a discipline test (Praktisches Wissen, the horse's discipline 2 or 4 as a
+  bonus, N as a penalty; without a rating the attribute alone is rolled). No success: the horse bolts and throws.
+- Outside a fight a hurt horse is tended with Praktisches Wissen (1 LP per success, twice a day; a downtime handout
+  starts the new day).
+- Fibel: Niederreiten adds the horse's discipline by itself, throws the rider when it fails and hurts the horse.
+- By hand: taking the insidious bonus off again, enemy attacks aimed at a horse without a rider, a horse's own place
+  in the initiative.
+
 **Baggage** (`scripts/pack.mjs`), HeXXen's answer to encumbrance
 
 - Sheet menu "Baggage" or `/pack`. HeXXen has no weights; two things are limited.
