@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.52.0
+Named ports and goods for the trade by ship – a house rule on top of Mare Monstrum, in the manner of WFRP4e.
+
+- A gazetteer of 92 ports of 1733, sea and river, each with its size, what it sells cheaply and what it pays well
+  for; 21 goods. Unnamed ports and "mixed goods" still trade by the book.
+- The direct distance between two named ports in stages: for `/sail <port>`, `/passage <port>`, the window's
+  "Journey to" (landfall makes port there) and as the bonus when buyers for a lot are sought.
+- The hold shows what each lot is and where it comes from; the GM can name a stowed lot.
+
 ## 0.51.0
 Ports, passages and trade by ship (Mare Monstrum; converted to the second edition).
 

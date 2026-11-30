@@ -665,7 +665,8 @@ export async function handleSea(data, user) {
         const lots = cargo().map((l) => ({...l}));
         if (data.add) {
           if (cargoFree() < 1) return;
-          lots.push({id: foundry.utils.randomID(6), n: 1, dist: 0, good: 'mixed', from: port()?.key ?? ''});
+          // no origin: its distance is what the GM says, and it can be sold where it was stowed once that is 1 or more
+          lots.push({id: foundry.utils.randomID(6), n: 1, dist: 0, good: 'mixed', from: ''});
         } else {
           const lot = lots.find((l) => l.id === data.lot);
           if (!lot) return;

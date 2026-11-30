@@ -1058,6 +1058,17 @@ charts Akademisches Wissen.
 - Repairs: while the ship is disabled the downtime window offers "repair the ship" (Handwerken; successes gather,
   the ship's size in successes mends a hit) and "lend a hand" (+1 on the next repair test). The dry dock in the
   window mends everything and names the price.
+- Named ports and goods (`scripts/sea-ports.mjs`) – a house rule on top of the book, in the manner of WFRP4e's
+  trading. The GM picks the port from a gazetteer of 92 ports of 1733 (Mediterranean, Atlantic coasts, North Sea,
+  Baltic, northern seas, Caribbean, North America, and the river towns on Rhine, Main, Danube, Elbe, Havel and Oder),
+  each with its size, the goods it sells cheaply (−20 %) and the goods it pays well for (+20 %; what it makes itself
+  sells there at −20 %). There are 21 goods from grain to amber; "mixed goods" at the book's flat 1000 Gulden are on
+  sale everywhere, and an unnamed port (name and size typed in) trades only those, exactly by the book.
+- Distances: between two named ports the module knows the direct distance in stages (the same waters 1, one more
+  for every sea in between, an ocean 5; on a river 1–3 and one more upriver). `/sail Venedig`, `/sail 3 Venedig` and
+  the window's "Journey to" use it and make port there on landfall; `/passage Athen` does the same for passengers.
+  For cargo between named ports the direct distance is the bonus on finding buyers, whatever detours were sailed.
+  The GM can say what a stowed lot is (a prize of sugar, loot turned into goods).
 - By hand: placing the enemy crew, sea monsters and special ships, cannon types, turning loot packages into ship
   loads, favours bought with passage points, paying the dock and the ship's upkeep (`/pay`).
 
