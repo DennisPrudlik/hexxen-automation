@@ -1033,6 +1033,31 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand: the +2 of the root effects (Grundwissen der Alchemie, Fingerspitzengefühl) as with all passive bonuses,
   Labor des Elixiermischers, building Unikate (one per level, picked on the sheet), selling what was made.
 
+**Factions** (`scripts/factions.mjs`), Fibel module 3 – needs the module hexxen-fibel, which keeps the hunter file
+
+- hexxen-fibel knows the fourteen factions, who is a member, the fee in the upkeep and the paths they open. This
+  module carries out the duty action in the downtime window: Gulden per success (with the losses of a botched
+  deal or investment), weapon poison bought, faction points written into the hunter file, +1 on a skill until the
+  next rest phase, soul-light research (1 LP of the maximum for 25 Gulden or 3 CP) and salvage (a blood die × 25
+  Gulden of loot, a box on a blank).
+- Faction points are spent from the action panel: a Coup or an Idea, one more success, a failed test saved. They
+  lapse when the next rest phase is handed out, and so does what a duty lent.
+- Roll dialog: +1 on Redekunst among the circles of one's faction, −2 for the disgraced (boxes to tick).
+- A deserter rolls a HeXXen die before every downtime action and loses it on the esprit star; an outlaw rolls after
+  every action and pays 20 Gulden on the star, 20 more each time.
+- A duty that was not done is owed twice with the next handout of three or more actions; missed again, the GM is
+  told to exclude the hunter.
+- **More factions** (`/factions`, GM; also in the module settings): a list of the world's own factions – name, fee,
+  circles, exclusion, hunter path, the duty and what it brings (Gulden, points, a +1), what a point is good for.
+  They are merged into hexxen-fibel's list on every client, so its hunter file, fee and paths treat them like the
+  Fibel's. Three suggestions come along as house rules, not from a book: the two branches of the Order of the
+  Hospital (Johannei: hospital points for Erste Hilfe; Maltei: +1 on a weapon skill or Seefahrt) and the Teutonic
+  Order.
+- Foundry 14 swallows the clicks on the tabs of hexxen-fibel's hunter file; a world setting (on by default) passes
+  them on to its handler and steps aside once hexxen-fibel handles them itself.
+- By hand: joining and leaving, the status after an exclusion, double prices for the disgraced, the box that only
+  comes back one per rest, a masterpiece's waiver.
+
 **Creating a hunter** (`scripts/creation.mjs`), Buch der Regeln 1
 
 - "Creation" in the sheet menu of a new hunter (for the GM on any hunter), or `/creation` with the token selected:

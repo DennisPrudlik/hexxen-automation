@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.57.0
+Factions (Fibel module 3, with hexxen-fibel).
+
+- The duty action of every faction is carried out in the downtime window: money, goods, faction points, a bonus
+  until the next rest phase.
+- Faction points are spent from the action panel and lapse with the next rest phase; +1 on Redekunst among one's
+  circles and −2 for the disgraced in the roll dialog; the dice of deserters and outlaws; a missed duty owed twice.
+- More factions: `/factions` (GM) keeps a list of the world's own, merged into hexxen-fibel's hunter file. Suggested
+  as house rules: the Order of the Hospital (Johannei and Maltei) and the Teutonic Order.
+- The tabs of hexxen-fibel's hunter file answer clicks again on Foundry 14 (world setting).
+- English names for the factions, their duties, points, statuses and paths.
+
 ## 0.56.0
 Creating a hunter (Buch der Regeln 1).
 
