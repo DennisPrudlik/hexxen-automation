@@ -994,6 +994,44 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - By hand: what a mass questioning reveals, producing things with powers, which weapons were cared for, a hunting
   companion's bonus (entered in the roll dialog), whether a big purchase needs an action.
 
+**War scars, corruption and madness** (`scripts/afflictions.mjs`), written into the hunter file of hexxen-fibel
+
+- Works only with the hexxen-fibel module (its hunter file, "Jägerakte", keeps the books); each part follows that
+  module's switches for Fibel modules 12 (kinds of corruption), 13 (madness) and 14 (war scars).
+- War scars: a hunter who drops below −10 LP in a fight earns one (again if revived and dropped again). When the
+  fight is deleted the GM gets a card per hunter: the six kinds as buttons, one suggested from the hunter's state
+  (inner damage → weak organs, paralysis or penalty levels → tremor, outer damage → burn scar, no EH or MH box left →
+  weak muscles), a d6, and the limit (more than the higher of Körperkraft and Athletik ends the career).
+- Corruption: when the corruption on the sheet rises above the sum of its kinds, the GM gets a card to give the new
+  points a kind (or a d6). The hunter's negligible kind is ignored (the point comes off again); a priority kind rolls
+  a HeXXen die, the raven makes it two. Spells that bring corruption suggest intent (Vorsatz). The limit is the
+  Willenskraft (with intent: reached already at equal).
+- Madness: `/madness` (GM) asks whether an event was traumatic – one level, or a Janus die when it may be heavy
+  (blank 1, Janus 2) – and five lasting penalty levels bring the same card by themselves. Every level brings a
+  disorder (picked or a d8); the limit is Wissen.
+- GM commands for the targeted (else selected) hunters: `/scar [N]`, `/corruption [N] [kind]` (with a kind it is
+  given at once), `/madness [N]`.
+- Recovery in the downtime window (section "Hunter file: recovery", only what the hunter has):
+  - treating wound and burn scars and weak organs alongside a downtime action (10 Gulden or an own remedy; from the
+    sixth treatment a blood die each time, the blank heals one),
+  - the surgeon for a broken bone (200 Gulden, a blood die of actions at once, in vain on the blank),
+  - caring for a companion's tremor, weak muscles, depression or bipolar disorder (helper's test against the
+    patient's pool rolled for them; net successes are points, 10 minus the patient's rating heals one),
+  - the pilgrimage against sin (once in a life), donations against corruption (the hunter count × 100 Gulden), the
+    change of nature against intent (a note), and odd behaviour fading (a HeXXen die after every two actions).
+  - Facing a phobia is a panel action in a fight (−5 for the fight; lasting it out takes one phobia away).
+- With hexxen-fibel's "optional rules" on: broken bone −1 on Athletik skills, tremor −1 on Geschick skills, weak
+  muscles −1 on Muskelspiel and Unempfindlichkeit, burn scar −1 on Redekunst, a roll-dialog box for refined company;
+  wrath −1 per point on Redekunst and +Coups (or Ambition) after a fight, corruption −1 per point on Erste Hilfe,
+  guilt's blood dice at the start of a fight, helplessness's dice after one (+1 on Geistesstärke in the next fight);
+  mania (+2 Aufmerksamkeit, no recovery), the bipolar mood rolled every new day, schizophrenia (+2 Recherche, −2 on
+  downtime tests), narcissism (−3 on Redekunst and Erste Hilfe, a blood die of Coups or Ideas at the start of a fight),
+  passive aggression (−2 on Redekunst), weak organs (a HeXXen die before each downtime action, the esprit star leaves
+  only recovery). The changed maxima and upkeep are hexxen-fibel's own.
+- By hand: the kind of a scar when the cause is clear, which disorder is the strongest one to play, the recovery
+  points of wrath, helplessness and narcissism and the adventures of mania and passive aggression (counters in the
+  hunter file), the witch's cure for schizophrenia, the persuasion of a companion with a phobia.
+
 **Spell items** (`scripts/spells.mjs`), in the manner of the WFRP4e system
 
 - The module adds the item type **Spell** (`hexxen-automation.spell`, declared in `module.json`). Its sheet shows

@@ -8394,6 +8394,24 @@
   },
   "Waffen gepflegt": {
    "name": "Cared-for weapons"
+  },
+  "Jägerakte": {
+   "name": "Hunter file"
+  },
+  "Furcht gestellt": {
+   "name": "Facing the fear"
+  },
+  "Aktenwahl": {
+   "name": "Coups or Ideas"
+  },
+  "Nach dem Kampf": {
+   "name": "After the fight"
+  },
+  "Gefestigt": {
+   "name": "Steadied"
+  },
+  "Stimmung": {
+   "name": "Mood"
   }
  }
 }

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.47.0
+War scars, corruption and madness, written into the hexxen-fibel hunter file.
+
+- War scar card after a fight for every hunter who dropped below −10 LP (kind suggested, d6, career limit).
+- Corruption card whenever corruption on the sheet rises: the kind, the negligible and priority kinds, the limit.
+- `/madness`, `/scar`, `/corruption` for the GM; five lasting penalty levels ask about madness by themselves; every
+  level of madness brings a disorder.
+- Recovery in the downtime window: treatments, the surgeon, a companion's care, pilgrimage, donations, change of
+  nature; odd behaviour fades; facing a phobia in a fight.
+- hexxen-fibel's optional rules: roll modifiers, dice at the start and after a fight, limits on downtime, the bipolar
+  mood of the day.
+- Panel actions with a test modifier set it before the roll dialog opens (it could be missing at first).
+
 ## 0.46.0
 Downtime actions and travel, in the manner of WFRP4e's endeavours and /travel.
 
