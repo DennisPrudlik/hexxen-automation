@@ -290,7 +290,7 @@ const GRANTS = {day: 1, dayoff: 2, rest: 5, long: 8};
 
 /** What a night's rest ends: the buffer of an indulged vice, the mystic's day (spells cast, the one given up). */
 async function newDay(actor) {
-  for (const name of ['§Laster', '§Zaubertag', '§Glückswürfel']) if (effectsOf(actor).some((e) => e.name === name)) await removeEffect(actor, name);
+  for (const name of ['§Laster', '§Zaubertag', '§Glückswürfel', '§Pferd versorgt']) if (effectsOf(actor).some((e) => e.name === name)) await removeEffect(actor, name);
 }
 
 /** Gives every hunter of the group `n` downtime actions; unused ones from before are lost. */

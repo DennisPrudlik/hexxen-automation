@@ -10,6 +10,7 @@ import {isHunter} from './actor-io.mjs';
 import {collect} from './scripting.mjs';
 import {kpSurcharge, lockedResource} from './effects.mjs';
 import {displayName} from './translate.mjs';
+import {saddleDodgePending} from './riding.mjs';
 
 const pending = new Map();
 const PENDING_MS = 20000;
@@ -17,6 +18,7 @@ const PENDING_MS = 20000;
 function modeOf(app) {
   const skill = app.skill;
   if (!skill) return 'attribute';
+  if (skill.name === 'Akrobatik' && saddleDodgePending(app.actor)) return 'dodge';
   if (skill.system?.type !== 'weapon') return 'skill';
   if (skill.name === DE.dodge) return 'dodge';
   if (app.rollOptions?.isParry?.checked) return 'parry';

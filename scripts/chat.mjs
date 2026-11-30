@@ -6,6 +6,7 @@ import {handleAction, currentTargets} from './workflow.mjs';
 import {decorateMoneyCard} from './money.mjs';
 import {decorateDowntimeCard} from './downtime.mjs';
 import {decorateTollCard} from './afflictions.mjs';
+import {mountedState, markSaddleDodge} from './riding.mjs';
 
 const flag = (message) => message?.flags?.[MODULE_ID] ?? {};
 const TYPE_KEYS = {normal: 'damage.normal', pain: 'damage.pain', mind: 'damage.mind'};
@@ -53,7 +54,10 @@ export function promptCard({prompt, attacker, targetActor}) {
   }
   const {dodge, parry} = defenseOptions(targetActor);
   const buttons = [];
-  if (dodge) buttons.push(`<button type="button" data-hxa="dodge" data-skill="${dodge.id}"><i class="fas fa-person-running"></i> ${t('button.dodge')}</button>`);
+  // a rider dodges with Akrobatik
+  const saddle = mountedState(targetActor) ? targetActor.items.find((i) => i.type === 'skill' && i.name === 'Akrobatik') : null;
+  if (saddle) buttons.push(`<button type="button" data-hxa="dodge" data-saddle="1" data-skill="${saddle.id}"><i class="fas fa-horse"></i> ${t('button.dodgeSaddle', {skill: esc(displayName('Akrobatik'))})}</button>`);
+  else if (dodge) buttons.push(`<button type="button" data-hxa="dodge" data-skill="${dodge.id}"><i class="fas fa-person-running"></i> ${t('button.dodge')}</button>`);
   // an area hit (Flächentreffer) can only be dodged
   const areaHit = (ctx.effects ?? []).some((e) => /^(flächentreffer|area hit)/i.test(String(e.text ?? e.name ?? '').replace(/^\+\s*/, '')));
   if (ctx.ranged !== true && !areaHit) {
@@ -213,7 +217,13 @@ async function onPromptClick(message, button) {
     return;
   }
   request('arm', {messageId: message.id});
-  if (action === 'dodge') actor.rollSkill(button.dataset.skill, {});
+  if (action === 'dodge' && button.dataset.saddle) {
+    // from the saddle: the Akrobatik roll that follows is the dodge, and it costs its AP like any dodge
+    markSaddleDodge(actor);
+    const ap = Number(actor.system?.encounter?.ap?.remaining) || 0;
+    if (game.combat?.started && ap > 0) await actor.update({'system.encounter.ap.remaining': ap - 1});
+    actor.rollSkill(button.dataset.skill, {});
+  } else if (action === 'dodge') actor.rollSkill(button.dataset.skill, {});
   else if (action === 'parry') actor.rollSkill(button.dataset.skill, {isParry: true});
   else if (action === 'opposed') {
     // "Geistesstärke oder Mystik": the better of the skills the hunter has; first-edition names find their successors

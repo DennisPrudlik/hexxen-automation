@@ -44,7 +44,8 @@
       "undo": "Undo",
       "applyToTargets": "Apply to targets",
       "useOnTargets": "Use on targets",
-      "payHex": "Pay {value} Hex"
+      "payHex": "Pay {value} Hex",
+      "dodgeSaddle": "Dodge from the saddle ({skill}, 1 AP)"
     },
     "damage": {
       "normal": "normal",
@@ -309,7 +310,8 @@
         "scar": "GM: war scars for the targeted or selected hunters (a number for more than one)",
         "corruption": "GM: corruption for the targeted or selected hunters, with a number and a kind if you like",
         "madness": "GM: a traumatic event for the targeted or selected hunters, or N levels of madness",
-        "pack": "open the baggage of your hunter (consumables at hand, what the money rides on)"
+        "pack": "open the baggage of your hunter (consumables at hand, what the money rides on)",
+        "panic": "GM: danger of panic 0–5 for the horses – every rider tests discipline"
       },
       "marketTitle": "Market",
       "buyTab": "Buy",

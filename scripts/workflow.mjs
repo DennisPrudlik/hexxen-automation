@@ -17,6 +17,7 @@ import {consumeRoll, handleAct} from './actions.mjs';
 import {hasEffect, kpSurcharge, effectsOf, addEffect, removeEffect, lockedResource} from './effects.mjs';
 import {takePending} from './dialog.mjs';
 import {promptCard, resultCard, powerCard, noteCard} from './chat.mjs';
+import {takeSaddleDodge} from './riding.mjs';
 
 const flag = (message) => message?.flags?.[MODULE_ID] ?? {};
 
@@ -239,6 +240,10 @@ function contextOf(message) {
   }
   if (data.type === 'skill' && data.skillId) {
     const skill = actor.getSkillById?.(data.skillId) ?? actor.items?.get(data.skillId);
+    // a rider's dodge is an Akrobatik test asked for by the defence card
+    if (skill?.name === 'Akrobatik' && takeSaddleDodge(actor)) {
+      return enrichHunterRoll(baseContext(actor, {kind: 'defense', name: skill.name, successes, dodge: true}), actor, roll, skill);
+    }
     return enrichHunterRoll(baseContext(actor, {kind: 'skill', name: skill?.name ?? '', successes}), actor, roll, skill);
   }
   if (data.type === 'attribute') {

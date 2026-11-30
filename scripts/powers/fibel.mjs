@@ -56,36 +56,8 @@ export function registerFibel(api) {
   /*  In the saddle                                                       */
   /* ------------------------------------------------------------------ */
 
-  const saddle = {
-    actions: ({actor}) => {
-      if (mounted(actor)) return {id: 'dismount', label: L('dismount', 'absitzen'), cost: {}};
-      return [
-        {id: 'mount:war', label: L('mount (warhorse)', 'aufsitzen (Schlachtross)'), cost: {}},
-        {id: 'mount:riding', label: L('mount (riding horse)', 'aufsitzen (Reitpferd)'), cost: {}}
-      ];
-    },
-    async act({id, actor, notes}) {
-      if (id === 'dismount') {
-        await E.removeEffect(actor, '§Beritten');
-        notes.push(L('On foot again.', 'Wieder zu Fuß.'));
-      } else if (id.startsWith('mount:')) {
-        await E.addEffect(actor, '§Beritten', {value: id.slice(6)});
-        notes.push(L('In the saddle. Getting on or off costs AP as usual.', 'Im Sattel. Auf- und Absitzen kostet wie üblich Ap.'));
-      }
-    }
-  };
-  // offered once, by the first rider power the hunter has
-  for (const power of RIDER_POWERS) {
-    P(power, {
-      actions: (args) => (args.power === RIDER_POWERS.find((p) => api.hasPower(args.actor, p)) ? saddle.actions(args) : null),
-      act: (args) => (['dismount', 'mount:war', 'mount:riding'].includes(args.id) ? saddle.act(args) : undefined)
-    });
-  }
-
-  // shooting from a moving horse is hard
-  P('§Beritten', {
-    rollBonus: ({mode, skillName, chosen}) => (mode === 'attack' && RANGED.includes(skillName) && !chosen?.['Ruhiger Gang'] ? -3 : 0)
-  });
+  // getting on and off, the −3 for shooting and the horse itself are the core rule (riding.mjs)
+  for (const power of RIDER_POWERS) P(power, {});
 
   P('Fest im Sattel', {
     postRoll({ctx, actor, skillName, useEsprit}) {
@@ -139,16 +111,19 @@ export function registerFibel(api) {
   });
 
   P('Niederreiten', {
-    actions: ({actor}) => (mounted(actor) ? {id: 'Niederreiten', label: 'Niederreiten', cost: {ap: 3}, roll: 'Akrobatik', needs: 'mob', hint: L('one mob level among the targets per success; add your horse\'s discipline as a bonus', 'eine Bandenstufe unter den Zielen pro Erfolg; Disziplin des Pferdes als Bonus')} : null),
+    actions: ({actor}) => (mounted(actor) ? {id: 'Niederreiten', label: 'Niederreiten', cost: {ap: 3}, roll: 'Akrobatik', needs: 'mob', ...(api.riding?.discipline(actor) ? {mod: api.riding.discipline(actor)} : {}),
+      hint: L('one mob level among the targets per success; the horse\'s discipline is the bonus', 'eine Bandenstufe unter den Zielen pro Erfolg; die Disziplin des Pferdes ist der Bonus')} : null),
     async act({id, actor, targets, successes, notes}) {
       if (id !== 'Niederreiten') return;
       notes.push(`${successes} ${L('successes', 'Erfolge')}`);
       if (successes < 1) {
-        notes.push(L('The test fails: the horse bolts and throws you.', 'Die Probe misslingt: Das Pferd geht durch und wirft dich ab.'));
+        if (api.riding) await api.riding.throwRider(actor, notes, L('the test fails, the horse bolts', 'die Probe misslingt, das Pferd geht durch'));
+        else notes.push(L('The test fails: the horse bolts and throws you.', 'Die Probe misslingt: Das Pferd geht durch und wirft dich ab.'));
         return;
       }
       const used = await clearMobs(targets, successes, {notes, source: 'Niederreiten', actor});
-      if (used > 0) notes.push(`${L('Your horse takes', 'Dein Pferd erleidet')} ${used * 2} ${L('normal damage.', 'normalen Schaden.')}`);
+      if (used > 0 && api.riding) await api.riding.harmHorse(actor, used * 2, notes);
+      else if (used > 0) notes.push(`${L('Your horse takes', 'Dein Pferd erleidet')} ${used * 2} ${L('normal damage.', 'normalen Schaden.')}`);
     }
   });
 

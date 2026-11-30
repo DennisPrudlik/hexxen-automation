@@ -57,6 +57,7 @@ import {registerHavelland} from './powers/havelland.mjs';
 import {registerReisefuehrer} from './powers/reisefuehrer.mjs';
 import {registerBonds} from './bonds.mjs';
 import {registerRerolls} from './rerolls.mjs';
+import {registerRiding} from './riding.mjs';
 import {registerTerraItalica} from './powers/terra-italica.mjs';
 import {registerZauber} from './powers/zauber.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
@@ -360,6 +361,7 @@ export async function onReady() {
   registerPack(game.modules.get(MODULE_ID).api);
   registerBonds(game.modules.get(MODULE_ID).api);
   registerRerolls(game.modules.get(MODULE_ID).api);
+  registerRiding(game.modules.get(MODULE_ID).api);
   registerCorePowers(game.modules.get(MODULE_ID).api);
   registerNpcCorePowers(game.modules.get(MODULE_ID).api);
   registerCorePowers2(game.modules.get(MODULE_ID).api);

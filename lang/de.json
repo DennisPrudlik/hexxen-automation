@@ -44,7 +44,8 @@
       "undo": "Rückgängig",
       "applyToTargets": "Auf Ziele anwenden",
       "useOnTargets": "Gegen Ziele einsetzen",
-      "payHex": "{value} Hex bezahlen"
+      "payHex": "{value} Hex bezahlen",
+      "dodgeSaddle": "Im Sattel ausweichen ({skill}, 1 Ap)"
     },
     "damage": {
       "normal": "normal",
@@ -309,7 +310,8 @@
         "scar": "SL: Kriegsnarben für die anvisierten oder ausgewählten Jäger (eine Zahl für mehrere)",
         "corruption": "SL: Verderbnis für die anvisierten oder ausgewählten Jäger, wahlweise mit Zahl und Art",
         "madness": "SL: ein traumatisches Erlebnis für die anvisierten oder ausgewählten Jäger, oder N Wahnsinnsstufen",
-        "pack": "das Gepäck des eigenen Jägers öffnen (Verbrauchsgüter am Körper, wo das Geld unterkommt)"
+        "pack": "das Gepäck des eigenen Jägers öffnen (Verbrauchsgüter am Körper, wo das Geld unterkommt)",
+        "panic": "SL: Panikgefahr 0–5 für die Pferde – jeder Reiter legt eine Disziplinprobe ab"
       },
       "marketTitle": "Markt",
       "buyTab": "Kaufen",

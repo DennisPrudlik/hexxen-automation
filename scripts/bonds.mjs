@@ -15,6 +15,7 @@
  * Other packs reach it through api.bonds.
  */
 import {MODULE_ID} from './const.mjs';
+import {isRiding} from './riding.mjs';
 
 const FLAG = 'bonds';
 const de = () => String(game.i18n.lang ?? 'en').toLowerCase().startsWith('de');
@@ -62,6 +63,8 @@ export function registerBonds(api) {
     const hunter = isHunter(a) ? a : b;
     if (!game.combat?.started || !isNpc(npc) || !isHunter(hunter) || !standing(npc) || !standing(hunter)) return false;
     if (!inFight(npc) || !inFight(hunter) || bound(npc, hunter)) return false;
+    // rider and horse are never bound while the horse moves
+    if (isRiding(hunter)) return false;
     if (!force && unbindable(npc)) return false;
     // Deckung: a hunter in cover has one enemy at most until the round ends
     if (!force && E.hasEffect(hunter, '§In Deckung') && count(hunter) >= 1) return false;

@@ -8454,6 +8454,15 @@
   },
   "Truhe": {
    "name": "Chest"
+  },
+  "Sturz": {
+   "name": "Fall"
+  },
+  "Panikgefahr": {
+   "name": "Danger of panic"
+  },
+  "Pferd versorgt": {
+   "name": "Horse tended"
   }
  }
 }
