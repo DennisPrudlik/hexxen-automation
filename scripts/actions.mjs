@@ -96,12 +96,15 @@ async function run(entry, actor, {value, targets, cost, ctx = null}) {
   const notes = [];
   // a handler returns false when the action could not take hold and gave back what it cost
   let refused = false;
+  // … and 'silent' when it has posted its own card and has nothing to add
+  let silent = false;
   for (const h of powerHandlers(entry.power)) {
     if (typeof h.act !== 'function') continue;
     try {
       const r = await h.act({id: entry.id, actor, value, targets, notes, api: game.modules.get(MODULE_ID).api, ctx,
         successes: num(ctx?.successes), esprit: num(ctx?.esprit), combat: game.combat ?? null});
       if (r === false) refused = true;
+      if (r === 'silent') silent = true;
     } catch (e) {
       warn(`action "${entry.power}" failed`, e);
     }
@@ -112,6 +115,7 @@ async function run(entry, actor, {value, targets, cost, ctx = null}) {
     const {postSpellCard} = await import('./spells.mjs');
     if (await postSpellCard(entry, actor, {paid, notes, ctx})) return;
   }
+  if (silent && !notes.length && !paid) return;
   const label = entry.label === entry.power ? displayName(entry.power) : `${displayName(entry.power)} – ${displayName(entry.label)}`;
   await noteCard(`<header><i class="fas fa-bolt"></i> ${esc(actorLabel(actor))}: ${esc(label)}${paid ? ` <span class="hxa-dim">(${esc(paid)})</span>` : ''}</header>${notes.map((n) => `<div class="hxa-line">${esc(n)}</div>`).join('')}`);
 }

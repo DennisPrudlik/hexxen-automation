@@ -95,7 +95,7 @@ const ownSide = (user) => user?.isGM || party().some((h) => h.testUserPermission
 /*  Journeys                                    */
 /* -------------------------------------------- */
 
-const WEATHER = [[2, L('wind from astern', 'Rückenwind')], [0, L('fair wind', 'normaler Wind')], [0, L('fair wind', 'normaler Wind')], [-2, L('headwind', 'Gegenwind')], [-2, L('headwind', 'Gegenwind')], [-5, L('storm or dead calm', 'Sturm oder Flaute')]];
+const WEATHER = [[2, () => L('wind from astern', 'Rückenwind')], [0, () => L('fair wind', 'normaler Wind')], [0, () => L('fair wind', 'normaler Wind')], [-2, () => L('headwind', 'Gegenwind')], [-2, () => L('headwind', 'Gegenwind')], [-5, () => L('storm or dead calm', 'Sturm oder Flaute')]];
 const helpers = (nav) => party().filter((h) => h.id !== nav?.id && rating(h, 'Seefahrt') >= 1).length;
 /** The modifier of the stage that is up next. */
 function stageMod(s = ship()) {
@@ -111,7 +111,7 @@ async function startVoyage(stages) {
   for (let i = 0; i < n; i++) {
     const [mod, text] = WEATHER[Math.ceil(Math.random() * 6) - 1];
     weather.push(mod);
-    names.push(text);
+    names.push(text());
   }
   await saveShip({voyage: {stages: n, at: 0, ok: 0, weather, names}});
   const nav = navigator();
@@ -275,7 +275,7 @@ async function hit(b, side, n, lines) {
 }
 
 /** Carry out a manoeuvre (GM). `successes` is null for those without a test. */
-async function manoeuvre(side, kind, dir, successes) {
+async function manoeuvre(side, kind, dir, successes, pool = null) {
   const b = foundry.utils.deepClone(battle());
   if (!b || manoeuvreBlocked(b, side, kind)) return;
   const m = MANOEUVRES[kind];
@@ -285,7 +285,7 @@ async function manoeuvre(side, kind, dir, successes) {
   const who = sideName(b, side);
   if (m.test) {
     const ok = num(successes) >= 1;
-    const head = `${who} – ${m.name()} (${signed(manoeuvreMod(b, side, kind))}): ${num(successes)} ${L('success(es)', 'Erfolg(e)')}`;
+    const head = `${who} – ${m.name()} (${signed(manoeuvreMod(b, side, kind))}${pool === null ? '' : `, ${L('crew at the helm', 'Crew am Ruder')}: ${pool} ${L('dice', 'Würfel')}`}): ${num(successes)} ${L('success(es)', 'Erfolg(e)')}`;
     if (ok) {
       b.distance = Math.max(0, num(b.distance) + sign * m.step);
       lines.push(`${head} – ${L('distance', 'Distanz')} ${b.distance}.`);
@@ -426,12 +426,14 @@ export async function handleSea(data, user) {
         if (side === 'enemy' ? !user?.isGM : !ownSide(user)) return;
         if (manoeuvreBlocked(b, side, data.kind)) return;
         let successes = null;
+        let pool = null;
         if (MANOEUVRES[data.kind].test) {
           const mod = manoeuvreMod(b, side, data.kind);
           const nav = side === 'own' ? navigator() : null;
-          successes = nav ? await untrainedRoll(nav, 'Seefahrt', mod) : await crewRoll(num(side === 'own' ? ship().pool : b.enemy.pool) + mod);
+          if (!nav) pool = Math.max(0, num(side === 'own' ? ship().pool : b.enemy.pool) + mod);
+          successes = nav ? await untrainedRoll(nav, 'Seefahrt', mod) : await crewRoll(pool);
         }
-        return manoeuvre(side, data.kind, data.dir, successes);
+        return manoeuvre(side, data.kind, data.dir, successes, pool);
       }
       case 'endRound':
         if (!user?.isGM) return;
@@ -689,18 +691,20 @@ export function registerSea(api) {
     },
     async act({id, actor, successes}) {
       const c = choiceOf(actor);
-      if (id !== 'roll' || !c) return;
+      if (id !== 'roll' || !c) return 'silent';
       await removeEffect(actor, CHOICE);
       if (c.kind === 'stage') await resolveStage(successes);
       else if (c.kind === 'manoeuvre') await manoeuvre('own', c.what, c.dir, successes);
       else if (c.kind === 'job') await job(actor, c.what, successes);
+      // the outcome has its own card
+      return 'silent';
     }
   });
 
   // the fight on deck: the crew comes in waves of five
   const boarding = () => battle()?.boarding ?? null;
   const lead = () => api.combatants().hunters.map((x) => x.actor ?? x)[0] ?? null;
-  api.registerVirtualPowers((actor) => (boarding() && game.combat?.started && isHunter(actor) && lead()?.uuid === actor.uuid ? ['§Bordgefecht'] : []));
+  api.registerVirtualPowers((actor) => (boarding() && game.combat && isHunter(actor) && lead()?.uuid === actor.uuid ? ['§Bordgefecht'] : []));
   api.registerPower('§Bordgefecht', {
     actions: () => {
       const bo = boarding();
