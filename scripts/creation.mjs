@@ -113,6 +113,10 @@ async function takeGear(actor, cuts) {
   await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor}), content: `<div class="hxa-card hxa-info hxa-notranslate"><header><i class="fas fa-box-open"></i> ${esc(L('Starting gear', 'Startausrüstung'))}: ${esc(displayName(role.name))}</header>${lines.map((l) => `<div class="hxa-line">${esc(l)}</div>`).join('')}</div>`});
 }
 
+const languagesOf = (actor) => {
+  const l = actor.system?.languages;
+  return (Array.isArray(l) ? l : Object.values(l ?? {})).map((x) => String(x?.value ?? '').trim()).filter(Boolean).join(', ');
+};
 const halfPrice = (item) => Math.floor(num(item?.system?.cost) / 2);
 /** What came with the starting gear and has a price. */
 const starterItems = (actor) => actor.items.filter((i) => i.flags?.[MODULE_ID]?.starter && halfPrice(i) > 0);
@@ -153,6 +157,10 @@ function windowClass() {
 
       html.push(`<p class="hxa-dim">${esc(L(`Level ${level}. The sheet keeps the points; this list shows what is still open and hands out what a new hunter starts with.`, `Stufe ${level}. Der Bogen führt die Punkte; diese Liste zeigt, was noch offen ist, und gibt aus, womit ein neuer Jäger beginnt.`))}</p>`);
 
+      // 0 – a fresh sheet stands at level 0 and may lack the skill list
+      if (level < 1) step(false, L('Level 1', 'Stufe 1'), esc(L('A new sheet stands at level 0 and has no points yet. Level 1 brings the first role, 6 hunter points, 12 skill points and 9 attribute points.', 'Ein neuer Bogen steht auf Stufe 0 und hat noch keine Punkte. Stufe 1 bringt die erste Rolle, 6 Jägerpunkte, 12 Fertigkeitspunkte und 9 Attributspunkte.')), btn('level', L('Raise to level 1', 'Auf Stufe 1 setzen')));
+      if (!actor.items.some((i) => i.type === 'skill') && typeof actor.constructor.addHunter2eSkillItems === 'function') step(false, L('Skill list', 'Fertigkeitenliste'), esc(L('This sheet has no skills yet.', 'Dieser Bogen hat noch keine Fertigkeiten.')), btn('skills', L('Add the skills', 'Fertigkeiten eintragen')));
+
       // 1 – role
       const roles = budget(actor, 'calculateRoles');
       step(!!role, L('Role', 'Rolle'), role ? esc(`${(actor.roles ?? []).map((r) => displayName(r.name)).join(', ')}${roles && num(roles.available) > 0 ? L(` – ${roles.available} more to choose`, ` – noch ${roles.available} zu wählen`) : ''}`)
@@ -191,7 +199,7 @@ function windowClass() {
       step(!!motive, L('Motivation', 'Motivation'), esc(motive ? displayName(motive.name) : L('Free to choose, whatever the role.', 'Frei wählbar, gleich welche Rolle.')), motive ? '' : btn('motivation', L('Choose a motivation', 'Motivation wählen')));
 
       // 7 – languages
-      const lang = String(actor.system?.languages?.[0]?.value ?? actor.system?.languages?.value ?? '').trim();
+      const lang = languagesOf(actor);
       step(!!lang, L('Languages', 'Sprachen'), esc(lang || L('By default German and French; one more for every rating in Praktisches Wissen, Latin and the like with Akademisches Wissen.', 'Üblicherweise Deutsch und Französisch; je Wert in Praktisches Wissen eine weitere, Latein und dergleichen über Akademisches Wissen.')),
         lang ? '' : btn('languages', L('German and French', 'Deutsch und Französisch')));
 
@@ -240,7 +248,19 @@ function windowClass() {
               await addAssets(actor, gain);
               return await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor}), content: `<div class="hxa-card hxa-info hxa-notranslate"><div class="hxa-line"><i class="fas fa-coins"></i> ${esc(L(`${actor.name} sells ${displayName(name)} from the starting gear: +${gain} Gulden.`, `${actor.name} verkauft ${displayName(name)} aus der Startausrüstung: +${gain} Gulden.`))}</div></div>`});
             }
-            case 'languages': return await actor.update({'system.languages.0.value': L('German, French', 'Deutsch, Französisch')});
+            case 'languages': {
+              const text = L('German, French', 'Deutsch, Französisch');
+              const now = actor.system?.languages;
+              // a list on new sheets, a keyed object on older ones
+              if (Array.isArray(now)) return await actor.update({'system.languages': [{...(now[0] ?? {id: ''}), value: text}, ...now.slice(1)]});
+              return await actor.update({'system.languages.0.value': text});
+            }
+            case 'level':
+              b.disabled = true;
+              return num(actor.system?.level?.value) < 1 ? actor.levelUp?.() : null;
+            case 'skills':
+              b.disabled = true;
+              return await actor.constructor.addHunter2eSkillItems?.(actor);
             case 'market': return openMarket(actor);
             case 'akte': return game.modules.get('hexxen-fibel')?.api?.akte?.(actor);
             default: return null;
