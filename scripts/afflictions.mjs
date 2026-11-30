@@ -232,7 +232,7 @@ async function pickKind(actor, id, log) {
   akte.verderbnis.arten[id] = num(akte.verderbnis.arten[id]) + n;
   await saveAkte(actor, akte);
   if (n > 1) await actor.update({'system.vitiation.value': corruptionOf(actor) + n - 1});
-  log.push(`${t('toll.kindGiven', {kind, n: num(akte.verderbnis.arten[id])})}${extra}`);
+  log.push(`${t('toll.kindGiven', {kind, n: num(akte.verderbnis.arten[id])})}${extra}.`);
 }
 
 async function pickDisorder(actor, id, log) {
@@ -764,6 +764,7 @@ export async function runTollCommand(cmd, text) {
       } finally {
         quiet.delete(actor.id);
       }
+      if (beyond('corruption', limits(actor).corruption)) log.push(t('toll.fallen', {name: actor.name}));
       await postCard({kind: 'corruption', uuid: actor.uuid, name: actor.name, left: 0, done: true, reason: '', log}, actor);
     }
   }

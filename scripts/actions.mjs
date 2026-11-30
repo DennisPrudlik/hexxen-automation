@@ -248,6 +248,9 @@ export async function useAction(actor, entry, value = 1) {
   const targets = [...(game.user?.targets ?? [])].map((tk) => tk.document?.uuid).filter(Boolean);
   request('act', {actorUuid: actor.uuid, power: entry.power, id: entry.id, value, targets});
   if (entry.roll) {
+    // the test's modifier is set here as well, so the roll dialog has it from the start (the GM's copy may come later)
+    const full = listActions(actor).find((a) => a.power === entry.power && a.id === entry.id) ?? entry;
+    if (num(full.mod) && actor.isOwner) await addEffect(actor, ACTION_TEST, {skills: [].concat(full.roll ?? entry.roll), value: num(full.mod), time: Date.now()});
     const skill = [].concat(entry.roll).map((n) => actor.getSkillByName?.(n) ?? actor.items.find((i) => i.name === n)).find(Boolean);
     if (skill) actor.rollSkill(skill.id, {});
     else ui.notifications.warn(t('warn.noSkill', {skill: displayName([].concat(entry.roll)[0])}));

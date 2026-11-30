@@ -519,7 +519,7 @@
       "janusRolled": "Januswürfel: {n} Stufe(n).",
       "rolled": "Gewürfelt {n}: {name}.",
       "scarGiven": "{name} (jetzt {n}×).",
-      "kindGiven": "{kind} (jetzt {n}).",
+      "kindGiven": "{kind} (jetzt {n})",
       "ignored": "{kind} ist für diesen Jäger vernachlässigbar: ignoriert, der Punkt geht wieder ab.",
       "priorityDie": "vorrangige Art, HeXXenwürfel {face}: {n}",
       "disorderGiven": "{name} (jetzt {n}×), Wahnsinnsstufe {level}.",

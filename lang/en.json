@@ -519,7 +519,7 @@
       "janusRolled": "Janus die: {n} level(s).",
       "rolled": "Rolled {n}: {name}.",
       "scarGiven": "{name} (now {n}×).",
-      "kindGiven": "{kind} (now {n}).",
+      "kindGiven": "{kind} (now {n})",
       "ignored": "{kind} is negligible for this hunter: ignored, the point comes off again.",
       "priorityDie": "priority kind, HeXXen die {face}: {n}",
       "disorderGiven": "{name} (now {n}×), madness level {level}.",
