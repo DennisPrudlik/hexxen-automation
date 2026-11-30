@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.49.1
+- Fix: with 0.49.0 the browser froze as soon as the powers of a hunter without a horse on the sheet were looked up (a
+  roll dialog, the action panel, the start of a fight). The look-up of "can this hunter ride" asked for the hunter's
+  powers from inside that very question. It now reads the list it is given, and nested questions are cut short.
+
 ## 0.49.0
 Mounted combat (Buch der Regeln 2).
 

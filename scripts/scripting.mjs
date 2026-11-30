@@ -77,6 +77,7 @@ const virtualSources = [];
  * Powers that come from somewhere else than an item, an effect or a creature's notes: `fn(actor)` returns their
  * names (mob friends a hunter always has, for instance). The function must not ask for the actor's powers itself.
  */
+const resolvingVirtual = new Set();
 export function registerVirtualPowers(fn) {
   if (typeof fn === 'function') virtualSources.push(fn);
 }
@@ -120,12 +121,21 @@ function powerItems(actor) {
     for (const power of profile.powers) add(power.name, {power});
     for (const power of profile.opposed) if (power.name) add(power.name, {power});
   }
-  for (const fn of virtualSources) {
-    try {
-      for (const name of fn(actor, list) ?? []) if (!list.some((i) => i.name === name)) list.push({name, virtual: true});
-    } catch (e) {
-      warn('virtual powers failed', e);
+  // A source that asks for the actor's powers itself would come back here without end: while the sources of an actor
+  // are being asked, a nested question gets the list without them.
+  const key = actor?.uuid ?? actor;
+  if (resolvingVirtual.has(key)) return list;
+  resolvingVirtual.add(key);
+  try {
+    for (const fn of virtualSources) {
+      try {
+        for (const name of fn(actor, list) ?? []) if (!list.some((i) => i.name === name)) list.push({name, virtual: true});
+      } catch (e) {
+        warn('virtual powers failed', e);
+      }
     }
+  } finally {
+    resolvingVirtual.delete(key);
   }
   return list;
 }
