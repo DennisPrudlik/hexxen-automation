@@ -1048,11 +1048,12 @@ combatant) and at the top of a hunter's bond buttons in the action panel.
 - A duty that was not done is owed twice with the next handout of three or more actions; missed again, the GM is
   told to exclude the hunter.
 - **More factions** (`/factions`, GM; also in the module settings): a list of the world's own factions – name, fee,
-  circles, exclusion, hunter path, the duty and what it brings (Gulden, points, a +1), what a point is good for.
+  circles, exclusion, hunter path, the duty and what it brings (Gulden, points, a +1, or the member's choice
+  between points and the +1), what a point is good for.
   They are merged into hexxen-fibel's list on every client, so its hunter file, fee and paths treat them like the
-  Fibel's. Three suggestions come along as house rules, not from a book: the two branches of the Order of the
-  Hospital (Johannei: hospital points for Erste Hilfe; Maltei: +1 on a weapon skill or Seefahrt) and the Teutonic
-  Order.
+  Fibel's. Two suggestions come along as house rules, not from a book: the Knights Hospitaller (one order; the
+  duty is either the hospital – points for Erste Hilfe – or a caravan – +1 on a weapon skill or Seefahrt) and the
+  Teutonic Order.
 - Foundry 14 swallows the clicks on the tabs of hexxen-fibel's hunter file; a world setting (on by default) passes
   them on to its handler and steps aside once hexxen-fibel handles them itself.
 - By hand: joining and leaving, the status after an exclusion, double prices for the disgraced, the box that only

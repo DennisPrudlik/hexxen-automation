@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.57.1
+- The Knights Hospitaller are one faction, not two: its duty is either the hospital (points) or a caravan (a +1).
+  Entries of the two old suggestions are folded into it, memberships and points included.
+- The factions editor knows duties with a choice (points per success, or a +1 instead).
+
 ## 0.57.0
 Factions (Fibel module 3, with hexxen-fibel).
 
