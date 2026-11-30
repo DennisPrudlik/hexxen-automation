@@ -179,7 +179,7 @@ async function packages() {
     for (const d of docs) for (const page of d.pages ?? []) {
       const html = String(page.text?.content ?? '');
       if (!html.includes('Jägerstufe')) continue;
-      for (const m of html.matchAll(/<h3[^>]*>\s*Rolle\s+([^<,]+),\s*([^<]+?)\s*<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/g)) {
+      for (const m of html.matchAll(/<h3[^>]*>\s*Rolle\s+([^<,]+),\s*([^<]+?)\s*<\/h3>\s*(?:<div[^>]*>\s*)*<p[^>]*>([\s\S]*?)<\/p>/g)) {
         const p = parsePackage(m[1], m[2], m[3]);
         if (p) out.push(p);
       }
@@ -189,6 +189,12 @@ async function packages() {
   PACKAGES = out;
   return out;
 }
+/** "Spezialisierung Elixiere" / "Standard-Aufbau", in the reader's language. */
+const variantLabel = (variant) => {
+  if (de()) return variant;
+  if (/^Standard/i.test(variant)) return 'standard build';
+  return displayName(String(variant).replace(/^Spezialisierung\s+/i, ''));
+};
 /** Names in the packages are written loosely ("Fechtwaffe", "4 Heil-Elixiere", "einfache Waffengifte"). */
 const loose = (name) => String(name ?? '').toLowerCase().split(/\s+/).map((w) => (w.length > 4 ? w.replace(/(es|en|e|n|s)$/, '') : w)).join(' ');
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase() || loose(a) === loose(b);
@@ -268,7 +274,7 @@ async function applyPackage(actor, key, cuts) {
   }
   if (!languagesOf(actor)) await setLanguages(actor);
   if (missing.length) lines.push(L(`By hand (not found on the sheet or in the compendia): ${missing.join(', ')}`, `Von Hand (auf dem Bogen oder in den Kompendien nicht gefunden): ${missing.join(', ')}`));
-  await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor}), content: `<div class="hxa-card hxa-info hxa-notranslate"><header><i class="fas fa-user-plus"></i> ${esc(L('Ready-made hunter', 'Fertiger Jäger'))}: ${esc(displayName(pkg.role))} – ${esc(pkg.variant)}</header>${lines.map((l) => `<div class="hxa-line">${esc(l)}</div>`).join('')}</div>`});
+  await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor}), content: `<div class="hxa-card hxa-info hxa-notranslate"><header><i class="fas fa-user-plus"></i> ${esc(L('Ready-made hunter', 'Fertiger Jäger'))}: ${esc(displayName(pkg.role))} – ${esc(variantLabel(pkg.variant))}</header>${lines.map((l) => `<div class="hxa-line">${esc(l)}</div>`).join('')}</div>`});
 }
 async function setLanguages(actor) {
   const text = L('German, French', 'Deutsch, Französisch');
@@ -328,7 +334,7 @@ function windowClass() {
         if (list.length) step(false, L('The short way: a ready-made hunter', 'Der schnelle Weg: ein fertiger Jäger'),
           esc(L('Fills in level 1, the role, attributes, skills, powers, starting gear with its consumables, starting money and languages – as the rule book lists them. Everything can be changed afterwards.',
             'Trägt Stufe 1, Rolle, Attribute, Fertigkeiten, Kräfte, Startausrüstung samt Verbrauchsmitteln, Startgeld und Sprachen ein – so, wie das Regelbuch sie aufführt. Danach lässt sich alles ändern.')),
-          `<select data-package>${list.map((p) => `<option value="${esc(p.key)}">${esc(displayName(p.role))} – ${esc(p.variant)}</option>`).join('')}</select> ${btn('package', L('Take this hunter', 'Diesen Jäger nehmen'))}`);
+          `<select data-package>${list.map((p) => `<option value="${esc(p.key)}">${esc(displayName(p.role))} – ${esc(variantLabel(p.variant))}</option>`).join('')}</select> ${btn('package', L('Take this hunter', 'Diesen Jäger nehmen'))}`);
       }
 
       // 1 – role
