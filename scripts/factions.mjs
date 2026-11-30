@@ -7,8 +7,8 @@
  * - +1 on Redekunst towards a faction's circles and −2 for the disgraced as boxes in the roll dialog;
  * - the dice of outlaws and deserters around every downtime action, a missed duty owed twice;
  * - **more factions** than the Fibel's fourteen: a list the GM keeps (`/factions`), merged into hexxen-fibel's list on
- *   every client, so that its hunter file, fee and paths treat them like its own. Three knightly ones come as
- *   suggestions (house rules, not from a book): the Hospitallers' two branches and the Teutonic Order.
+ *   every client, so that its hunter file, fee and paths treat them like its own. Two knightly ones come as
+ *   suggestions (house rules, not from a book): the Knights Hospitaller and the Teutonic Order.
  */
 import {MODULE_ID, esc, warn} from './const.mjs';
 import {isHunter, actorLabel} from './actor-io.mjs';
@@ -84,22 +84,14 @@ const HINTS = {
 
 /** Suggestions (house rules). Texts in both languages; an entry of the GM's list may overwrite any of them. */
 const PRESETS = {
-  hospital_johannei: {
-    unterhalt: 15, ausschluss: 'Geächtet', pfadId: 'gelehrter',
-    name: ['Order of the Hospital (Johannei)', 'Hospitaliterorden (Johannei)'],
-    kreise: ['knights of the order, hospital staff, healers, clergy', 'Ordensritter, Spitalpersonal, Heilkundige, Kirchenleute'],
-    pflicht: ['Hospital duty', 'Spitaldienst'], punkte: ['Hospital points', 'Spitalpunkte'],
-    effekt: ['Erste Hilfe or Akademisches Wissen: 1 hospital point per success. Spend one after a test on Erste Hilfe for 1 more success.',
-      'Erste Hilfe oder Akademisches Wissen: je Erfolg 1 Spitalpunkt. Nach einer Probe auf Erste Hilfe für 1 zusätzlichen Erfolg einlösen.'],
-    duty: {kind: 'points', skills: ['Erste Hilfe', 'Akademisches Wissen']}, use: {kind: 'success', skills: ['Erste Hilfe']}
-  },
-  hospital_maltei: {
-    unterhalt: 15, ausschluss: 'Fahnenflüchtig', pfadId: 'krieger',
-    name: ['Order of the Hospital (Maltei)', 'Hospitaliterorden (Maltei)'],
-    kreise: ['knights of the order, its sailors and soldiers, clergy', 'Ordensritter, Seeleute und Soldaten des Ordens, Kirchenleute'],
-    pflicht: ['Caravan', 'Karawane'], punkte: ['', ''],
-    effekt: ['A cruise or a watch for the order: +1 on a weapon skill or on Seefahrt until the next rest phase.', 'Eine Kreuzfahrt oder Wache für den Orden: +1 auf eine Waffenfertigkeit oder auf Seefahrt bis zur nächsten Ruhephase.'],
-    duty: {kind: 'bonus', pick: [...WEAPONS, 'Seefahrt']}
+  hospitaliter: {
+    unterhalt: 15, ausschluss: 'Geächtet', pfadId: 'krieger',
+    name: ['Knights Hospitaller', 'Hospitaliterorden'],
+    kreise: ['knights and sergeants of the order, hospital staff and healers, the order\'s sailors, clergy', 'Ritter und Sergeanten des Ordens, Spitalpersonal und Heilkundige, Seeleute des Ordens, Kirchenleute'],
+    pflicht: ['Service to the order', 'Ordensdienst'], punkte: ['Hospital points', 'Spitalpunkte'],
+    effekt: ['In the hospital – Erste Hilfe or Akademisches Wissen: 1 hospital point per success, spent after a test on Erste Hilfe for 1 more success. Or on a caravan, a cruise or a watch for the order: +1 on a weapon skill or on Seefahrt until the next rest phase.',
+      'Im Spital – Erste Hilfe oder Akademisches Wissen: je Erfolg 1 Spitalpunkt, nach einer Probe auf Erste Hilfe für 1 zusätzlichen Erfolg einzulösen. Oder auf Karawane, einer Kreuzfahrt oder Wache für den Orden: +1 auf eine Waffenfertigkeit oder auf Seefahrt bis zur nächsten Ruhephase.'],
+    duty: {kind: 'mixed', skills: ['Erste Hilfe', 'Akademisches Wissen'], pick: [...WEAPONS, 'Seefahrt']}, use: {kind: 'success', skills: ['Erste Hilfe']}
   },
   deutscher_orden: {
     unterhalt: 15, ausschluss: 'Geächtet', pfadId: 'krieger',
@@ -125,7 +117,7 @@ function resolve(entry) {
   const out = {unterhalt: 0, ausschluss: 'Verpönt', pfadId: '', duty: {kind: 'none'}, use: null, ...p, ...entry};
   for (const key of TEXTS) out[key] = String(entry[key] ?? '').trim() || (Array.isArray(p[key]) ? p[key][de() ? 1 : 0] : '') || '';
   out.duty = entry.duty ?? p.duty ?? {kind: 'none'};
-  out.use = entry.use ?? p.use ?? (out.duty.kind === 'points' ? {kind: 'success'} : null);
+  out.use = entry.use ?? p.use ?? (['points', 'mixed'].includes(out.duty.kind) ? {kind: 'success'} : null);
   return out;
 }
 const extras = () => stored().map(resolve);
@@ -146,7 +138,7 @@ export function syncFactions() {
   for (const f of extras()) {
     if (R.fraktionen.some((x) => x.id === f.id)) continue;
     R.fraktionen.push({id: f.id, name: f.name || f.id, unterhalt: num(f.unterhalt), kreise: f.kreise, ausschluss: f.ausschluss, pfad: pathName(f.pfadId) || '–', pfadId: f.pfadId || undefined,
-      pflicht: f.pflicht || L('Duty', 'Pflicht'), effekt: f.effekt, ...(f.duty?.kind === 'points' ? {punkte: f.punkte || L('Points', 'Punkte')} : {}), hxa: true});
+      pflicht: f.pflicht || L('Duty', 'Pflicht'), effekt: f.effekt, ...(['points', 'mixed'].includes(f.duty?.kind) ? {punkte: f.punkte || L('Points', 'Punkte')} : {}), hxa: true});
   }
   for (const app of foundry.applications.instances.values()) {
     if (String(app.id ?? '').startsWith('fibel-akte-') || app.id === 'hxa-factions' || String(app.id ?? '').startsWith('hxa-downtime-')) app.render?.();
@@ -173,7 +165,10 @@ function dutyOf(id) {
   const f = extras().find((x) => x.id === id);
   if (!f) return null;
   const d = f.duty ?? {kind: 'none'};
-  return {options: [d.kind === 'bonus' ? {kind: 'bonus', pick: d.pick ?? []} : {...d, skills: d.skills ?? []}], use: f.use};
+  // "mixed": the member chooses between the test for points and the +1
+  const options = d.kind === 'mixed' ? [{kind: 'points', skills: d.skills ?? []}, {kind: 'bonus', pick: d.pick ?? []}]
+    : d.kind === 'bonus' ? [{kind: 'bonus', pick: d.pick ?? []}] : [{...d, skills: d.skills ?? []}];
+  return {options, use: f.use};
 }
 
 /* -------------------------------------------- */
@@ -185,17 +180,19 @@ export function dutyRow(actor, id) {
   const d = dutyOf(id);
   const f = faction(id);
   if (!d || !f) return null;
-  const bonus = d.options.find((o) => o.kind === 'bonus');
+  const bonus = d.options.find((o) => o.kind === 'bonus' && o.pick?.length);
   const tests = [...new Set(d.options.flatMap((o) => o.skills ?? []))];
   const fields = [];
-  if (bonus && bonus.pick.length > 1) fields.push(`<select data-note>${bonus.pick.map((s) => `<option value="${esc(`${id}|${s}`)}">+1 ${esc(displayName(s))}</option>`).join('')}</select>`);
-  else fields.push(`<input type="hidden" data-note value="${esc(bonus ? `${id}|${bonus.pick[0] ?? ''}` : id)}">`);
+  const picker = bonus && bonus.pick.length > 1 ? `<select data-note>${bonus.pick.map((s) => `<option value="${esc(`${id}|${s}`)}">+1 ${esc(displayName(s))}</option>`).join('')}</select>`
+    : `<input type="hidden" data-note value="${esc(bonus ? `${id}|${bonus.pick[0] ?? ''}` : id)}">`;
+  if (!tests.length) fields.push(picker);
   if (tests.length) {
     const rated = tests.filter((s) => rating(actor, s) > 0);
     const plain = d.options.some((o) => !(o.skills ?? []).length);
     fields.push(`<select data-skill>${rated.map((s) => `<option value="${esc(s)}">${esc(displayName(s))} (${rating(actor, s)})</option>`).join('')}
-      <option value="">${esc(plain ? L('Without a test', 'Ohne Probe') : L('Without a test (the duty is done, nothing gained)', 'Ohne Probe (Pflicht erfüllt, kein Ertrag)'))}</option></select>`);
+      <option value="">${esc(bonus ? L('No test: the +1 instead', 'Ohne Probe: stattdessen das +1') : plain ? L('Without a test', 'Ohne Probe') : L('Without a test (the duty is done, nothing gained)', 'Ohne Probe (Pflicht erfüllt, kein Ertrag)'))}</option></select>`);
   }
+  if (tests.length) fields.push(picker);
   const mod = dutyMod(actor, {note: id, skill: tests[0] ?? ''});
   return {extra: `<div class="hxa-downtime-fields">${fields.join(' ')}</div>`, hint: `${(!de() && HINTS[id]) || f.effekt || ''}${mod ? ` (${mod})` : ''}${owed(actor, id) > 1 ? ` ${L('Missed last time: owed twice.', 'Zuletzt versäumt: doppelt fällig.')}` : ''}`};
 }
@@ -456,7 +453,7 @@ function registerFactionPowers(apiRef) {
 /* -------------------------------------------- */
 
 const DUTY_KINDS = () => [['none', L('told at the table', 'wird erzählt')], ['gulden', L('Gulden per success', 'Gulden je Erfolg')], ['points', L('faction points per success', 'Fraktionspunkte je Erfolg')],
-  ['bonus', L('+1 on a skill until the next rest phase', '+1 auf eine Fertigkeit bis zur nächsten Ruhephase')]];
+  ['bonus', L('+1 on a skill until the next rest phase', '+1 auf eine Fertigkeit bis zur nächsten Ruhephase')], ['mixed', L('points per success, or the +1 instead', 'Punkte je Erfolg oder stattdessen das +1')]];
 const USE_KINDS = () => [['success', L('+1 success after a test', '+1 Erfolg nach einer Probe')], ['coups', L('1 Coup', '1 Coup')], ['ideen', L('1 Idea', '1 Idee')], ['both', L('1 Coup or 1 Idea', '1 Coup oder 1 Idee')],
   ['rescue', L('a failed test succeeds', 'eine misslungene Probe gelingt')]];
 const useKey = (use) => (use?.kind === 'swap' ? ((use.keys ?? []).length > 1 ? 'both' : use.keys?.[0] ?? 'ideen') : use?.kind ?? 'success');
@@ -503,7 +500,8 @@ function windowClass() {
       for (const e of list) {
         const f = resolve(e);
         const d = f.duty ?? {kind: 'none'};
-        const chosen = d.kind === 'bonus' ? d.pick ?? [] : d.skills ?? [];
+        const chosen = d.skills ?? [];
+        const picks = d.pick ?? [];
         const members = game.actors.filter((a) => isHunter(a) && a.flags?.[FIBEL]?.akte?.fraktionen?.[e.id]?.status === STATUS.member).map((a) => a.name);
         html.push(`<form class="hxa-factions-entry" data-id="${esc(e.id)}">
           <div class="hxa-factions-line"><label class="wide">${esc(L('Name', 'Name'))} <input type="text" name="name" value="${esc(f.name)}"></label>
@@ -514,8 +512,10 @@ function windowClass() {
           <div class="hxa-factions-line"><label>${esc(L('Duty', 'Pflicht-Fza'))} <input type="text" name="pflicht" value="${esc(f.pflicht)}"></label>
             <label>${esc(L('It brings', 'Sie bringt'))} ${sel('kind', DUTY_KINDS(), d.kind)}</label>
             <label>${esc(L('Gulden', 'Gulden'))} <input type="number" name="per" value="${num(d.per) || 10}" min="0" step="5"></label></div>
-          <div class="hxa-factions-line"><label class="wide">${esc(L('Skills of the test (or to pick the +1 from)', 'Fertigkeiten der Probe (oder Auswahl für das +1)'))}
+          <div class="hxa-factions-line"><label class="half">${esc(L('Skills of the test', 'Fertigkeiten der Probe'))}
             <select name="skills" multiple size="5">${SKILLS.map((s) => `<option value="${esc(s)}"${chosen.includes(s) ? ' selected' : ''}>${esc(displayName(s))}</option>`).join('')}</select></label>
+            <label class="half">${esc(L('The +1 may go to', 'Das +1 darf gehen auf'))}
+            <select name="pick" multiple size="5">${SKILLS.map((s) => `<option value="${esc(s)}"${picks.includes(s) ? ' selected' : ''}>${esc(displayName(s))}</option>`).join('')}</select></label>
             <div class="hxa-factions-col"><label>${esc(L('Points are called', 'Punkte heißen'))} <input type="text" name="punkte" value="${esc(f.punkte)}"></label>
             <label>${esc(L('A point gives', 'Ein Punkt gibt'))} ${sel('use', USE_KINDS(), useKey(f.use))}</label></div></div>
           <div class="hxa-factions-line"><label class="wide">${esc(L('What the duty does, in words (shown in the hunter file and the downtime window)', 'Was die Pflicht bewirkt, in Worten (steht in Jägerakte und Freizeitfenster)'))}
@@ -548,13 +548,14 @@ function windowClass() {
         event.preventDefault();
         const data = new FormData(form);
         const skills = data.getAll('skills').map(String);
+        const pick = data.getAll('pick').map(String);
         const kind = String(data.get('kind'));
         const old = stored().find((e) => e.id === form.dataset.id) ?? {};
         const entry = {id: form.dataset.id, ...(old.preset ? {preset: old.preset} : {}), name: String(data.get('name') ?? '').trim(), unterhalt: Math.max(0, num(data.get('unterhalt'))),
           kreise: String(data.get('kreise') ?? '').trim(), ausschluss: String(data.get('ausschluss')), pfadId: String(data.get('pfadId') ?? ''), pflicht: String(data.get('pflicht') ?? '').trim(),
           effekt: String(data.get('effekt') ?? '').trim(), punkte: String(data.get('punkte') ?? '').trim(),
-          duty: kind === 'bonus' ? {kind, pick: skills} : kind === 'gulden' ? {kind, skills, per: Math.max(0, num(data.get('per')))} : kind === 'points' ? {kind, skills} : {kind: 'none'},
-          use: kind === 'points' ? useFrom(String(data.get('use')), skills) : null};
+          duty: kind === 'bonus' ? {kind, pick} : kind === 'gulden' ? {kind, skills, per: Math.max(0, num(data.get('per')))} : kind === 'points' ? {kind, skills} : kind === 'mixed' ? {kind, skills, pick} : {kind: 'none'},
+          use: ['points', 'mixed'].includes(kind) ? useFrom(String(data.get('use')), old.use?.skills ?? PRESETS[old.preset]?.use?.skills ?? skills) : null};
         await save(stored().map((e) => (e.id === entry.id ? entry : e)));
         ui.notifications.info(L(`${entry.name}: saved.`, `${entry.name}: gespeichert.`));
       }));
@@ -606,7 +607,35 @@ export function registerFactionSettings() {
     }});
 }
 
+/**
+ * 0.57.0 suggested the Hospitallers as two factions; they are one order. The GM's client folds untouched entries of
+ * the two into the one and carries memberships and points over in the hunter files.
+ */
+async function foldHospitallers() {
+  const OLD = ['hospital_johannei', 'hospital_maltei'];
+  if (!game.users.activeGM?.isSelf) return;
+  const list = stored();
+  if (!list.some((e) => OLD.includes(e.id))) return;
+  const untouched = (e) => OLD.includes(e.id) && e.preset === e.id && !e.name;
+  const gone = list.filter(untouched).map((e) => e.id);
+  if (!gone.length) return;
+  const next = list.filter((e) => !untouched(e));
+  if (!next.some((e) => e.id === 'hospitaliter')) next.unshift({id: 'hospitaliter', preset: 'hospitaliter'});
+  for (const actor of game.actors) {
+    const fr = actor.flags?.[FIBEL]?.akte?.fraktionen;
+    const had = gone.filter((id) => fr?.[id]?.status || num(fr?.[id]?.punkte) > 0);
+    if (!had.length) continue;
+    const status = had.map((id) => fr[id].status).find((x) => x === STATUS.member) ?? had.map((id) => fr[id].status).find(Boolean) ?? '';
+    const update = {[`flags.${FIBEL}.akte.fraktionen.hospitaliter`]: {status: fr.hospitaliter?.status || status, punkte: num(fr.hospitaliter?.punkte) + had.reduce((sum, id) => sum + num(fr[id].punkte), 0)}};
+    for (const id of had) update[`flags.${FIBEL}.akte.fraktionen.${id}`] = {status: '', punkte: 0};
+    await actor.update(update);
+  }
+  await game.settings.set(MODULE_ID, 'factions', next);
+  ui.notifications.info(L('Factions: the two Hospitaller entries are now the one order; memberships were carried over.', 'Fraktionen: Die beiden Hospitaliter-Einträge sind jetzt der eine Orden; Mitgliedschaften wurden übernommen.'));
+}
+
 export function registerFactions(apiRef) {
+  foldHospitallers().catch((e) => warn('hospitallers could not be folded', e));
   try {
     syncFactions();
   } catch (e) {
