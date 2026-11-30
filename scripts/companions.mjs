@@ -121,7 +121,10 @@ export function registerCompanions(apiRef) {
     combatStart: async ({actor, notes}) => {
       const guard = withUse(actor, 'Schutz')[0];
       const n = train(actor);
-      if (guard && n > 0) notes.push(L(`${guard.name} guards ${actorLabel(actor)}: +${await apiRef.addBuffer(actor, n)} buffer LP.`, `${guard.name} schützt ${actorLabel(actor)}: +${await apiRef.addBuffer(actor, n)} Puffer-Lep.`));
+      if (!guard || n < 1) return;
+      // (rolled into a variable first: both languages of a text are built, a call inside would run twice)
+      const got = await apiRef.addBuffer(actor, n);
+      notes.push(L(`${guard.name} guards ${actorLabel(actor)}: +${got} buffer LP.`, `${guard.name} schützt ${actorLabel(actor)}: +${got} Puffer-Lep.`));
     },
     // sent the safe way, the animal is back with the next round
     roundStart: async ({actor}) => {

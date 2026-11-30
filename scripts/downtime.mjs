@@ -175,7 +175,7 @@ async function spend(actor, c, successes, notes) {
   }
   if (c.kind === 'animalcare' && num(s.care) < 1) return;
   if (!['duty', 'animalcare'].includes(c.kind) && left - (s.duty ?? []).length - num(s.care) < cost) {
-    notes.push(t('downtime.dutyFirst'));
+    notes.push(t((s.duty ?? []).length ? 'downtime.dutyFirst' : 'downtime.careFirst'));
     return;
   }
   if (c.kind === 'duty' && !(s.duty ?? []).includes(dutyId(c.note))) return;
@@ -488,14 +488,14 @@ function windowClass() {
       const s = state(actor) ?? {};
       const left = num(s.value);
       const duty = s.duty ?? [];
-      const free = left - duty.length;
+      const free = left - duty.length - num(s.care);
       const skills = actor.items.filter((i) => i.type === 'skill' && num(i.system?.value) > 0).sort((a, b) => displayName(a.name).localeCompare(displayName(b.name)));
       const root = document.createElement('div');
       root.className = 'hxa-downtime-body hxa-notranslate';
       const needs = (kind) => {
         const u = USES[kind];
         if (inFight(actor)) return t('downtime.notInFight');
-        if (kind !== 'duty' && free < u.cost) return duty.length && left >= u.cost ? t('downtime.dutyFirst') : t('downtime.notEnough');
+        if (!['duty', 'animalcare'].includes(kind) && free < u.cost) return left >= u.cost && duty.length ? t('downtime.dutyFirst') : left >= u.cost && num(s.care) ? t('downtime.careFirst') : t('downtime.notEnough');
         if (u.roll && !['chosen', 'optional', 'care', 'craft'].includes(u.roll) && skill(actor, u.roll) < 1) return t('downtime.needsSkill', {skill: displayName(u.roll)});
         if (kind === 'practice' && s.practised) return t('downtime.practisedAlready', {name: actor.name});
         if ((kind === 'recover' || kind === 'fullrecover') && toll.manic(actor)) return t('downtime.manicShort');
