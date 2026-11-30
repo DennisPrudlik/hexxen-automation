@@ -232,12 +232,26 @@ async function loadJson(path) {
   }
 }
 
-/** Show the English summary of an item on its sheet, above the German rule text. */
+/** Creatures whose sheets get a summary too (hunters are named by their players). */
+const isCreature = (doc) => doc?.documentName === 'Actor' && /^npc/.test(doc.type ?? '');
+
+/** The names a creature may be filed under: its own, and for a token the name of the actor it was made from. */
+function creatureEntry(doc) {
+  const names = [doc.name, doc.token?.baseActor?.name, game.actors?.get(doc.id)?.name, doc.prototypeToken?.name];
+  for (const name of names) {
+    const entry = name ? itemEntry(name) : null;
+    if (entry?.summary) return entry;
+  }
+  return null;
+}
+
+/** Show the English summary of an item or a creature on its sheet, above the German text. */
 function onRenderItemSheet(app, element) {
   if (!active) return;
   const doc = app.document ?? app.object;
-  if (doc?.documentName !== 'Item') return;
-  const entry = itemEntry(doc.name);
+  const creature = isCreature(doc);
+  if (doc?.documentName !== 'Item' && !creature) return;
+  const entry = creature ? creatureEntry(doc) : itemEntry(doc.name);
   if (!entry?.summary) return;
   const root = element instanceof HTMLElement ? element : element?.[0];
   const host = root?.querySelector('.window-content');
