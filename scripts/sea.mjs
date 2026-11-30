@@ -37,6 +37,7 @@ import {party, runCommand as moneyCommand} from './money.mjs';
 import {journey} from './downtime.mjs';
 import * as dice from './dice.mjs';
 import {GOODS, ZONES, RIVERS, PORT_LIST, PORTS, findPort, stagesBetween, goodsFor, buyFactor, sellFactor} from './sea-ports.mjs';
+import {shipFacility} from './quarters.mjs';
 
 const de = () => String(game.i18n.lang ?? 'en').toLowerCase().startsWith('de');
 const L = (en, german) => (de() ? german : en);
@@ -110,7 +111,8 @@ const helpers = (nav) => party().filter((h) => h.id !== nav?.id && rating(h, 'Se
 function stageMod(s = ship()) {
   const v = s.voyage;
   if (!v) return 0;
-  return clamp5(num(v.weather?.[v.at]) + helpers(navigator()) - num(s.hits));
+  // a chart room, when the ship is a quarter of hexxen-fibel, adds its level
+  return clamp5(num(v.weather?.[v.at]) + helpers(navigator()) + shipFacility('kartenraum') - num(s.hits));
 }
 
 async function startVoyage(stages, to = '') {
@@ -249,7 +251,9 @@ const pct = (f) => (f === 1 ? '' : ` (${f > 1 ? '+' : '−'}${Math.round(Math.ab
 /** The lots in the hold: `{id, n, dist}` – ship loads and the stages they were carried. */
 export const cargo = (s = ship()) => (Array.isArray(s.cargo) ? s.cargo : []).filter((l) => num(l?.n) > 0);
 const cargoCount = (s = ship()) => cargo(s).reduce((a, l) => a + num(l.n), 0);
-const cargoFree = (s = ship()) => Math.max(0, num(s.size) - cargoCount(s));
+/** The hold takes the ship's size in loads, and one more per level of a hidden hold (a quarter's facility). */
+const holdSize = (s = ship()) => num(s.size) + shipFacility('geheimlager');
+const cargoFree = (s = ship()) => Math.max(0, holdSize(s) - cargoCount(s));
 const sellable = () => {
   const p = port();
   return p ? cargo().filter((l) => distOf(l) >= 1 && !p.sales?.[l.id]) : [];
@@ -295,7 +299,7 @@ export function portRows() {
   const rows = [{kind: 'passagefind', extra: '', hint: L(`${pw} ${signed(p.size)}: one success finds a ship, every further one is a passage point (now ${num(ship().pp)}).`, `${pw} ${signed(p.size)}: ein Erfolg findet ein Schiff, jeder weitere ist ein Passagepunkt (derzeit ${num(ship().pp)}).`)}];
   if (hasShip()) {
     const cheap = here()?.exports?.length ? L(` Cheap here: ${glist(here().exports)}.`, ` Hier günstig: ${glist(here().exports)}.`) : '';
-    rows.push({kind: 'cargobuy', extra: '', hint: L(`${pw} ${signed(p.size)}: each success is a ship load on offer at ${LOAD} Gulden; once a stay. Hold: ${cargoFree()} of ${num(ship().size)} free.`, `${pw} ${signed(p.size)}: jeder Erfolg ist eine angebotene Schiffsladung zu ${LOAD} Gulden; einmal pro Aufenthalt. Laderaum: ${cargoFree()} von ${num(ship().size)} frei.`) + cheap});
+    rows.push({kind: 'cargobuy', extra: '', hint: L(`${pw} ${signed(p.size)}: each success is a ship load on offer at ${LOAD} Gulden; once a stay. Hold: ${cargoFree()} of ${holdSize()} free.`, `${pw} ${signed(p.size)}: jeder Erfolg ist eine angebotene Schiffsladung zu ${LOAD} Gulden; einmal pro Aufenthalt. Laderaum: ${cargoFree()} von ${holdSize()} frei.`) + cheap});
     if (cargo().length) rows.push({kind: 'cargosell', extra: sellable().length ? `<div class="hxa-downtime-fields"><select data-note>${sellable().map((l) => `<option value="${esc(l.id)}">${esc(lotLabel(l))} (${signed(clamp5(distOf(l)))})${esc(pct(sellFactor(here(), goodOf(l))))}</option>`).join('')}</select></div>` : '',
       hint: L(`${pw}, + the stages the cargo was carried: each success is a buyer for one ship load (${LOAD} Gulden; more for what is in demand here, less for what the port makes itself).`, `${pw}, + die Etappen, die die Fracht gebracht wurde: jeder Erfolg ist ein Abnehmer für eine Schiffsladung (${LOAD} Gulden; mehr für hier Gefragtes, weniger für das, was der Hafen selbst herstellt).`)});
   }

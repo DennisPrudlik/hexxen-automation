@@ -29,6 +29,8 @@ import {travelMode} from './pack.mjs';
 import {needsSeaRepair, shipRepair, shipHelp, PORT_USES, portBlocked, portRows, portSpend, downtimeSeaMod} from './sea.mjs';
 import {craftRows, craftLots, craftSkill, craftLabel, crafted, craftRecipients} from './crafting.mjs';
 import * as factions from './factions.mjs';
+import * as quarters from './quarters.mjs';
+import {craftNeedsLab} from './crafting.mjs';
 
 const num = (v) => Math.trunc(Number(v) || 0);
 const FZA = '§Freizeit';
@@ -129,13 +131,18 @@ const USES = {
   cargobuy: {cost: 1, roll: 'Praktisches Wissen'},
   cargosell: {cost: 1, roll: 'Praktisches Wissen'},
   // producing with a power (crafting.mjs); the craft is in the note
-  craft: {cost: 1, roll: 'craft'}
+  craft: {cost: 1, roll: 'craft'},
+  // quarters of hexxen-fibel: the visit costs nothing, a facility's use one action
+  visit: {cost: 0},
+  quarter: {cost: 1}
 };
 
 function useLabel(c) {
   const what = t(`downtime.use.${c.kind}`);
   if (PORT_USES.includes(c.kind)) return what;
   if (c.kind === 'craft') return craftLabel(c.note);
+  if (c.kind === 'visit') return `${what}: ${c.note}`;
+  if (c.kind === 'quarter') return `${what}: ${displayName(game.modules.get('hexxen-fibel')?.api?.regeln?.einrichtungen?.find((e) => e.id === String(c.note).split('|')[0])?.name ?? c.note)}`;
   if (c.kind === 'earn') return `${what}: ${displayName(c.skill)}`;
   if (c.kind === 'duty') return `${what}: ${factionLabel(c.note)}`;
   if (c.kind === 'practice') return `${what}: ${t(`resource.${c.note === 'ideen' ? 'ideen' : 'coups'}`)}`;
@@ -287,6 +294,13 @@ async function spend(actor, c, successes, notes) {
     case 'craft':
       await crafted(actor, c.note, successes, notes);
       break;
+    case 'visit':
+      if (!(await quarters.visit(actor, c.note, s, next, notes))) return;
+      break;
+    case 'quarter':
+      // nothing is spent when the facility cannot be used (any more)
+      if (!(await quarters.useFacility(actor, c, s, notes))) return;
+      break;
     case 'passagefind':
     case 'cargobuy':
     case 'cargosell':
@@ -324,7 +338,7 @@ const GRANTS = {day: 1, dayoff: 2, rest: 5, long: 8};
 
 /** What a night's rest ends: the buffer of an indulged vice, the mystic's day (spells cast, the one given up). */
 export async function newDay(actor) {
-  for (const name of ['§Laster', '§Zaubertag', '§Glückswürfel', '§Pferd versorgt']) if (effectsOf(actor).some((e) => e.name === name)) await removeEffect(actor, name);
+  for (const name of ['§Laster', '§Zaubertag', '§Glückswürfel', '§Pferd versorgt', '§Vorrat genutzt']) if (effectsOf(actor).some((e) => e.name === name)) await removeEffect(actor, name);
 }
 
 /** Gives every hunter of the group `n` downtime actions; unused ones from before are lost. */
@@ -332,13 +346,15 @@ export async function grant(n, {kind = 'custom', reason = '', group = party(), h
   n = Math.max(0, num(n));
   const rows = [];
   const dayNotes = [];
+  const stamp = Date.now();
   for (const h of group) {
     const before = state(h);
     const lost = num(before?.value);
     // what the last handout asked of the hunter's factions and was not done; a rest phase ends faction points
     dayNotes.push(...await factions.settleDuties(h, before, {rest: kind === 'rest' || kind === 'long'}));
     const duty = n >= 3 ? factions.dutiesFor(h) : [];
-    if (n > 0) await addEffect(h, FZA, {value: n, from: kind, duty, owed: [...new Set(duty)], keep: true});
+    if (n >= 3) await quarters.newHandout(h);
+    if (n > 0) await addEffect(h, FZA, {value: n, from: kind, duty, owed: [...new Set(duty)], handed: n, stamp, keep: true});
     else if (before) await removeEffect(h, FZA);
     // a new day: at least one night has passed (an indulged vice wears off, spells are fresh, a bipolar mood is rolled)
     if (kind !== 'custom') {
@@ -469,7 +485,7 @@ function windowClass() {
         return `<div class="hxa-downtime-row" data-kind="${kind}">
           <div class="hxa-downtime-text"><strong>${esc(label ?? t(`downtime.use.${kind}`))}</strong>${fixed ? ` <span class="hxa-dim">(${esc(displayName(USES[kind].roll))})</span>` : ''}
             <div class="hxa-dim">${esc(hint ?? t(`downtime.rule.${kind}`, ruleData()))}</div>${extra}</div>
-          <button type="button" data-spend="${kind}"${why ? ` disabled data-tooltip="${esc(why)}"` : ''}>${esc(t(USES[kind].cost > 1 ? 'downtime.spendN' : 'downtime.spendOne', {n: USES[kind].cost}))}</button></div>`;
+          <button type="button" data-spend="${kind}"${why ? ` disabled data-tooltip="${esc(why)}"` : ''}>${esc(t(USES[kind].cost > 1 ? 'downtime.spendN' : USES[kind].cost < 1 ? 'downtime.spendNone' : 'downtime.spendOne', {n: USES[kind].cost}))}</button></div>`;
       };
       const places = [[1, 'hamlet'], [2, 'village'], [5, 'town'], [10, 'metropolis']];
       const html = [];
@@ -528,6 +544,10 @@ function windowClass() {
             <button type="button" data-craft-take>${esc(t('downtime.lotTake'))}</button></div>`);
         }
       }
+      // the quarters the hunter shares (hexxen-fibel): a visit, then the facilities
+      const atHome = quarters.quarterRows(actor, s);
+      if (atHome.length) html.push(`<h3>${esc(t('downtime.quarters'))}</h3>`);
+      for (const r of atHome) html.push(r.note ? `<p class="hxa-dim">${esc(r.note)}</p>` : row(r.kind, r.extra, r.label, r.hint, r.block));
       const inPort = portRows();
       if (inPort.length) html.push(`<h3>${esc(t('downtime.port'))}</h3>`, ...inPort.map((r) => row(r.kind, r.extra, null, r.hint)));
       root.innerHTML = html.join('');
@@ -555,7 +575,7 @@ function windowClass() {
         this.#use(b.dataset.spend, {
           skill: r.querySelector('[data-skill]')?.value ?? '',
           rate: num(r.querySelector('[data-rate]')?.value) || 5,
-          note: String(r.querySelector('[data-note]')?.value ?? '').trim()
+          note: `${r.querySelector('[data-note-prefix]')?.value ?? ''}${String(r.querySelector('[data-note]')?.value ?? '').trim()}`
         });
       }));
     }
@@ -636,7 +656,7 @@ function registerDowntimePowers(api) {
     actions: ({actor}) => {
       const c = choiceOf(actor);
       if (!c || inFight(actor) || fzaLeft(actor) < 1) return null;
-      const mod = c.skill ? toll.downtimeMod(actor) + downtimeSeaMod(c) + (c.kind === 'duty' ? factions.dutyMod(actor, c) : 0) : 0;
+      const mod = c.skill ? toll.downtimeMod(actor) + downtimeSeaMod(c) + (c.kind === 'duty' ? factions.dutyMod(actor, c) : 0) + quarters.downtimeMod(actor, c, state(actor), {lab: c.kind === 'craft' && craftNeedsLab(c.note)}) : 0;
       return {id: 'spend', label: useLabel(c), cost: {}, ...(c.skill ? {roll: c.skill} : {}), ...(mod ? {mod} : {})};
     },
     async act({id, actor, successes, notes}) {

@@ -369,6 +369,7 @@
       "fibel": "From the Fibel",
       "spend": "Spend downtime",
       "spendOne": "Spend 1",
+      "spendNone": "No action",
       "spendN": "Spend {n}",
       "spendNow": "Downtime actions are spent at once; what is left over is lost with the next handout.",
       "leftNow": "{n} downtime action(s) left",
@@ -425,6 +426,8 @@
         "metropolis": "city"
       },
       "use": {
+        "visit": "Visit a quarter",
+        "quarter": "In the quarter",
         "earn": "Earn money",
         "ask": "Mass questioning",
         "recover": "Recovery",
@@ -507,6 +510,7 @@
       "ship": "The ship",
       "port": "In port",
       "workshop": "Workshop",
+      "quarters": "Quarters",
       "lotLeft": "To hand out: {n} {unit}",
       "lotNoRecipe": "You have not learnt a recipe for these yet – they wait here until you have.",
       "lotFor": "for",

@@ -63,6 +63,7 @@ import {registerHealing} from './healing.mjs';
 import {registerCrafting} from './crafting.mjs';
 import {registerCreation, openCreation} from './creation.mjs';
 import {registerFactions, registerFactionSettings} from './factions.mjs';
+import {registerQuarters, registerQuarterSettings} from './quarters.mjs';
 import {registerTerraItalica} from './powers/terra-italica.mjs';
 import {registerZauber} from './powers/zauber.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
@@ -104,6 +105,7 @@ function registerSettings() {
   registerDowntimeSettings();
   registerSeaSettings();
   registerFactionSettings();
+  registerQuarterSettings();
 }
 
 /* -------------------------------------------- */
@@ -371,6 +373,7 @@ export async function onReady() {
   registerCrafting(game.modules.get(MODULE_ID).api);
   registerCreation(game.modules.get(MODULE_ID).api);
   registerFactions(game.modules.get(MODULE_ID).api);
+  registerQuarters(game.modules.get(MODULE_ID).api);
   registerBonds(game.modules.get(MODULE_ID).api);
   registerRerolls(game.modules.get(MODULE_ID).api);
   registerRiding(game.modules.get(MODULE_ID).api);

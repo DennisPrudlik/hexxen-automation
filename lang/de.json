@@ -369,6 +369,7 @@
       "fibel": "Aus der Fibel",
       "spend": "Freizeit nutzen",
       "spendOne": "1 nutzen",
+      "spendNone": "Keine Aktion",
       "spendN": "{n} nutzen",
       "spendNow": "Freizeitaktionen werden sofort genutzt; was übrig bleibt, verfällt mit der nächsten Vergabe.",
       "leftNow": "Noch {n} Freizeitaktion(en)",
@@ -425,6 +426,8 @@
         "metropolis": "Großstadt"
       },
       "use": {
+        "visit": "Quartier besuchen",
+        "quarter": "Im Quartier",
         "earn": "Geld verdienen",
         "ask": "Massenbefragung",
         "recover": "Regeneration",
@@ -507,6 +510,7 @@
       "ship": "Das Schiff",
       "port": "Im Hafen",
       "workshop": "Werkstatt",
+      "quarters": "Quartiere",
       "lotLeft": "Zu verteilen: {n} {unit}",
       "lotNoRecipe": "Dafür hast du noch kein Rezept gelernt – sie warten hier, bis es so weit ist.",
       "lotFor": "für",

@@ -50,6 +50,7 @@ const hasLab = (actor) => [...(actor?.items ?? [])].some((i) => /laborator|\blab
 export const recipesOf = (actor, key) => (CRAFTS[key]?.recipes ?? []).filter(([effect]) => !effect || has(actor, effect)).flatMap(([, items]) => items);
 export const craftsOf = (actor) => Object.keys(CRAFTS).filter((key) => has(actor, CRAFTS[key].power));
 export const craftSkill = (key) => CRAFTS[key]?.skill ?? '';
+export const craftNeedsLab = (key) => !!CRAFTS[key]?.lab;
 export const craftLabel = (key) => CRAFTS[key]?.name() ?? key;
 const lotsOf = (actor) => ({...(effectsOf(actor).find((e) => e.name === LOTS)?.lots ?? {})});
 const saveLots = async (actor, lots) => {

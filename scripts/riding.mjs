@@ -90,7 +90,9 @@ export function registerRiding(api) {
     if (!m) return null;
     const key = m.value === 'war' ? 'war' : 'riding';
     const item = m.itemId ? actor.items.get(m.itemId) ?? null : null;
-    return {key, item, max: KINDS[key].lep, lost: item ? lostOf(item) : num(m.lost), armour: key === 'war' && harness(actor) ? 2 : KINDS[key].armour, discipline: KINDS[key].discipline};
+    // a quarter's stable has tended it (hexxen-fibel's quarters): discipline +1 and 10 more LP until the next visit
+    const stable = E.effectsOf(actor).some((e) => e.name === '§Stallpflege') ? 1 : 0;
+    return {key, item, max: KINDS[key].lep + stable * 10, lost: item ? lostOf(item) : num(m.lost), armour: key === 'war' && harness(actor) ? 2 : KINDS[key].armour, discipline: KINDS[key].discipline + stable};
   };
   const discipline = (actor) => horse(actor)?.discipline ?? 0;
   const lepLine = (h) => `${h.max - h.lost}/${h.max} ${L('LP', 'Lep')}`;
