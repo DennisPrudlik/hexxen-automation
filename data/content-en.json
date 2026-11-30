@@ -8463,6 +8463,18 @@
   },
   "Pferd versorgt": {
    "name": "Horse tended"
+  },
+  "Seewahl": {
+   "name": "Sea test"
+  },
+  "Bordgefecht": {
+   "name": "Boarding fight"
+  },
+  "Schiffsmannschaft": {
+   "name": "Ship's crew"
+  },
+  "Motivierte Schiffsmannschaft": {
+   "name": "Roused ship's crew"
   }
  }
 }

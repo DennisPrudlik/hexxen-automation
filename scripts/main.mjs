@@ -58,6 +58,7 @@ import {registerReisefuehrer} from './powers/reisefuehrer.mjs';
 import {registerBonds} from './bonds.mjs';
 import {registerRerolls} from './rerolls.mjs';
 import {registerRiding} from './riding.mjs';
+import {registerSea, registerSeaSettings, openSea} from './sea.mjs';
 import {registerTerraItalica} from './powers/terra-italica.mjs';
 import {registerZauber} from './powers/zauber.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
@@ -97,6 +98,7 @@ function registerSettings() {
   game.settings.register(MODULE_ID, 'scripts', {scope: 'world', config: false, type: Object, default: {}});
   registerMoneySettings();
   registerDowntimeSettings();
+  registerSeaSettings();
 }
 
 /* -------------------------------------------- */
@@ -359,6 +361,7 @@ export async function onReady() {
   registerDowntime(game.modules.get(MODULE_ID).api);
   registerToll(game.modules.get(MODULE_ID).api);
   registerPack(game.modules.get(MODULE_ID).api);
+  registerSea(game.modules.get(MODULE_ID).api);
   registerBonds(game.modules.get(MODULE_ID).api);
   registerRerolls(game.modules.get(MODULE_ID).api);
   registerRiding(game.modules.get(MODULE_ID).api);
@@ -456,6 +459,7 @@ Hooks.on('getHeaderControlsApplicationV2', (app, controls) => {
     controls.push({action: 'hxaMarket', icon: 'fa-solid fa-scale-balanced', label: 'HXA.money.marketTitle', onClick: () => openMarket(doc)});
     controls.push({action: 'hxaDowntime', icon: 'fa-solid fa-mug-hot', label: 'HXA.downtime.title', onClick: () => openDowntime(doc)});
     controls.push({action: 'hxaPack', icon: 'fa-solid fa-suitcase', label: 'HXA.pack.title', onClick: () => openPack(doc)});
+    controls.push({action: 'hxaSea', icon: 'fa-solid fa-ship', label: 'HXA.sea.title', onClick: () => openSea()});
   }
   if (!game.user.isGM) return;
   if (doc.documentName === 'Item') {

@@ -908,6 +908,11 @@ export async function handleAction(action, data, userId) {
       await handleMoney(data, user);
       break;
     }
+    case 'sea': {
+      const {handleSea} = await import('./sea.mjs');
+      await handleSea(data, user);
+      break;
+    }
     case 'toll': {
       const {handleToll} = await import('./afflictions.mjs');
       await handleToll(data, user);

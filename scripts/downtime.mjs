@@ -26,6 +26,7 @@ import {party, assets, addAssets, openMarket, upkeepCard} from './money.mjs';
 import {request} from './chat.mjs';
 import * as toll from './afflictions.mjs';
 import {travelMode} from './pack.mjs';
+import {needsSeaRepair, repairMod, shipRepair, shipHelp} from './sea.mjs';
 
 const num = (v) => Math.trunc(Number(v) || 0);
 const FZA = '§Freizeit';
@@ -121,7 +122,10 @@ const USES = {
   surgeon: {cost: 3, toll: 'scars'},
   care: {cost: 1, roll: 'care', toll: true},
   pilgrim: {cost: 1, toll: 'corruption'},
-  nature: {cost: 2, toll: 'corruption'}
+  nature: {cost: 2, toll: 'corruption'},
+  // the group's ship (sea.mjs)
+  shiprepair: {cost: 1, roll: 'Handwerken'},
+  shiphelp: {cost: 1}
 };
 
 function useLabel(c) {
@@ -261,6 +265,12 @@ async function spend(actor, c, successes, notes) {
     case 'pilgrim':
       await toll.pilgrimage(actor, notes);
       break;
+    case 'shiprepair':
+      await shipRepair(actor, successes, notes);
+      break;
+    case 'shiphelp':
+      await shipHelp(actor, notes);
+      break;
     case 'nature':
       notes.push(t('downtime.nature', {name}));
       break;
@@ -364,12 +374,17 @@ export async function travel(stagesArg, mount = '') {
   // how the group travels: said by the GM, else read from the animals on the sheets
   const said = /^(riding|reit|horses|pferde)/i.test(mount) ? 'riding' : /^(pack|last)/i.test(mount) ? 'pack' : /^(foot|fuß|fuss|walk)/i.test(mount) ? 'foot' : '';
   const mode = said || travelMode(party()) || 'foot';
+  return journey(stages, {mode, read: !said});
+}
+
+/** The end of a journey of `stages` stages: `fza` downtime actions each, upkeep by the stage count, healed on arrival. */
+export async function journey(stages, {fza = stages, mode = 'foot', read = false, reason = ''} = {}) {
   const every = mode === 'riding' ? 5 : mode === 'pack' ? 4 : 3;
   const carried = num(game.settings.get(MODULE_ID, 'travelStages'));
-  const total = carried + stages;
+  const total = carried + num(stages);
   const due = Math.floor(total / every);
   await game.settings.set(MODULE_ID, 'travelStages', total % every);
-  return grant(stages, {kind: 'travel', heal: true, upkeep: due, travel: {stages, every, due, carried: total % every, mode, read: !said}});
+  return grant(fza, {kind: 'travel', heal: true, upkeep: due, reason, travel: {stages: num(stages), every, due, carried: total % every, mode, read}});
 }
 
 /* -------------------------------------------- */
@@ -462,6 +477,7 @@ function windowClass() {
         html.push(row('weapons'));
       }
       html.push(...this.#tollRows(row, s));
+      if (needsSeaRepair()) html.push(`<h3>${esc(t('downtime.ship'))}</h3>`, row('shiprepair'), row('shiphelp'));
       root.innerHTML = html.join('');
       return root;
     }
@@ -561,7 +577,7 @@ function registerDowntimePowers(api) {
     actions: ({actor}) => {
       const c = choiceOf(actor);
       if (!c || inFight(actor) || fzaLeft(actor) < 1) return null;
-      const mod = c.skill ? toll.downtimeMod(actor) : 0;
+      const mod = c.skill ? toll.downtimeMod(actor) + (c.kind === 'shiprepair' ? repairMod() : 0) : 0;
       return {id: 'spend', label: useLabel(c), cost: {}, ...(c.skill ? {roll: c.skill} : {}), ...(mod ? {mod} : {})};
     },
     async act({id, actor, successes, notes}) {

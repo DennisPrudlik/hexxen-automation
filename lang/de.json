@@ -311,7 +311,10 @@
         "corruption": "SL: Verderbnis für die anvisierten oder ausgewählten Jäger, wahlweise mit Zahl und Art",
         "madness": "SL: ein traumatisches Erlebnis für die anvisierten oder ausgewählten Jäger, oder N Wahnsinnsstufen",
         "pack": "das Gepäck des eigenen Jägers öffnen (Verbrauchsgüter am Körper, wo das Geld unterkommt)",
-        "panic": "SL: Panikgefahr 0–5 für die Pferde – jeder Reiter legt eine Disziplinprobe ab"
+        "panic": "SL: Panikgefahr 0–5 für die Pferde – jeder Reiter legt eine Disziplinprobe ab",
+        "ship": "das Schiff: seine Werte, Reisen und Seegefechte",
+        "sail": "SL: eine Reise über N Etappen auf dem eigenen Schiff",
+        "passage": "SL: eine Passage über N Etappen als Passagiere (crew für die Kojen, direct ohne Umweg)"
       },
       "marketTitle": "Markt",
       "buyTab": "Kaufen",
@@ -425,7 +428,9 @@
         "care": "Einen Gefährten pflegen",
         "pilgrim": "Pilgerreise",
         "nature": "Sein Wesen ändern",
-        "donate": "Spenden (keine Aktion)"
+        "donate": "Spenden (keine Aktion)",
+        "shiprepair": "Das Schiff reparieren",
+        "shiphelp": "Bei der Reparatur helfen"
       },
       "rule": {
         "earn": "Eine Probe auf die gewählte Fertigkeit: jeder Erfolg bringt Gulden nach Größe des Ortes.",
@@ -449,7 +454,9 @@
         "care": "Deine Probe (Fertigkeit in Klammern) gegen den Wurf des Patienten: jeder Nettoerfolg ist ein Tag ohne Nachteile und ein Punkt; 10 minus sein Fertigkeitswert heilt eine.",
         "pilgrim": "Sünde: 50 Gulden und ein HeXXenwürfel – der Espritstern nimmt einen Punkt. Nur einmal im Jägerleben.",
         "nature": "Vorsatz: zwei Aktionen, die Motivation wird aufgegeben; beim nächsten Stufenaufstieg eine neue, und ein Punkt geht.",
-        "donate": "Korruption: insgesamt {step} Gulden nehmen einen Punkt (bisher gespendet: {sum})."
+        "donate": "Korruption: insgesamt {step} Gulden nehmen einen Punkt (bisher gespendet: {sum}).",
+        "shiprepair": "Die Probe des Zimmermanns: Erfolge sammeln sich, je Schiffsgröße an Erfolgen wird ein Treffer behoben – bis es wieder manövrierfähig ist.",
+        "shiphelp": "+1 auf die nächste Reparaturprobe."
       },
       "noTest": "(keine Probe)",
       "dutyRolled": "{name} erfüllt die Pflicht: {faction} – {skill}, {n} Erfolg(e).",
@@ -469,9 +476,11 @@
       "travelMode": {
         "foot": "Zu Fuß",
         "pack": "Mit Lasttieren",
-        "riding": "Zu Pferde"
+        "riding": "Zu Pferde",
+        "sea": "Über See"
       },
-      "travelRead": "von den Bögen abgelesen"
+      "travelRead": "von den Bögen abgelesen",
+      "ship": "Das Schiff"
     },
     "toll": {
       "title": {
@@ -606,6 +615,9 @@
       "others": "Anderes als Verbrauchsgut zählen",
       "startTooMany": "{name} hat {n} Verbrauchsgüter am Körper – {max} sind die Grenze (Gepäck im Bogenmenü).",
       "upkeep": "Unterhalt für Tiere und Fahrzeuge (beim Unterhalt auf dem Bogen eintragen, falls noch nicht geschehen)"
+    },
+    "sea": {
+      "title": "Schiff"
     }
   }
 }

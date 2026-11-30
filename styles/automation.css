@@ -151,3 +151,25 @@
 .hxa-pack .hxa-pack-sum { border-top: 1px solid var(--color-border-light-tertiary, #999); margin-top: 0.15rem; padding-top: 0.2rem; }
 .hxa-pack .hxa-pack-others summary { cursor: pointer; margin-top: 0.3rem; }
 .hxa-pack .hxa-pack-other { display: flex; align-items: center; gap: 0.3rem; }
+
+/* Ship and sea battles */
+.hxa-sea .window-content { overflow-y: auto; }
+.hxa-sea .hxa-sea-body { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.5rem 0.75rem; }
+.hxa-sea h3 { margin: 0.5rem 0 0.1rem; font-size: 1.05em; border-bottom: 1px solid var(--color-border-light-tertiary, #999); }
+.hxa-sea .hxa-sea-form { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: center; }
+.hxa-sea .hxa-sea-form label { display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+.hxa-sea .hxa-sea-form input[type="number"] { width: 3.6rem; }
+.hxa-sea .hxa-sea-form input[type="text"] { width: 11rem; }
+.hxa-sea .hxa-sea-form select { width: auto; max-width: 12rem; }
+.hxa-sea button { width: auto; min-height: 1.7rem; padding: 0.1rem 0.5rem; line-height: 1.1; }
+.hxa-sea button:disabled { opacity: 0.4; }
+.hxa-sea .hxa-sea-buttons { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.hxa-sea .hxa-sea-buttons button { font-size: 0.85em; }
+.hxa-sea .hxa-sea-line a[data-sea] { display: inline-block; min-width: 1rem; text-align: center; cursor: pointer; opacity: 0.7; }
+.hxa-sea .hxa-sea-bad { color: #e0563f; }
+.hxa-sea .hxa-sea-side { padding: 0.25rem 0.35rem; border-left: 3px solid transparent; }
+.hxa-sea .hxa-sea-side.hxa-sea-turn { border-left-color: #c9a227; background: rgba(201, 162, 39, 0.08); }
+.hxa-sea .hxa-sea-jobs { display: flex; flex-direction: column; gap: 0.2rem; }
+.hxa-sea .hxa-sea-job { display: flex; align-items: center; gap: 0.5rem; }
+.hxa-sea .hxa-sea-job button { flex: 0 0 auto; font-size: 0.85em; }
+.hxa-sea .hxa-sea-job .hxa-dim { font-size: 0.85em; }
