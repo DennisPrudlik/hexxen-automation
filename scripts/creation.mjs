@@ -72,7 +72,7 @@ const planLine = (p) => (p.kind === 'item' ? `${p.qty > 1 ? `${p.qty} × ` : ''}
 /** Puts the first role's starting gear on the sheet (owner or GM). */
 async function takeGear(actor, cuts) {
   const role = firstRole(actor);
-  if (!role || state(actor).gear) return;
+  if (!role || state(actor).gear || !mayTake(actor)) return;
   const lines = [];
   for (const p of gearPlan(role)) {
     try {
@@ -117,6 +117,9 @@ const languagesOf = (actor) => {
   const l = actor.system?.languages;
   return (Array.isArray(l) ? l : Object.values(l ?? {})).map((x) => String(x?.value ?? '').trim()).filter(Boolean).join(', ');
 };
+/** Starting gear and starting money are for new hunters: the player takes them at level 0 or 1, later only the GM hands them out. */
+const mayTake = (actor) => game.user.isGM || num(actor.system?.level?.value) <= 1;
+const LATE = () => L('past level 1 – only the GM hands this out', 'über Stufe 1 – das gibt nur noch die Spielleitung aus');
 const halfPrice = (item) => Math.floor(num(item?.system?.cost) / 2);
 /** What came with the starting gear and has a price. */
 const starterItems = (actor) => actor.items.filter((i) => i.flags?.[MODULE_ID]?.starter && halfPrice(i) > 0);
@@ -191,7 +194,7 @@ function windowClass() {
         const plan = gearPlan(role);
         const cuts = plan.filter((p) => p.cuts?.length > 1).map((p) => `<label>${esc(displayName(p.base))}: <select data-cut="${esc(p.base)}">${p.cuts.map((c) => `<option value="${esc(c.label)}">${esc(c.label === 'Frau' ? L('woman\'s cut', 'Frau') : L('man\'s cut', 'Mann'))}</option>`).join('')}</select></label>`).join(' ');
         step(!!s.gear, L('Starting gear', 'Startausrüstung'), `${esc(displayName(role.name))}: ${esc(plan.map(planLine).join(', ') || '–')}${s.gear ? `<br>${esc(L('Taken.', 'Ausgegeben.'))}` : cuts ? `<br>${cuts}` : ''}`,
-          s.gear ? '' : btn('gear', L('Take the starting gear', 'Startausrüstung nehmen'), plan.length ? '' : L('this role lists none', 'diese Rolle nennt keine')));
+          s.gear ? '' : btn('gear', L('Take the starting gear', 'Startausrüstung nehmen'), !plan.length ? L('this role lists none', 'diese Rolle nennt keine') : mayTake(actor) ? '' : LATE()));
       } else step(false, L('Starting gear', 'Startausrüstung'), esc(L('Comes with the role.', 'Kommt mit der Rolle.')));
 
       // 6 – motivation
@@ -205,7 +208,7 @@ function windowClass() {
 
       // 8 – money and shopping
       step(!!s.money, L('Starting money', 'Startgeld'), esc(s.money ? L(`${START_MONEY} Gulden handed out. Now: ${assets(actor)}.`, `${START_MONEY} Gulden ausgegeben. Jetzt: ${assets(actor)}.`) : L(`Every hunter starts with ${START_MONEY} Gulden.`, `Jeder Jäger beginnt mit ${START_MONEY} Gulden.`)),
-        `${s.money ? '' : btn('money', L(`${START_MONEY} Gulden`, `${START_MONEY} Gulden`))}${btn('market', L('Go shopping', 'Einkaufen'))}`);
+        `${s.money ? '' : btn('money', `${START_MONEY} Gulden`, mayTake(actor) ? '' : LATE())}${btn('market', L('Go shopping', 'Einkaufen'))}`);
       // starting gear the hunter does not want: half the list price, before play starts
       const spare = starterItems(actor);
       if (spare.length) {
@@ -228,12 +231,13 @@ function windowClass() {
             case 'role': return actor.addRoleDialog?.render(true);
             case 'motivation': return actor.addMotivationDialog?.render(true);
             case 'gear': {
+              if (!mayTake(actor)) return null;
               b.disabled = true;
               const cuts = Object.fromEntries([...result.querySelectorAll('[data-cut]')].map((el) => [el.dataset.cut, el.value]));
               return await takeGear(actor, cuts);
             }
             case 'money':
-              if (state(actor).money) return null;
+              if (state(actor).money || !mayTake(actor)) return null;
               b.disabled = true;
               await actor.update({[`flags.${MODULE_ID}.creation.money`]: true});
               return await addAssets(actor, START_MONEY);

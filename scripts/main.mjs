@@ -466,7 +466,8 @@ Hooks.on('getHeaderControlsApplicationV2', (app, controls) => {
     controls.push({action: 'hxaDowntime', icon: 'fa-solid fa-mug-hot', label: 'HXA.downtime.title', onClick: () => openDowntime(doc)});
     controls.push({action: 'hxaPack', icon: 'fa-solid fa-suitcase', label: 'HXA.pack.title', onClick: () => openPack(doc)});
     controls.push({action: 'hxaSea', icon: 'fa-solid fa-ship', label: 'HXA.sea.title', onClick: () => openSea()});
-    controls.push({action: 'hxaCreation', icon: 'fa-solid fa-user-plus', label: 'HXA.creation.title', onClick: () => openCreation(doc)});
+    // the creation checklist: on new hunters, and for the GM on any
+    if (game.user.isGM || Math.trunc(Number(doc.system?.level?.value) || 0) <= 1) controls.push({action: 'hxaCreation', icon: 'fa-solid fa-user-plus', label: 'HXA.creation.title', onClick: () => openCreation(doc)});
   }
   if (!game.user.isGM) return;
   if (doc.documentName === 'Item') {
