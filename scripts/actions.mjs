@@ -184,6 +184,8 @@ export async function handleAct(data, user) {
     await noteCard(`<div class="hxa-line"><strong>${esc(actorLabel(actor))}</strong> – ${esc(displayName(entry.power))}: ${t(`actions.needs.${entry.needs}`)}</div>`);
     return;
   }
+  // no downtime action left: said before any dice are rolled
+  if (num(cost.fza) > have(actor, 'fza')) return;
   if (entry.roll) {
     pendingRolls.set(actor.uuid, {entry, value, targets, cost, time: Date.now()});
     // a test with a bonus or penalty of its own ("Akrobatik at −3"): the roll dialog reads it from this effect
@@ -291,6 +293,9 @@ export async function useAction(actor, entry, value = 1) {
   if (!actor || !entry) return;
   const {request} = await import('./chat.mjs');
   const targets = [...(game.user?.targets ?? [])].map((tk) => tk.document?.uuid).filter(Boolean);
+  // a downtime action as the price: without one nothing starts
+  const listed = listActions(actor).find((a) => a.power === entry.power && a.id === entry.id);
+  if (listed && num(totalCost(listed, value).fza) > have(actor, 'fza')) return ui.notifications.warn(t('actions.noDowntime', {name: actor.name}));
   request('act', {actorUuid: actor.uuid, power: entry.power, id: entry.id, value, targets});
   if (entry.roll) {
     // the test's modifier is set here as well, so the roll dialog has it from the start (the GM's copy may come later)

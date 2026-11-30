@@ -183,6 +183,7 @@
       "auto": "Automatisch"
     },
     "actions": {
+      "noDowntime": "{name} hat dafür keine Freizeitaktion mehr (die SL vergibt sie mit /downtime).",
       "title": "Kraft-Aktionen",
       "hint": "Aktionen und freie Aktionen deiner Kräfte. Wo eine Kraft Ziele braucht, erst die Token markieren.",
       "none": "Keine deiner Kräfte hat hier eine Aktion.",

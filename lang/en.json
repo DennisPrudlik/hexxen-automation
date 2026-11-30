@@ -183,6 +183,7 @@
       "auto": "Automatic"
     },
     "actions": {
+      "noDowntime": "{name} has no downtime action left for this (the GM hands them out with /downtime).",
       "title": "Power actions",
       "hint": "Actions and free actions of your powers. Target tokens first where a power needs targets.",
       "none": "None of your powers has an action here.",
