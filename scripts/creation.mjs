@@ -69,8 +69,8 @@ const planLine = (p) => (p.kind === 'item' ? `${p.qty > 1 ? `${p.qty} × ` : ''}
   : p.kind === 'consumables' ? L(`${p.n} consumables of your choice from your recipes`, `${p.n} Verbrauchsmittel nach Wahl aus deinen Rezepten`)
     : p.kind === 'kp' ? `${p.n} ${L('CP', 'Kp')}` : p.kind === 'money' ? L(`${p.n} Gulden more starting money`, `${p.n} Gulden mehr Startgeld`) : p.name);
 
-/** Puts the first role's starting gear on the sheet (owner or GM). */
-async function takeGear(actor, cuts) {
+/** Puts the first role's starting gear on the sheet (owner or GM). A package brings its own consumables. */
+async function takeGear(actor, cuts, {ownConsumables = false} = {}) {
   const role = firstRole(actor);
   if (!role || state(actor).gear || !mayTake(actor)) return;
   const lines = [];
@@ -89,6 +89,8 @@ async function takeGear(actor, cuts) {
         data.flags = {...(data.flags ?? {}), [MODULE_ID]: {...(data.flags?.[MODULE_ID] ?? {}), starter: true}};
         await CONFIG.Item.documentClass.create(data, {parent: actor});
         lines.push(`${p.qty > 1 ? `${p.qty} × ` : ''}${displayName(source.name)}`);
+      } else if (p.kind === 'consumables' && ownConsumables) {
+        continue;
       } else if (p.kind === 'consumables') {
         const known = (p.crafts.length ? p.crafts : craftsOf(actor)).flatMap((key) => recipesOf(actor, key));
         const key = `starter|${p.crafts.join(',')}`;
@@ -120,6 +122,162 @@ const languagesOf = (actor) => {
 /** Starting gear and starting money are for new hunters: the player takes them at level 0 or 1, later only the GM hands them out. */
 const mayTake = (actor) => game.user.isGM || num(actor.system?.level?.value) <= 1;
 const LATE = () => L('past level 1 – only the GM hands this out', 'über Stufe 1 – das gibt nur noch die Spielleitung aus');
+/* -------------------------------------------- */
+/*  Ready-made packages                         */
+/* -------------------------------------------- */
+
+/**
+ * The book's ready-made hunters, one or two per role. Nothing of them is in this module: they are read from the
+ * rule book's journal in the world (the official module of Buch der Regeln 1), where each is a heading
+ * "Rolle X, <variant>" and one paragraph of fields.
+ */
+let PACKAGES = null;
+const splitTop = (text) => {
+  const out = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of String(text ?? '')) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && !depth) {
+      out.push(cur.trim());
+      cur = '';
+    } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+};
+function parsePackage(role, variant, body) {
+  const text = String(body).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  const fields = {};
+  for (const part of text.split('|')) {
+    const i = part.indexOf(':');
+    if (i > 0) fields[part.slice(0, i).trim()] = part.slice(i + 1).trim();
+  }
+  const attributes = {};
+  for (const m of String(fields.Attribute ?? '').matchAll(/(Kkr|Ath|Ges|Sin|Wis|Wil)\s*(\d)/gi)) attributes[m[1].toUpperCase()] = num(m[2]);
+  const powers = splitTop(fields['Jägerkräfte']).map((entry) => {
+    const m = entry.match(/^(.*?)\s*\(\s*Effekte?\s*:\s*(.*)\)\s*$/);
+    return m ? {name: m[1].trim(), effects: m[2].split(',').map((x) => x.trim()).filter(Boolean)} : {name: entry.trim(), effects: []};
+  }).filter((x) => x.name);
+  const skills = splitTop(fields.Fertigkeiten).map((entry) => entry.match(/^(.*?)\s*(?:Fw\s*)?(\d)$/)).filter(Boolean).map((m) => ({name: m[1].trim(), value: num(m[2])}));
+  const counted = splitTop(fields['Ausrüstung']).map((entry) => entry.match(/^(\d+)\s+(.+)$/)).filter(Boolean).map((m) => ({n: num(m[1]), name: m[2].trim()})).filter((x) => !/^kp$/i.test(x.name));
+  if (Object.keys(attributes).length < 6 || !skills.length) return null;
+  return {key: `${role.trim()}|${variant.trim()}`, role: role.trim(), variant: variant.trim(), attributes, powers, skills, counted};
+}
+async function packages() {
+  if (PACKAGES) return PACKAGES;
+  const out = [];
+  const packs = game.packs.filter((p) => p.documentName === 'JournalEntry' && /^hexxen-1733/.test(p.collection)).sort((a, b) => (a.collection === 'hexxen-1733-bdr.bdr1' ? -1 : 0) - (b.collection === 'hexxen-1733-bdr.bdr1' ? -1 : 0));
+  for (const pack of packs) {
+    let docs = [];
+    try {
+      docs = await pack.getDocuments();
+    } catch (e) {
+      continue;
+    }
+    for (const d of docs) for (const page of d.pages ?? []) {
+      const html = String(page.text?.content ?? '');
+      if (!html.includes('Jägerstufe')) continue;
+      for (const m of html.matchAll(/<h3[^>]*>\s*Rolle\s+([^<,]+),\s*([^<]+?)\s*<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/g)) {
+        const p = parsePackage(m[1], m[2], m[3]);
+        if (p) out.push(p);
+      }
+    }
+    if (out.length) break;
+  }
+  PACKAGES = out;
+  return out;
+}
+/** Names in the packages are written loosely ("Fechtwaffe", "4 Heil-Elixiere", "einfache Waffengifte"). */
+const loose = (name) => String(name ?? '').toLowerCase().split(/\s+/).map((w) => (w.length > 4 ? w.replace(/(es|en|e|n|s)$/, '') : w)).join(' ');
+const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase() || loose(a) === loose(b);
+async function findItemName(name) {
+  for (const pack of game.packs.filter((p) => p.documentName === 'Item').sort((a, b) => (a.collection === 'hexxen-1733.items-2e' ? -1 : 0) - (b.collection === 'hexxen-1733.items-2e' ? -1 : 0))) {
+    const hit = pack.index.find((i) => !['skill', 'role', 'profession', 'ability', 'abilityEffect', 'motivation', 'npc-power', 'state'].includes(i.type) && same(i.name, name));
+    if (hit) return {name: hit.name, type: hit.type};
+  }
+  return null;
+}
+
+/** Fills the sheet from a package (owner or GM): level, role, attributes, skills, powers, gear, money, languages. */
+async function applyPackage(actor, key, cuts) {
+  const pkg = (await packages()).find((p) => p.key === key);
+  if (!pkg || state(actor).package || !mayTake(actor)) return;
+  const lines = [];
+  const missing = [];
+  if (num(actor.system?.level?.value) < 1) await actor.update({'system.level.value': 1});
+  let role = firstRole(actor);
+  if (!role) {
+    const pack = game.packs.get('hexxen-1733.role-2e');
+    const entry = pack?.index.find((i) => i.name === pkg.role);
+    const doc = entry ? await pack.getDocument(entry._id) : null;
+    if (!doc) return ui.notifications.warn(L(`The role ${pkg.role} was not found in the compendium.`, `Die Rolle ${pkg.role} wurde im Kompendium nicht gefunden.`));
+    const data = doc.toObject();
+    delete data._id;
+    await CONFIG.Item.documentClass.create(data, {parent: actor});
+    role = firstRole(actor);
+  }
+  if (!role || role.name !== pkg.role) return ui.notifications.warn(L(`This package belongs to the role ${displayName(pkg.role)}.`, `Dieses Paket gehört zur Rolle ${pkg.role}.`));
+  await actor.update(Object.fromEntries(Object.entries(pkg.attributes).map(([k, v]) => [`system.attributes.${k}.value`, v])));
+  lines.push(`${L('Attributes', 'Attribute')}: ${Object.entries(pkg.attributes).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+  const set = [];
+  for (const sk of pkg.skills) {
+    const item = actor.items.find((i) => i.type === 'skill' && (same(i.name, sk.name) || i.name.toLowerCase().startsWith(sk.name.toLowerCase().slice(0, 5))));
+    if (!item) {
+      missing.push(sk.name);
+      continue;
+    }
+    await item.update({'system.value': sk.value});
+    set.push(`${displayName(item.name)} ${sk.value}`);
+  }
+  lines.push(`${L('Skills', 'Fertigkeiten')}: ${set.join(', ')}`);
+  const bought = [];
+  for (const power of pkg.powers) {
+    const ability = role.system?.abilities?.find?.((a) => same(a.name, power.name));
+    if (!ability) {
+      missing.push(power.name);
+      continue;
+    }
+    await ability.update({'system._isEnabled': true});
+    bought.push(displayName(ability.name));
+    for (const name of power.effects) {
+      const effect = ability.system?.abilityEffects?.find?.((e) => same(e.name, name));
+      if (effect) await effect.update({'system._isEnabled': true});
+      else missing.push(name);
+    }
+  }
+  lines.push(`${L('Powers', 'Kräfte')}: ${bought.join(', ')}`);
+  await actor.update({[`flags.${MODULE_ID}.creation.package`]: pkg.key});
+  if (!state(actor).gear) await takeGear(actor, cuts, {ownConsumables: pkg.counted.length > 0});
+  const stock = [];
+  for (const c of pkg.counted) {
+    const found = await findItemName(c.name);
+    if (!found) {
+      missing.push(`${c.n} × ${c.name}`);
+      continue;
+    }
+    await game.modules.get(MODULE_ID).api.crafting.give(actor, found.name, c.n, found.type);
+    stock.push(`${c.n} × ${displayName(found.name)}`);
+  }
+  if (stock.length) lines.push(`${L('Consumables', 'Verbrauchsmittel')}: ${stock.join(', ')}`);
+  if (!state(actor).money) {
+    await actor.update({[`flags.${MODULE_ID}.creation.money`]: true});
+    await addAssets(actor, START_MONEY);
+    lines.push(`${START_MONEY} Gulden`);
+  }
+  if (!languagesOf(actor)) await setLanguages(actor);
+  if (missing.length) lines.push(L(`By hand (not found on the sheet or in the compendia): ${missing.join(', ')}`, `Von Hand (auf dem Bogen oder in den Kompendien nicht gefunden): ${missing.join(', ')}`));
+  await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor}), content: `<div class="hxa-card hxa-info hxa-notranslate"><header><i class="fas fa-user-plus"></i> ${esc(L('Ready-made hunter', 'Fertiger Jäger'))}: ${esc(displayName(pkg.role))} – ${esc(pkg.variant)}</header>${lines.map((l) => `<div class="hxa-line">${esc(l)}</div>`).join('')}</div>`});
+}
+async function setLanguages(actor) {
+  const text = L('German, French', 'Deutsch, Französisch');
+  const now = actor.system?.languages;
+  // a list on new sheets, a keyed object on older ones
+  if (Array.isArray(now)) return actor.update({'system.languages': [{...(now[0] ?? {id: ''}), value: text}, ...now.slice(1)]});
+  return actor.update({'system.languages.0.value': text});
+}
+
 const halfPrice = (item) => Math.floor(num(item?.system?.cost) / 2);
 /** What came with the starting gear and has a price. */
 const starterItems = (actor) => actor.items.filter((i) => i.flags?.[MODULE_ID]?.starter && halfPrice(i) > 0);
@@ -163,6 +321,15 @@ function windowClass() {
       // 0 – a fresh sheet stands at level 0 and may lack the skill list
       if (level < 1) step(false, L('Level 1', 'Stufe 1'), esc(L('A new sheet stands at level 0 and has no points yet. Level 1 brings the first role, 6 hunter points, 12 skill points and 9 attribute points.', 'Ein neuer Bogen steht auf Stufe 0 und hat noch keine Punkte. Stufe 1 bringt die erste Rolle, 6 Jägerpunkte, 12 Fertigkeitspunkte und 9 Attributspunkte.')), btn('level', L('Raise to level 1', 'Auf Stufe 1 setzen')));
       if (!actor.items.some((i) => i.type === 'skill') && typeof actor.constructor.addHunter2eSkillItems === 'function') step(false, L('Skill list', 'Fertigkeitenliste'), esc(L('This sheet has no skills yet.', 'Dieser Bogen hat noch keine Fertigkeiten.')), btn('skills', L('Add the skills', 'Fertigkeiten eintragen')));
+
+      // the short way: one of the book's ready-made hunters, as long as nothing was bought yet
+      if (level <= 1 && !s.package && !s.gear && mayTake(actor) && num(budget(actor, 'calculateHunterPoints')?.used) < 1 && num(budget(actor, 'calculateSkillPoints')?.used) < 1) {
+        const list = (await packages()).filter((p) => !role || p.role === role.name);
+        if (list.length) step(false, L('The short way: a ready-made hunter', 'Der schnelle Weg: ein fertiger Jäger'),
+          esc(L('Fills in level 1, the role, attributes, skills, powers, starting gear with its consumables, starting money and languages – as the rule book lists them. Everything can be changed afterwards.',
+            'Trägt Stufe 1, Rolle, Attribute, Fertigkeiten, Kräfte, Startausrüstung samt Verbrauchsmitteln, Startgeld und Sprachen ein – so, wie das Regelbuch sie aufführt. Danach lässt sich alles ändern.')),
+          `<select data-package>${list.map((p) => `<option value="${esc(p.key)}">${esc(displayName(p.role))} – ${esc(p.variant)}</option>`).join('')}</select> ${btn('package', L('Take this hunter', 'Diesen Jäger nehmen'))}`);
+      }
 
       // 1 – role
       const roles = budget(actor, 'calculateRoles');
@@ -253,12 +420,13 @@ function windowClass() {
               await addAssets(actor, gain);
               return await ChatMessage.create({speaker: ChatMessage.getSpeaker({actor}), content: `<div class="hxa-card hxa-info hxa-notranslate"><div class="hxa-line"><i class="fas fa-coins"></i> ${esc(L(`${actor.name} sells ${displayName(name)} from the starting gear: +${gain} Gulden.`, `${actor.name} verkauft ${displayName(name)} aus der Startausrüstung: +${gain} Gulden.`))}</div></div>`});
             }
-            case 'languages': {
-              const text = L('German, French', 'Deutsch, Französisch');
-              const now = actor.system?.languages;
-              // a list on new sheets, a keyed object on older ones
-              if (Array.isArray(now)) return await actor.update({'system.languages': [{...(now[0] ?? {id: ''}), value: text}, ...now.slice(1)]});
-              return await actor.update({'system.languages.0.value': text});
+            case 'languages': return await setLanguages(actor);
+            case 'package': {
+              const key = result.querySelector('[data-package]')?.value;
+              if (!key) return null;
+              b.disabled = true;
+              const cuts = Object.fromEntries([...result.querySelectorAll('[data-cut]')].map((el) => [el.dataset.cut, el.value]));
+              return await applyPackage(actor, key, cuts);
             }
             case 'level':
               b.disabled = true;

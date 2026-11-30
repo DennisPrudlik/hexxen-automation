@@ -7,8 +7,9 @@
  * - +1 on Redekunst towards a faction's circles and −2 for the disgraced as boxes in the roll dialog;
  * - the dice of outlaws and deserters around every downtime action, a missed duty owed twice;
  * - **more factions** than the Fibel's fourteen: a list the GM keeps (`/factions`), merged into hexxen-fibel's list on
- *   every client, so that its hunter file, fee and paths treat them like its own. Two knightly ones come as
- *   suggestions (house rules, not from a book): the Knights Hospitaller and the Teutonic Order.
+ *   every client, so that its hunter file, fee and paths treat them like its own. Seven come as suggestions (house rules, not
+ *   from a book): Knights Hospitaller, Teutonic Order, Imperial Knighthood, Bannreiterei, Frederiksgarde,
+ *   Rosicrucians and the Brethren of the Coast.
  */
 import {MODULE_ID, esc, warn} from './const.mjs';
 import {isHunter, actorLabel} from './actor-io.mjs';
@@ -100,6 +101,47 @@ const PRESETS = {
     pflicht: ['Service to the order', 'Ordensdienst'], punkte: ['', ''],
     effekt: ['Drill and prayer in a commandery: +1 on a weapon skill or on Geistesstärke until the next rest phase.', 'Waffenübung und Gebet in einer Kommende: +1 auf eine Waffenfertigkeit oder auf Geistesstärke bis zur nächsten Ruhephase.']
     , duty: {kind: 'bonus', pick: [...WEAPONS, 'Geistesstärke']}
+  },
+  reichsritterschaft: {
+    unterhalt: 30, ausschluss: 'Geächtet', pfadId: 'fuehrung',
+    name: ['Imperial Knighthood', 'Reichsritterschaft'],
+    kreise: ['imperial knights and their households, officers of the Empire, the lesser nobility', 'Reichsritter und ihr Gefolge, Amtsträger des Reiches, niederer Adel'],
+    pflicht: ['Service to the Emperor', 'Dienst für den Kaiser'], punkte: ['Favour', 'Gunstpunkte'],
+    effekt: ['An errand, a court day or a muster – Redekunst or Praktisches Wissen: 1 point of favour per success, traded for a Coup at any time.',
+      'Ein Botengang, ein Rittertag oder eine Musterung – Redekunst oder Praktisches Wissen: je Erfolg 1 Gunstpunkt, jederzeit gegen 1 Coup zu tauschen.'],
+    duty: {kind: 'points', skills: ['Redekunst', 'Praktisches Wissen']}, use: {kind: 'swap', keys: ['coups']}
+  },
+  bannreiterei: {
+    unterhalt: 15, ausschluss: 'Fahnenflüchtig', pfadId: 'krieger',
+    name: ['Bannreiterei', 'Bannreiterei'],
+    kreise: ['Bannreiter and their grooms, dog handlers, town watches along their routes', 'Bannreiter und ihre Knechte, Hundeführer, Stadtwachen entlang ihrer Routen'],
+    pflicht: ['Patrol ride', 'Streifritt'], punkte: ['', ''],
+    effekt: ['Days in the saddle on the trail of witchcraft: +1 on Akrobatik, Recherche or a weapon skill until the next rest phase.', 'Tage im Sattel auf der Spur der Hexerei: +1 auf Akrobatik, Recherche oder eine Waffenfertigkeit bis zur nächsten Ruhephase.'],
+    duty: {kind: 'bonus', pick: ['Akrobatik', 'Recherche', ...WEAPONS]}
+  },
+  frederiksgarde: {
+    unterhalt: 15, ausschluss: 'Fahnenflüchtig', pfadId: 'krieger',
+    name: ['Frederiksgarde', 'Frederiksgarde'],
+    kreise: ['guardsmen of the blue sash, the watch and the court of Copenhagen', 'Gardisten der blauen Schärpe, Wache und Hof von Kopenhagen'],
+    pflicht: ['Night watch', 'Nachtwache'], punkte: ['', ''],
+    effekt: ['Rounds through the night against what walks in it: +1 on Aufmerksamkeit or a weapon skill until the next rest phase.', 'Runden durch die Nacht gegen das, was in ihr umgeht: +1 auf Aufmerksamkeit oder eine Waffenfertigkeit bis zur nächsten Ruhephase.'],
+    duty: {kind: 'bonus', pick: ['Aufmerksamkeit', ...WEAPONS]}
+  },
+  rosenkreuzer: {
+    unterhalt: 25, ausschluss: 'Geächtet', pfadId: 'gelehrter',
+    name: ['Rosicrucians', 'Rosenkreuzer'],
+    kreise: ['brothers of the Rosy Cross, alchemists, physicians and scholars of hidden things', 'Brüder vom Rosenkreuz, Alchemisten, Ärzte und Gelehrte des Verborgenen'],
+    pflicht: ['Secret studies', 'Geheime Studien'], punkte: ['Secrets', 'Geheimnisse'],
+    effekt: ['Mystisches Wissen or Akademisches Wissen: 1 secret per success – one more success after a test on Mystisches Wissen.', 'Mystisches Wissen oder Akademisches Wissen: je Erfolg 1 Geheimnis – 1 zusätzlicher Erfolg nach einer Probe auf Mystisches Wissen.'],
+    duty: {kind: 'points', skills: ['Mystisches Wissen', 'Akademisches Wissen']}, use: {kind: 'success', skills: ['Mystisches Wissen']}
+  },
+  kuestenbrueder: {
+    unterhalt: 10, ausschluss: 'Geächtet', pfadId: 'reisender',
+    name: ['Brethren of the Coast', 'Bruderschaft der Küste'],
+    kreise: ['buccaneers, privateers and smugglers, tavern keepers and fences of the ports', 'Bukaniere, Freibeuter und Schmuggler, Wirte und Hehler der Häfen'],
+    pflicht: ['A share of the prize', 'Anteil an der Prise'], punkte: ['', ''],
+    effekt: ['A raid, a cargo run past the customs – Seefahrt or Heimlichkeit: 15 Gulden per success.', 'Ein Beutezug, eine Fahrt am Zoll vorbei – Seefahrt oder Heimlichkeit: je Erfolg 15 Gulden.'],
+    duty: {kind: 'gulden', skills: ['Seefahrt', 'Heimlichkeit'], per: 15}
   }
 };
 const TEXTS = ['name', 'kreise', 'pflicht', 'effekt', 'punkte'];
