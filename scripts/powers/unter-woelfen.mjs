@@ -13,7 +13,7 @@
  *   player's word.
  * - Whether the moon shines is rolled once at the start of a fight with a child of the moon; the GM can change it.
  * - A hell artefact's effect and curse are rolled from the panel and kept on the hunter; only those with numbers act.
- * - MH boxes are not tracked.
+ * - The MH box a hell artefact holds is not tracked.
  */
 import {environmentTools} from './environments.mjs';
 
@@ -125,12 +125,12 @@ export function registerUnterWoelfen(api) {
     rollBonus: ({mode, chosen}) => (mode === 'attack' && num(chosen?.['Schuss in den Rücken']) ? 2 : 0)
   });
   P('Sammeln', {
-    actions: ({actor, combat}) => (fight(combat) && hidden(actor) && !api.isUsed(actor, 'Sammeln', 'combat') ? ['coups', 'ideen'].map((key) => ({
+    actions: ({actor, combat}) => (fight(combat) && hidden(actor) && !api.isUsed(actor, 'Sammeln', 'combat') && api.boxes.has(actor, 'mh') ? ['coups', 'ideen'].map((key) => ({
       id: `gather:${key}`, label: `${L('sit out this round', 'diese Runde aussetzen')}: +3 ${game.i18n.localize(`HXA.resource.${key}`)}`, cost: {}, hint: L('no actions or reactions this round; costs an MH box; once a fight', 'keine Aktionen oder Reaktionen in dieser Runde; kostet ein Mh-Kästchen; einmal pro Kampf')})) : null),
     async act({id, actor, notes}) {
       const key = String(id).match(/^gather:(coups|ideen)$/)?.[1];
       if (!key || !hidden(actor) || !(await api.once(actor, 'Sammeln', 'combat'))) return;
-      notes.push(`${label(actor)}: +${await api.gainResource(actor, key, 3)} ${game.i18n.localize(`HXA.resource.${key}`)}. ${L('Cross off one MH box; no actions or reactions this round.', 'Streiche ein Mh-Kästchen ab; in dieser Runde keine Aktionen oder Reaktionen.')}`);
+      notes.push(`${label(actor)}: +${await api.gainResource(actor, key, 3)} ${game.i18n.localize(`HXA.resource.${key}`)}. ${L('No actions or reactions this round.', 'In dieser Runde keine Aktionen oder Reaktionen.')} ${await api.boxes.pay(actor, 'mh')}`);
     }
   });
   P('Hindernis', {
@@ -303,8 +303,13 @@ export function registerUnterWoelfen(api) {
     async act({id, actor, item, targets, notes}) {
       if (id !== 'blood:self' && id !== 'blood:give') return;
       const who = id === 'blood:give' ? (targets ?? []).find((t) => A.isHunter(t) && t.uuid !== actor.uuid) : actor;
+      const why = who ? api.boxes.magicBlocked(who, actor) : '';
+      if (why) {
+        notes.push(why);
+        return 'refund';
+      }
       if (!who || !(await api.consume(actor, item?.name ?? 'Werwolfblut'))) return;
-      notes.push(`${label(who)} – ${name('Werwolfblut')}: +${await api.heal(who, await api.elixirDice(3))} ${L('LP', 'Lep')}`);
+      notes.push(`${label(who)} – ${name('Werwolfblut')}: +${await api.heal(who, await api.elixirDice(3))} ${L('LP', 'Lep')} ${await api.boxes.note(who, actor)}`);
       if ((await api.hexxenDie()) !== 'esprit') return;
       await corrupt(who);
       notes.push(`${label(who)}: ${L('the wolf\'s rage stays – 1 Corruption.', 'der Zorn des Wolfes bleibt – 1 Verderbnis.')}`);

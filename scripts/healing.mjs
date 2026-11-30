@@ -17,7 +17,7 @@ import {isHunter, actorLabel, influenceLevels, setInfluence} from './actor-io.mj
 import {addEffect, removeEffect, effectsOf} from './effects.mjs';
 import {noteCard} from './chat.mjs';
 import {party} from './money.mjs';
-import {boxesFree, boxMax, crossBox, newDay} from './downtime.mjs';
+import {boxesFree, boxMax, crossBox, restoreBox, newDay} from './downtime.mjs';
 import * as toll from './afflictions.mjs';
 
 const de = () => String(game.i18n.lang ?? 'en').toLowerCase().startsWith('de');
@@ -61,6 +61,41 @@ export async function magicUse(who, giver = who) {
   await crossBox(who, 'mh', 1);
   return L(` (MH box crossed off: ${boxesFree(who, 'mh')} of ${boxMax(who, 'mh')} free)`, ` (MH-Kästchen gestrichen: ${boxesFree(who, 'mh')} von ${boxMax(who, 'mh')} frei)`);
 }
+const KIND = {eh: 'EH', mh: 'MH'};
+const count = (actor, key) => L(`${boxesFree(actor, key)} of ${boxMax(actor, key)} free`, `${boxesFree(actor, key)} von ${boxMax(actor, key)} frei`);
+/** Is a box free to pay with? `kind`: 'eh', 'mh' or 'either'. */
+export const boxHas = (actor, kind = 'either') => !isHunter(actor) || (kind === 'either' ? boxesFree(actor, 'eh') + boxesFree(actor, 'mh') : boxesFree(actor, kind)) > 0;
+/**
+ * A box as a price: crosses one off and returns the sentence for the card. 'either' takes an EH box while one is
+ * free, else an MH box (the player may swap them on the sheet).
+ */
+export async function boxPay(actor, kind = 'either') {
+  if (!isHunter(actor)) return '';
+  const key = kind === 'either' ? (boxesFree(actor, 'eh') > 0 ? 'eh' : 'mh') : kind;
+  if (boxesFree(actor, key) < 1) return kind === 'either' ? L('No EH or MH box was free.', 'Es war kein EH- oder MH-Kästchen mehr frei.') : L(`No ${KIND[key]} box was free.`, `Es war kein ${KIND[key]}-Kästchen mehr frei.`);
+  await crossBox(actor, key, 1);
+  const swap = kind === 'either' && key === 'eh' && boxesFree(actor, 'mh') > 0 ? L('; swap it for an MH box on the sheet if you would rather', '; auf dem Bogen gegen ein MH-Kästchen tauschen, wenn dir das lieber ist') : '';
+  return L(`${KIND[key]} box crossed off (${count(actor, key)}${swap}).`, `${KIND[key]}-Kästchen gestrichen (${count(actor, key)}${swap}).`);
+}
+/** Boxes that come back: 'either' frees the kind that is used up more. Returns the sentence for the card. */
+export async function boxBack(actor, kind = 'either', n = 1) {
+  if (!isHunter(actor)) return '';
+  const used = (k) => boxMax(actor, k) - boxesFree(actor, k);
+  const lines = [];
+  for (let i = 0; i < Math.max(1, num(n)); i++) {
+    const key = kind === 'either' ? (used('eh') / boxMax(actor, 'eh') > used('mh') / boxMax(actor, 'mh') ? 'eh' : 'mh') : kind;
+    if (used(key) < 1) break;
+    await restoreBox(actor, key, 1);
+    lines.push(L(`${KIND[key]} box free again (${count(actor, key)}).`, `${KIND[key]}-Kästchen wieder frei (${count(actor, key)}).`));
+  }
+  return lines.length ? lines.join(' ') : L('No box was crossed off.', 'Es war kein Kästchen gestrichen.');
+}
+/** Every EH and MH box free again. */
+export async function boxAll(actor) {
+  if (isHunter(actor)) await actor.update({'system.resources.eh': 0, 'system.resources.mh': 0});
+  return L('Every EH and MH box is free again.', 'Alle EH- und MH-Kästchen sind wieder frei.');
+}
+
 /** The next elixir this hunter hands out or drinks crosses off no MH box. */
 export const spareBox = (giver) => addEffect(giver, SPARED, {});
 
@@ -114,7 +149,8 @@ export async function nightRest(text) {
 /* -------------------------------------------- */
 
 export function registerHealing(api) {
-  api.boxes = {...(api.boxes ?? {}), magicBlocked, magic: magicUse, spare: spareBox, out};
+  api.boxes = {...(api.boxes ?? {}), magicBlocked, magic: magicUse, spare: spareBox, out, has: boxHas, pay: boxPay, back: boxBack, all: boxAll,
+    note: async (who, giver = who) => String(await magicUse(who, giver)).trim()};
 
   api.registerVirtualPowers((actor) => (isHunter(actor) ? ['§Erste Hilfe'] : []));
   api.registerPower(SPARED, {});

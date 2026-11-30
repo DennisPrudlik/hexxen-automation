@@ -571,7 +571,7 @@ export function registerAberglaubeAlchemie(api) {
   });
 
   P('Krötenstein', {
-    actions: ({actor, combat}) => (fight(combat) && left(actor, 'Krötenstein') > 0 ? (E.hasEffect(actor, '§Krötenstein bereit')
+    actions: ({actor, combat}) => (fight(combat) && left(actor, 'Krötenstein') > 0 && (api.boxes.has(actor, 'mh') || E.hasEffect(actor, '§Krötenstein bereit')) ? (E.hasEffect(actor, '§Krötenstein bereit')
       ? {id: 'toad-off', label: L('Krötenstein: keep it after all', 'Krötenstein: doch aufsparen'), cost: {}}
       : {id: 'toad-on', label: L('Krötenstein: ignore the damage from inner damage at the next Ini 0', 'Krötenstein: den Schaden aus innerem Schaden in der nächsten Ini 0 ignorieren'), cost: {}, hint: L('once, then the stone is spent; cross off 1 MH box', 'einmalig, danach ist der Stein verbraucht; streiche 1 MH-Kästchen aus')}) : null),
     async act({id, actor, notes}) {
@@ -587,10 +587,10 @@ export function registerAberglaubeAlchemie(api) {
   P('§Krötenstein bereit', {
     async ini0Damage({actor, dmg}) {
       const inner = api.rules.ini0Damage(0, num(dmg.levels?.innerDamage));
-      if (inner < 1 || !(await api.consume(actor, 'Krötenstein'))) return;
+      if (inner < 1 || !api.boxes.has(actor, 'mh') || !(await api.consume(actor, 'Krötenstein'))) return;
       dmg.amount = Math.max(0, num(dmg.amount) - inner);
       await E.removeEffect(actor, '§Krötenstein bereit');
-      dmg.notes.push(`${name('Krötenstein')}: −${inner} ${L('(damage from inner damage ignored; cross off 1 MH box, the stone is spent)', '(Schaden aus innerem Schaden ignoriert; streiche 1 MH-Kästchen aus, der Stein ist verbraucht)')}`);
+      dmg.notes.push(`${name('Krötenstein')}: −${inner} ${L('(damage from inner damage ignored; the stone is spent)', '(Schaden aus innerem Schaden ignoriert; der Stein ist verbraucht)')} ${await api.boxes.pay(actor, 'mh')}`);
     }
   });
 

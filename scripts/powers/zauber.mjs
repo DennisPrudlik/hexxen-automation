@@ -382,14 +382,17 @@ export function registerZauber(api) {
   // --- Fest der Götter: the boxes come back, the mind pays
   spell('Fest der Götter', {
     hint: () => L('once a fight and a day, under the open sky, when every hunter in the fight has used all EH boxes: per success every hunter takes 1 mind damage and may restore one EH or MH box', 'einmal pro Kampf und Tag, unter freiem Himmel, wenn alle kämpfenden Jäger sämtliche Eh-Kästchen verbraucht haben: je Erfolg erleidet jeder Jäger 1 Geistschaden und darf ein Eh- oder Mh-Kästchen reaktivieren'),
-    forms: (actor) => (castToday(actor, 'Fest der Götter') ? [] : [{key: ''}]),
+    forms: (actor) => (castToday(actor, 'Fest der Götter') || hunters().some((h) => api.boxes.free(h, 'eh') > 0) ? [] : [{key: ''}]),
     async run({successes, notes}) {
       if (successes < 1) {
         notes.push(`${name(`${PREFIX}Fest der Götter`)}: ${L('the gods stay away.', 'die Götter bleiben fern.')}`);
         return;
       }
-      for (const h of hunters()) await api.damage(h, successes, {type: 'mind'});
-      notes.push(`${name(`${PREFIX}Fest der Götter`)}: ${L(`every hunter takes ${mind(successes)} and restores ${many(successes, 'EH or MH box', 'EH or MH boxes')}.`, `jeder Jäger erleidet ${mind(successes)} und reaktiviert ${many(successes, 'Eh- oder Mh-Kästchen', 'Eh- oder Mh-Kästchen')}.`)}`);
+      notes.push(`${name(`${PREFIX}Fest der Götter`)}: ${L(`every hunter takes ${mind(successes)} and gets ${many(successes, 'EH or MH box', 'EH or MH boxes')} back (swap them on the sheet as you like).`, `jeder Jäger erleidet ${mind(successes)} und erhält ${many(successes, 'Eh- oder Mh-Kästchen', 'Eh- oder Mh-Kästchen')} zurück (auf dem Bogen nach Belieben tauschen).`)}`);
+      for (const h of hunters()) {
+        await api.damage(h, successes, {type: 'mind'});
+        notes.push(`${label(h)}: ${await api.boxes.back(h, 'either', successes)}`);
+      }
     }
   });
 

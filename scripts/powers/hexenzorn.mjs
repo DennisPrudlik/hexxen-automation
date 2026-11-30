@@ -323,8 +323,8 @@ export function registerHexenzorn(api) {
   /*  Witches' magic items in the hands of hunters (and of the witch)     */
   /* ------------------------------------------------------------------ */
 
-  const potion = (item, {cost = {}, hint, effect, uses = null}) => P(item, {
-    actions: ({actor, combat}) => (A.isHunter(actor) && left(actor, item) > 0 ? {cost: inFight(combat, cost), hint: `${hint} (${left(actor, item)}×)`} : null),
+  const potion = (item, {cost = {}, hint, effect, uses = null, when = () => true}) => P(item, {
+    actions: ({actor, combat}) => (A.isHunter(actor) && left(actor, item) > 0 && when(actor) ? {cost: inFight(combat, cost), hint: `${hint} (${left(actor, item)}×)`} : null),
     async act({actor, notes, combat}) {
       if (!(await api.consume(actor, item))) return;
       await effect({actor, notes, combat});
@@ -349,9 +349,11 @@ export function registerHexenzorn(api) {
   });
   potion('Libellentrank', {
     hint: L('free reaction: 3 AP, 1 corruption, one MH box', 'freie Reaktion: 3 Ap, 1 Verderbnis, ein MH-Kästchen'),
+    when: (actor) => api.boxes.has(actor, 'mh'),
     async effect({actor, notes, combat}) {
       if (fight(combat)) await actor.update({'system.encounter.ap.remaining': num(actor.system.encounter?.ap?.remaining) + 3});
-      notes.push(`${label(actor)}: +3 AP. ${L('Note 1 corruption and cross off one MH box.', 'Notiere 1 Verderbnis und streiche ein MH-Kästchen.')}`);
+      await actor.update({'system.vitiation.value': num(actor.system?.vitiation?.value) + 1});
+      notes.push(`${label(actor)}: +3 AP, +1 ${L('Corruption', 'Verderbnis')}. ${await api.boxes.pay(actor, 'mh')}`);
     }
   });
   P('Trank der Hekate', {

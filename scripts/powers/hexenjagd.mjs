@@ -36,7 +36,11 @@ export function registerHexenjagd(api) {
   const inFight = (combat, cost) => (fight(combat) ? cost : Object.fromEntries(Object.entries(cost).filter(([k]) => k !== 'ap')));
   const isWitch = (actor) => isNpc(actor) && /hexe|hexen|zauber|witch|sorcer/i.test(`${actor.name} ${String(actor.system?.notes ?? '').replace(/<[^>]+>/g, ' ').slice(0, 4000)}`);
   const witchesPresent = () => api.combatants().npcs.some(isWitch);
-  const boxNote = (kind) => (kind === 'MH' ? L('Cross off one MH box.', 'Streiche ein MH-Kästchen.') : L('Cross off one EH or MH box.', 'Streiche ein EH- oder MH-Kästchen.'));
+  // EH and MH boxes: a box as a price (`pay`), magical healing and remedies (`mh`, which a hallowed remedy may spare)
+  const hasBox = (actor, kind) => api.boxes.has(actor, kind);
+  const pay = (actor, kind) => api.boxes.pay(actor, kind);
+  const mh = (who, giver = who) => api.boxes.note(who, giver);
+  const noMagic = (who, giver = who) => api.boxes.magicBlocked(who, giver);
 
   async function clearMobs(mobs, budget, {notes, source, actor, cost = (level) => level, done = L('Defeated', 'Besiegt')}) {
     let rest = num(budget);
@@ -74,16 +78,25 @@ export function registerHexenjagd(api) {
   /* ------------------------------------------------------------------ */
 
   const layHands = (power, skill) => P(power, {
-    actions: ({combat}) => ({cost: inFight(combat, {ap: 3}), roll: skill, needs: 'hunter', input: {min: 1, max: 5},
+    actions: ({combat}) => ({cost: inFight(combat, {ap: 3}), roll: skill, needs: 'hunter', input: {min: 1, max: 4},
       hint: L('number of MH boxes the patient crosses off: heals successes × boxes', 'Zahl der MH-Kästchen, die der Patient streicht: heilt Erfolge × Kästchen')}),
     async act({actor, value, targets, successes, notes}) {
       const patient = targets.find((a) => A.isHunter(a) && a.uuid !== actor.uuid);
+      if (!patient) return 'refund';
+      const why = noMagic(patient);
+      if (why) {
+        notes.push(why);
+        return 'refund';
+      }
+      const boxes = Math.max(1, Math.min(num(value), api.boxes?.free?.(patient, 'mh') ?? num(value)));
       if (successes < 1) {
+        await api.boxes?.cross?.(patient, 'mh', 1);
         notes.push(`${label(patient)}: ${L('no success. One MH box is crossed off without effect; the test may be repeated.', 'kein Erfolg. Ein MH-Kästchen wird ohne Wirkung gestrichen; die Probe darf wiederholt werden.')}`);
         return;
       }
-      const healed = await api.heal(patient, successes * value);
-      notes.push(`${label(patient)}: +${healed} ${L('LP', 'Lep')}. ${L('MH boxes to cross off', 'MH-Kästchen streichen')}: ${value}`);
+      const healed = await api.heal(patient, successes * boxes);
+      await api.boxes?.cross?.(patient, 'mh', boxes);
+      notes.push(`${label(patient)}: +${healed} ${L('LP', 'Lep')}. ${L('MH boxes crossed off', 'MH-Kästchen gestrichen')}: ${boxes}${boxes < num(value) ? L(' (no more were free)', ' (mehr waren nicht frei)') : ''}`);
     }
   });
   layHands('Hand auflegen', 'Mystisches Wissen');
@@ -106,15 +119,16 @@ export function registerHexenjagd(api) {
     rollBonus: ({actor, mode, skillName}) => (mode === 'skill' && skillName === 'Mystisches Wissen' && wounded(actor) ? 2 : 0)
   });
   P('Blutritual', {
-    actions: ({combat}) => ({cost: inFight(combat, {ap: 2}), hint: L('cross off one EH or MH box: 2 Quintessence', 'ein EH- oder MH-Kästchen streichen: 2 Quintessenz')}),
+    actions: ({actor, combat}) => (hasBox(actor, 'either') ? {cost: inFight(combat, {ap: 2}), hint: L('cross off one EH or MH box: 2 Quintessence', 'ein EH- oder MH-Kästchen streichen: 2 Quintessenz')} : null),
     async act({actor, notes}) {
-      notes.push(`+${await api.gainResource(actor, 'quintessenz', 2)} ${resource('quintessenz')}. ${boxNote('EH')}`);
+      if (!hasBox(actor, 'either')) return 'refund';
+      notes.push(`+${await api.gainResource(actor, 'quintessenz', 2)} ${resource('quintessenz')}. ${await pay(actor, 'either')}`);
     }
   });
   P('Ritual der Macht', {
-    actions: ({actor, combat}) => (fight(combat) && res(actor, 'quintessenz') > 0 ? {cost: {ap: 2, quintessenz: 1}, roll: 'Mystisches Wissen', hint: L('one Coup or Idea per success, for you or to hand on', 'pro Erfolg ein Coup oder eine Idee, für dich oder zum Weitergeben')} : null),
-    act({successes, notes}) {
-      notes.push(`${successes} ${L('Coups or Ideas of your choice; hand on as many as you like.', 'Coups oder Ideen nach Wahl; beliebig viele davon darfst du weitergeben.')} ${boxNote('MH')}`);
+    actions: ({actor, combat}) => (fight(combat) && res(actor, 'quintessenz') > 0 && hasBox(actor, 'mh') ? {cost: {ap: 2, quintessenz: 1}, roll: 'Mystisches Wissen', hint: L('one Coup or Idea per success, for you or to hand on; costs an MH box', 'pro Erfolg ein Coup oder eine Idee, für dich oder zum Weitergeben; kostet ein MH-Kästchen')} : null),
+    async act({actor, successes, notes}) {
+      notes.push(`${successes} ${L('Coups or Ideas of your choice; hand on as many as you like.', 'Coups oder Ideen nach Wahl; beliebig viele davon darfst du weitergeben.')} ${await pay(actor, 'mh')}`);
     }
   });
   P('Ritual der Abhärtung', {
@@ -124,9 +138,10 @@ export function registerHexenjagd(api) {
     }
   });
   P('Ritual der Blutheilung', {
-    actions: ({actor, combat}) => (res(actor, 'quintessenz') > 0 ? {cost: inFight(combat, {ap: 2}), costPer: {quintessenz: 1}, input: {min: 1, max: res(actor, 'quintessenz')}, hint: L('3 LP per Quintessence; costs one EH box', '3 Lep pro Quintessenz; kostet ein EH-Kästchen')} : null),
+    actions: ({actor, combat}) => (res(actor, 'quintessenz') > 0 && hasBox(actor, 'eh') ? {cost: inFight(combat, {ap: 2}), costPer: {quintessenz: 1}, input: {min: 1, max: res(actor, 'quintessenz')}, hint: L('3 LP per Quintessence; costs one EH box', '3 Lep pro Quintessenz; kostet ein EH-Kästchen')} : null),
     async act({actor, value, notes}) {
-      notes.push(`+${await api.heal(actor, value * 3)} ${L('LP. Cross off one EH box.', 'Lep. Streiche ein EH-Kästchen.')}`);
+      if (!hasBox(actor, 'eh')) return 'refund';
+      notes.push(`+${await api.heal(actor, value * 3)} ${L('LP', 'Lep')}. ${await pay(actor, 'eh')}`);
     }
   });
 
@@ -201,11 +216,18 @@ export function registerHexenjagd(api) {
   });
 
   // --- herbal remedies
-  const herb = (item, {cost = {ap: 1}, hint, needs = null, when = () => true, effect}) => P(item, {
+  // `box`: the remedy is magical healing – true for whoever receives it, 'self' when it only ever works on the user
+  const herb = (item, {cost = {ap: 1}, hint, needs = null, when = () => true, box = null, effect}) => P(item, {
     actions: ({actor, combat}) => (left(actor, item) > 0 && when({actor, combat}) ? {cost: inFight(combat, cost), hint: `${hint} (${left(actor, item)}×)`, ...(needs ? {needs} : {})} : null),
     async act({actor, targets, notes, combat}) {
+      const who = targets.find((a) => A.isHunter(a)) ?? actor;
+      const why = box ? noMagic(box === 'self' ? actor : who, actor) : '';
+      if (why) {
+        notes.push(why);
+        return 'refund';
+      }
       if (!(await api.consume(actor, item))) return;
-      await effect({actor, targets, notes, combat, who: targets.find((a) => A.isHunter(a)) ?? actor});
+      await effect({actor, targets, notes, combat, who});
     }
   });
   herb('Bannpulver', {
@@ -216,9 +238,10 @@ export function registerHexenjagd(api) {
   });
   herb('Glitzerpulver', {
     hint: L('for you or the targeted hunter: a Janus die against every ranged attack or power until it works once', 'für dich oder den markierten Jäger: Januswürfel gegen jeden Fernkampfangriff oder jede Kraft, bis er einmal wirkt'),
-    async effect({who, notes}) {
+    box: true,
+    async effect({actor, who, notes}) {
       await E.addEffect(who, '§Glitzerpulver');
-      notes.push(`${label(who)}: ${L('protected until the Janus head falls once.', 'geschützt, bis der Januskopf einmal fällt.')} ${boxNote('MH')}`);
+      notes.push(`${label(who)}: ${L('protected until the Janus head falls once.', 'geschützt, bis der Januskopf einmal fällt.')} ${await mh(who, actor)}`);
     }
   });
   P('§Glitzerpulver', {
@@ -236,24 +259,27 @@ export function registerHexenjagd(api) {
   herb('Heilungssalbe', {
     cost: {}, when: ({combat}) => !fight(combat),
     hint: L('outside of fights, for you or the targeted hunter: the better of two elixir dice in LP', 'außerhalb von Kämpfen, für dich oder den markierten Jäger: das bessere von zwei Elixierwürfeln an Lep'),
-    async effect({who, notes}) {
+    box: true,
+    async effect({actor, who, notes}) {
       const rolled = Math.max(await api.elixirDice(1), await api.elixirDice(1));
-      notes.push(`${label(who)}: +${await api.heal(who, rolled)} ${L('LP', 'Lep')}. ${boxNote('MH')}`);
+      notes.push(`${label(who)}: +${await api.heal(who, rolled)} ${L('LP', 'Lep')}. ${await mh(who, actor)}`);
     }
   });
   herb('Notfallabsud', {
+    box: 'self',
     when: ({actor}) => !api.isUsed(actor, 'Notfallabsud', 'combat'),
     hint: L('all your lasting influences go; your esprit stars are blank for the rest of the fight; once per fight', 'alle anhaltenden Einflüsse verschwinden; deine Espritsterne sind bis Kampfende leere Seiten; einmal pro Kampf'),
     async effect({actor, notes}) {
       await api.once(actor, 'Notfallabsud', 'combat');
       for (const [type, level] of Object.entries(A.influenceLevels(actor))) if (level > 0) await A.setInfluence(actor, type, 0);
-      notes.push(`${L('All lasting influences removed. Esprit stars count as blank faces until the fight ends.', 'Alle anhaltenden Einflüsse entfernt. Espritsterne zählen bis Kampfende als leere Seite.')} ${boxNote('MH')}`);
+      notes.push(`${L('All lasting influences removed. Esprit stars count as blank faces until the fight ends.', 'Alle anhaltenden Einflüsse entfernt. Espritsterne zählen bis Kampfende als leere Seite.')} ${await mh(actor)}`);
     }
   });
   herb('Irrwischkraut', {
+    box: 'self',
     hint: L('from next round: Ini + an elixir die until the fight ends', 'ab der nächsten Runde: Ini + Elixierwürfel bis zum Kampfende'),
     async effect({actor, notes}) {
-      notes.push(`${label(actor)}: Ini +${await api.elixirDice(1)} ${L('from the next round until the fight ends (only the last roll counts).', 'ab der nächsten Runde bis Kampfende (nur der letzte Wurf zählt).')} ${boxNote('MH')}`);
+      notes.push(`${label(actor)}: Ini +${await api.elixirDice(1)} ${L('from the next round until the fight ends (only the last roll counts).', 'ab der nächsten Runde bis Kampfende (nur der letzte Wurf zählt).')} ${await mh(actor)}`);
     }
   });
   G.elixir('Zauberkraut', L('an elixir die of Quintessence', 'Elixierwürfel Quintessenz'), async (who, rolled, notes) => {
@@ -263,12 +289,17 @@ export function registerHexenjagd(api) {
     actions: ({actor, combat}) => (left(actor, 'Wundtrank') > 0 ? ['outerDamage', 'penaltyLevel'].map((type) => ({id: type, label: influence(type), cost: inFight(combat, {ap: 1}),
       hint: `${L('takes off an elixir die of levels (a 5 counts as 3)', 'baut Elixierwürfel Stufen ab (eine 5 zählt als 3)')} (${left(actor, 'Wundtrank')}×)`})) : null),
     async act({id, actor, notes}) {
+      const why = noMagic(actor);
+      if (why) {
+        notes.push(why);
+        return 'refund';
+      }
       if (!(await api.consume(actor, 'Wundtrank'))) return;
       const rolled = Math.min(await api.elixirDice(1), 3);
       const level = num(A.influenceLevels(actor)[id]);
       const to = Math.max(0, level - rolled);
       if (to !== level) await A.setInfluence(actor, id, to);
-      notes.push(`${influence(id)} ${level} → ${to}. ${boxNote('MH')}`);
+      notes.push(`${influence(id)} ${level} → ${to}. ${await mh(actor)}`);
     }
   });
   G.poison('Hexengift', L('1 more damage per blood drop; on a blank the target loses a blood die of Hex instead', '1 Schaden mehr pro Blutstropfen; bei der leeren Seite verliert das Ziel stattdessen Blutwürfel Hex'), async ({actor, target, notes}) => {
@@ -452,14 +483,14 @@ export function registerHexenjagd(api) {
     }
   });
   P('Reinigende Flammen', {
-    actions: ({actor, combat}) => (Object.values(A.influenceLevels(actor)).some((v) => v > 0) ? {cost: inFight(combat, {ap: 1}), hint: L('cross off one EH box: your worst influence drops by a blood die', 'ein EH-Kästchen streichen: dein schlimmster Einfluss sinkt um einen Blutwürfel')} : null),
+    actions: ({actor, combat}) => (Object.values(A.influenceLevels(actor)).some((v) => v > 0) && hasBox(actor, 'eh') ? {cost: inFight(combat, {ap: 1}), hint: L('cross off one EH box: your worst influence drops by a blood die', 'ein EH-Kästchen streichen: dein schlimmster Einfluss sinkt um einen Blutwürfel')} : null),
     async act({actor, notes}) {
       const rolled = await api.bloodDice(1);
       const levels = A.influenceLevels(actor);
       const type = Object.keys(levels).sort((a, b) => levels[b] - levels[a])[0];
       const to = Math.max(0, levels[type] - rolled);
       if (to !== levels[type]) await A.setInfluence(actor, type, to);
-      notes.push(`${L('Blood die', 'Blutwürfel')} ${rolled}: ${influence(type)} ${levels[type]} → ${to}. ${L('Cross off one EH box.', 'Streiche ein EH-Kästchen.')}`);
+      notes.push(`${L('Blood die', 'Blutwürfel')} ${rolled}: ${influence(type)} ${levels[type]} → ${to}. ${await pay(actor, 'eh')}`);
     }
   });
   P('Schutz vor den Elementen', {
@@ -486,11 +517,11 @@ export function registerHexenjagd(api) {
   onFall('Zorn des Siegers', 'rage');
   onFall('Göttlicher Einfluss', 'segnungen');
   P('Feuer im Herzen', {
-    actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Feuer im Herzen') ? {cost: {}, hint: L('cross off one EH or MH box: 1 Rage, once per round', 'ein EH- oder MH-Kästchen streichen: 1 Rage, einmal pro Runde')} : null),
+    actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Feuer im Herzen') && hasBox(actor, 'either') ? {cost: {}, hint: L('cross off one EH or MH box: 1 Rage, once per round', 'ein EH- oder MH-Kästchen streichen: 1 Rage, einmal pro Runde')} : null),
     async act({actor, notes}) {
       await api.once(actor, 'Feuer im Herzen', 'round');
       await api.gainResource(actor, 'rage', 1);
-      notes.push(`+1 Rage. ${boxNote('EH')}`);
+      notes.push(`+1 Rage. ${await pay(actor, 'either')}`);
     }
   });
   P('Wütender Ansturm', {
@@ -664,8 +695,8 @@ export function registerHexenjagd(api) {
   });
   for (const power of ['Blutmagie I', 'Blutmagie II']) {
     P(power, {
-      combatStart({actor, notes}) {
-        notes.push(`${label(actor)} – ${name(power)}: ${L('reactivate one MH box.', 'reaktiviere ein MH-Kästchen.')}`);
+      async combatStart({actor, notes}) {
+        notes.push(`${label(actor)} – ${name(power)}: ${(await api.boxes?.back?.(actor, 'mh', 1)) ?? L('reactivate one MH box.', 'reaktiviere ein MH-Kästchen.')}`);
       }
     });
   }
@@ -706,7 +737,8 @@ export function registerHexenjagd(api) {
     actions: ({combat}) => (fight(combat) ? null : {cost: {}, hint: L('one downtime action at a prepared place: all your LP and all EH and MH boxes come back', 'eine Fza an einem präparierten Ort: alle Lep sowie alle EH- und MH-Kästchen kehren zurück')}),
     async act({actor, notes}) {
       const healed = await api.heal(actor, 999);
-      notes.push(`+${healed} ${L('LP. Reactivate all EH and MH boxes. Other hunters may join for a downtime action of their own and 1 Quintessence of yours each.', 'Lep. Reaktiviere alle EH- und MH-Kästchen. Andere Jäger können sich für je eine eigene Fza und je 1 Quintessenz von dir anschließen.')}`);
+      await api.boxes?.all?.(actor);
+      notes.push(`+${healed} ${L('LP, and every EH and MH box is free again. Other hunters may join for a downtime action of their own and 1 Quintessence of yours each.', 'Lep, und alle EH- und MH-Kästchen sind wieder frei. Andere Jäger können sich für je eine eigene Fza und je 1 Quintessenz von dir anschließen.')}`);
     }
   });
   P('Erleuchtung', {
@@ -796,8 +828,13 @@ export function registerHexenjagd(api) {
     }
   });
   P('Mächtige Heilung', {
-    actions: ({combat}) => ({cost: inFight(combat, {ap: 2}), roll: 'Mystisches Wissen', hint: L('cross off all your remaining EH boxes and add +1 per box in the roll dialog: you lose the successes in LP, every comrade heals as much', 'alle verbliebenen EH-Kästchen streichen und im Würfeldialog +1 pro Kästchen ansetzen: du verlierst die Erfolge an Lep, jeder Gefährte heilt ebenso viel')}),
+    actions: ({actor, combat}) => {
+      const boxes = api.boxes?.free?.(actor, 'eh') ?? 0;
+      return {cost: inFight(combat, {ap: 2}), roll: 'Mystisches Wissen', ...(boxes ? {mod: boxes} : {}), hint: L(`all your remaining EH boxes are crossed off (${boxes}), +1 on the test for each: you lose the successes in LP, every comrade heals as much`, `alle verbliebenen EH-Kästchen werden gestrichen (${boxes}), +1 auf die Probe für jedes: du verlierst die Erfolge an Lep, jeder Gefährte heilt ebenso viel`)};
+    },
     async act({actor, successes, notes}) {
+      const boxes = api.boxes?.free?.(actor, 'eh') ?? 0;
+      if (boxes) await api.boxes.cross(actor, 'eh', boxes);
       if (successes > 0) await actor.update({'system.health.value': num(actor.system.health?.value) - successes});
       const healed = [];
       for (const hunter of api.combatants().hunters.filter((h) => h.uuid !== actor.uuid)) healed.push(`${label(hunter)} +${await api.heal(hunter, successes)}`);

@@ -340,8 +340,10 @@ export function registerSorbonnik(api) {
         return;
       }
       await api.damage(foe, n, {type: 'pain', source: actor});
-      const healed = await api.heal(actor, n);
-      notes.push(`${label(foe)}: −${n} ${L('LP', 'Lep')}. ${label(actor)}: +${healed} ${L('LP – cross off an MH box.', 'Lep – ein MH-Kästchen durchstreichen.')}`);
+      // the stolen life is magical healing: without a free MH box it finds no hold
+      const why = api.boxes.magicBlocked(actor);
+      const healed = why ? 0 : await api.heal(actor, n);
+      notes.push(`${label(foe)}: −${n} ${L('LP', 'Lep')}. ${why || `${label(actor)}: +${healed} ${L('LP', 'Lep')}${healed > 0 ? ` ${await api.boxes.note(actor)}` : ''}`}`);
     }
   });
 
@@ -599,12 +601,12 @@ export function registerSorbonnik(api) {
   });
 
   P('Abgrundwissen', {
-    actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Abgrundwissen', 'combat') && num(actor.system?.vitiation?.value) > 0
+    actions: ({actor, combat}) => (fight(combat) && !api.isUsed(actor, 'Abgrundwissen', 'combat') && num(actor.system?.vitiation?.value) > 0 && api.boxes.has(actor, 'mh')
       ? {cost: {ap: 1}, hint: L('cross off an MH box: CP equal to twice your corruption; once per fight', 'ein MH-Kästchen durchstreichen: Kp in Höhe deiner doppelten Verderbnis; einmal pro Kampf')} : null),
     async act({actor, notes}) {
       await api.once(actor, 'Abgrundwissen', 'combat');
       await gainKp(actor, num(actor.system?.vitiation?.value) * 2, notes);
-      notes.push(L('Cross off an MH box.', 'Ein MH-Kästchen durchstreichen.'));
+      notes.push(await api.boxes.pay(actor, 'mh'));
     }
   });
 

@@ -8,7 +8,7 @@
  *
  * Simplifications:
  * - Bonds come from the bond tracker (bonds.mjs); what it cannot know (who moves where) is said in a note.
- * - EH and MH boxes, upkeep and downtime actions are not tracked: the panel does what follows from them.
+ * - Upkeep and downtime actions are not tracked: the panel does what follows from them.
  * - "Treated as if below 0 LP" is the effect "§Wie im Minusbereich"; the powers of this pack respect it, the older
  *   packs read the life points themselves.
  * - A reaction that would need a question in the middle of an enemy's turn is a button the hunter presses.
@@ -1028,8 +1028,10 @@ export function registerReisefuehrer(api) {
       if ((id !== 'ground:heal' && id !== 'ground:low') || stack('§Gesegneter Boden') < 1) return;
       await take('§Gesegneter Boden');
       const rolled = await api.elixirDice(1);
-      const n = id === 'ground:low' ? Math.min(2, rolled) : rolled;
-      notes.push(`${label(actor)} – ${name('Boden segnen')}: +${await api.heal(actor, n)} ${L('LP', 'Lep')}${n >= 3 ? L(' (magical healing: an MH box)', ' (magische Heilung: ein Mh-Kästchen)') : ''} – ${stack('§Gesegneter Boden')} ${L('left', 'übrig')}`);
+      // 3 or more is magical healing: without a free MH box it stays at 2
+      const magic = api.boxes.has(actor, 'mh');
+      const n = id === 'ground:low' || !magic ? Math.min(2, rolled) : rolled;
+      notes.push(`${label(actor)} – ${name('Boden segnen')}: +${await api.heal(actor, n)} ${L('LP', 'Lep')}${n >= 3 ? ` ${await api.boxes.note(actor)}` : rolled >= 3 && !magic && id !== 'ground:low' ? L(' (2 at most: no MH box was left)', ' (höchstens 2: kein Mh-Kästchen war mehr frei)') : ''} – ${stack('§Gesegneter Boden')} ${L('left', 'übrig')}`);
     }
   });
   lay('Reinigende Natur', '§Gereinigte Natur', 'coups', 99, () => L('cleanse the place: lay out Coups (enter how many)', 'den Ort reinigen: Coups auslegen (Anzahl eintragen)'));

@@ -40,7 +40,9 @@ export function registerTeufelsbann(api) {
   const inFight = (combat, cost) => (fight(combat) ? cost : Object.fromEntries(Object.entries(cost).filter(([k]) => k !== 'ap')));
   const enemy = (targets) => targets.find((a) => a.type === 'npcLeader') ?? targets.find(isNpc);
   const pain = (n) => L(`${n} pain damage`, `${n} Schmerzschaden`);
-  const box = (kind) => (kind === 'MH' ? L('Cross off one MH box.', 'Streiche ein MH-Kästchen.') : L('Cross off one EH or MH box.', 'Streiche ein EH- oder MH-Kästchen.'));
+  // EH and MH boxes as a price ('eh', 'mh' or 'either'): only offered while one is free, crossed off by the module
+  const hasBox = (actor, kind) => api.boxes.has(actor, kind);
+  const pay = (actor, kind) => api.boxes.pay(actor, kind);
   const iniOf = (actor) => game.combat?.combatants.find((c) => c.actor?.uuid === actor?.uuid)?.initiative ?? null;
   const dz = (actor) => api.countItem(actor, DZ);
 
@@ -61,13 +63,13 @@ export function registerTeufelsbann(api) {
     }
   });
   /** pay, and the card says what happens */
-  const paid = (power, cost, text, {when = () => true, oncePer = null, roll = null, friends: friendLevel = 0} = {}) => P(power, {
-    actions: ({actor, combat}) => (when(actor, combat) && Object.entries(cost).every(([k, v]) => k === 'ap' || res(actor, k) >= v) && !(oncePer && api.isUsed(actor, power, oncePer))
+  const paid = (power, cost, text, {when = () => true, oncePer = null, roll = null, friends: friendLevel = 0, box: boxKind = null} = {}) => P(power, {
+    actions: ({actor, combat}) => (when(actor, combat) && Object.entries(cost).every(([k, v]) => k === 'ap' || res(actor, k) >= v) && !(oncePer && api.isUsed(actor, power, oncePer)) && (!boxKind || hasBox(actor, boxKind))
       ? {cost: inFight(combat, cost), hint: text, ...(roll ? {roll} : {})} : null),
     async act({actor, successes, notes}) {
       if (oncePer) await api.once(actor, power, oncePer);
       if (friendLevel) await api.gear.friends?.add(actor, {source: power, name: power, level: friendLevel, count: num(successes), until: 'fight'});
-      notes.push(roll ? `${successes} ${L('successes', 'Erfolge')}. ${text}` : text);
+      notes.push(`${roll ? `${successes} ${L('successes', 'Erfolge')}. ${text}` : text}${boxKind ? ` ${await pay(actor, boxKind)}` : ''}`);
     }
   });
 
@@ -203,9 +205,9 @@ export function registerTeufelsbann(api) {
   blast('Macht der Sturmgeister', {cost: {ap: 3, quintessenz: 1}, skill: 'Mystisches Wissen', per: (target) => (unnatural(target) ? 1 : 3),
     hint: L('1 pain damage per success against unnatural enemies, 3 against others', '1 Schmerzschaden pro Erfolg gegen widernatürliche Gegner, 3 gegen andere')});
   P('Macht des Zorns', {
-    actions: ({actor, combat}) => (fight(combat) && res(actor, 'quintessenz') > 0 ? ['rage', 'ambition'].map((key) => ({id: key, label: resource(key), cost: {ap: 3, quintessenz: 1}, roll: 'Mystisches Wissen', hint: L('one per success; costs an MH box', 'einer pro Erfolg; kostet ein MH-Kästchen')})) : null),
+    actions: ({actor, combat}) => (fight(combat) && res(actor, 'quintessenz') > 0 ? ['rage', 'ambition'].map((key) => ({id: key, label: resource(key), cost: {ap: 3, quintessenz: 1}, roll: 'Mystisches Wissen', hint: L('one per success; costs an MH box', 'einer pro Erfolg; kostet ein MH-Kästchen')})).filter(() => hasBox(actor, 'mh')) : null),
     async act({id, actor, successes, notes}) {
-      notes.push(`+${await api.gainResource(actor, id, successes)} ${resource(id)}. ${box('MH')}`);
+      notes.push(`+${await api.gainResource(actor, id, successes)} ${resource(id)}. ${await pay(actor, 'mh')}`);
     }
   });
   P('Flammenzungen', {
@@ -449,7 +451,7 @@ export function registerTeufelsbann(api) {
       notes.push(`−${rolled} ${L('LP', 'Lep')}: ${rolled} ${L('demon creatures (mob friends, level 1) until the fight ends.', 'Dämonenkreaturen (Bandenfreunde der Stufe 1) bis zum Ende des Kampfes.')}`);
     }
   });
-  paid('Mutationskontrolle', {ap: 1}, L('Choose one mutation from the table; you have it until the fight ends. Cross off one MH box.', 'Wähle eine Mutation aus der Tabelle; du hast sie bis zum Ende des Kampfes. Streiche ein MH-Kästchen.'), {when: (a, c) => fight(c)});
+  paid('Mutationskontrolle', {ap: 1}, L('Choose one mutation from the table; you have it until the fight ends (an MH box).', 'Wähle eine Mutation aus der Tabelle; du hast sie bis zum Ende des Kampfes (ein MH-Kästchen).'), {when: (a, c) => fight(c), box: 'mh'});
   P('Anpassung an die Hölle', {
     reactions: ({actor, summary}) => (A.isHunter(actor) && summary.opposed && Object.values(summary.influences ?? {}).some((v) => v > 0)
       ? {id: 'Anpassung an die Hölle', label: 'Anpassung an die Hölle', cost: {}, hint: L('ignore the lasting influence of this power', 'den anhaltenden Einfluss dieser Kraft ignorieren')} : null),
@@ -497,17 +499,22 @@ export function registerTeufelsbann(api) {
     }
   });
   P('Stigmata des Opfers', {
-    actions: ({actor}) => (api.isUsed(actor, 'Stigmata des Opfers') ? null : {cost: {}, hint: L('free reaction, once per round: one MH box for 2 Rage', 'freie Reaktion, einmal pro Runde: ein MH-Kästchen für 2 Rage')}),
+    actions: ({actor}) => (api.isUsed(actor, 'Stigmata des Opfers') || !hasBox(actor, 'mh') ? null : {cost: {}, hint: L('free reaction, once per round: one MH box for 2 Rage', 'freie Reaktion, einmal pro Runde: ein MH-Kästchen für 2 Rage')}),
     async act({actor, notes}) {
       await api.once(actor, 'Stigmata des Opfers', 'round');
-      notes.push(`+${await api.gainResource(actor, 'rage', 2)} Rage. ${box('MH')}`);
+      notes.push(`+${await api.gainResource(actor, 'rage', 2)} Rage. ${await pay(actor, 'mh')}`);
     }
   });
   P('Marias Güte', {
     actions: ({actor, combat}) => (res(actor, 'rage') > 0 ? {cost: inFight(combat, {ap: 2}), costPer: {rage: 1}, input: {min: 1, max: res(actor, 'rage')}, needs: 'hunter', hint: L('per Rage: 2 LP and one influence level of the patient\'s choice', 'pro Rage: 2 Lep und eine anhaltende Einflussstufe nach Wahl des Patienten')} : null),
     async act({actor, value, targets, notes}) {
       const patient = targets.find((a) => A.isHunter(a) && a.uuid !== actor.uuid);
-      notes.push(`${label(patient)}: +${await api.heal(patient, value * 2)} ${L('LP', 'Lep')}. ${L('Take off', 'Baue')} ${value} ${L('influence levels of your choice and cross off one MH box.', 'anhaltende Einflussstufen nach Wahl ab und streiche ein MH-Kästchen.')}`);
+      const why = patient ? api.boxes.magicBlocked(patient) : '';
+      if (!patient || why) {
+        if (why) notes.push(why);
+        return 'refund';
+      }
+      notes.push(`${label(patient)}: +${await api.heal(patient, value * 2)} ${L('LP', 'Lep')} ${await api.boxes.note(patient)}. ${L('Take off', 'Baue')} ${value} ${L('influence levels of your choice.', 'anhaltende Einflussstufen nach Wahl ab.')}`);
     }
   });
   P('Teufelsschlag', {
@@ -549,11 +556,11 @@ export function registerTeufelsbann(api) {
   /* ------------------------------------------------------------------ */
 
   P('Kleiner Exorzismus', {
-    reactions: ({actor, summary}) => (A.isHunter(actor) && num(summary.lepLost) + num(summary.bufferLost) > 3
+    reactions: ({actor, summary}) => (A.isHunter(actor) && num(summary.lepLost) + num(summary.bufferLost) > 3 && hasBox(actor, 'either')
       ? {id: 'Kleiner Exorzismus', label: 'Kleiner Exorzismus', cost: {}, hint: L('one EH or MH box: the loss is capped at 3', 'ein EH- oder MH-Kästchen: der Verlust ist auf 3 gedeckelt')} : null),
-    async react({summary, reresolve}) {
+    async react({actor, summary, reresolve}) {
       const less = num(summary.lepLost) + num(summary.bufferLost) - 3;
-      await reresolve({mods: {bonusDamage: -less}, spent: ['Kleiner Exorzismus'], note: `${name('Kleiner Exorzismus')}: ${L('loss capped at 3', 'Verlust auf 3 gedeckelt')}. ${box('EH')}`});
+      await reresolve({mods: {bonusDamage: -less}, spent: ['Kleiner Exorzismus'], note: `${name('Kleiner Exorzismus')}: ${L('loss capped at 3', 'Verlust auf 3 gedeckelt')}. ${await pay(actor, 'either')}`});
     }
   });
   const exorcism = (power) => P(power, {
@@ -585,10 +592,10 @@ export function registerTeufelsbann(api) {
   });
   course('Teufelsspeise', {
     hint: L('10 buffer LP; then a blood die of pain damage at every Ini 0 until your LP are below 0', '10 Puffer-Lep; danach in jeder Ini 0 Blutwürfel Schmerzschaden, bis deine Lep unter 0 sinken'),
-    when: ({combat}) => fight(combat),
+    when: ({actor, combat}) => fight(combat) && hasBox(actor, 'mh'),
     async effect({actor, notes}) {
       await E.addEffect(actor, '§Teufelsspeise');
-      notes.push(`+${await api.addBuffer(actor, 10)} ${L('buffer LP. No buffer LP from other sources for the rest of the fight.', 'Puffer-Lep. Für den Rest des Kampfes keine Puffer-Lep aus anderen Quellen.')} ${box('MH')}`);
+      notes.push(`+${await api.addBuffer(actor, 10)} ${L('buffer LP. No buffer LP from other sources for the rest of the fight.', 'Puffer-Lep. Für den Rest des Kampfes keine Puffer-Lep aus anderen Quellen.')} ${await pay(actor, 'mh')}`);
     }
   });
   P('§Teufelsspeise', {

@@ -74,6 +74,16 @@ async function pay(actor, cost) {
   if (Object.keys(update).length) await actor.update(update);
 }
 
+async function unpay(actor, cost) {
+  const update = {};
+  for (const [key, n] of Object.entries(cost ?? {})) {
+    if (!n) continue;
+    if (key === 'ap') update['system.encounter.ap.remaining'] = num(actor.system.encounter?.ap?.remaining) + n;
+    else update[`system.resources.${key}`] = num(actor.system.resources?.[key]) + n;
+  }
+  if (Object.keys(update).length) await actor.update(update);
+}
+
 async function actorsOf(uuids) {
   const out = [];
   for (const uuid of uuids ?? []) {
@@ -105,6 +115,11 @@ async function run(entry, actor, {value, targets, cost, ctx = null}) {
         successes: num(ctx?.successes), esprit: num(ctx?.esprit), combat: game.combat ?? null});
       if (r === false) refused = true;
       if (r === 'silent') silent = true;
+      // 'refund': it could not take hold, and the panel hands back what was paid
+      if (r === 'refund') {
+        refused = true;
+        await unpay(actor, cost);
+      }
     } catch (e) {
       warn(`action "${entry.power}" failed`, e);
     }

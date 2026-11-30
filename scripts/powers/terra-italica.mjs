@@ -9,7 +9,7 @@
  *
  * Simplifications:
  * - Bonds come from the bond tracker (bonds.mjs): Hiergeblieben! sets one, Schlachterfahrung counts them.
- * - EH and MH boxes, upkeep and downtime actions are not tracked.
+ * - Upkeep and downtime actions are not tracked.
  * - Allies who are no combatants (Yannis Cordella, Vittorio Borghese) act through buttons in the hunters' panels.
  */
 import {environmentTools} from './environments.mjs';
@@ -605,7 +605,11 @@ export function registerTerraItalica(api) {
     }},
     {id: 'heal', label: () => L('you, or the targeted hunter, heal twice an elixir die of LP', 'du oder der markierte Jäger heilt das Doppelte eines Elixierwürfels an Lep'), run: async ({actor, targets, notes}) => {
       const who = helped(actor, targets);
-      notes.push(`${label(who)}: +${await api.heal(who, 2 * (await api.elixirDice(1)))} ${L('LP (counts as an EH or an MH box, your choice)', 'Lep (zählt wahlweise als Eh- oder Mh-Kästchen)')}`);
+      if (!api.boxes.has(who, 'either')) {
+        notes.push(`${label(who)}: ${L('no EH or MH box left – the healing finds no hold.', 'kein Eh- oder Mh-Kästchen mehr frei – die Heilung greift nicht.')}`);
+        return false;
+      }
+      notes.push(`${label(who)}: +${await api.heal(who, 2 * (await api.elixirDice(1)))} ${L('LP', 'Lep')}. ${await api.boxes.pay(who, 'either')}`);
     }}
   ]);
 }

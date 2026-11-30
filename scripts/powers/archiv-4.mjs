@@ -11,7 +11,7 @@
  *
  * Simplifications:
  * - Consecrated objects are items named as in the book ("Weihwasser", "Geweihtes Kreuz" …), counted by quantity.
- * - EH and MH boxes are not tracked: the cards say when one is or is not used.
+ * - EH and MH boxes are crossed off and given back by the module (api.boxes).
  * - Seelenraub and Blutbesudelt work once a round at Ini 0 instead of in the creature's own phase.
  * - Artefacts without an effect in a fight (Füllhorn, Trinkschale, Zauberteppich …) are known by name only.
  * - The helmet is an item named "Helm des Hades (Artefakt)": the plain name belongs to a hero power of Mare Monstrum.
@@ -58,7 +58,8 @@ export function registerArchiv4(api) {
     async act(args) {
       if (args.id !== id) return;
       const stop = await run({...args, check: true});
-      if (stop === false || !(await api.consume(args.actor, args.item?.name ?? item))) return;
+      if (stop === false) return 'refund';
+      if (!(await api.consume(args.actor, args.item?.name ?? item))) return;
       if (perFight && game.combat?.started) await api.once(args.actor, item, 'combat');
       await run({...args, check: false});
     }
@@ -241,8 +242,10 @@ export function registerArchiv4(api) {
   once('Hostie', {id: 'host', perFight: true, cost: {ap: 1}, label: () => L('eat', 'essen'), hint: () => L('1 LP for every Blessing you hold (they stay); magical healing from 4 LP on; once a fight', '1 Lep für jede Segnung, die du hältst (sie bleiben); ab 4 Lep Magische Heilung; einmal pro Kampf'),
     run: async ({actor, notes, check}) => {
       if (check) return res(actor, 'segnungen') > 0;
-      const healed = await api.heal(actor, res(actor, 'segnungen'));
-      notes.push(`${label(actor)}: +${healed} ${L('LP', 'Lep')}${healed >= 4 ? ` – ${L('an MH box (at most 3 LP when none is left).', 'ein MH-Kästchen (höchstens 3 Lep, wenn keines mehr frei ist).')}` : ''}`);
+      // from 4 LP on it is magical healing: without a free MH box it stops at 3
+      const magic = api.boxes.has(actor, 'mh');
+      const healed = await api.heal(actor, magic ? res(actor, 'segnungen') : Math.min(3, res(actor, 'segnungen')));
+      notes.push(`${label(actor)}: +${healed} ${L('LP', 'Lep')}${healed >= 4 ? ` ${await api.boxes.note(actor)}` : !magic ? ` ${L('(3 at most: no MH box was left)', '(höchstens 3: kein MH-Kästchen war mehr frei)')}` : ''}`);
       return true;
     }});
 
@@ -250,7 +253,7 @@ export function registerArchiv4(api) {
     run: async ({actor, targets, notes, check}) => {
       const who = hunterIn(targets, actor);
       if (check) return !!who;
-      notes.push(`${label(who)}: ${L('one EH or MH box is whole again.', 'ein EH- oder MH-Kästchen ist wiederhergestellt.')}`);
+      notes.push(`${label(who)}: ${await api.boxes.back(who, 'either', 1)}`);
       return true;
     }});
 
@@ -350,8 +353,13 @@ export function registerArchiv4(api) {
     async act({id, actor, item, targets, notes}) {
       if (!String(id).startsWith('morsel:')) return;
       const who = id === 'morsel:give' ? hunterIn(targets, actor) : actor;
+      const why = who ? api.boxes.magicBlocked(who, actor) : '';
+      if (why) {
+        notes.push(why);
+        return 'refund';
+      }
       if (!who || !(await api.consume(actor, item?.name ?? 'Ambrosia'))) return;
-      notes.push(`${label(who)}: +${await api.heal(who, 10)} ${L('LP (an MH box)', 'Lep (ein MH-Kästchen)')}`);
+      notes.push(`${label(who)}: +${await api.heal(who, 10)} ${L('LP', 'Lep')} ${await api.boxes.note(who, actor)}`);
     }
   });
 
@@ -382,9 +390,11 @@ export function registerArchiv4(api) {
   });
 
   P('Flügelschuhe', {
-    actions: ({combat}) => (fight(combat) ? {id: 'wings', label: L('break away from every enemy', 'von allen Gegnern lösen'), cost: {ap: 1}, hint: L('counts as magical healing', 'zählt als Magische Heilung')} : null),
-    act({id, actor, notes}) {
-      if (id === 'wings') notes.push(`${label(actor)}: ${L('stands free – an MH box.', 'steht frei – ein MH-Kästchen.')}`);
+    actions: ({actor, combat}) => (fight(combat) && api.boxes.has(actor, 'mh') ? {id: 'wings', label: L('break away from every enemy', 'von allen Gegnern lösen'), cost: {ap: 1}, hint: L('counts as magical healing (an MH box)', 'zählt als Magische Heilung (ein MH-Kästchen)')} : null),
+    async act({id, actor, notes}) {
+      if (id !== 'wings') return;
+      await api.bonds?.free?.(actor);
+      notes.push(`${label(actor)}: ${L('stands free.', 'steht frei.')} ${await api.boxes.pay(actor, 'mh')}`);
     }
   });
 
@@ -421,9 +431,13 @@ export function registerArchiv4(api) {
 
   once('Nepenthes', {id: 'lethe', cost: {ap: 1}, label: () => L('take a dose', 'eine Dosis nehmen'), hint: () => L('until the fight ends all your penalty levels go at every Ini 0; magical healing', 'bis zum Ende des Kampfes verfallen in jeder Ini 0 alle deine Malusstufen; Magische Heilung'),
     run: async ({actor, notes, check}) => {
-      if (check) return true;
+      if (check) {
+        const why = api.boxes.magicBlocked(actor);
+        if (why) notes.push(why);
+        return !why;
+      }
       await E.addEffect(actor, '§Nepenthes', {});
-      notes.push(`${label(actor)}: ${L('fear and grief lose their hold – an MH box.', 'Furcht und Kummer verlieren ihre Macht – ein MH-Kästchen.')}`);
+      notes.push(`${label(actor)}: ${L('fear and grief lose their hold', 'Furcht und Kummer verlieren ihre Macht')} ${await api.boxes.note(actor)}.`);
       return true;
     }});
   P('§Nepenthes', {

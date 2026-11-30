@@ -14,7 +14,7 @@
  * - Heroic deeds of the Skalde are the effect "§Heldentaten" (it stays between fights).
  *
  * Simplifications:
- * - EH and MH boxes are crossed off by hand; the cards say when.
+ * - EH and MH boxes that a power costs or gives back are handled by the module (api.boxes).
  * - Rituelle Narben lowers the life points to the reduced maximum; the maximum itself is kept in mind by the table.
  * - Kraft aus Leid counts every loss of LP and buffer LP that reaches the sheet during a round.
  * - Initiative changes (Freyas Segen) are named on the card and set in the tracker.
@@ -473,11 +473,11 @@ export function registerEwigesEis(api) {
 
   P('Rücksichtsloser Angriff', {
     attackerReactions: (args) => (meleeHit(args) && apOf(args.ctx, args.actor) >= 2 ? [
-      {id: 'box', label: `${name('Rücksichtsloser Angriff')}: ${L('an EH or MH box', 'ein Eh- oder Mh-Kästchen')}`, cost: {}, hint: L('the enemy\'s armour is ignored; one of the two', 'die Rüstung des Gegners wird ignoriert; eines von beiden')},
+      ...(api.boxes.has(args.actor, 'either') ? [{id: 'box', label: `${name('Rücksichtsloser Angriff')}: ${L('an EH or MH box', 'ein Eh- oder Mh-Kästchen')}`, cost: {}, hint: L('the enemy\'s armour is ignored; one of the two', 'die Rüstung des Gegners wird ignoriert; eines von beiden')}] : []),
       {id: 'life', label: `${name('Rücksichtsloser Angriff')}: 3 ${lp()}/${bufferLp()}`, cost: {}, hint: L('the enemy\'s armour is ignored; one of the two', 'die Rüstung des Gegners wird ignoriert; eines von beiden')}
     ] : null),
     async react({id, actor, reresolve}) {
-      const paid = id === 'life' ? await payLife(actor, 3) : L('cross off an EH or MH box', 'ein Eh- oder Mh-Kästchen durchstreichen');
+      const paid = id === 'life' ? await payLife(actor, 3) : await api.boxes.pay(actor, 'either');
       await reresolve({mods: {ignoreArmor: true}, spent: ['box', 'life'], note: `${name('Rücksichtsloser Angriff')}: ${L('armour ignored', 'Rüstung ignoriert')} (${paid}). ${L('Afterwards you stand free or stay bound, as you like.', 'Danach stehst du nach Wahl frei oder bleibst gebunden.')}`});
     }
   });
@@ -544,16 +544,17 @@ export function registerEwigesEis(api) {
     }
   });
   P('Met', {
-    actions: ({actor, combat}) => (left(actor, 'Met') > 0 ? [
-      {id: 'drink', label: L('drink (cross off an EH box)', 'trinken (ein Eh-Kästchen durchstreichen)'), cost: inFight(combat, {ap: 1}), hint: `${L('you or the targeted hunter: +2 on every test of a bodily attribute for the rest of the round', 'du oder der markierte Jäger: +2 auf alle Proben mit einem körperlichen Attribut für den Rest der Runde')} (${left(actor, 'Met')}×)`},
-      {id: 'dry', label: L('drink with no EH box left', 'trinken ohne freies Eh-Kästchen'), cost: inFight(combat, {ap: 1}), hint: L('2 mind damage instead, the bonus all the same', 'stattdessen 2 Geistschaden, der Bonus bleibt')}
-    ] : null),
+    actions: ({actor, combat}) => (left(actor, 'Met') > 0
+      ? {id: 'drink', label: L('drink', 'trinken'), cost: inFight(combat, {ap: 1}), hint: `${L('you or the targeted hunter: +2 on every test of a bodily attribute for the rest of the round; an EH box of the drinker, or 2 mind damage when none is left', 'du oder der markierte Jäger: +2 auf alle Proben mit einem körperlichen Attribut für den Rest der Runde; ein Eh-Kästchen des Trinkenden, oder 2 Geistschaden, wenn keines mehr frei ist')} (${left(actor, 'Met')}×)`}
+      : null),
     async act({id, actor, targets, notes}) {
       if (!['drink', 'dry'].includes(id) || !(await api.consume(actor, 'Met'))) return;
       const who = otherHunter(actor, targets) ?? actor;
-      if (id === 'dry') await api.damage(who, 2, {type: 'mind'});
+      const dry = !api.boxes.has(who, 'eh');
+      const box = dry ? '' : await api.boxes.pay(who, 'eh');
+      if (dry) await api.damage(who, 2, {type: 'mind'});
       await E.addEffect(who, '§Met', {});
-      notes.push(`${label(who)}: +2 ${L('on tests of Kkr, Ath and Ges for the rest of this round', 'auf Proben mit Kkr, Ath und Ges für den Rest dieser Runde')}${id === 'dry' ? `, 2 ${L('mind damage', 'Geistschaden')}` : L(' (cross off an EH box)', ' (ein Eh-Kästchen durchstreichen)')}.`);
+      notes.push(`${label(who)}: +2 ${L('on tests of Kkr, Ath and Ges for the rest of this round', 'auf Proben mit Kkr, Ath und Ges für den Rest dieser Runde')}${dry ? `, 2 ${L('mind damage (no EH box was left)', 'Geistschaden (kein Eh-Kästchen war mehr frei)')}.` : `. ${box}`}`);
     }
   });
   P('§Met', {
@@ -591,14 +592,14 @@ export function registerEwigesEis(api) {
 
   P('Geleitet durch die Ahnen', {
     rollBonus: ({actor, mode, skill, skillName, focused}) => (mode === 'attack' && focused && MELEE.includes(skillName) && num((skill ?? skillOf(actor, skillName))?.system?.ap) === 3 ? 1 : 0),
-    actions: () => [
+    actions: ({actor}) => [
       {id: 'mh', label: L('an MH box: 3 Coups', 'ein Mh-Kästchen: 3 Coups'), cost: {}, hint: L('a free reaction', 'freie Reaktion')},
       {id: 'eh', label: L('an EH box: 2 Coups', 'ein Eh-Kästchen: 2 Coups'), cost: {}, hint: L('a free reaction', 'freie Reaktion')}
-    ],
+    ].filter((a) => api.boxes.has(actor, a.id)),
     async act({id, actor, notes}) {
-      if (!['mh', 'eh'].includes(id)) return;
+      if (!['mh', 'eh'].includes(id) || !api.boxes.has(actor, id)) return false;
       const got = await api.gainResource(actor, 'coups', id === 'mh' ? 3 : 2, {overMax: true});
-      notes.push(`${label(actor)}: +${got} ${resource('coups')}. ${id === 'mh' ? L('Cross off an MH box.', 'Ein Mh-Kästchen durchstreichen.') : L('Cross off an EH box.', 'Ein Eh-Kästchen durchstreichen.')}`);
+      notes.push(`${label(actor)}: +${got} ${resource('coups')}. ${await api.boxes.pay(actor, id)}`);
     }
   });
 
@@ -630,7 +631,7 @@ export function registerEwigesEis(api) {
         return;
       }
       await E.addEffect(who, '§Freyas Segen', {value: num(value)});
-      notes.push(`${label(who)}: ${L(`initiative +${num(value)} from the next round until the fight ends – set it in the tracker.`, `Ini +${num(value)} ab der nächsten Runde bis zum Ende des Kampfes – im Tracker eintragen.`)}${num(value) >= 3 ? ` ${L('One EH or MH box comes back.', 'Ein Eh- oder Mh-Kästchen kehrt zurück.')}` : ''}`);
+      notes.push(`${label(who)}: ${L(`initiative +${num(value)} from the next round until the fight ends – set it in the tracker.`, `Ini +${num(value)} ab der nächsten Runde bis zum Ende des Kampfes – im Tracker eintragen.`)}${num(value) >= 3 ? ` ${await api.boxes.back(who, 'either', 1)}` : ''}`);
     }
   });
 

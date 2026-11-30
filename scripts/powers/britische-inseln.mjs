@@ -13,7 +13,7 @@
  *
  * Simplifications:
  * - Bonds are not tracked: powers that free or bind someone say so on the card.
- * - EH and MH boxes are crossed off by hand.
+ * - EH and MH boxes that a power costs are crossed off by the module (api.boxes).
  */
 const MELEE = ['Dolche', 'Fausthieb', 'Fechtwaffen', 'Schlagwaffen', 'Schwerter', 'Stangenwaffen'];
 const RANGED = ['Armbrüste', 'Armbrust', 'Musketen', 'Muskete', 'Pistolen', 'Pistole', 'Wurfwaffen'];
@@ -813,12 +813,13 @@ export function registerBritischeInseln(api) {
   /* ------------------------------------------------------------------ */
 
   P('Blutkrieger', {
-    actions: ({combat}) => ({cost: fight(combat) ? {ap: 1} : {}, hint: L('cross off an EH or MH box: 1 Quintessence, all your attacks this round are focused; below 0 LP you also heal 2', 'ein EH- oder MH-Kästchen durchstreichen: 1 Quintessenz, alle deine Angriffe in dieser Runde sind fokussiert; bei Lep unter 0 heilst du zusätzlich 2')}),
+    actions: ({actor, combat}) => (api.boxes.has(actor, 'either') ? {cost: fight(combat) ? {ap: 1} : {}, hint: L('cross off an EH or MH box: 1 Quintessence, all your attacks this round are focused; below 0 LP you also heal 2', 'ein EH- oder MH-Kästchen durchstreichen: 1 Quintessenz, alle deine Angriffe in dieser Runde sind fokussiert; bei Lep unter 0 heilst du zusätzlich 2')} : null),
     async act({actor, combat, notes}) {
+      if (!api.boxes.has(actor, 'either')) return 'refund';
       const parts = [`+${await api.gainResource(actor, 'quintessenz', 1)} ${resource('quintessenz')}`];
       if (lep(actor) < 0) parts.push(`+${await api.heal(actor, 2)} ${L('LP', 'Lep')}`);
       if (fight(combat)) await E.addEffect(actor, '§Blutkrieger', {});
-      notes.push(`${label(actor)}: ${parts.join(', ')}. ${L('Cross off an EH or MH box. Your attacks this round are focused.', 'Ein EH- oder MH-Kästchen durchstreichen. Deine Angriffe in dieser Runde sind fokussiert.')}`);
+      notes.push(`${label(actor)}: ${parts.join(', ')}. ${L('Your attacks this round are focused.', 'Deine Angriffe in dieser Runde sind fokussiert.')} ${await api.boxes.pay(actor, 'either')}`);
     }
   });
   P('§Blutkrieger', {

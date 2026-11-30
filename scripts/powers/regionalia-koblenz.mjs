@@ -434,9 +434,15 @@ export function registerRegionaliaKoblenz(api) {
     actions: ({actor, item, combat}) => (api.countItem(actor, item?.name ?? 'Emser Heilwasser') > 0
       ? {id: 'spa', label: L('drink', 'trinken'), cost: fight(combat) ? {ap: 1} : {}, hint: L('all penalty levels go, an elixir die of buffer LP; cross off an MH box', 'alle Malusstufen verschwinden, ein Elixierwürfel Puffer-Lep; streiche ein MH-Kästchen')} : null),
     async act({id, actor, item, notes}) {
-      if (id !== 'spa' || !(await api.consume(actor, item?.name ?? 'Emser Heilwasser'))) return;
+      if (id !== 'spa') return;
+      const why = api.boxes.magicBlocked(actor);
+      if (why) {
+        notes.push(why);
+        return 'refund';
+      }
+      if (!(await api.consume(actor, item?.name ?? 'Emser Heilwasser'))) return;
       await A.setInfluence(actor, 'penaltyLevel', 0);
-      notes.push(`${label(actor)}: ${influence('penaltyLevel')} 0, +${await api.addBuffer(actor, await api.elixirDice(1))} ${L('buffer LP. Cross off an MH box.', 'Puffer-Lep. Streiche ein MH-Kästchen.')}`);
+      notes.push(`${label(actor)}: ${influence('penaltyLevel')} 0, +${await api.addBuffer(actor, await api.elixirDice(1))} ${L('buffer LP', 'Puffer-Lep')} ${await api.boxes.note(actor)}`);
     }
   });
 

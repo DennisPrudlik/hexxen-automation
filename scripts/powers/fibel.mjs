@@ -254,7 +254,12 @@ export function registerFibel(api) {
     act: effect
   });
   channel('Selbstheilung', L('heal 2 LP per Quintessence; the whole healing uses one MH box', '2 Lep pro Quintessenz heilen; die ganze Heilung verbraucht ein MH-Kästchen'), async ({actor, value, notes}) => {
-    notes.push(`+${await api.heal(actor, value * 2)} ${L('LP. Cross off one MH box.', 'Lep. Streiche ein MH-Kästchen.')}`);
+    const why = api.boxes.magicBlocked(actor);
+    if (why) {
+      notes.push(why);
+      return 'refund';
+    }
+    notes.push(`+${await api.heal(actor, value * 2)} ${L('LP', 'Lep')} ${await api.boxes.note(actor)}`);
   });
   channel('Zauberschild', L('2 buffer LP per Quintessence', '2 Puffer-Lep pro Quintessenz'), async ({actor, value, notes}) => {
     notes.push(`+${await api.addBuffer(actor, value * 2)} ${L('buffer LP', 'Puffer-Lep')}`);
@@ -269,10 +274,11 @@ export function registerFibel(api) {
   });
 
   P('Kraft des Blutes', {
-    actions: () => ({cost: {}, hint: L('cross off one EH or MH box: 2 Quintessence', 'ein EH- oder MH-Kästchen streichen: 2 Quintessenz')}),
+    actions: ({actor}) => (api.boxes.has(actor, 'either') ? {cost: {}, hint: L('cross off one EH or MH box: 2 Quintessence', 'ein EH- oder MH-Kästchen streichen: 2 Quintessenz')} : null),
     async act({actor, notes}) {
+      if (!api.boxes.has(actor, 'either')) return false;
       const gained = await api.gainResource(actor, 'quintessenz', 2);
-      notes.push(`+${gained} ${resource('quintessenz')}. ${L('Cross off one EH or MH box.', 'Streiche ein EH- oder MH-Kästchen.')}`);
+      notes.push(`+${gained} ${resource('quintessenz')}. ${await api.boxes.pay(actor, 'either')}`);
     }
   });
 

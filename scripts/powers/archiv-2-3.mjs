@@ -222,12 +222,12 @@ export function registerArchiv23(api) {
   P('§Knochenwürfel', {});
 
   P('Schädelpulver', {
-    actions: ({actor, combat, item}) => (!fight(combat) && api.countItem(actor, item?.name ?? 'Schädelpulver') > 0
+    actions: ({actor, combat, item}) => (!fight(combat) && api.countItem(actor, item?.name ?? 'Schädelpulver') > 0 && api.boxes.has(actor, 'mh')
       ? {id: 'powder', label: L('the morning after taking it', 'der Morgen nach der Einnahme'), cost: {}, hint: L('an elixir die of resources of your choice, and one MH box crossed off', 'ein Elixierwürfel Ressourcen deiner Wahl, und ein Mh-Kästchen wird abgestrichen')} : null),
     async act({id, actor, item, notes}) {
       if (id !== 'powder' || !(await api.consume(actor, item?.name ?? 'Schädelpulver'))) return;
       const rolled = await api.elixirDice(1);
-      notes.push(`${label(actor)} – ${name('Schädelpulver')}: ${L('cross off one MH box.', 'streiche ein Mh-Kästchen ab.')}`);
+      notes.push(`${label(actor)} – ${name('Schädelpulver')}: ${await api.boxes.pay(actor, 'mh')}`);
       await offer(actor, rolled, ['coups', 'ideen', 'segnungen', 'ambition', 'rage'], 'Schädelpulver', notes);
     }
   });

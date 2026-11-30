@@ -10,7 +10,7 @@
  * - Schutzbrief der Baphomet acts by itself in the book; here it is a button on the result card, so that the
  *   result is worked out again in the usual way.
  * - Fruit, coins, faces and puddles are counters of the fight; the GM adds what the fight brings.
- * - MH boxes, upkeep and the hell realms' travel gear are not tracked.
+ * - Upkeep and the hell realms' travel gear are not tracked.
  */
 import {environmentTools} from './environments.mjs';
 
@@ -232,7 +232,7 @@ export function registerCondemnatioStaetten(api) {
   P('§Delomelanicon', {rollBonus: ({actor, mode, skillName}) => (mode === 'skill' && skillName === 'Mystisches Wissen' ? num(lore(actor)?.value) : 0)});
   // --- one of the thirty pieces of silver: the next test is rolled with a pool of its own
   P('Judaslohn', {
-    actions: ({actor, item}) => (has(actor, item?.name ?? 'Judaslohn')
+    actions: ({actor, item}) => (has(actor, item?.name ?? 'Judaslohn') && api.boxes.has(actor, 'eh')
       ? {id: 'judas', label: L('call on the coin', 'die Münze anrufen'), cost: {}, hint: L('a free reaction, needs an unused EH box: your next test is 10 HeXXen dice and 5 Janus dice, nothing else counts', 'eine freie Reaktion, braucht ein unverbrauchtes Eh-Kästchen: deine nächste Probe sind 10 HeXXenwürfel und 5 Januswürfel, nichts sonst zählt')} : null),
     async act({id, actor, notes}) {
       if (id !== 'judas') return;
@@ -271,14 +271,14 @@ export function registerCondemnatioStaetten(api) {
   /* ------------------------------------------------------------------ */
 
   P('Kokkinopilzkugel', {
-    actions: ({actor, combat, item}) => (has(actor, item?.name ?? 'Kokkinopilzkugel')
+    actions: ({actor, combat, item}) => (has(actor, item?.name ?? 'Kokkinopilzkugel') && api.boxes.has(actor, 'mh')
       ? {id: 'shroom', label: L('swallow it', 'hinunterwürgen'), cost: fight(combat) ? {ap: 1} : {}, hint: L('1 Quintessence and one MH box crossed off; a blank blood die empties your Quintessence', '1 Quintessenz und ein abgestrichenes Mh-Kästchen; ein leerer Blutwürfel leert deine Quintessenz')} : null),
     async act({id, actor, item, notes}) {
       if (id !== 'shroom' || !(await api.consume(actor, item?.name ?? 'Kokkinopilzkugel'))) return;
       await api.gainResource(actor, 'quintessenz', 1);
       const blank = (await api.bloodDice(1)) < 1;
       if (blank) await actor.update({'system.resources.quintessenz': 0});
-      notes.push(`${label(actor)} – ${name('Kokkinopilzkugel')}: ${blank ? L('the blood die is blank – all your Quintessence is gone.', 'der Blutwürfel bleibt leer – deine gesamte Quintessenz ist dahin.') : `+1 ${game.i18n.localize('HXA.resource.quintessenz')}`} ${L('Cross off one MH box.', 'Streiche ein Mh-Kästchen ab.')}`);
+      notes.push(`${label(actor)} – ${name('Kokkinopilzkugel')}: ${blank ? L('the blood die is blank – all your Quintessence is gone.', 'der Blutwürfel bleibt leer – deine gesamte Quintessenz ist dahin.') : `+1 ${game.i18n.localize('HXA.resource.quintessenz')}`} ${await api.boxes.pay(actor, 'mh')}`);
     }
   });
   P('Schädel des Märtyrers', {

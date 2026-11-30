@@ -10,7 +10,7 @@
  *
  * Simplifications:
  * - A meal is cooked for the hunters targeted when the cook rolls; the successes are a store on the cook, who
- *   serves them from the action panel. EH and MH boxes are named on the card, not tracked.
+ *   serves them from the action panel. A course that brings a box back frees it on the sheet.
  * - A shanty moves the singers' initiative for the round and puts it back when the next round starts.
  * - The skill of Shanty der Fertigkeit is agreed at the table: singers tick a box in the roll dialog.
  * - Bonds are not tracked: Ablenkung is a counter in the roll dialog, Wegreißen is known by name only.
@@ -161,7 +161,7 @@ export function registerArchiv5(api) {
       if (course[0] === 'coups') line = `+${await api.gainResource(who, 'coups', double, {overMax: true})} Coups`;
       else if (course[0] === 'ideen') line = `+${await api.gainResource(who, 'ideen', double, {overMax: true})} ${L('Ideas', 'Ideen')}`;
       else if (course[0] === 'elixir') line = L('one elixir of your choice – add it to a sheet.', 'ein Elixier nach Wahl – trage es auf einem Bogen ein.');
-      else line = course[2](actor);
+      else line = await api.boxes.back(who, course[0], 1);
       notes.push(`${label(who)}: ${line} (${many(left, L('cooking success', 'Kocherfolg'), L('cooking successes', 'Kocherfolge'))} ${L('left', 'übrig')})`);
     }
   });

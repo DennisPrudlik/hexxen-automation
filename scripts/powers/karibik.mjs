@@ -452,7 +452,8 @@ export function registerKaribik(api) {
       if (!who) return;
       const healed = await api.heal(who, 3 * num(successes));
       const spare = Math.max(0, num(successes) - Math.ceil(healed / 3));
-      notes.push(`${label(who)}: +${healed} ${L('LP; the time in the grave counts as a regeneration phase (all EH and MH boxes come back).', 'Lep; die Zeit im Grab zählt als Regenerationsphase (alle Eh- und Mh-Kästchen kehren zurück).')}`);
+      await api.boxes.all(who);
+      notes.push(`${label(who)}: +${healed} ${L('LP; the time in the grave counts as a regeneration phase: every EH and MH box is free again.', 'Lep; die Zeit im Grab zählt als Regenerationsphase: alle Eh- und Mh-Kästchen sind wieder frei.')}`);
       if (spare > 0) notes.push(`${spare} ${L('successes are left: each removes one lasting state level, or gives 2 resources of the patient\'s choice (not Quintessence).', 'Erfolge sind übrig: jeder baut eine dauerhafte Zustandsstufe ab oder gibt 2 Ressourcen nach Wahl des Patienten (keine Quintessenz).')}`);
     }
   });
@@ -467,9 +468,14 @@ export function registerKaribik(api) {
       if (!who) return;
       if (lep(who) >= 0) {
         notes.push(`${label(who)}: ${L('not below 0 LP – no effect.', 'nicht unter 0 Lep – keine Wirkung.')}`);
-        return;
+        return 'refund';
       }
-      notes.push(`${label(who)}: +${await api.heal(who, 2 * num(successes))} ${L('LP (magical healing: cross off an MH box).', 'Lep (Magische Heilung: ein Mh-Kästchen durchstreichen).')}`);
+      const why = api.boxes.magicBlocked(who);
+      if (why) {
+        notes.push(why);
+        return 'refund';
+      }
+      notes.push(`${label(who)}: +${await api.heal(who, 2 * num(successes))} ${L('LP', 'Lep')} ${await api.boxes.note(who)}`);
     }
   });
 
@@ -511,6 +517,10 @@ export function registerKaribik(api) {
       if (!other) return;
       const donor = id === 'take' ? other : actor;
       const patient = id === 'take' ? actor : other;
+      if (!api.boxes.has(patient, 'mh')) {
+        notes.push(`${label(patient)}: ${L('no MH box left – magical healing finds no hold.', 'kein Mh-Kästchen mehr frei – magische Heilung greift nicht.')}`);
+        return 'refund';
+      }
       const before = lep(donor) + buffer(donor);
       const amount = num(successes) * Math.max(1, Math.min(3, num(value)));
       if (amount > 0) await api.damage(donor, amount, {type: 'mind'});
@@ -520,7 +530,7 @@ export function registerKaribik(api) {
         return;
       }
       const healed = await api.heal(patient, suffered);
-      notes.push(`${label(donor)}: ${suffered} ${L('mind damage', 'Geistschaden')} → ${label(patient)}: +${healed} ${L('LP (cross off an MH box).', 'Lep (ein Mh-Kästchen durchstreichen).')}`);
+      notes.push(`${label(donor)}: ${suffered} ${L('mind damage', 'Geistschaden')} → ${label(patient)}: +${healed} ${L('LP', 'Lep')}. ${healed > 0 ? await api.boxes.pay(patient, 'mh') : ''}`);
     }
   });
 
@@ -599,7 +609,7 @@ export function registerKaribik(api) {
       const state = effectOf(actor, '§Tod zu Leben') ?? {};
       const mine = state.healed?.[who.uuid]?.round === game.combat.round ? num(state.healed[who.uuid].n) + 1 : 1;
       await setEffect(actor, '§Tod zu Leben', {...state, healed: {...(state.healed ?? {}), [who.uuid]: {round: game.combat.round, n: mine}}});
-      notes.push(`${name('Tod zu Leben')}: ${label(who)} +1 ${L('LP', 'Lep')}${mine === 3 ? L(' – more than 2 this round: cross off an MH box', ' – mehr als 2 in dieser Runde: ein Mh-Kästchen durchstreichen') : ''}`);
+      notes.push(`${name('Tod zu Leben')}: ${label(who)} +1 ${L('LP', 'Lep')}${mine === 3 ? ` – ${L('more than 2 this round', 'mehr als 2 in dieser Runde')}: ${await api.boxes.pay(who, 'mh')}` : ''}`);
     }
   });
 
@@ -1117,7 +1127,8 @@ export function registerKaribik(api) {
     async act({actor, targets, notes}) {
       const who = otherHunter(actor, targets) ?? actor;
       const go = await run({actor, who, notes, check: true});
-      if (go === false || !(await api.consume(actor, item))) return;
+      if (go === false) return 'refund';
+      if (!(await api.consume(actor, item))) return;
       await run({actor, who, notes, check: false});
     }
   });
@@ -1142,14 +1153,15 @@ export function registerKaribik(api) {
   dose('Regenerationstrank', {
     when: fight,
     hint: L('uses an MH box once: a blood die of LP at every Ini 0; a blank face ends it, three drops give 6 LP and end it', 'verbraucht einmalig ein Mh-Kästchen: in jeder Ini 0 Blutwürfel Lep; eine leere Seite beendet die Wirkung, drei Tropfen geben 6 Lep und beenden sie'),
-    async run({who, notes, check}) {
+    async run({actor, who, notes, check}) {
       if (check) {
-        if (!E.hasEffect(who, '§Regenerierend')) return true;
-        notes.push(`${label(who)} ${L('is regenerating already – another potion does nothing.', 'regeneriert bereits – ein weiterer Trank bewirkt nichts.')}`);
+        const why = E.hasEffect(who, '§Regenerierend') ? `${label(who)} ${L('is regenerating already – another potion does nothing.', 'regeneriert bereits – ein weiterer Trank bewirkt nichts.')}` : api.boxes.magicBlocked(who, actor);
+        if (!why) return true;
+        notes.push(why);
         return false;
       }
       await E.addEffect(who, '§Regenerierend', {});
-      notes.push(`${label(who)} ${L('is regenerating (cross off an MH box).', 'regeneriert (ein Mh-Kästchen durchstreichen).')}`);
+      notes.push(`${label(who)} ${L('is regenerating', 'regeneriert')} ${await api.boxes.note(who, actor)}.`);
       return true;
     }
   });
@@ -1447,11 +1459,15 @@ export function registerKaribik(api) {
     actions: ({actor, combat}) => (left(actor, 'Sparks-Rum') > 0
       ? {cost: inFight(combat, {ap: 1}), roll: 'Unempfindlichkeit', hint: `${L('buffer LP equal to the successes (first bottle only), −1 on every mental skill for the rest of the fight per bottle; uses an MH box', 'Puffer-Lep in Höhe der Erfolge (nur das erste Fläschchen), pro Fläschchen −1 auf alle geistigen Fertigkeiten für den Rest des Kampfes; verbraucht ein Mh-Kästchen')} (${left(actor, 'Sparks-Rum')}×)`} : null),
     async act({actor, successes, notes}) {
+      if (!api.boxes.has(actor, 'mh')) {
+        notes.push(`${label(actor)}: ${L('no MH box left – the rum stays corked.', 'kein Mh-Kästchen mehr frei – der Rum bleibt verkorkt.')}`);
+        return 'refund';
+      }
       if (!(await api.consume(actor, 'Sparks-Rum'))) return;
       const bottles = E.effectValue(actor, '§Sparks-Rum');
       const got = bottles < 1 ? await api.addBuffer(actor, num(successes)) : 0;
       await E.addEffect(actor, '§Sparks-Rum', {value: bottles + 1});
-      notes.push(`${label(actor)}: +${got} ${L('buffer LP', 'Puffer-Lep')}, −${bottles + 1} ${L('on skills of Sin, Wil and Wis until the fight ends (cross off an MH box).', 'auf Fertigkeiten mit Sin, Wil und Wis bis zum Ende des Kampfes (ein Mh-Kästchen durchstreichen).')}`);
+      notes.push(`${label(actor)}: +${got} ${L('buffer LP', 'Puffer-Lep')}, −${bottles + 1} ${L('on skills of Sin, Wil and Wis until the fight ends.', 'auf Fertigkeiten mit Sin, Wil und Wis bis zum Ende des Kampfes.')} ${await api.boxes.pay(actor, 'mh')}`);
     }
   });
   P('§Sparks-Rum', {rollBonus: ({actor, skill, skillName}) => (mental(actor, skill, skillName) ? -E.effectValue(actor, '§Sparks-Rum') : 0)});

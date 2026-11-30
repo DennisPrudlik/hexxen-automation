@@ -179,9 +179,9 @@ export function registerRegionaliaRom(api) {
   P('§Erwischt', {});
 
   P('+Lepröser Verfall', {
-    postDamage({side, targetActor, result, notes, first}) {
+    async postDamage({side, targetActor, result, notes, first}) {
       if (side !== 'attacker' || !A.isHunter(targetActor) || num(result.target?.lepLost) < 1 || !first('Lepröser Verfall')) return;
-      notes.push(`${name('Lepröser Verfall')}: ${label(targetActor)} ${L('crosses off an EH or MH box.', 'streicht ein EH- oder MH-Kästchen.')}`);
+      notes.push(`${name('Lepröser Verfall')}: ${label(targetActor)} – ${await api.boxes.pay(targetActor, 'either')}`);
     }
   });
 
