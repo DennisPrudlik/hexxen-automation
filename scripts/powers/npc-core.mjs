@@ -508,19 +508,26 @@ export function registerNpcCorePowers(api) {
     }
   });
 
+  // every creature the text lists gets its button; the tokens are placed by summons.mjs
   const summon = (power) => P(power, {
     uses: ({text}) => {
-      const m = String(text).match(/^(.*?)\s*\(?\s*(\d+)\s+für\s+(\d+)\s+(Hex|Lep)/i);
-      if (!m) return null;
-      const who = m[1].replace(/[(,]\s*$/, '').trim();
-      const lep = /lep/i.test(m[4]);
-      return {id: 'summon', label: `${m[2]} × ${who}`, cost: lep ? {} : {hex: Number(m[3])}, max: 5, hint: lep ? `${m[3]} ${L('LP', 'Lep')}` : ''};
+      const list = api.syntax.parseSummons(text);
+      if (!list.length) return null;
+      return list.map((s, i) => ({
+        id: `summon:${i}`, label: `${s.count} × ${name(s.name)}`, cost: s.unit === 'hex' ? {hex: s.cost} : {}, max: 5,
+        hint: s.unit === 'lep' ? `${s.cost} ${s.dice ? (s.dice === 'elixir' ? L('elixir die', 'Elixierwürfel') : L('blood die', 'Blutwürfel')) + ' ' : ''}${L('LP', 'Lep')}` : ''
+      }));
     },
-    async react({actor, text, notes}) {
-      const m = String(text).match(/^(.*?)\s*\(?\s*(\d+)\s+für\s+(\d+)\s+(Hex|Lep)/i);
-      if (!m) return;
-      if (/lep/i.test(m[4])) await api.damage(actor, Number(m[3]), {type: 'pain'});
-      notes.push(`${L('Place', 'Stelle')} ${m[2]} × ${m[1].replace(/[(,]\s*$/, '').trim()}${L('. They act from the next round on.', ' auf. Sie handeln ab der nächsten Runde.')}`);
+    async react({id, actor, text, notes}) {
+      const s = api.syntax.parseSummons(text)[num(String(id).split(':')[1])];
+      if (!s) return;
+      if (s.unit === 'lep') {
+        const paid = s.dice ? (s.dice === 'elixir' ? await api.elixirDice(s.cost) : await api.bloodDice(s.cost)) : s.cost;
+        if (paid > 0) await api.damage(actor, paid, {type: 'pain'});
+        notes.push(`${label(actor)}: −${paid} ${L('LP', 'Lep')}`);
+      }
+      const done = await api.summons?.place(actor, s.name, s.count);
+      notes.push(api.summons ? api.summons.report(done, name(s.name), s.count) : `${L('Place', 'Stelle')} ${s.count} × ${name(s.name)}${L('. They act from the next round on.', ' auf. Sie handeln ab der nächsten Runde.')}`);
     }
   });
   summon('Beschwörung');

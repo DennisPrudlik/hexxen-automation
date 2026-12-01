@@ -68,6 +68,10 @@ import {registerCompanions} from './companions.mjs';
 import {registerJournalLinks, registerJournalLinkSettings} from './journal-links.mjs';
 import {registerTerraItalica} from './powers/terra-italica.mjs';
 import {registerZauber} from './powers/zauber.mjs';
+import {registerSummons, registerSummonSettings} from './summons.mjs';
+import {registerStates, registerStateSettings, registerStateStatuses} from './states.mjs';
+import {registerPassives, registerPassiveSettings} from './passives.mjs';
+import {registerSummaryJournals} from './summary-journals.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import {registerSpellType, registerSpellHooks} from './spells.mjs';
 import {registerMoney, registerMoneySettings, openMarket} from './money.mjs';
@@ -109,6 +113,9 @@ function registerSettings() {
   registerFactionSettings();
   registerQuarterSettings();
   registerJournalLinkSettings();
+  registerSummonSettings();
+  registerStateSettings();
+  registerPassiveSettings();
 }
 
 /* -------------------------------------------- */
@@ -350,6 +357,7 @@ export function onInit() {
     bloodDice: dice.bloodDice, elixirDice: dice.elixirDice, janusBonus: dice.janusBonus, hexxenDie: dice.hexxenDie, hexxenPool: dice.hexxenPool
   };
   registerSpellType(api);
+  registerStateStatuses();
   game.modules.get(MODULE_ID).api = api;
   globalThis.hexxenAutomation = api;
 }
@@ -360,6 +368,8 @@ export async function onReady() {
     warn('this module needs the hexxen-1733 system');
     return;
   }
+  // the system may set its list of statuses after this module's init
+  registerStateStatuses();
   registerSocket();
   registerCombatHooks();
   registerDialogHooks();
@@ -380,6 +390,9 @@ export async function onReady() {
   registerBonds(game.modules.get(MODULE_ID).api);
   registerRerolls(game.modules.get(MODULE_ID).api);
   registerRiding(game.modules.get(MODULE_ID).api);
+  // summoned tokens and enemy states: before the packs, whose powers call them
+  registerSummons(game.modules.get(MODULE_ID).api);
+  registerStates(game.modules.get(MODULE_ID).api);
   registerCorePowers(game.modules.get(MODULE_ID).api);
   registerNpcCorePowers(game.modules.get(MODULE_ID).api);
   registerCorePowers2(game.modules.get(MODULE_ID).api);
@@ -427,6 +440,8 @@ export async function onReady() {
   registerTerraItalica(game.modules.get(MODULE_ID).api);
   registerZauber(game.modules.get(MODULE_ID).api);
   await initTranslation();
+  registerSummaryJournals(game.modules.get(MODULE_ID).api);
+  registerPassives(game.modules.get(MODULE_ID).api).catch((e) => warn('passive bonuses failed', e));
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);
 }

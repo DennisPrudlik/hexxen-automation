@@ -97,7 +97,8 @@
       "cooldown": "Waiting time: {value} round(s) before this attack can be used again.",
       "multiHits": "Hits up to {value} hunters with one roll.",
       "mobEnemy": "+1 damage for every {value} mob allies of the hunter (max. 5): add by hand.",
-      "cannotPay": "{name} cannot pay for {power}."
+      "cannotPay": "{name} cannot pay for {power}.",
+      "attackRefused": "{name}: attack {count} this round is not applied, the limit is {max}. The button on the roll card applies it anyway."
     },
     "warn": {
       "noGM": "No game master is connected. The automation needs an active GM.",
@@ -189,6 +190,22 @@
       "journalLinks": {
         "name": "Links in journals",
         "hint": "Names of gear, elixirs, weapons, clothing, roles, professions, motivations and spells that exist in a compendium become links when a journal page is shown: click to open, drag onto a sheet. Nothing is written to the journal. Weapon categories are only linked in lists and tables."
+      },
+      "placeSummons": {
+        "name": "Place summoned creatures",
+        "hint": "When an enemy summons, put the tokens next to it and add them to the fight. Creatures are looked up by name in the world and its compendia."
+      },
+      "removeSummons": {
+        "name": "Remove summoned tokens after the fight",
+        "hint": "Take the tokens the module placed off the map when the fight is deleted."
+      },
+      "strictRules": {
+        "name": "Strict rules",
+        "hint": "A hunter's fourth attack in a round is not applied, and a melee attack on a creature that is out of reach while it stands free does nothing. Off: the GM is only told."
+      },
+      "autoPassives": {
+        "name": "Write passive bonuses to the sheet",
+        "hint": "Life points +2, initiative +1, Ideas +1 and Coups +1 from upgrade effects are added to the sheet's bonus fields when an effect is learned, and taken off when it is lost. Existing entries are left as they are."
       }
     },
     "dialog": {
@@ -669,6 +686,10 @@
     },
     "journalLinks": {
       "tooltip": "Item – click to open, drag onto a sheet"
+    },
+    "state": {
+      "unseen": "Invisible",
+      "shape": "Transformed"
     }
   }
 }

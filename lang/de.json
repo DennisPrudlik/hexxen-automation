@@ -97,7 +97,8 @@
       "cooldown": "Wartezeit: {value} Runde(n), bis der Angriff wieder möglich ist.",
       "multiHits": "Trifft bis zu {value} Jäger mit einem Wurf.",
       "mobEnemy": "+1 Schaden für je {value} Bandenfreunde des Jägers (max. 5): von Hand addieren.",
-      "cannotPay": "{name} kann {power} nicht bezahlen."
+      "cannotPay": "{name} kann {power} nicht bezahlen.",
+      "attackRefused": "{name}: Angriff {count} in dieser Runde wird nicht angewendet, erlaubt sind {max}. Der Knopf auf der Wurfkarte wendet ihn trotzdem an."
     },
     "warn": {
       "noGM": "Keine Spielleitung verbunden. Die Automatik braucht eine aktive SL.",
@@ -189,6 +190,22 @@
       "journalLinks": {
         "name": "Verknüpfungen in Journalen",
         "hint": "Namen von Ausrüstung, Elixieren, Waffen, Kleidung, Rollen, Professionen, Motivationen und Zaubern, die es in einem Kompendium gibt, werden beim Anzeigen einer Journalseite zu Verknüpfungen: anklicken zum Öffnen, auf einen Bogen ziehen. Am Journal selbst wird nichts geändert. Waffengattungen werden nur in Listen und Tabellen verknüpft."
+      },
+      "placeSummons": {
+        "name": "Beschworene Kreaturen aufstellen",
+        "hint": "Beschwört ein Gegner, werden die Spielfiguren neben ihn gestellt und in den Kampf aufgenommen. Die Kreaturen werden über ihren Namen in der Welt und ihren Kompendien gesucht."
+      },
+      "removeSummons": {
+        "name": "Beschworene Spielfiguren nach dem Kampf entfernen",
+        "hint": "Nimmt die vom Modul aufgestellten Spielfiguren von der Karte, sobald der Kampf gelöscht wird."
+      },
+      "strictRules": {
+        "name": "Strenge Regeln",
+        "hint": "Der vierte Angriff eines Jägers in einer Runde wird nicht angewendet, und ein Nahkampfangriff auf eine Kreatur, die freistehend unerreichbar ist, bleibt ohne Wirkung. Aus: Der HeXXenmeister erhält nur einen Hinweis."
+      },
+      "autoPassives": {
+        "name": "Passive Boni auf den Bogen schreiben",
+        "hint": "Lebenspunkte +2, Initiative +1, Ideen +1 und Coups +1 aus Ausbaueffekten werden in die Bonusfelder des Bogens eingetragen, sobald ein Effekt gelernt wird, und wieder ausgetragen, wenn er wegfällt. Vorhandene Einträge bleiben unverändert."
       }
     },
     "dialog": {
@@ -669,6 +686,10 @@
     },
     "journalLinks": {
       "tooltip": "Gegenstand – anklicken zum Öffnen, auf einen Bogen ziehen"
+    },
+    "state": {
+      "unseen": "Unsichtbar",
+      "shape": "Verwandelt"
     }
   }
 }

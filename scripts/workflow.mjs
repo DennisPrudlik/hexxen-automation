@@ -366,8 +366,11 @@ async function countAttack(attacker) {
   const count = state.round === game.combat.round ? (state.count ?? 0) + 1 : 1;
   await combatant.setFlag(MODULE_ID, 'attacks', {round: game.combat.round, count});
   if (count > MAX_ATTACKS_PER_ROUND) {
-    await noteCard(t('note.tooManyAttacks', {name: actorLabel(attacker), count, max: MAX_ATTACKS_PER_ROUND}), {gmOnly: true});
+    const strict = setting('strictRules');
+    await noteCard(t(strict ? 'note.attackRefused' : 'note.tooManyAttacks', {name: actorLabel(attacker), count, max: MAX_ATTACKS_PER_ROUND}), {gmOnly: !strict});
+    return strict;
   }
+  return false;
 }
 
 /** Entry point for every new message on the active GM's client. */
@@ -403,7 +406,8 @@ export async function handleCreated(message) {
   ctx.extra ??= {};
   await callTrigger('preAttack', [{actor: attacker, side: 'attacker'}], {ctx, attackerActor: attacker, notes: []});
   await message.update({[`flags.${MODULE_ID}.ctx`]: ctx});
-  if (ctx.kind === 'attack' && attacker && isHunter(attacker)) await countAttack(attacker);
+  // with the strict rules on, an attack past the limit is not applied (the roll card's button still applies it)
+  if (ctx.kind === 'attack' && attacker && isHunter(attacker) && await countAttack(attacker)) return;
 
   const targets = f.targets ?? [];
   if (!targets.length) return;
@@ -416,6 +420,8 @@ async function offerPower(message, ctx, actor) {
   if (!actor) return;
   const reactions = [];
   const names = [...new Set([ctx.name, baseName(ctx.name)])];
+  // a transformation without a handler of its own goes to the general one (states.mjs)
+  if (/^(Verwandlung|Transformation)\b/i.test(String(ctx.name ?? ''))) names.push('§Verwandlung');
   for (const power of names) {
     for (const h of powerHandlers(power)) {
       if (typeof h.uses !== 'function') continue;

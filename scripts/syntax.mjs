@@ -444,3 +444,66 @@ export function parseCost(cost) {
   if (c.includes('|') || c.includes('/')) return {melee: Math.max(melee, 0), ranged: Math.max(ranged, 0), either: true};
   return {melee, ranged, either: false};
 }
+
+/* -------------------------------------------- */
+/*  Summonings and transformations              */
+/* -------------------------------------------- */
+
+/** "Hetzender SchemenBdR2" → "Hetzender Schemen": the books mark a creature's source with letters stuck to its name. */
+const cleanCreature = (name) => String(name ?? '').replace(/\s+/g, ' ').trim().replace(/(?<=[a-zäöüß])(?:BdR\s?2?|MMO|WDH|HZO)$/, '').trim();
+
+/**
+ * The creatures a summoning lists, e.g. "Werwolf-Welpe (Bande 1, 3 für 1 Hex), Wolf (Bande 2, 2 für 1 Hex)",
+ * "7|8: Hetzender SchemenBdR2 (3 für 1 Hex)", "Todesschwinge, Bande 2, 2 für 1 Hex", "Schlickknecht (2 für 3 Lep)".
+ * @returns {{name: string, level: number|null, count: number, cost: number, unit: 'hex'|'lep', dice: string|null}[]}
+ */
+export function parseSummons(text) {
+  const out = [];
+  const re = /([^,;:()|{}\[\]]+?)\s*[(,]\s*(?:Bande\s*(\d)(?:\s*bzw\.\s*\d)?\s*,\s*)?(?:je\s+)?(\d+)(?:\s*bzw\.\s*\d+)?\s+für\s+(\d+)\s+(?:(Elixierwürfel|Blutwürfel)\s+)?(Hex|Lep)/gi;
+  for (const m of decodeEntities(String(text ?? '')).matchAll(re)) {
+    const name = cleanCreature(m[1]);
+    if (!name || /^\d+$/.test(name)) continue;
+    out.push({
+      name, level: m[2] ? Number(m[2]) : null, count: Number(m[3]), cost: Number(m[4]),
+      unit: /lep/i.test(m[6]) ? 'lep' : 'hex', dice: m[5] ? (/elixier/i.test(m[5]) ? 'elixir' : 'blood') : null
+    });
+  }
+  return out;
+}
+
+/** The forms a creature's name may take between a stat block and a compendium: as written, then singular and plural guesses. */
+export function nameForms(name) {
+  const n = cleanCreature(name);
+  const out = [n];
+  for (const end of ['en', 'n', 'e', 's']) if (n.length > end.length + 3 && n.endsWith(end)) out.push(n.slice(0, -end.length));
+  for (const end of ['n', 'en', 'e']) out.push(n + end);
+  return [...new Set(out)];
+}
+
+const SHAPE_ATTRIBUTES = {kkr: 'strength', ath: 'athletics', ges: 'dexterity', sin: 'perception', wis: 'knowledge', wil: 'willpower'};
+
+/**
+ * What a transformation changes, as far as its text gives numbers: "Kkr +4, Ath +1, Ges –1, Ini +2, Pw 2 (Fell); …".
+ * @returns {{attributes: {key: string, delta: number}[], ini: number, armor: {set?: number, delta?: number}|null}}
+ */
+export function parseShape(text) {
+  const src = decodeEntities(String(text ?? ''));
+  const sign = (s) => (/[−–-]/.test(s) ? -1 : 1);
+  const attributes = [];
+  for (const m of src.matchAll(/\b(Kkr|Ath|Ges|Wil|Wis|Sin)\s*([+−–-])\s*(\d+)/gi)) {
+    const key = SHAPE_ATTRIBUTES[m[1].toLowerCase()];
+    if (!attributes.some((a) => a.key === key)) attributes.push({key, delta: sign(m[2]) * Number(m[3])});
+  }
+  const ini = src.match(/\bIni\s*([+−–-])\s*(\d+)/i);
+  const pw = src.match(/\bPw\s*([+−–-])?\s*(\d+)/i);
+  return {
+    attributes, ini: ini ? sign(ini[1]) * Number(ini[2]) : 0,
+    armor: pw ? (pw[1] ? {delta: sign(pw[1]) * Number(pw[2])} : {set: Number(pw[2])}) : null
+  };
+}
+
+/** "Stepan, Werratte (Menschengestalt)" → ["Stepan, Werratte", "Menschengestalt"]; null for a name without a shape. */
+export function shapeOfName(name) {
+  const m = String(name ?? '').match(/^(.*\S)\s*\(([^()]*gestalt)\)\s*$/i);
+  return m ? [m[1].trim(), m[2].trim()] : null;
+}

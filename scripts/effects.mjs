@@ -14,11 +14,27 @@ export const lockedResource = (actor, key) => effectsOf(actor).some((e) => e.loc
 /** A resource the hunter cannot gain right now: an effect carries `bars: 'ideen'` (Störung des Äthers). */
 export const barredResource = (actor, key) => effectsOf(actor).some((e) => e.bars && e.bars === key);
 
+/** States that show on the token: the effect's name and the status (registered in states.mjs) that stands for it. */
+export const STATE_STATUS = {'§Unsichtbar': 'hxaUnseen', '§Gestalt': 'hxaShape'};
+
+async function syncStatuses(actor) {
+  if (typeof actor?.toggleStatusEffect !== 'function') return;
+  for (const [effect, status] of Object.entries(STATE_STATUS)) {
+    if (!CONFIG.statusEffects?.some((s) => s.id === status)) continue;
+    const active = hasEffect(actor, effect);
+    if (!!actor.statuses?.has(status) === active) continue;
+    try {
+      await actor.toggleStatusEffect(status, {active});
+    } catch (e) { /* a token without a scene, a player's client: the icon is only decoration */ }
+  }
+}
+
 export async function addEffect(actor, name, data = {}) {
   if (!actor) return;
   const list = effectsOf(actor).filter((e) => e.name !== name);
   list.push({name, ...data});
   await actor.setFlag(MODULE_ID, 'effects', list);
+  if (name in STATE_STATUS) await syncStatuses(actor);
 }
 
 export async function removeEffect(actor, name) {
@@ -28,9 +44,16 @@ export async function removeEffect(actor, name) {
   const list = effectsOf(actor).filter((e) => e.name !== name);
   if (list.length) await actor.setFlag(MODULE_ID, 'effects', list);
   else await actor.setFlag(MODULE_ID, 'effects', []); // unsetFlag leaves list flags on unlinked token actors
+  if (name in STATE_STATUS) await syncStatuses(actor);
 }
 
-async function restore(actor, {path, delta, value}) {
+async function restore(actor, entry) {
+  // a transformation changes several numbers at once
+  if (Array.isArray(entry)) {
+    for (const one of entry) await restore(actor, one);
+    return;
+  }
+  const {path, delta, value} = entry;
   if (value !== undefined) {
     await actor.update({[path]: value});
     return;
@@ -48,6 +71,7 @@ export async function clearEffects(actor) {
   if (kept.length === list.length) return;
   if (kept.length) await actor.setFlag(MODULE_ID, 'effects', kept);
   else await actor.setFlag(MODULE_ID, 'effects', []); // unsetFlag leaves list flags on unlinked token actors
+  if (list.some((e) => e.name in STATE_STATUS)) await syncStatuses(actor);
 }
 
 /** Effects on everyone on the hunters' side, kept on the fight itself. `round` limits them to one round. */

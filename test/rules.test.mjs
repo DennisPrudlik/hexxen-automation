@@ -334,3 +334,31 @@ test('with a deep buffer the buffer soaks below zero and is kept', () => {
   assert.equal(s.buffer, 0);
   assert.equal(R.damageHunter({lep: -2, buffer: 6, amount: 4, damageType: 'mind', deepBuffer: true}).buffer, 6);
 });
+
+test('a summoning lists its creatures', () => {
+  assert.deepEqual(S.parseSummons('7|8: Hetzender SchemenBdR2 (3 für 1 Hex)'), [{name: 'Hetzender Schemen', level: null, count: 3, cost: 1, unit: 'hex', dice: null}]);
+  const two = S.parseSummons('N|F: Werwolf-Welpe (Bande 1, 3 für 1 Hex), Wolf (Bande 2, 2 für 1 Hex)');
+  assert.deepEqual(two.map((s) => [s.name, s.level, s.count, s.cost]), [['Werwolf-Welpe', 1, 3, 1], ['Wolf', 2, 2, 1]]);
+  assert.deepEqual(S.parseSummons('Todesschwinge, Bande 2, 2 für 1 Hex').map((s) => [s.name, s.count]), [['Todesschwinge', 2]]);
+  assert.deepEqual(S.parseSummons('Schlickknecht (2 für 3 Lep)')[0], {name: 'Schlickknecht', level: null, count: 2, cost: 3, unit: 'lep', dice: null});
+  assert.equal(S.parseSummons('Werwolf-Welpe (Bande 1, 3 für 1 Elixierwürfel Lep)')[0].dice, 'elixir');
+  assert.deepEqual(S.parseSummons('7|8: Spinnenbrut (2 für 1 Hex), Tarantel (3 für 1 Hex)').map((s) => s.name), ['Spinnenbrut', 'Tarantel']);
+  assert.deepEqual(S.parseSummons('Zaubernder wird unsichtbar, 2 Hex freistehend'), []);
+});
+
+test('creature names are tried in singular and plural', () => {
+  assert.ok(S.nameForms('Mooralben').includes('Mooralb'));
+  assert.ok(S.nameForms('Giftspinnen').includes('Giftspinne'));
+  assert.ok(S.nameForms('Tiefenechse').includes('Tiefenechsen'));
+  assert.equal(S.nameForms('Wandelnde LeicheBdR')[0], 'Wandelnde Leiche');
+});
+
+test('a transformation gives its numbers', () => {
+  const s = S.parseShape('Kkr +4, Ath +1, Ges –1, Ini +2; Werwolf-Reißen (Kkr), Schaden 5 + Malus (je 2, Furcht), Krallen (Ath +As), Raserei (LEP < 50%: Bonus +2)');
+  assert.deepEqual(s.attributes, [{key: 'strength', delta: 4}, {key: 'athletics', delta: 1}, {key: 'dexterity', delta: -1}]);
+  assert.equal(s.ini, 2);
+  assert.equal(s.armor, null);
+  assert.deepEqual(S.parseShape('Kkr +3, Ath +2, Ges −4, Ini +2, Pw 2 (Fell)').armor, {set: 2});
+  assert.deepEqual(S.shapeOfName('Stepan, Werratte (Menschengestalt)'), ['Stepan, Werratte', 'Menschengestalt']);
+  assert.equal(S.shapeOfName('Rosenritter'), null);
+});

@@ -424,11 +424,16 @@ export function registerGeheimnisseKaribik(api) {
     }
   });
 
-  // --- the four transformations: the card says what changes, the GM changes the sheet
+  // --- the four transformations: the card says what changes; numbers the text gives go to the sheet (states.mjs)
   for (const shape of SHAPES) {
     P(shape, {
-      uses: () => ({id: 'shape', label: L('transform', 'verwandeln'), cost: {}, max: 1}),
-      react({actor, text, notes}) {
+      uses: () => ({id: 'shape', label: L('transform', 'verwandeln'), cost: {}, max: 9}),
+      async react({actor, text, notes}) {
+        if (api.states) {
+          await api.states.shift(actor, name(shape), text, notes);
+          if (shape === 'Verwandlung Möwengestalt') notes.push(L(`That is ${api.combatants().hunters.length * 2} storm gulls; once per fight.`, `Das sind ${api.combatants().hunters.length * 2} Sturmmöwen; einmal pro Kampf.`));
+          return;
+        }
         const what = String(text ?? '').replace(/^[^:]*:\s*/, '').trim();
         const gulls = shape === 'Verwandlung Möwengestalt' ? ` ${L(`That is ${api.combatants().hunters.length * 2} storm gulls; once per fight.`, `Das sind ${api.combatants().hunters.length * 2} Sturmmöwen; einmal pro Kampf.`)}` : '';
         notes.push(`${label(actor)} – ${name(shape)}: ${what || L('see the stat block', 'siehe Wertekasten')}.${gulls} ${L('Change the values on the sheet.', 'Werte auf dem Bogen anpassen.')}`);

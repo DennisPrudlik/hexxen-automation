@@ -128,6 +128,8 @@ export function registerBonds(api) {
         }
         return;
       }
+      // a blow at something that hovers out of reach binds nobody (states.mjs, strict rules)
+      if (ctx.extra?.outOfReach) return;
       if (!melee(ctx) || (hunterAttacks && ctx.dialog?.insidious) || !first('bond')) return;
       const [npc, hunter] = hunterAttacks ? [targetActor, actor] : [actor, targetActor];
       if (!(await bind(npc, hunter))) {
