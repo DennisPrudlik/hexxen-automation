@@ -159,8 +159,8 @@ export function registerMobFriends(api) {
         if (item.type !== 'role' && item.type !== 'profession') continue;
         for (const ability of item.system?.abilities ?? []) {
           if (ability.system?.isEnabled === false) continue;
-          if (names.has(ability.name)) return true;
-          if ((ability.system?.abilityEffects ?? []).some((effect) => names.has(effect.name))) return true;
+          if (names.has(api.canonicalName(ability))) return true;
+          if ((ability.system?.abilityEffects ?? []).some((effect) => names.has(api.canonicalName(effect)))) return true;
         }
       }
       return false;

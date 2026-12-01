@@ -19,6 +19,7 @@
  * power belongs to the 'attacker', the 'target' or (for timing triggers) 'self'. Strings pushed to `notes` appear on
  * the result card.
  */
+import {canonical} from './canon.mjs';
 import {MODULE_ID, setting, warn, log, SPELL_TYPE, spellPowerName} from './const.mjs';
 import {isHunter, npcProfile} from './actor-io.mjs';
 import {effectsOf, combatEffects} from './effects.mjs';
@@ -101,8 +102,9 @@ function powerItems(actor) {
     try {
       for (const ability of item.system?.abilities ?? []) {
         if (ability.system?.isEnabled === false) continue;
-        push(ability);
-        for (const effect of ability.system?.abilityEffects ?? []) push(effect);
+        // by the name the compendium gives them: a translated page may have stored another (canon.mjs)
+        push(canonical(ability));
+        for (const effect of ability.system?.abilityEffects ?? []) push(canonical(effect));
       }
     } catch (e) { /* older data without embedded abilities */ }
   }

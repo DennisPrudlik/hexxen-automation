@@ -731,7 +731,7 @@ export function registerEwigesEis(api) {
     for (const item of actor.items ?? []) {
       if (item.type !== 'role' && item.type !== 'profession') continue;
       for (const ability of item.system?.abilities ?? []) {
-        if (ability.name !== 'Wildnisleben' || ability.system?.isEnabled === false) continue;
+        if (api.canonicalName(ability) !== 'Wildnisleben' || ability.system?.isEnabled === false) continue;
         n = Math.max(n, (ability.system?.abilityEffects ?? []).filter((e) => e?.system?.isEnabled !== false).length || 1);
       }
     }

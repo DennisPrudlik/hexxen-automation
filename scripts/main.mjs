@@ -72,6 +72,7 @@ import {registerSummons, registerSummonSettings} from './summons.mjs';
 import {registerStates, registerStateSettings, registerStateStatuses} from './states.mjs';
 import {registerPassives, registerPassiveSettings} from './passives.mjs';
 import {registerSummaryJournals} from './summary-journals.mjs';
+import {canonicalName, loadCanon, renamedPowers} from './canon.mjs';
 import {openActionPanel, listActions, registerActionHooks, registerActionTest} from './actions.mjs';
 import {registerSpellType, registerSpellHooks} from './spells.mjs';
 import {registerMoney, registerMoneySettings, openMarket} from './money.mjs';
@@ -354,7 +355,8 @@ export function onInit() {
     resolve, reresolve, engage, processIni0, request, note: noteCard,
     damage, heal, addInfluence, addBuffer, changeResource, importAttacks, spendHex, gainHex, combatants,
     beforeDefeat, afterDefeat, defeatMob, isUsed, effects, openActionPanel, listActions, countItem, consume,
-    bloodDice: dice.bloodDice, elixirDice: dice.elixirDice, janusBonus: dice.janusBonus, hexxenDie: dice.hexxenDie, hexxenPool: dice.hexxenPool
+    bloodDice: dice.bloodDice, elixirDice: dice.elixirDice, janusBonus: dice.janusBonus, hexxenDie: dice.hexxenDie, hexxenPool: dice.hexxenPool,
+    canonicalName, renamedPowers
   };
   registerSpellType(api);
   registerStateStatuses();
@@ -441,6 +443,8 @@ export async function onReady() {
   registerZauber(game.modules.get(MODULE_ID).api);
   await initTranslation();
   registerSummaryJournals(game.modules.get(MODULE_ID).api);
+  // the original names of powers first: the passive bonuses are counted by them
+  await loadCanon();
   registerPassives(game.modules.get(MODULE_ID).api).catch((e) => warn('passive bonuses failed', e));
   Hooks.callAll(`${MODULE_ID}.ready`, game.modules.get(MODULE_ID).api);
   log(`ready (system ${game.system.version}, Foundry ${game.version})`);

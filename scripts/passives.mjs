@@ -26,16 +26,25 @@ const FIELDS = {
   coups: {path: 'system.resources.coupsMaxMod', label: () => 'Coups'}
 };
 
+/** Version of the remembered share: 2 counts powers by their original names (canon.mjs). */
+const SHARE = 2;
+
 const wanted = (actor) => {
   const p = passiveBonuses(actorPowers(actor));
-  return {lep: num(p.lep), ini: num(p.ini), ideen: num(p.ideen), coups: num(p.coups)};
+  return {lep: num(p.lep), ini: num(p.ini), ideen: num(p.ideen), coups: num(p.coups), v: SHARE};
+};
+
+/** The share the module remembers for a hunter; none when it was counted the old way. */
+const remembered = (actor) => {
+  const had = actor.getFlag(MODULE_ID, 'passives');
+  return had?.v === SHARE ? had : null;
 };
 
 /** Bring one hunter's bonus fields in line. Returns lines for the GM when a first look found the sheet short. */
 export async function syncPassives(actor) {
   if (!isHunter(actor)) return [];
   const want = wanted(actor);
-  const had = actor.getFlag(MODULE_ID, 'passives');
+  const had = remembered(actor);
   if (!had) {
     await actor.setFlag(MODULE_ID, 'passives', want);
     return Object.entries(FIELDS).filter(([key, f]) => num(foundry.utils.getProperty(actor, f.path)) < want[key])
@@ -72,7 +81,7 @@ export async function registerPassives(api) {
   // first look at every hunter: nothing is changed, the GM hears where a sheet holds less than the powers give
   const rows = [];
   for (const actor of game.actors) {
-    if (!isHunter(actor) || actor.getFlag(MODULE_ID, 'passives')) continue;
+    if (!isHunter(actor) || remembered(actor)) continue;
     try {
       const short = await syncPassives(actor);
       if (short.length) rows.push(`<div class="hxa-line"><strong>${foundry.utils.escapeHTML(actorLabel(actor))}</strong>: ${short.map((s) => foundry.utils.escapeHTML(s)).join(' · ')}</div>`);
