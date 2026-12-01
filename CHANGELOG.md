@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.62.1
+- Powers are recognised by the name their role or profession gives them in the compendium, whatever name the sheet
+  stores. A sheet filled in on a page the browser was translating holds names like "Powerful Blow" for "Mächtiger
+  Hieb"; none of those powers was automated before. Nothing on the sheet is changed.
+- Passive bonuses are counted by those names too; every hunter gets a fresh first look (no field is changed).
+
 ## 0.62.0
 - Summoned creatures are placed: when an enemy summons, the module finds the creature by its name (world first,
   then the actor compendia), puts the tokens next to the caster and adds them to the fight. A summoning that lists

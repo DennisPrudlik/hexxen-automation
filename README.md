@@ -1338,6 +1338,14 @@ charts Akademisches Wissen.
   markers, `/threat level +1` or `/threat level 2` the level, `/threat clear` empties the markers. Packs reach the
   counters through `api.threat`.
 
+**Powers under another name** (`scripts/canon.mjs`)
+
+- The module finds a power by its German name. A player whose browser translates the page stores whatever the page
+  showed when a power was learned ("Powerful Blow" for "Mächtiger Hieb"). The id of a power stays the same from the
+  compendium to the sheet, so the module reads the roles and professions of the item compendia once per session and
+  uses their names. Sheets are not changed; `api.renamedPowers(actor)` lists what a sheet stores differently.
+- Powers of roles and professions that are in no compendium keep the stored name.
+
 **Passive bonuses** (`scripts/passives.mjs`)
 
 - LP +2, initiative +1, Ideas +1 and Coups +1 from upgrade effects are kept in the sheet's bonus fields. The module
