@@ -74,7 +74,11 @@ export function registerItems(entries) {
 }
 
 export function itemEntry(name) {
-  return items.get(norm(name ?? '')) ?? byEnglish.get(norm(name ?? '')) ?? null;
+  const find = (n) => items.get(norm(n)) ?? byEnglish.get(norm(n)) ?? null;
+  const full = String(name ?? '');
+  // "Ätherischer Körper (-3)", "Waffenspezialisierung Dolche (Giftverbesserung)", "+Sturmangriff": the entry is filed
+  // under the bare name.
+  return find(full) ?? find(full.replace(/\s*\([^()]*\)\s*$/, '')) ?? find(full.replace(/^\+\s*/, '').replace(/\s*\([^()]*\)\s*$/, ''));
 }
 
 /** "summary (source)" as shown on sheets and in tooltips. */
