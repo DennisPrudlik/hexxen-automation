@@ -89,7 +89,7 @@ async function swapActor(actor, other, notes) {
   for (const [type, level] of Object.entries(keep.levels)) if (level > 0) await setInfluence(now, type, level);
   if (keep.effects.length) await now.setFlag(MODULE_ID, 'effects', keep.effects);
   const combatant = game.combat?.combatants.find((c) => c.tokenId === token.id);
-  if (combatant && combatant.actorId !== other.id) await combatant.update({actorId: other.id});
+  if (combatant && combatant.actorId !== other.id) await combatant.update({actorId: other.id, initiative: combatant.initiative});
   notes.push(L(`${actorLabel(now)}: the token now uses this sheet; lost life points, Hex and lasting influences came along.`,
     `${actorLabel(now)}: Die Spielfigur nutzt jetzt diesen Bogen; verlorene Lep, Hex und anhaltende Einflüsse wurden übernommen.`));
 }
@@ -97,8 +97,12 @@ async function swapActor(actor, other, notes) {
 /** Change shape, or change back. `text` is what the creature's notes say about the transformation. */
 export async function shift(actor, power, text, notes = []) {
   if (!isNpc(actor)) return notes;
-  if (effectsOf(actor).some((e) => e.name === SHAPE)) {
+  const worn = effectsOf(actor).find((e) => e.name === SHAPE);
+  if (worn) {
     await removeEffect(actor, SHAPE);
+    // the place in the order of the round goes back with the initiative
+    const combatant = worn.ini ? game.combat?.combatants.find((c) => c.actor?.uuid === actor.uuid) : null;
+    if (combatant && combatant.initiative !== null) await combatant.update({initiative: Number(combatant.initiative) - Number(worn.ini)});
     notes.push(L(`${actorLabel(actor)} changes back; the numbers on the sheet are as before.`, `${actorLabel(actor)} verwandelt sich zurück; die Werte auf dem Bogen sind wieder wie zuvor.`));
     return notes;
   }
@@ -122,7 +126,7 @@ export async function shift(actor, power, text, notes = []) {
   }
   if (shape.ini) change('system.ini', num(actor.system.ini) + shape.ini);
   if (Object.keys(update).length) await actor.update(update);
-  await addEffect(actor, SHAPE, {value: power, restore});
+  await addEffect(actor, SHAPE, {value: power, restore, ini: shape.ini || 0});
   if (shape.ini) {
     const combatant = game.combat?.combatants.find((c) => c.actor?.uuid === actor.uuid);
     if (combatant && combatant.initiative !== null) await combatant.update({initiative: Number(combatant.initiative) + shape.ini});

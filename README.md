@@ -1304,6 +1304,55 @@ charts Akademisches Wissen.
 - By hand: EH and MH boxes (the note says when to cross one off or restore one), foci and ingredients, learning
   spells.
 
+**Summoned creatures** (`scripts/summons.mjs`)
+
+- A summoning in a creature's notes – `Beschwörung (Wandelnde Leiche (3 für 1 Hex), Hetzender Schemen (2 für 1
+  Hex))` – gets one button per creature on the GM's card. The button pays the Hex (or the life points of a blood
+  summoning) and places the tokens on free squares around the caster, hidden if the caster is hidden.
+- The creature is looked up by name: actors of the world first, then the actor compendia (the world's own, second
+  edition, then the rest). Singular and plural are tried, the letters books stick to a name ("BdR2") are dropped.
+  A creature found in a compendium is imported once into the folder "Summoned creatures".
+- In a running fight the tokens join the tracker with their initiative. When the fight is deleted, the tokens the
+  module placed are removed. Settings: "Place summoned creatures", "Remove summoned tokens after the fight".
+- No token of the caster on a scene, or no creature of that name: the card says what to place, as before.
+- For packs: `api.summons.place(caster, name, count)`.
+
+**Enemy states** (`scripts/states.mjs`)
+
+- Transformation: any power whose name starts with "Verwandlung" has a button to transform and to change back.
+  Attribute changes, initiative and armour that the text gives as numbers ("Kkr +4, Ini +2, Pw 3") are written to
+  the sheet, the place in the tracker moves with the initiative, and everything is put back on changing back or at
+  the end of the fight.
+- A creature split into two actors, "Name (Menschengestalt)" and "Name (Werrattengestalt)": the token is switched
+  to the other actor (taken from the same compendium if the world does not have it). Lost life points, Hex,
+  lasting influences and effects go along.
+- Transformed and invisible creatures show an icon on the token.
+- Schweber and Flieger – any trait that says "immun gegen Nahkampfangriffe" while standing free: a hunter's melee
+  attack on such a creature that is bound to nobody gets a remark on the card. A Flieger loses its bonds when its
+  turn ends.
+- Setting "Strict rules" (off by default): that attack does nothing and binds nobody, and a hunter's fourth attack
+  in a round is not applied. The "Apply to targets" button on the roll card overrides the latter.
+- `/surprise` gives the enemies +10 initiative for the current round, `/surprise hunters` the hunters; the next
+  round puts it back.
+- `/threat` shows the GM's threat level and threat markers; `/threat +2`, `/threat -1`, `/threat 3` change the
+  markers, `/threat level +1` or `/threat level 2` the level, `/threat clear` empties the markers. Packs reach the
+  counters through `api.threat`.
+
+**Passive bonuses** (`scripts/passives.mjs`)
+
+- LP +2, initiative +1, Ideas +1 and Coups +1 from upgrade effects are kept in the sheet's bonus fields. The module
+  remembers its own share per hunter and only moves the field by the difference when an effect is learned or lost,
+  so hand-made entries stay.
+- First contact with a hunter changes nothing. Where a sheet then holds less than the powers give, the GM gets one
+  card naming the hunter and the numbers.
+- Setting "Write passive bonuses to the sheet" (on).
+
+**Rule summaries as journals** (`scripts/summary-journals.mjs`)
+
+- For a world with its own summary file (see "English display"): the button "Refresh rule summaries" under the
+  journal list, or `/summaries`, builds one GM-only journal per book with one page per section. Headings link to
+  the compendium entry of the same name. Unchanged books are skipped.
+
 **Comparative powers**
 
 `Terrorwelle: 12 gegen Geistesstärke, 1 Malusstufe pro Differenzerfolg, 1 Hex pro Ziel (Gruppe)`: after the GM's
@@ -1371,13 +1420,16 @@ A GM must be connected: all changes to actors are made by the GM's client.
 - About 110 hunter powers and upgrade effects of the core rules are automated (`scripts/powers/core.mjs`,
   `core2.mjs`), their gear (`gear-core.mjs`), the Fibel (`fibel.mjs`), Hexenjagd (`hexenjagd.mjs`), Hexenzorn (`hexenzorn.mjs`), Teufelspakt (`teufelspakt.mjs`), Teufelsbann (`teufelsbann.mjs`), Mare Monstrum and Obscura (`mare-monstrum*.mjs`), the Handbuch and the Geheimnisse der Sorbonnik (`sorbonnik.mjs`, `geheimnisse-sorbonnik.mjs`), Jäger and Geheimnisse der Britischen Inseln (`britische-inseln.mjs`, `geheimnisse-britische-inseln.mjs`), Jäger and Geheimnisse der Karibik (`karibik.mjs`, `geheimnisse-karibik.mjs`), Jäger and Geheimnisse des Ewigen Eises (`ewiges-eis.mjs`, `geheimnisse-ewiges-eis.mjs`), the environment effects of the core rules (`environments.mjs`), Aberglaube und Alchemie (`aberglaube-alchemie.mjs`), Von den Wundern der Welt 1 and 2 (`wunder-der-welt.mjs`), mob friends (`mob-friends.mjs`), Die Bannreiterei (`bannreiterei.mjs`), Regionalia Unthote Marschen (`regionalia-marschen.mjs`), Regionalia Koblenz (`regionalia-koblenz.mjs`), Regionalia Wien (`regionalia-wien.mjs`), Regionalia Venedig (`regionalia-venedig.mjs`), Regionalia Rom (`regionalia-rom.mjs`), Regionalia Süditalien (`regionalia-sueditalien.mjs`), Regionalia Alpen (`regionalia-alpen.mjs`), Archiv des Wächterbundes IV (`archiv-4.mjs`), Archiv des Wächterbundes V (`archiv-5.mjs`), Archiv des Wächterbundes VI (`archiv-6.mjs`), Archiv des Wächterbundes II and III (`archiv-2-3.mjs`), Condemnatio and Schaurige Stätten (`condemnatio-staetten.mjs`), Finstere Herzen (`finstere-herzen.mjs`), Unter Wölfen (`unter-woelfen.mjs`), Das Geheimnis der Inseln and Geisterhafter Rhein (`geheimnis-der-inseln.mjs`), Havelland (`havelland.mjs`), Reiseführer der Deutschen Lande (`reisefuehrer.mjs`), Terra Italica (`terra-italica.mjs`), the spells of the Fibel (`zauber.mjs`). Left to the table: movement, horses as fighters, crafting powers, sea
   monsters.
-- Passive bonuses of upgrade effects (LP +2, Ini +1, Coups +1, skill +2) are entered on the sheet by hand; the action
-  panel shows what they add up to.
+- Passive bonuses of upgrade effects: LP +2, Ini +1, Ideas +1 and Coups +1 are written to the sheet (see "Passive
+  bonuses"); a skill +2 and bonuses with a choice are still entered by hand. The action panel shows what they add
+  up to.
 - Skills rated 0 produce no roll in the system, so nothing happens after the roll dialog.
-- Bonds are tracked (see above); movement and the three-attacks limit are not enforced. The GM is told when a
-  hunter makes a fourth attack.
-- Summoned creatures are announced, not placed. Transformations, invisibility and other states of an enemy are
-  left to the GM.
+- Bonds are tracked (see above); movement is not checked. The GM is told when a hunter makes a fourth attack;
+  the setting "Strict rules" stops that attack from being applied.
+- A transformation changes the numbers its text gives; the attacks and traits of the new shape are the GM's to
+  pick. Creatures a summoning names that are in no compendium of the world are announced, not placed.
+- The surprise rule of Buch der Regeln 2 is not built in; `/surprise` is the plain +10 for one round.
+- `/threat` only counts; when markers are gained or spent is the GM's call.
 - Rule summaries in English: the file `data/content-en.json` holds names only. A world can keep its own summaries
   in `worlds/<world id>/hexxen-automation/content-en.json` (`{"<German name>": {"summary": "…", "source": "book,
   page"}}`); the module reads that file when the world loads and shows the summary on item sheets and on top of the

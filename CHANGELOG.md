@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.62.0
+- Summoned creatures are placed: when an enemy summons, the module finds the creature by its name (world first,
+  then the actor compendia), puts the tokens next to the caster and adds them to the fight. A summoning that lists
+  several creatures gets one button for each. The tokens are taken off the map when the fight is deleted. Two
+  settings, both on.
+- Transformations: one button changes shape and back. Numbers the text gives (attributes, initiative, armour) are
+  written to the sheet and restored; a creature that comes as two actors ("… (Menschengestalt)" and another
+  "(…gestalt)") has its token switched to the other sheet, with lost life points, Hex and influences. Transformed
+  and invisible creatures carry an icon on their token.
+- Out of reach: a melee attack on a creature that is immune to melee while it stands free (Schweber, Flieger) is
+  pointed out on the card; a flyer stands free again when its turn ends.
+- Strict rules (setting, off): the fourth attack of a hunter in a round is not applied, and neither is a melee
+  attack on a creature that is out of reach.
+- Passive bonuses (life points, initiative, Ideas, Coups) of upgrade effects are added to the sheet's bonus fields
+  when an effect is learned and taken off when it is lost. What is on a sheet already stays; the GM is told once
+  where a sheet holds less than its powers give.
+- `/surprise` and `/surprise hunters`: one side acts with +10 initiative for a round. `/threat`: the GM's threat
+  level and threat markers as two counters.
+- A world's rule summaries as journals, one per book: button under the journal list, or `/summaries`.
+- Summaries are found for names with a trailing bracket or a leading "+".
+
 ## 0.61.0
 - Links in journals: names of gear, elixirs, weapons, clothing, roles, professions, motivations and spells that
   exist in an item compendium become links when a journal page is shown – click to open, drag onto a sheet. Nothing
